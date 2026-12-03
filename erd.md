@@ -1,0 +1,164 @@
+erDiagram
+  HOUSEHOLD ||--o{ USER : has
+  HOUSEHOLD ||--o{ DEVICE : pairs
+  HOUSEHOLD ||--o{ CALENDAR : owns
+  HOUSEHOLD ||--o{ CHORE : has
+  HOUSEHOLD ||--o{ GROCERY_LIST : has
+  HOUSEHOLD ||--o{ PHOTO : has
+  HOUSEHOLD ||--o{ MESSAGE : has
+  HOUSEHOLD ||--o{ REWARD : offers
+  USER ||--o{ PUSH_SUBSCRIPTION : registers
+  USER ||--o{ NOTIFICATION_PREFERENCE : sets
+  USER ||--o{ CALENDAR : "owns (optional)"
+  CALENDAR ||--o{ EVENT : contains
+  EVENT ||--o{ EVENT_EXCEPTION : overrides
+  EVENT ||--o{ EVENT_ATTENDEE : includes
+  USER ||--o{ EVENT_ATTENDEE : attends
+  EVENT ||--o{ REMINDER : triggers
+  CHORE ||--o{ REMINDER : triggers
+  REMINDER ||--o{ NOTIFICATION_OUTBOX : emits
+  CHORE ||--o{ CHORE_OCCURRENCE : generates
+  USER ||--o{ CHORE_OCCURRENCE : "assigned to"
+  CHORE_OCCURRENCE ||--o| POINTS_LEDGER : awards
+  USER ||--o{ POINTS_LEDGER : earns
+  REWARD ||--o{ REWARD_REDEMPTION : redeemed
+  USER ||--o{ REWARD_REDEMPTION : redeems
+  REWARD_REDEMPTION ||--o| POINTS_LEDGER : spends
+  GROCERY_LIST ||--o{ GROCERY_ITEM : contains
+  USER ||--o{ MESSAGE : sends
+  USER ||--o{ EXTERNAL_ACCOUNT : links
+  EXTERNAL_ACCOUNT ||--o{ EXTERNAL_CALENDAR_LINK : syncs
+  CALENDAR ||--o| EXTERNAL_CALENDAR_LINK : "mirrors"
+  EVENT ||--o| EXTERNAL_EVENT_MAP : "maps to"
+
+  HOUSEHOLD { uuid id PK
+    string name
+    string timezone }
+  USER { uuid id PK
+    uuid household_id FK
+    string email UK
+    string password_hash
+    string display_name
+    string color
+    string role }
+  DEVICE { uuid id PK
+    uuid household_id FK
+    string token_hash
+    string kind "kiosk"
+    timestamptz last_seen_at }
+  CALENDAR { uuid id PK
+    uuid household_id FK
+    uuid owner_user_id FK "nullable"
+    string name
+    string color
+    string source "local|external"
+    bool read_only }
+  EVENT { uuid id PK
+    uuid calendar_id FK
+    string title
+    string location
+    timestamptz starts_at
+    timestamptz ends_at
+    bool all_day
+    string tz
+    string rrule "nullable"
+    timestamptz recurrence_until "nullable" }
+  EVENT_EXCEPTION { uuid id PK
+    uuid event_id FK
+    timestamptz original_start
+    bool cancelled
+    jsonb overrides }
+  EVENT_ATTENDEE { uuid event_id PK
+    uuid user_id PK }
+  REMINDER { uuid id PK
+    string target_type "event|chore"
+    uuid target_id
+    int offset_minutes
+    uuid user_id FK }
+  NOTIFICATION_OUTBOX { uuid id PK
+    uuid reminder_id FK
+    timestamptz fire_at
+    timestamptz sent_at "nullable"
+    string status }
+  PUSH_SUBSCRIPTION { uuid id PK
+    uuid user_id FK
+    string endpoint UK
+    string p256dh
+    string auth }
+  NOTIFICATION_PREFERENCE { uuid user_id PK
+    string category PK
+    bool enabled }
+  CHORE { uuid id PK
+    uuid household_id FK
+    string title
+    int points
+    string schedule_kind "fixed|after_completion|once"
+    string rrule "nullable"
+    int interval_days "nullable"
+    uuid default_assignee_id FK "nullable"
+    string assignment_mode "fixed|rotate" }
+  CHORE_OCCURRENCE { uuid id PK
+    uuid chore_id FK
+    uuid assignee_id FK
+    date due_date
+    string status "open|done|skipped"
+    timestamptz completed_at
+    uuid completed_by FK }
+  POINTS_LEDGER { uuid id PK
+    uuid user_id FK
+    int delta
+    string reason
+    uuid chore_occurrence_id FK "nullable"
+    uuid redemption_id FK "nullable"
+    timestamptz created_at }
+  REWARD { uuid id PK
+    uuid household_id FK
+    string title
+    int cost
+    bool active }
+  REWARD_REDEMPTION { uuid id PK
+    uuid reward_id FK
+    uuid user_id FK
+    string status "requested|approved|rejected"
+    timestamptz decided_at }
+  GROCERY_LIST { uuid id PK
+    uuid household_id FK
+    string name }
+  GROCERY_ITEM { uuid id PK
+    uuid list_id FK
+    string name
+    string quantity
+    string category
+    bool checked
+    uuid added_by FK
+    timestamptz checked_at }
+  PHOTO { uuid id PK
+    uuid household_id FK
+    string blob_key
+    uuid uploaded_by FK
+    timestamptz taken_at
+    int width
+    int height
+    bool in_slideshow }
+  MESSAGE { uuid id PK
+    uuid household_id FK
+    uuid sender_id FK
+    text body
+    timestamptz sent_at }
+  EXTERNAL_ACCOUNT { uuid id PK
+    uuid user_id FK
+    string provider "google|icloud|ics"
+    string external_user_id
+    bytea encrypted_credentials
+    string status }
+  EXTERNAL_CALENDAR_LINK { uuid id PK
+    uuid external_account_id FK
+    uuid calendar_id FK
+    string remote_calendar_id
+    string sync_token "nullable"
+    timestamptz last_synced_at
+    timestamptz channel_expires_at "nullable" }
+  EXTERNAL_EVENT_MAP { uuid event_id PK
+    uuid link_id FK
+    string remote_event_id
+    string remote_etag }
