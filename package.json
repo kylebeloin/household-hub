@@ -1,0 +1,13 @@
+{
+  "name": "household-hub",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:debug": "node scripts/dev.mjs --debug",
+    "dev:logs": "docker compose logs --follow",
+    "dev:down": "docker compose down",
+    "migrate": "docker compose exec api npm run migrate",
+    "test:dev": "node --test scripts/dev.test.mjs"
+  },
+  "private": true
+}

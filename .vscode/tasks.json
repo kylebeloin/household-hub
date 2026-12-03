@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Household Hub: Start",
+      "type": "npm",
+      "script": "dev:debug",
+      "problemMatcher": []
+    },
+    {
+      "label": "Household Hub: Logs",
+      "type": "npm",
+      "script": "dev:logs",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Household Hub: Migrate",
+      "type": "npm",
+      "script": "migrate",
+      "problemMatcher": []
+    },
+    {
+      "label": "Household Hub: Stop",
+      "type": "npm",
+      "script": "dev:down",
+      "problemMatcher": []
+    }
+  ]
+}
