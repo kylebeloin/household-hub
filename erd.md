@@ -1,3 +1,22 @@
+# Target domain model
+
+This ERD describes the planned product, not the current database schema. The
+foundation migration creates only a `households` table; the remaining entities
+and relationships are future work. Messaging and devices are included for
+context, not implementation in this POC.
+
+Identifiers are UUIDs. Data belongs to a household either directly or through
+its parent; future queries and constraints must enforce household isolation.
+Event instants are stored in UTC (`timestamptz`) alongside an IANA timezone for
+recurrence and display. Points ledger entries are append-only: corrections
+are new entries, never updates or deletes.
+
+External calendars are initially read-only. A future integrations layer will
+implement an explicit calendar-import port using provider-neutral calendar and
+event data; the calendar domain will not depend on Google or Apple SDKs or
+models. Provider credentials and sync details remain in the integrations layer.
+
+```mermaid
 erDiagram
   HOUSEHOLD ||--o{ USER : has
   HOUSEHOLD ||--o{ DEVICE : pairs
@@ -162,3 +181,4 @@ erDiagram
     uuid link_id FK
     string remote_event_id
     string remote_etag }
+```
