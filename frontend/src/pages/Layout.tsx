@@ -4,6 +4,7 @@ import {
   Footer,
   Header,
   NotificationToasts,
+  RequireUser,
   SkipLink,
 } from "../components";
 import styles from "./styles.module.css";
@@ -17,7 +18,9 @@ export function Layout() {
       <ErrorBanner />
       <Header />
       <main id={MAIN_ID} className={styles.main}>
-        <Outlet />
+        <RequireUser>
+          <Outlet />
+        </RequireUser>
       </main>
       <Footer />
       <NotificationToasts />

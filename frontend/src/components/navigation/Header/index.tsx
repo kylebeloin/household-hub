@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router";
 import { EnvironmentService } from "../../../services/environmentService";
+import { UserMenu } from "../../auth/UserMenu";
 import styles from "./styles.module.css";
 
 export function Header() {
@@ -22,6 +23,7 @@ export function Header() {
             </NavLink>
           )}
         </nav>
+        <UserMenu />
       </div>
     </header>
   );
