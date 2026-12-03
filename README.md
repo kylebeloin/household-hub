@@ -7,19 +7,42 @@ read-only calendar imports; only the initial household table exists today.
 
 ## Local development
 
-Requirements: Docker with Compose. Copy `.env.example` to `.env` if you want to
-change the local database settings, then run:
+Requirements: Node.js 22.12 or later and Docker with the Compose plugin.
+Copy `.env.example` to `.env` if you want to change the local database
+settings, then run:
 
 ```sh
-docker compose up
+npm run dev
 ```
+
+The startup script checks the Docker daemon, starts the containers, waits for
+the database and API, and checks the frontend proxy. Compose installs the
+container dependencies and runs migrations before starting the API. Backend
+and frontend source directories are mounted into the containers: `tsx watch`
+restarts the API and Vite hot-reloads frontend changes. Follow their output
+with `npm run dev:logs`; stop the containers with `npm run dev:down`.
+`docker compose up` remains available for an attached, non-debug session.
+
+### VS Code debugging
+
+Open the repository root in VS Code and select **Household Hub: Full stack**
+under Run and Debug. Its startup task runs `npm run dev:debug`, then attaches
+the Node debugger and launches Chrome at the frontend. The backend debugger
+reconnects after watched source changes. The individual Backend and Frontend
+launch configurations can attach to an already-running debug stack. The
+**Household Hub: Logs**, **Migrate**, and **Stop** tasks are available from
+Run Task. Stopping the debugger does not stop the containers.
+
+Debug mode exposes the Node inspector on `127.0.0.1:9229` on the host. Anyone
+able to connect to the inspector can execute code in the API; do not expose
+it to untrusted networks. The inspector also listens inside the Compose
+network, so use debug mode only in a trusted local environment.
 
 Open <http://localhost:5173> for the PWA shell or
 <http://localhost:5173/kiosk> for the large-screen placeholder. The frontend
 proxies `/api` to the API; <http://localhost:3000/api/health> checks the
 PostgreSQL connection and returns HTTP 503 when it is unavailable. The database
-has a persistent named volume and is not exposed on the host. Compose runs
-migrations before starting the API.
+has a persistent named volume and is not exposed on the host.
 
 The example credentials and defaults are **only for local development**. If
 changing them, use URL-safe values because Compose constructs `DATABASE_URL`
@@ -37,6 +60,7 @@ docker compose exec api npm run migrate
 docker compose exec api npm test
 ```
 
+Run `npm run test:dev` at the repository root for the startup script checks.
 The API and frontend are separate Node projects. From each directory, use
 `npm ci`, then `npm run build` for a production build. In `backend`, `npm test`
 also runs the API tests; the PostgreSQL smoke test is skipped unless
