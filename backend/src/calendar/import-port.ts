@@ -24,5 +24,8 @@ export interface IImportPage<T> {
 
 export interface ICalendarImportPort {
   listCalendars(pageToken?: string): Promise<IImportPage<IImportedCalendar>>;
-  listEvents(calendarRemoteId: string, pageToken?: string): Promise<IImportPage<IImportedEvent>>;
+  listEvents(
+    calendarRemoteId: string,
+    pageToken?: string,
+  ): Promise<IImportPage<IImportedEvent>>;
 }
