@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router";
-import styles from "./Header.module.css";
+import styles from "./styles.module.css";
 
 export function Header() {
   return (

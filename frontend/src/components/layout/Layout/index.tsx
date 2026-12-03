@@ -1,8 +1,8 @@
 import { Outlet } from "react-router";
-import { Footer } from "./Footer";
-import { Header } from "./Header";
-import styles from "./Layout.module.css";
-import { SkipLink } from "./SkipLink";
+import { Footer } from "../../navigation/Footer";
+import { Header } from "../../navigation/Header";
+import styles from "./styles.module.css";
+import { SkipLink } from "../../navigation/SkipLink";
 
 const MAIN_ID = "main";
 

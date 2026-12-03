@@ -1,4 +1,4 @@
-import styles from "./PageIntro.module.css";
+import styles from "./styles.module.css";
 
 interface IPageIntroProps {
   title: string;

@@ -1,6 +1,6 @@
-import type { IHealth } from "../models";
-import { useHealthViewModel } from "../view-models/useHealthViewModel";
-import styles from "./HealthCard.module.css";
+import type { IHealth } from "../../../models";
+import { useHealthViewModel } from "../../../view-models/useHealthViewModel";
+import styles from "./styles.module.css";
 
 function StatusRow({
   label,
