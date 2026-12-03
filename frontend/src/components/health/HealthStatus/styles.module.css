@@ -1,14 +1,14 @@
 .list {
-  margin: 1rem 0 0;
+  margin: var(--space-4) 0 0;
 }
 .row {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0;
-  border-top: 1px solid #e6ede9;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-top: var(--border-subtle);
 }
 .value {
   margin: 0;
-  font-weight: 650;
+  font-weight: var(--font-weight-semibold);
 }

@@ -1,17 +1,17 @@
 .eyebrow {
-  color: #436c60;
-  font-size: 0.85rem;
+  color: var(--color-text-accent);
+  font-size: var(--font-size-xs);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-weight: 700;
+  letter-spacing: var(--letter-spacing-caps);
+  font-weight: var(--font-weight-bold);
 }
 .title {
-  font-size: clamp(2rem, 5vw, 3rem);
-  line-height: 1.1;
-  margin: 0.5rem 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--line-height-tight);
+  margin: var(--space-2) 0;
 }
 .description {
-  color: #46635b;
-  font-size: 1.1rem;
-  max-width: 42rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  max-width: var(--measure-prose);
 }

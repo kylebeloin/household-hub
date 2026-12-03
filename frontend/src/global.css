@@ -1,12 +1,91 @@
 :root {
+  /* Colour */
+  --color-primary: #174d46;
+  --color-on-primary: #fff;
+  --color-text: #173a35;
+  --color-text-muted: #46635b;
+  --color-text-accent: #436c60;
+  --color-background: #f5f8f6;
+  --color-surface: #fff;
+  --color-border: #d5e2dc;
+  --color-border-subtle: #e6ede9;
+  --color-focus: #bc6817;
+  --color-error-surface: #fbeaea;
+  --color-error-border: #b3261e;
+  --color-error-text: #5f1410;
+
+  /* Spacing, in steps of 0.25rem */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Layout */
+  --layout-max-width: 70rem;
+  --card-max-width: 38rem;
+  --measure-prose: 42rem;
+  --toast-width: 24rem;
+  --page-gutter: var(--space-6);
+
+  /* Surfaces */
+  --card-padding: var(--space-6);
+  --radius-control: 0.4rem;
+  --radius-card: 0.75rem;
+  --shadow-raised: 0 4px 12px rgb(0 0 0 / 0.12);
+  --border-default: 1px solid var(--color-border);
+  --border-subtle: 1px solid var(--color-border-subtle);
+  --border-control: 1px solid var(--color-primary);
+  --border-error: 1px solid var(--color-error-border);
+
+  /* Controls */
+  --control-padding: 0.45rem 0.8rem;
+  --control-padding-sm: var(--space-1) 0.6rem;
+  --opacity-disabled: 0.6;
+  --focus-ring: 3px solid var(--color-focus);
+  --focus-ring-offset: 3px;
+
+  /* Type */
+  --font-size-xs: 0.875rem;
+  --font-size-sm: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
+  --font-size-md: clamp(1.1rem, 1.05rem + 0.25vw, 1.25rem);
+  --font-size-lg: clamp(2rem, 5vw, 3rem);
+  --font-weight-semibold: 650;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.1;
+  --line-height-base: 1.5;
+  --letter-spacing-caps: 0.1em;
+
+  /* Stacking */
+  --z-skip-link: 1;
+  --z-toast: 10;
+
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #173a35;
-  background: #f5f8f6;
+  color: var(--color-text);
+  background: var(--color-background);
   font-synthesis: none;
-  line-height: 1.5;
+  line-height: var(--line-height-base);
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; min-width: 280px; }
-button, a { font: inherit; }
-a:focus-visible, button:focus-visible { outline: 3px solid #bc6817; outline-offset: 3px; }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 280px;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

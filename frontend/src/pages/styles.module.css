@@ -5,8 +5,8 @@
 }
 .main {
   width: 100%;
-  max-width: 70rem;
+  max-width: var(--layout-max-width);
   margin: 0 auto;
-  padding: 3rem 1.5rem;
+  padding: var(--space-12) var(--page-gutter);
   flex: 1;
 }

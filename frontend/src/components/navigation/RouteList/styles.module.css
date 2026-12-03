@@ -1,18 +1,18 @@
 .list {
-  margin: 2.5rem 0 0;
+  margin: var(--space-10) 0 0;
   padding: 0;
-  max-width: 38rem;
+  max-width: var(--card-max-width);
   list-style: none;
 }
 .item {
-  padding: 1rem 0;
-  border-top: 1px solid #d5e2dc;
+  padding: var(--space-4) 0;
+  border-top: var(--border-default);
 }
 .link {
-  color: #174d46;
-  font-weight: 650;
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
 }
 .description {
-  margin: 0.25rem 0 0;
-  color: #46635b;
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
 }

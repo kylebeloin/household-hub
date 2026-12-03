@@ -1,6 +1,6 @@
 ---
-description: "Component folder layout, CSS Modules, barrels, accessibility and the notification system. Use when creating or editing components, styling, or showing messages, toasts or error banners."
-applyTo: "frontend/src/components/**"
+description: "Component folder layout, CSS Modules, design tokens, barrels, accessibility and the notification system. Use when creating or editing components, styling or CSS, choosing colours or spacing, or showing messages, toasts or error banners."
+applyTo: "frontend/src/{components/**,**/*.css}"
 ---
 
 # Components
@@ -31,6 +31,17 @@ applyTo: "frontend/src/components/**"
 - `type` is `NotificationType.Basic` (title and body) or `NotificationType.Custom` (JSX). Narrow with the guards in `types/guards`, not casts.
 - `onClick` renders the body as a button; do not put interactive elements inside such a notification.
 
-## Not yet adopted
+## Design tokens
 
-Colours are hard-coded hex values in CSS Modules. Prefer CSS custom properties on `:root` for new work, and migrate old values when touched.
+Shared values are CSS custom properties on `:root` in `src/global.css`. Stylesheets use `var(--token)`, not literals.
+
+- Colour: `--color-primary`, `--color-on-primary`, `--color-text`, `--color-text-muted`, `--color-text-accent`, `--color-background`, `--color-surface`, `--color-border`, `--color-border-subtle`, `--color-focus`, `--color-error-{surface,border,text}`.
+- Spacing: `--space-N`, where N is a multiple of 0.25rem (`--space-4` is 1rem). Layout: `--layout-max-width`, `--card-max-width`, `--measure-prose`, `--toast-width`, `--page-gutter`.
+- Surfaces: `--card-padding`, `--radius-control`, `--radius-card`, `--shadow-raised`, and shorthand borders `--border-default`, `--border-subtle`, `--border-control`, `--border-error`.
+- Controls: `--control-padding`, `--control-padding-sm`, `--opacity-disabled`, `--focus-ring`, `--focus-ring-offset`. A new button or input uses these so controls stay uniform.
+- Type: `--font-size-xs`, `--font-size-sm`, `--font-size-md`, `--font-size-lg` (sm and up are responsive `clamp()` values), `--font-weight-{semibold,bold}`, `--line-height-{tight,base}`, `--letter-spacing-caps`. Name new scales `--font-{property}-{size}`. Do not use literal font sizes.
+- Stacking: `--z-skip-link`, `--z-toast`. Add a named layer instead of a bare `z-index` number.
+- **Use an existing token before adding one.** Add a token when a value appears in two or more places, is clearly part of the palette, or belongs to a group that is likely to be reused (all buttons share padding, borders, disabled state); one-off values may stay literal in their own module.
+- Name tokens by role (`--color-border`), not by value (`--grey-300`). Add new ones to `global.css` only.
+- `index.html` and `manifest.webmanifest` cannot read CSS variables; keep their `theme-color` and `background_color` in step with `--color-primary` and `--color-background`.
+- Not yet shared: the card and button rule sets are duplicated in `HealthCard` and `NotificationPlayground`. Extract one shared module (CSS Modules `composes`) the next time either changes.

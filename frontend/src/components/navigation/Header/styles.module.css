@@ -1,31 +1,31 @@
 .header {
-  background: #174d46;
-  color: white;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 .inner {
-  max-width: 70rem;
+  max-width: var(--layout-max-width);
   margin: auto;
-  padding: 1rem 1.5rem;
+  padding: var(--space-4) var(--page-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 .brand {
-  color: white;
-  font-weight: 750;
-  font-size: 1.2rem;
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-md);
   text-decoration: none;
 }
 .nav {
   display: flex;
-  gap: 1.25rem;
+  gap: var(--space-5);
 }
 .navLink {
-  color: white;
+  color: var(--color-on-primary);
   text-decoration: none;
-  padding: 0.25rem 0;
+  padding: var(--space-1) 0;
 }
 .navLink[aria-current="page"] {
   border-bottom: 2px solid currentColor;
