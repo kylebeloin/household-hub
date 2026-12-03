@@ -1,31 +1,34 @@
-import { useCallback, useRef, useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
+
+interface IResource<T> {
+  promise: Promise<T>;
+  controller: AbortController;
+}
+
+function createResource<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+): IResource<T> {
+  const controller = new AbortController();
+  const promise = load(controller.signal);
+  // Aborted loads are never read; this prevents an unhandled-rejection report.
+  promise.catch(() => {});
+  return { promise, controller };
+}
 
 /**
  * Holds a promise for `use()` to read under Suspense and an ErrorBoundary.
  * Refreshing swaps in a new promise inside a transition, so the previous
- * result stays on screen while the next one loads. Each new load aborts
- * the one before it.
+ * result stays on screen while the next one loads. Each refresh aborts
+ * the request it replaces.
  */
 export function useResource<T>(load: (signal: AbortSignal) => Promise<T>) {
-  const controller = useRef<AbortController>(null);
-
-  const start = useCallback(() => {
-    controller.current = new AbortController();
-    const promise = load(controller.current.signal);
-    // Aborted loads are never read; this prevents an unhandled-rejection report.
-    promise.catch(() => {});
-    return promise;
-  }, [load]);
-
-  // StrictMode double-invokes this initializer and may keep either result,
-  // so it must not abort anything.
-  const [promise, setPromise] = useState(start);
+  const [resource, setResource] = useState(() => createResource(load));
   const [isRefreshing, startTransition] = useTransition();
 
   const refresh = useCallback(() => {
-    controller.current?.abort();
-    startTransition(() => setPromise(start()));
-  }, [start]);
+    resource.controller.abort();
+    startTransition(() => setResource(createResource(load)));
+  }, [load, resource]);
 
-  return { promise, refresh, isRefreshing };
+  return { promise: resource.promise, refresh, isRefreshing };
 }

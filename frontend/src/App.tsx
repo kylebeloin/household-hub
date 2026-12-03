@@ -1,17 +1,8 @@
-import { Route, Routes } from "react-router";
-import { Layout } from "./components";
-import { HomePage, KioskPage, NotFoundPage } from "./pages";
+import { useRoutes } from "react-router";
+import { routes } from "./pages/routes";
 
 function App() {
-  return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<HomePage />} />
-        <Route path="kiosk" element={<KioskPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
-  );
+  return useRoutes([routes]);
 }
 
 export default App;

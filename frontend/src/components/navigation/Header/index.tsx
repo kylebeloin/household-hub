@@ -1,4 +1,5 @@
 import { Link, NavLink } from "react-router";
+import { EnvironmentService } from "../../../services/environmentService";
 import styles from "./styles.module.css";
 
 export function Header() {
@@ -15,6 +16,11 @@ export function Header() {
           <NavLink className={styles.navLink} to="/kiosk">
             Kiosk
           </NavLink>
+          {!EnvironmentService.isProduction() && (
+            <NavLink className={styles.navLink} to="/dev">
+              Dev
+            </NavLink>
+          )}
         </nav>
       </div>
     </header>
