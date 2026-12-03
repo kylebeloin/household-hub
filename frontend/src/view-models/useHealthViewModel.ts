@@ -1,11 +1,9 @@
 import { HealthService } from "../services/healthService";
-import { useAsyncResource } from "./useAsyncResource";
+import { useResource } from "./useResource";
 
 export function useHealthViewModel() {
-  const {
-    data: health,
-    state,
-    refresh,
-  } = useAsyncResource(HealthService.getHealth);
-  return { health, state, refresh };
+  const { promise, refresh, isRefreshing } = useResource(
+    HealthService.getHealth,
+  );
+  return { healthPromise: promise, refresh, isRefreshing };
 }

@@ -1,26 +1,11 @@
-import type { IHealth } from "../../../models";
+import { Suspense } from "react";
 import { useHealthViewModel } from "../../../view-models/useHealthViewModel";
+import { ErrorBoundary } from "../../errors/ErrorBoundary";
+import { HealthStatus } from "../HealthStatus";
 import styles from "./styles.module.css";
 
-function StatusRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: IHealth["status"];
-}) {
-  return (
-    <div className={styles.row}>
-      <dt>{label}</dt>
-      <dd className={styles.value}>
-        {value === "ok" ? "Operational" : "Error"}
-      </dd>
-    </div>
-  );
-}
-
 export function HealthCard() {
-  const { health, state, refresh } = useHealthViewModel();
+  const { healthPromise, refresh, isRefreshing } = useHealthViewModel();
 
   return (
     <section className={styles.card} aria-labelledby="health-heading">
@@ -29,25 +14,23 @@ export function HealthCard() {
           System status
         </h2>
         <button
-          className={styles.refresh}
+          className={styles.button}
           type="button"
           onClick={refresh}
-          disabled={state === "loading"}
+          disabled={isRefreshing}
         >
           Refresh
         </button>
       </div>
       <div role="status" aria-live="polite">
-        {state === "loading" && <p>Checking connection…</p>}
-        {state === "error" && (
-          <p>Unable to check system status. Please try again.</p>
-        )}
-        {state === "success" && health && (
-          <dl className={styles.list}>
-            <StatusRow label="Service" value={health.status} />
-            <StatusRow label="Database" value={health.database} />
-          </dl>
-        )}
+        <ErrorBoundary
+          resetKeys={[healthPromise]}
+          fallback={<p>Unable to check system status. Please try again.</p>}
+        >
+          <Suspense fallback={<p>Checking connection…</p>}>
+            <HealthStatus promise={healthPromise} />
+          </Suspense>
+        </ErrorBoundary>
       </div>
     </section>
   );

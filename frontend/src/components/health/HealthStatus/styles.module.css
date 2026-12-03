@@ -1,0 +1,14 @@
+.list {
+  margin: 1rem 0 0;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid #e6ede9;
+}
+.value {
+  margin: 0;
+  font-weight: 650;
+}
