@@ -1,10 +1,10 @@
 import type { Pool } from "pg";
 
-export interface HealthRepository {
+export interface IHealthRepository {
   checkConnection(): Promise<void>;
 }
 
-export class PostgresHealthRepository implements HealthRepository {
+export class PostgresHealthRepository implements IHealthRepository {
   constructor(private readonly pool: Pick<Pool, "query">) {}
 
   async checkConnection(): Promise<void> {

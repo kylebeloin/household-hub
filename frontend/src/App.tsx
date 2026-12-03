@@ -1,5 +1,5 @@
 import styles from './App.module.css'
-import { useHealthViewModel } from './viewmodels/useHealthViewModel'
+import { useHealthViewModel } from './view-models/useHealthViewModel'
 
 function App() {
   const { health, state, refresh } = useHealthViewModel()

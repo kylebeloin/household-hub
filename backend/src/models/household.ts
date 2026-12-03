@@ -1,4 +1,4 @@
-export interface Household {
+export interface IHousehold {
   id: string;
   name: string;
   timezone: string;

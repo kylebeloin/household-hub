@@ -1,10 +1,10 @@
-import type { Health } from "../models/health";
-import type { HealthRepository } from "../repositories/health-repository";
+import type { IHealth } from "../models/health";
+import type { IHealthRepository } from "../repositories/health-repository";
 
 export class HealthService {
-  constructor(private readonly repository: HealthRepository) {}
+  constructor(private readonly repository: IHealthRepository) {}
 
-  async check(): Promise<Health> {
+  async check(): Promise<IHealth> {
     try {
       await this.repository.checkConnection();
       return { status: "ok", database: "ok" };
