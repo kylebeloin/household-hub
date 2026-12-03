@@ -59,7 +59,10 @@ const sharedTypeScriptRules = {
       custom: { regex: "^I[A-Z]", match: true },
     },
   ],
-  "no-restricted-exports": ["error", { restrictDefaultExports: { direct: true } }],
+  "no-restricted-exports": [
+    "error",
+    { restrictDefaultExports: { direct: true } },
+  ],
 };
 
 export default tseslint.config(
@@ -77,7 +80,12 @@ export default tseslint.config(
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
     rules: {
-      "no-restricted-syntax": ["error", noEnums, noNodeNamespace, noDirectViteEnv],
+      "no-restricted-syntax": [
+        "error",
+        noEnums,
+        noNodeNamespace,
+        noDirectViteEnv,
+      ],
     },
   },
   {
@@ -125,7 +133,8 @@ export default tseslint.config(
           patterns: [
             {
               group: ["**/services/**", "**/app", "**/server"],
-              message: "Repositories must not depend on services or the HTTP layer.",
+              message:
+                "Repositories must not depend on services or the HTTP layer.",
             },
           ],
         },
@@ -147,7 +156,8 @@ export default tseslint.config(
           patterns: [
             {
               group: ["**/db/**", "**/app", "**/server"],
-              message: "Services depend on repository interfaces, not on db or the HTTP layer.",
+              message:
+                "Services depend on repository interfaces, not on db or the HTTP layer.",
             },
           ],
         },
