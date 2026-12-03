@@ -2,11 +2,19 @@ import type { IHealth } from "../models";
 import { useHealthViewModel } from "../view-models/useHealthViewModel";
 import styles from "./HealthCard.module.css";
 
-function StatusRow({ label, value }: { label: string; value: IHealth["status"] }) {
+function StatusRow({
+  label,
+  value,
+}: {
+  label: string;
+  value: IHealth["status"];
+}) {
   return (
     <div className={styles.row}>
       <dt>{label}</dt>
-      <dd className={styles.value}>{value === "ok" ? "Operational" : "Error"}</dd>
+      <dd className={styles.value}>
+        {value === "ok" ? "Operational" : "Error"}
+      </dd>
     </div>
   );
 }
