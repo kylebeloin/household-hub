@@ -1,0 +1,17 @@
+.eyebrow {
+  color: #436c60;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+.title {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+  margin: 0.5rem 0;
+}
+.description {
+  color: #46635b;
+  font-size: 1.1rem;
+  max-width: 42rem;
+}
