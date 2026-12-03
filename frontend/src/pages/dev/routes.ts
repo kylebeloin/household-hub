@@ -1,6 +1,6 @@
 import { createElement, lazy } from "react";
 import type { RouteObject } from "react-router";
-import { DevIndexPage, type IDevPageSummary } from "./DevIndexPage";
+import { DevPage, type IDevPageSummary } from "./DevPage";
 import { Layout } from "./Layout";
 
 /** Pages are lazy so their code is only fetched when visited. */
@@ -21,7 +21,7 @@ export const routes: RouteObject = {
   path: "dev",
   Component: Layout,
   children: [
-    { index: true, element: createElement(DevIndexPage, { pages }) },
+    { index: true, element: createElement(DevPage, { pages }) },
     ...pages.map(({ path, Component }) => ({ path, Component })),
   ],
 };

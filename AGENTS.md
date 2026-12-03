@@ -1,0 +1,34 @@
+# Household Hub - agent guide
+
+A local POC for a shared household calendar and planner: React 19 + Vite frontend, Node + PostgreSQL backend, run with Docker Compose. See [README.md](README.md) and [erd.md](erd.md).
+
+## Layout
+
+- `frontend/src`: `models`, `services`, `view-models`, `components` (by domain), `pages`, `utils`
+- `backend/src`: `app.ts` (HTTP), `services`, `repositories`, `models`, `db` (pool, migrations), `server.ts` (composition root)
+- `eslint.config.mjs` at the root lints both packages
+
+## Commands
+
+- Start / stop: `npm run dev` / `npm run dev:down`
+- Lint: `npm run lint` (repo root)
+- Type-check: `npx tsc -b` in `frontend`; `npx tsc --noEmit -p .` in `backend`
+- Backend tests (in the container): `docker compose exec api npm test`
+- After changing dependencies, restart the container: `docker compose restart frontend` (or `api`)
+
+## Rules that apply to everything
+
+1. Interfaces are prefixed `I`; named exports only; no `enum`.
+2. Validate every API response with a zod schema (`satisfies z.ZodType<IFoo>`).
+3. Load async data with a promise, `use()`, `Suspense` and the `ErrorBoundary`, not state flags.
+4. Layers depend downward only; lint enforces it.
+5. Every `pages/` level has `Layout.tsx` and `routes.ts`.
+6. Read the environment through `EnvironmentService`.
+7. Pin dependencies exactly. Re-read a file before editing it.
+8. Run `npm run lint` and the type-check before finishing.
+
+## Detailed guidance
+
+Topic guides live in [.github/instructions](.github/instructions) and load automatically for matching files: `conventions`, `frontend-architecture`, `data-fetching`, `components`, `pages-routing`, `backend`, `tooling`.
+
+To add a practice learned from recent work, use the `capture-patterns` skill.

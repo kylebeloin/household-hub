@@ -1,0 +1,22 @@
+---
+description: "Naming, exports, TypeScript and style conventions for all TypeScript in this repo. Use when writing or reviewing any .ts or .tsx code."
+applyTo: "**/*.{ts,tsx}"
+---
+
+# Code conventions
+
+Format: **Rule** - why. `Enforced:` names what fails if it is broken.
+
+- **Interfaces are prefixed `I`** (`IHealth`, `IHealthRepository`). Type aliases are exempt. Enforced: ESLint `naming-convention`.
+- **Named exports only.** No `export default`, so imports stay greppable and renames are safe. Enforced: ESLint `no-restricted-exports`. Config files that a tool requires to default-export are outside `src` and not linted.
+- **No `enum`.** Use a `const` object plus a derived type: `export const X = { A: "a" } as const; export type X = (typeof X)[keyof typeof X];`. Use `typeof X.A` where a single member is needed as a type. Enforced: ESLint, and `erasableSyntaxOnly` in the frontend. Parameter properties are also banned there.
+- **No `NodeJS.*` types in frontend code.** The browser `setTimeout` returns a number; use `ReturnType<typeof setTimeout>`. Enforced: ESLint.
+- **Double quotes and semicolons** (Prettier defaults). Enforced: formatter, not lint.
+- **Pin dependencies to exact versions** (`npm install --save-exact`). Reproducible container installs.
+- **Comments say only why**, in one short line. Never restate the next line or explain a change to a reviewer. Use JSDoc on exported types and functions whose contract is not obvious from the signature.
+- **`Result<T, E>` (`utils/types`) for expected failures.** Success is `[data, null]`, failure is `[null, error]`. Check the second element first.
+- **Do not edit files that the user or formatter may have changed without re-reading them.** Re-read before every edit.
+
+## Verification
+
+Run `npm run lint` at the repo root, then `npx tsc -b` in `frontend` and `npx tsc --noEmit -p .` in `backend`. The linter runs from the repo root and uses its own TypeScript 6 because typescript-eslint does not yet support TypeScript 7. Do not add `typescript-eslint` to a package.

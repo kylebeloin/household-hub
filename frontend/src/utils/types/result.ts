@@ -12,6 +12,7 @@
  * if (error) { return console.error('Operation failed:', error); }
  * console.log(`Operation succeeded: ${result}`);
  */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- `{}` deliberately excludes null and undefined.
 export type Result<T, E extends {} = Error> =
   | [data: T, null]
   | [null, error: E];

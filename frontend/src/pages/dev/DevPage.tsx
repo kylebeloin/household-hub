@@ -6,7 +6,7 @@ export interface IDevPageSummary {
   description: string;
 }
 
-export function DevIndexPage({ pages }: { pages: IDevPageSummary[] }) {
+export function DevPage({ pages }: { pages: IDevPageSummary[] }) {
   return (
     <>
       <PageIntro
