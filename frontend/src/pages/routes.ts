@@ -1,0 +1,17 @@
+import type { RouteObject } from "react-router";
+import { EnvironmentService } from "../services/environmentService";
+import { routes as devRoutes } from "./dev/routes";
+import { HomePage } from "./HomePage";
+import { KioskPage } from "./KioskPage";
+import { Layout } from "./Layout";
+import { NotFoundPage } from "./NotFoundPage";
+
+export const routes: RouteObject = {
+  Component: Layout,
+  children: [
+    { index: true, Component: HomePage },
+    { path: "kiosk", Component: KioskPage },
+    ...(EnvironmentService.isProduction() ? [] : [devRoutes]),
+    { path: "*", Component: NotFoundPage },
+  ],
+};

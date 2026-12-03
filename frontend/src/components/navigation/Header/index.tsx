@@ -1,0 +1,28 @@
+import { Link, NavLink } from "react-router";
+import { EnvironmentService } from "../../../services/environmentService";
+import styles from "./styles.module.css";
+
+export function Header() {
+  return (
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <Link className={styles.brand} to="/">
+          Household Hub
+        </Link>
+        <nav className={styles.nav} aria-label="Main navigation">
+          <NavLink className={styles.navLink} to="/" end>
+            Home
+          </NavLink>
+          <NavLink className={styles.navLink} to="/kiosk">
+            Kiosk
+          </NavLink>
+          {!EnvironmentService.isProduction() && (
+            <NavLink className={styles.navLink} to="/dev">
+              Dev
+            </NavLink>
+          )}
+        </nav>
+      </div>
+    </header>
+  );
+}

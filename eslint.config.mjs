@@ -1,0 +1,167 @@
+import js from "@eslint/js";
+import reactHooks from "eslint-plugin-react-hooks";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+const sourceFiles = "**/*.{ts,tsx}";
+
+// Layers ordered from lowest to highest; a layer may only import from layers below it.
+const frontendLayers = [
+  "utils",
+  "models",
+  "services",
+  "view-models",
+  "components",
+  "pages",
+];
+
+function frontendLayerRestrictions(layer) {
+  const higher = frontendLayers.slice(frontendLayers.indexOf(layer) + 1);
+  return {
+    files: [`frontend/src/${layer}/**/${sourceFiles}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: higher.map((name) => ({
+            group: [`**/${name}`, `**/${name}/**`],
+            message: `${layer} must not import from ${name} (dependencies flow ${frontendLayers.join(" <- ")}).`,
+          })),
+        },
+      ],
+    },
+  };
+}
+
+const noEnums = {
+  selector: "TSEnumDeclaration",
+  message:
+    "Use a const object and a derived type instead of an enum (see conventions).",
+};
+
+const noNodeNamespace = {
+  selector: "TSQualifiedName[left.name='NodeJS']",
+  message:
+    "Browser code must not use NodeJS types; use ReturnType<typeof setTimeout> and similar.",
+};
+
+const noDirectViteEnv = {
+  selector: "MemberExpression[object.type='MetaProperty'][property.name='env']",
+  message: "Read the environment through EnvironmentService.",
+};
+
+const sharedTypeScriptRules = {
+  "@typescript-eslint/naming-convention": [
+    "error",
+    {
+      selector: "interface",
+      format: ["PascalCase"],
+      custom: { regex: "^I[A-Z]", match: true },
+    },
+  ],
+  "no-restricted-exports": [
+    "error",
+    { restrictDefaultExports: { direct: true } },
+  ],
+};
+
+export default tseslint.config(
+  { ignores: ["**/dist/**", "**/node_modules/**"] },
+
+  {
+    files: [sourceFiles],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    rules: sharedTypeScriptRules,
+  },
+
+  // Frontend
+  {
+    files: [`frontend/src/${sourceFiles}`],
+    extends: [reactHooks.configs.flat.recommended],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        noEnums,
+        noNodeNamespace,
+        noDirectViteEnv,
+      ],
+    },
+  },
+  {
+    files: ["frontend/src/services/environmentService.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", noEnums, noNodeNamespace],
+    },
+  },
+  ...frontendLayers.map(frontendLayerRestrictions),
+
+  // Backend
+  {
+    files: [`backend/**/${sourceFiles}`],
+    languageOptions: { globals: globals.node },
+    rules: { "no-restricted-syntax": ["error", noEnums] },
+  },
+  {
+    files: [`backend/src/models/**/${sourceFiles}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "**/repositories/**",
+                "**/services/**",
+                "**/db/**",
+                "**/app",
+                "**/server",
+              ],
+              message: "Models are plain data and must not import behaviour.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [`backend/src/repositories/**/${sourceFiles}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/services/**", "**/app", "**/server"],
+              message:
+                "Repositories must not depend on services or the HTTP layer.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: [`backend/src/services/**/${sourceFiles}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "pg",
+              message: "Services depend on repository interfaces, not on pg.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["**/db/**", "**/app", "**/server"],
+              message:
+                "Services depend on repository interfaces, not on db or the HTTP layer.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+);

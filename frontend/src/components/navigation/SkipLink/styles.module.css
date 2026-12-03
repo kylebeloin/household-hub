@@ -1,0 +1,11 @@
+.skipLink {
+  position: absolute;
+  left: var(--space-4);
+  top: -5rem;
+  background: var(--color-surface);
+  padding: var(--space-2);
+  z-index: var(--z-skip-link);
+}
+.skipLink:focus {
+  top: var(--space-4);
+}

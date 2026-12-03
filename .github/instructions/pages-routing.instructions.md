@@ -1,0 +1,38 @@
+---
+description: "Page and route structure: Layout.tsx and routes.ts at every level, dev-only pages, lazy loading. Use when adding a page or route, changing navigation, or touching App.tsx or anything under frontend/src/pages."
+applyTo: "frontend/src/{pages/**,App.tsx,main.tsx}"
+---
+
+# Pages and routing
+
+## Convention
+
+**Every directory level under `pages/` has exactly two structural files, named exactly `Layout.tsx` and `routes.ts`.**
+
+```
+pages/
+  Layout.tsx        shell for this level; renders <Outlet />
+  routes.ts         exports `routes: RouteObject`
+  styles.module.css (if the layout needs styles)
+  HomePage.tsx  KioskPage.tsx  NotFoundPage.tsx
+  dev/
+    Layout.tsx  routes.ts  DevPage.tsx  NotificationsPage.tsx
+```
+
+- `routes.ts` exports a single `routes: RouteObject`: this level's route with its own `Layout` as `Component` and its pages as `children`. Use `Component:` rather than `element:` so the file stays `.ts`; use `createElement` only when a page needs props.
+- **A level owns its own path segment** (`dev/routes.ts` sets `path: "dev"`). A parent imports the child's `routes` and nests it; it never imports the child's `Layout`.
+- `App.tsx` is only `useRoutes([routes])` with the root `routes`.
+- Pages are named `FooPage`, composed from components, and hold no data logic.
+- There are no barrels in `pages/`.
+
+## Dev-only pages
+
+- Live in `pages/dev/` and are mounted at `/dev`. `dev/routes.ts` keeps the list of pages (path, title, description, lazy component); `DevPage` receives it as a prop and renders the links.
+- The root `routes.ts` includes `dev` only when `!EnvironmentService.isProduction()`. The header's "Dev" link follows the same check. Unknown `/dev/...` paths in production hit the 404 page.
+- **Dev pages are `React.lazy`**, and `dev/Layout.tsx` wraps the `Outlet` in `Suspense`. React Router's `lazy` route option needs a data router, which this app does not use.
+- A dev page imports its dev-only components **by module path**, never through a barrel, so they stay in the lazy chunk. Check with a throwaway `vite build --outDir /tmp/x` and look at the emitted chunks.
+
+## Routing
+
+- Use `react-router` (`BrowserRouter` in `main.tsx`, `NavLink`/`Link` for navigation, never bare `<a href>` for internal links).
+- Production needs the server to serve `index.html` for unknown paths so deep links like `/kiosk` work. Vite's dev server already does.

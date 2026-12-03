@@ -1,4 +1,4 @@
-export interface Health {
+export interface IHealth {
   status: "ok" | "error";
   database: "ok" | "error";
 }

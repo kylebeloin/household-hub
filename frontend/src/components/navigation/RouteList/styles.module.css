@@ -1,0 +1,18 @@
+.list {
+  margin: var(--space-10) 0 0;
+  padding: 0;
+  max-width: var(--card-max-width);
+  list-style: none;
+}
+.item {
+  padding: var(--space-4) 0;
+  border-top: var(--border-default);
+}
+.link {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.description {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}

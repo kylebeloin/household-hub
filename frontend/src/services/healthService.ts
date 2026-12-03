@@ -1,18 +1,17 @@
-export type Health = {
-  status: 'ok' | 'error'
-  database: 'ok' | 'error'
-}
+import { healthSchema } from "../models";
+import type { IHealth } from "../models";
+import { zodValidate } from "../utils/validation";
 
-export async function getHealth(signal?: AbortSignal): Promise<Health> {
-  const response = await fetch('/api/health', { signal, cache: 'no-store' })
-  if (!response.ok && response.status !== 503) throw new Error('Health request failed')
-  const data: unknown = await response.json()
-  if (
-    typeof data !== 'object' || data === null ||
-    !('status' in data) || (data.status !== 'ok' && data.status !== 'error') ||
-    !('database' in data) || (data.database !== 'ok' && data.database !== 'error')
-  ) {
-    throw new Error('Invalid health response')
+// The API returns 503 with a valid body when a dependency is down.
+const HEALTH_STATUS_CODES = [200, 503];
+
+export class HealthService {
+  static async getHealth(signal?: AbortSignal): Promise<IHealth> {
+    const response = await fetch("/api/health", { signal, cache: "no-store" });
+    if (!HEALTH_STATUS_CODES.includes(response.status))
+      throw new Error("Health request failed");
+    const [health, error] = zodValidate(await response.json(), healthSchema);
+    if (error) throw error;
+    return health;
   }
-  return { status: data.status, database: data.database }
 }
