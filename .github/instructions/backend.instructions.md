@@ -47,6 +47,7 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
   ```
 
   `try`/`finally` stays for cleanup. Enforced: ESLint `TryStatement[handler]`.
+
 - **Established.** Postgres error codes are read through `db/postgresErrors.ts` (`isDeadlock`, `isUniqueViolation`), not by inspecting the error inline.
 - **Adopt.** Services log the cause of a failure they convert into an error result instead of swallowing it.
 
