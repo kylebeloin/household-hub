@@ -1,6 +1,6 @@
 import { Suspense, use, useState, type FormEvent } from "react";
 import type { IHousehold, IHouseholdInput } from "../../../models";
-import type { IHouseholdData } from "../../../services/householdService";
+import { HouseholdContextChangedError, type IHouseholdData } from "../../../services/householdService";
 import { useHouseholdViewModel } from "../../../view-models/useHouseholdViewModel";
 import { useUser } from "../../auth/UserProvider";
 import { ErrorBoundary } from "../../errors/ErrorBoundary";
@@ -58,22 +58,46 @@ function HouseholdForm({ household, pending, onSave }: IHouseholdFormProps) {
   );
 }
 
+function DeleteHousehold({ busy, onDelete }: {
+  busy: boolean;
+  onDelete: () => void;
+}) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  return (
+    <section className={styles.card} aria-labelledby="delete-heading">
+      <h2 id="delete-heading">Delete household</h2>
+      <p>Deleting the household removes its shared household data.</p>
+      <label className={styles.confirm}>
+        <input type="checkbox" checked={confirmDelete} disabled={busy}
+          onChange={(event) => setConfirmDelete(event.target.checked)} />
+        I understand that this cannot be undone.
+      </label>
+      <button className={styles.button} type="button" disabled={!confirmDelete || busy}
+        onClick={onDelete}>
+        Delete household
+      </button>
+    </section>
+  );
+}
+
 function HouseholdContent({ promise, model }: {
   promise: Promise<IHouseholdData | null>;
   model: ReturnType<typeof useHouseholdViewModel>;
 }) {
   const data = use(promise);
-  const { userPromise, refresh: refreshUser } = useUser();
+  const { userPromise, refresh: refreshUser, isRefreshing: isUserRefreshing } = useUser();
   const user = use(userPromise);
   const notify = useNotification();
   const [pending, setPending] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [message, setMessage] = useState("");
+  const [formVersion, setFormVersion] = useState(0);
   const isAdmin = user?.role === "admin";
   const canManage = isAdmin || (!!user && data?.household.ownerUserId === user.id);
+  const busy = pending || model.isRefreshing || isUserRefreshing;
 
   async function perform(action: () => Promise<void>, success: string, refreshSession = false) {
-    if (pending) return false;
+    if (busy) return false;
     setPending(true);
     setMessage("");
     try {
@@ -82,7 +106,21 @@ function HouseholdContent({ promise, model }: {
       if (refreshSession) refreshUser();
       setMessage(success);
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof HouseholdContextChangedError) {
+        const explanation = "Your household changed. The change was not saved; review the refreshed household before trying again.";
+        setFormVersion((version) => version + 1);
+        setMessage(explanation);
+        notify({
+          type: NotificationType.Basic,
+          key: "household-context-changed",
+          content: { title: "Household changed", body: explanation },
+          options: { isError: true },
+        });
+        model.refresh();
+        refreshUser();
+        return false;
+      }
       notify({
         type: NotificationType.Basic,
         key: "household-write-failed",
@@ -104,7 +142,7 @@ function HouseholdContent({ promise, model }: {
         <section className={styles.card} aria-labelledby="create-heading">
           <h2 id="create-heading">No household yet</h2>
           {isAdmin ? (
-            <HouseholdForm pending={pending} onSave={(input) =>
+            <HouseholdForm pending={busy} onSave={(input) =>
               perform(() => model.create(input), "Household created.", true)} />
           ) : <p>Ask an admin to set up your household</p>}
         </section>
@@ -113,8 +151,8 @@ function HouseholdContent({ promise, model }: {
           <section className={styles.card} aria-labelledby="details-heading">
             <h2 id="details-heading">Household details</h2>
             {canManage ? (
-              <HouseholdForm key={`${data.household.id}:${data.household.name}:${data.household.timezone}`}
-                household={data.household} pending={pending} onSave={(input) =>
+              <HouseholdForm key={`${data.household.id}:${data.household.name}:${data.household.timezone}:${formVersion}`}
+                household={data.household} pending={busy} onSave={(input) =>
                   perform(() => model.update(data.household.id, input), "Household updated.")} />
             ) : (
               <dl className={styles.details}>
@@ -129,29 +167,18 @@ function HouseholdContent({ promise, model }: {
             {canManage && (
               <>
                 <h3>Add a member</h3>
-                <AddMemberForm pending={pending} onAdd={(input) =>
+                <AddMemberForm key={`${data.household.id}:${formVersion}`} pending={busy} onAdd={(input) =>
                   perform(() => model.addMember(data.household.id, input), "Member added.")} />
               </>
             )}
           </section>
           {isAdmin && (
-            <section className={styles.card} aria-labelledby="delete-heading">
-              <h2 id="delete-heading">Delete household</h2>
-              <p>Deleting the household removes its shared household data.</p>
-              <label className={styles.confirm}>
-                <input type="checkbox" checked={confirmDelete}
-                  onChange={(event) => setConfirmDelete(event.target.checked)} />
-                I understand that this cannot be undone.
-              </label>
-              <button className={styles.button} type="button" disabled={!confirmDelete || pending}
-                onClick={() => void perform(
+            <DeleteHousehold key={`${data.household.id}:${formVersion}`} busy={busy}
+              onDelete={() => void perform(
                   () => model.deleteHousehold(data.household.id),
                   "Household deleted.",
                   true,
-                )}>
-                Delete household
-              </button>
-            </section>
+                )} />
           )}
         </>
       )}

@@ -13,10 +13,20 @@ const OK = 200;
 const CREATED = 201;
 const NO_CONTENT = 204;
 const NOT_FOUND = 404;
+const CONFLICT = 409;
+const householdContextChangedSchema = z.object({
+  code: z.literal("HOUSEHOLD_CONTEXT_CHANGED"),
+});
 
 export interface IHouseholdData {
   household: IHousehold;
   members: IHouseholdMember[];
+}
+
+export class HouseholdContextChangedError extends Error {
+  constructor() {
+    super("Household context changed");
+  }
 }
 
 async function write(
@@ -37,6 +47,11 @@ async function write(
     cache: "no-store",
   });
   if (response.status !== status) {
+    if (householdId && response.status === CONFLICT) {
+      const body: unknown = await response.json().catch(() => null);
+      const [, error] = zodValidate(body, householdContextChangedSchema);
+      if (!error) throw new HouseholdContextChangedError();
+    }
     throw new Error("Household request failed");
   }
   return response;
