@@ -3,8 +3,8 @@
 A local POC foundation for a shared household calendar and planner. This is
 not yet a usable calendar, chore tracker, grocery list, or notification system.
 The [ERD](erd.md) describes the target domain and the boundary for future
-read-only calendar imports. User accounts are provisioned by an administrator;
-there is no self-service sign-up.
+read-only calendar imports. User accounts are provisioned by an administrator
+or household owner; there is no self-service sign-up.
 
 ## Local development
 
