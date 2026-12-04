@@ -27,7 +27,10 @@ test("PostgreSQL migration and health smoke test", { skip: !connectionString }, 
     );
     assert.deepEqual(tables.rows.map((row) => row.table_name), ["households", "schema_migrations", "users"]);
     const migrations = await pool.query("SELECT version, name FROM schema_migrations ORDER BY version");
-    assert.deepEqual(migrations.rows, [{ version: 1, name: "households" }, { version: 2, name: "users" }]);
+    assert.deepEqual(migrations.rows, [
+      { version: 1, name: "households" }, { version: 2, name: "users" },
+      { version: 3, name: "household-owner" },
+    ]);
 
     const id = randomUUID();
     await pool.query("INSERT INTO households (id, name, timezone) VALUES ($1, $2, $3)", [id, "Home", "Europe/London"]);
