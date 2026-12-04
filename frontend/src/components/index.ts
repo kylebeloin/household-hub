@@ -9,6 +9,7 @@ export { Footer } from "./navigation/Footer";
 export { Header } from "./navigation/Header";
 export { RouteList, type IRouteListItem } from "./navigation/RouteList";
 export { SkipLink } from "./navigation/SkipLink";
+export { UserSettings } from "./settings/UserSettings";
 export {
   ErrorBanner,
   NotificationProvider,

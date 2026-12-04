@@ -1,0 +1,16 @@
+.avatar {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: var(--font-weight-bold);
+}
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

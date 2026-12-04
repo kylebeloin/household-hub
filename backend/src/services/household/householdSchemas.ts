@@ -2,7 +2,7 @@ import { z } from "zod";
 import { tryCatch } from "../../utils/tryCatch";
 import { emailSchema, passwordSchema } from "../auth";
 
-const timezoneSchema = z
+export const timezoneSchema = z
   .string()
   .trim()
   .min(1)

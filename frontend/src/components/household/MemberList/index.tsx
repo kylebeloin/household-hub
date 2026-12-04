@@ -1,4 +1,5 @@
 import type { IHouseholdMember } from "../../../models";
+import { Avatar } from "../../user/Avatar";
 import styles from "./styles.module.css";
 
 interface IMemberListProps {
@@ -12,8 +13,16 @@ export function MemberList({ members, ownerUserId }: IMemberListProps) {
     <ul className={styles.list}>
       {members.map((member) => (
         <li className={styles.member} key={member.id}>
-          <strong>{member.displayName}</strong> — {member.email} ({member.role}
-          {member.id === ownerUserId ? ", owner" : ""})
+          <Avatar
+            userId={member.id}
+            name={member.displayName}
+            color={member.color}
+          />
+          <span>
+            <strong>{member.displayName}</strong> — {member.email} (
+            {member.role}
+            {member.id === ownerUserId ? ", owner" : ""})
+          </span>
         </li>
       ))}
     </ul>

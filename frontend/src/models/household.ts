@@ -12,6 +12,7 @@ export interface IHouseholdMember {
   email: string;
   displayName: string;
   role: "admin" | "member";
+  color: string | null;
 }
 
 export interface IHouseholdInput {
@@ -37,4 +38,5 @@ export const householdMemberSchema = z.object({
   email: z.string(),
   displayName: z.string(),
   role: z.enum(["admin", "member"]),
+  color: z.string().nullable(),
 }) satisfies z.ZodType<IHouseholdMember>;

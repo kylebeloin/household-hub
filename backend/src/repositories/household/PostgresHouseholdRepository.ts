@@ -49,8 +49,9 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
       async (client, actor) => {
         if (!actor.householdId) return [null, new NotFoundError()];
         const result = await client.query<IHouseholdMember>(
-          `SELECT id, email, display_name AS "displayName", role
-         FROM users WHERE household_id = $1 ORDER BY created_at, id`,
+          `SELECT u.id, u.email, u.display_name AS "displayName", u.role, s.color
+         FROM users u LEFT JOIN user_settings s ON s.user_id = u.id
+         WHERE u.household_id = $1 ORDER BY u.created_at, u.id`,
           [actor.householdId],
         );
         return [result.rows, null];
@@ -139,7 +140,7 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
           const result = await client.query<IHouseholdMember>(
             `INSERT INTO users (id, household_id, email, display_name, role, password_hash)
            VALUES ($1, $2, $3, $4, 'member', $5)
-           RETURNING id, email, display_name AS "displayName", role`,
+           RETURNING id, email, display_name AS "displayName", role, NULL AS color`,
             [
               data.id,
               actor.householdId,

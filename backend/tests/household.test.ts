@@ -71,6 +71,14 @@ test(
         [householdId],
       );
       assert.equal(result.rows[0].owner_user_id, null);
+      const settings = await pool.query(
+        `SELECT u.id, s.color, s.timezone FROM users u
+         LEFT JOIN user_settings s ON s.user_id = u.id WHERE u.id = $1`,
+        [userId],
+      );
+      assert.deepEqual(settings.rows, [
+        { id: userId, color: null, timezone: null },
+      ]);
     } finally {
       await pool.end();
       try {
@@ -201,6 +209,7 @@ test(
           email: "member@example.com",
           displayName: "Member",
           role: "member",
+          color: null,
         });
         assert(await auth.login(member.email, password));
         const duplicate = await request("/members", "POST", {

@@ -1,8 +1,9 @@
 import type { AppConfig } from "../config";
-import type { IHouseholdService } from "../controllers";
+import type { IHouseholdService, IUserSettingsService } from "../controllers";
 import type { IHealthRepository } from "../repositories/health";
 import type { IHouseholdRepository } from "../repositories/household";
 import type { IUserRepository } from "../repositories/user";
+import type { IUserSettingsRepository } from "../repositories/user-settings";
 import type { IAuthService, IHealthChecker } from "../types";
 import { Token } from "./container";
 
@@ -11,8 +12,12 @@ export const Tokens = {
   healthRepository: new Token<IHealthRepository>("IHealthRepository"),
   userRepository: new Token<IUserRepository>("IUserRepository"),
   householdRepository: new Token<IHouseholdRepository>("IHouseholdRepository"),
+  settingsRepository: new Token<IUserSettingsRepository>(
+    "IUserSettingsRepository",
+  ),
   healthChecker: new Token<IHealthChecker>("IHealthChecker"),
   auth: new Token<IAuthService>("IAuthService"),
   households: new Token<IHouseholdService>("IHouseholdService"),
+  settings: new Token<IUserSettingsService>("IUserSettingsService"),
   controllers: new Token<object[]>("Controllers"),
 } as const;

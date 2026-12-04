@@ -1,0 +1,252 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { once } from "node:events";
+import { test } from "node:test";
+import { Pool } from "pg";
+import { createApp } from "../src/app";
+import { MockDatabase } from "../src/db/Database.mock";
+import { migrate } from "../src/db/migrate";
+import { PostgresUserRepository } from "../src/repositories/user";
+import { AuthService } from "../src/services/auth";
+import { settingsUpdateSchema } from "../src/services/user-settings";
+import { createTestContainer } from "./test-container";
+
+const connectionString = process.env.DATABASE_URL;
+const password = "correct horse battery";
+
+test("settings validation accepts nullable preferences and validates formats", () => {
+  assert.deepEqual(
+    settingsUpdateSchema.parse({ color: "#AbC123", timezone: " UTC " }),
+    {
+      color: "#abc123",
+      timezone: "UTC",
+    },
+  );
+  assert(
+    settingsUpdateSchema.safeParse({ color: null, timezone: null }).success,
+  );
+  for (const body of [
+    {},
+    { color: "#abc" },
+    { color: "#abcdef00" },
+    { color: "red" },
+    { timezone: "" },
+    { timezone: "Invalid/Zone" },
+    { timezone: "+01:00" },
+    { timezone: "-0530" },
+    { timezone: "a".repeat(256) },
+    { avatarUrl: null },
+    { userId: randomUUID() },
+  ]) {
+    assert(!settingsUpdateSchema.safeParse(body).success);
+  }
+});
+
+test(
+  "settings endpoints isolate users, persist partial updates and cascade on deletion",
+  { skip: !connectionString },
+  async () => {
+    const schema = `settings_${randomUUID().replaceAll("-", "")}`;
+    const admin = new Pool({ connectionString });
+    const pool = new Pool({
+      connectionString,
+      options: `-c search_path=${schema}`,
+    });
+    let database: MockDatabase | undefined;
+    try {
+      await admin.query(`CREATE SCHEMA "${schema}"`);
+      await migrate(pool);
+      database = new MockDatabase(pool);
+      const auth = new AuthService(
+        new PostgresUserRepository(),
+        "test-secret-with-at-least-32-characters",
+      );
+      const owner = await auth.createUser({
+        email: "owner@example.com",
+        password,
+        displayName: "Owner",
+        role: "admin",
+        householdId: null,
+      });
+      const other = await auth.createUser({
+        email: "other@example.com",
+        password,
+        displayName: "Other",
+        role: "member",
+        householdId: null,
+      });
+      const ownerLogin = await auth.login(owner.email, password);
+      const otherLogin = await auth.login(other.email, password);
+      assert(ownerLogin && otherLogin);
+      const app = createApp(createTestContainer());
+      app.listen(0, "127.0.0.1");
+      await once(app, "listening");
+      try {
+        const address = app.address();
+        assert(address && typeof address !== "string");
+        const base = `http://127.0.0.1:${address.port}`;
+        const request = (
+          path: string,
+          token?: string,
+          method = "GET",
+          body?: unknown,
+        ) =>
+          fetch(base + path, {
+            method,
+            headers: {
+              ...(token ? { cookie: `session=${token}` } : {}),
+              "content-type": "application/json",
+            },
+            body: body === undefined ? undefined : JSON.stringify(body),
+          });
+        const path = "/api/me/settings";
+        const defaults = (userId: string) => ({
+          userId,
+          color: null,
+          avatarUrl: null,
+          timezone: null,
+        });
+        assert.equal((await request(path)).status, 401);
+        assert.equal(
+          (await request(path, undefined, "PATCH", { color: "#abcdef" }))
+            .status,
+          401,
+        );
+        assert.deepEqual(
+          await (await request(path, ownerLogin.token)).json(),
+          defaults(owner.id),
+        );
+        assert.deepEqual(
+          await (await request(path, otherLogin.token)).json(),
+          defaults(other.id),
+        );
+        for (const body of [
+          {},
+          { color: "red" },
+          { timezone: "+01:00" },
+          { avatarUrl: "x" },
+          { userId: other.id },
+        ]) {
+          assert.equal(
+            (await request(path, ownerLogin.token, "PATCH", body)).status,
+            400,
+          );
+        }
+        const patch = (token: string, body: unknown) =>
+          request(path, token, "PATCH", body);
+        let response = await patch(ownerLogin.token, {
+          color: "#AaBbCc",
+          timezone: " Europe/Paris ",
+        });
+        assert.equal(response.status, 200);
+        assert.deepEqual(await response.json(), {
+          ...defaults(owner.id),
+          color: "#aabbcc",
+          timezone: "Europe/Paris",
+        });
+        response = await patch(ownerLogin.token, { color: null });
+        assert.deepEqual(await response.json(), {
+          ...defaults(owner.id),
+          timezone: "Europe/Paris",
+        });
+        response = await patch(ownerLogin.token, { color: "#123456" });
+        assert.deepEqual(await response.json(), {
+          ...defaults(owner.id),
+          color: "#123456",
+          timezone: "Europe/Paris",
+        });
+        response = await patch(ownerLogin.token, { timezone: null });
+        assert.deepEqual(await response.json(), {
+          ...defaults(owner.id),
+          color: "#123456",
+        });
+        assert.deepEqual(
+          await (await request(path, otherLogin.token)).json(),
+          defaults(other.id),
+        );
+        await patch(otherLogin.token, { color: "#abcdef", timezone: "UTC" });
+        const householdId = randomUUID();
+        await pool.query(
+          "INSERT INTO households (id, name, timezone) VALUES ($1, 'Home', 'Europe/London')",
+          [householdId],
+        );
+        await pool.query(
+          "UPDATE users SET household_id = $1 WHERE id = ANY($2::uuid[])",
+          [householdId, [owner.id, other.id]],
+        );
+        const members = (await (
+          await request("/api/household/members", ownerLogin.token)
+        ).json()) as { id: string; color: string | null }[];
+        assert.equal(
+          members.find((member) => member.id === owner.id)?.color,
+          "#123456",
+        );
+        assert.equal(
+          members.find((member) => member.id === other.id)?.color,
+          "#abcdef",
+        );
+        await pool.query("DELETE FROM households WHERE id = $1", [householdId]);
+        assert.deepEqual(await (await request(path, otherLogin.token)).json(), {
+          ...defaults(other.id),
+          color: "#abcdef",
+          timezone: "UTC",
+        });
+
+        for (const sql of [
+          "UPDATE user_settings SET color = '#ABCDEF' WHERE user_id = $1",
+          "UPDATE user_settings SET color = '#abc' WHERE user_id = $1",
+          "UPDATE user_settings SET timezone = '' WHERE user_id = $1",
+          "UPDATE user_settings SET timezone = ' UTC ' WHERE user_id = $1",
+          "UPDATE user_settings SET avatar_blob_key = 'key' WHERE user_id = $1",
+          "UPDATE user_settings SET avatar_content_type = 'image/png' WHERE user_id = $1",
+        ])
+          await assert.rejects(pool.query(sql, [owner.id]));
+        await assert.rejects(
+          pool.query("INSERT INTO user_settings (user_id) VALUES ($1)", [
+            randomUUID(),
+          ]),
+        );
+        await pool.query(
+          "UPDATE user_settings SET avatar_blob_key = 'key', avatar_content_type = 'image/png' WHERE user_id = $1",
+          [owner.id],
+        );
+        assert.equal(
+          (
+            (await (await request(path, ownerLogin.token)).json()) as {
+              avatarUrl: unknown;
+            }
+          ).avatarUrl,
+          null,
+        );
+        await pool.query("DELETE FROM users WHERE id = $1", [owner.id]);
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT user_id FROM user_settings WHERE user_id = $1",
+              [owner.id],
+            )
+          ).rowCount,
+          0,
+        );
+        assert.equal((await request(path, ownerLogin.token)).status, 401);
+        assert.deepEqual(await (await request(path, otherLogin.token)).json(), {
+          ...defaults(other.id),
+          color: "#abcdef",
+          timezone: "UTC",
+        });
+      } finally {
+        await new Promise<void>((resolve, reject) =>
+          app.close((error) => (error ? reject(error) : resolve())),
+        );
+      }
+    } finally {
+      await database?.restore();
+      await pool.end();
+      try {
+        await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+      } finally {
+        await admin.end();
+      }
+    }
+  },
+);

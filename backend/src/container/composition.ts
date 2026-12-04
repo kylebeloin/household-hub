@@ -3,13 +3,16 @@ import {
   AuthController,
   HealthController,
   HouseholdController,
+  UserSettingsController,
 } from "../controllers";
 import { HealthRepository } from "../repositories/health";
 import { PostgresHouseholdRepository } from "../repositories/household";
 import { PostgresUserRepository } from "../repositories/user";
+import { PostgresUserSettingsRepository } from "../repositories/user-settings";
 import { AuthService } from "../services/auth";
 import { HealthService } from "../services/health";
 import { HouseholdService } from "../services/household";
+import { UserSettingsService } from "../services/user-settings";
 import { Container } from "./container";
 import { Tokens } from "./tokens";
 
@@ -19,6 +22,10 @@ export function createContainer(config: AppConfig = readConfig()): Container {
     .singleton(Tokens.config, () => config)
     .singleton(Tokens.healthRepository, () => new HealthRepository())
     .singleton(Tokens.userRepository, () => new PostgresUserRepository())
+    .singleton(
+      Tokens.settingsRepository,
+      () => new PostgresUserSettingsRepository(),
+    )
     .singleton(
       Tokens.householdRepository,
       () => new PostgresHouseholdRepository(),
@@ -40,6 +47,10 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       Tokens.households,
       (c) => new HouseholdService(c.resolve(Tokens.householdRepository)),
     )
+    .singleton(
+      Tokens.settings,
+      (c) => new UserSettingsService(c.resolve(Tokens.settingsRepository)),
+    )
     .singleton(Tokens.controllers, (c) => [
       new HealthController(c.resolve(Tokens.healthChecker)),
       new AuthController(
@@ -47,5 +58,6 @@ export function createContainer(config: AppConfig = readConfig()): Container {
         c.resolve(Tokens.config).cookieSecure,
       ),
       new HouseholdController(c.resolve(Tokens.households)),
+      new UserSettingsController(c.resolve(Tokens.settings)),
     ]);
 }

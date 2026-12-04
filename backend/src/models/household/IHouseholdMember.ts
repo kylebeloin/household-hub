@@ -5,4 +5,5 @@ export interface IHouseholdMember {
   email: string;
   displayName: string;
   role: HouseholdRole;
+  color: string | null;
 }

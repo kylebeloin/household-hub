@@ -43,6 +43,10 @@ characters. Members can view the household and its members. Only admins can
 delete a household; deletion detaches its users without deleting their accounts.
 There is currently no password-change flow for temporary passwords.
 
+On the Settings page, each user can choose a personal color and an optional
+IANA timezone independently of the household. Unset preferences use defaults;
+avatar uploads are not yet supported.
+
 API clients can include `X-Household-Id` with household updates, deletion, and
 member requests to reject a stale household view with HTTP 409 if the caller's
 household has changed. The household is still selected from the current user,
