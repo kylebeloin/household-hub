@@ -1,0 +1,53 @@
+.container {
+  max-width: var(--card-max-width);
+}
+.card {
+  margin-bottom: var(--space-6);
+  padding: var(--card-padding);
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-card);
+}
+.form {
+  display: grid;
+  gap: var(--space-2);
+}
+.label {
+  font-weight: var(--font-weight-semibold);
+}
+.input {
+  font: inherit;
+  padding: var(--control-padding);
+  border: var(--border-default);
+  border-radius: var(--radius-control);
+}
+.input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+.button {
+  justify-self: start;
+  padding: var(--control-padding);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: var(--border-control);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: var(--opacity-disabled);
+}
+.error {
+  color: var(--color-error-text);
+  margin: 0;
+}
+.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+}
+.confirm {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}

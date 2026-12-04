@@ -1,0 +1,6 @@
+.list {
+  padding-left: var(--space-6);
+}
+.member {
+  overflow-wrap: anywhere;
+}

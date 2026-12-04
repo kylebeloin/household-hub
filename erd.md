@@ -1,7 +1,7 @@
 # Target domain model
 
 This ERD describes the planned product, not the current database schema. The
-foundation migration creates only a `households` table; the remaining entities
+current schema includes households and users; the remaining entities
 and relationships are future work. Messaging and devices are included for
 context, not implementation in this POC.
 
@@ -52,7 +52,8 @@ erDiagram
 
   HOUSEHOLD { uuid id PK
     string name
-    string timezone }
+    string timezone
+    uuid owner_user_id FK "nullable" }
   USER { uuid id PK
     uuid household_id FK
     string email UK
