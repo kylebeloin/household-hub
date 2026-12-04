@@ -51,6 +51,9 @@ API clients can include `X-Household-Id` with household updates, deletion, and
 member requests to reject a stale household view with HTTP 409 if the caller's
 household has changed. The household is still selected from the current user,
 not from this header.
+Settings updates can similarly include `X-Expected-User-Id` to reject a stale
+view with HTTP 409 if the signed-in user has changed. The session, not this
+header, selects whose settings are updated.
 
 ### VS Code debugging
 

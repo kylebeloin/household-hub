@@ -6,6 +6,13 @@ import {
 import { zodValidate } from "../utils/validation";
 
 const OK = 200;
+const CONFLICT = 409;
+
+export class UserSettingsSessionChangedError extends Error {
+  constructor() {
+    super("Session changed");
+  }
+}
 
 async function readSettings(response: Response): Promise<IUserSettings> {
   if (response.status !== OK) throw new Error("User settings request failed");
@@ -28,17 +35,24 @@ export class UserSettingsService {
   }
 
   static async update(
+    expectedUserId: string,
     input: IUserSettingsInput,
     signal?: AbortSignal,
   ): Promise<IUserSettings> {
     const response = await fetch("/api/me/settings", {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "X-Expected-User-Id": expectedUserId,
+      },
       body: JSON.stringify(input),
       signal,
       credentials: "same-origin",
       cache: "no-store",
     });
+    if (response.status === CONFLICT) {
+      throw new UserSettingsSessionChangedError();
+    }
     return readSettings(response);
   }
 }

@@ -1,5 +1,6 @@
 import { Suspense, use, useState, type FormEvent } from "react";
 import type { IUser, IUserSettings, IUserSettingsInput } from "../../../models";
+import { UserSettingsSessionChangedError } from "../../../services/userSettingsService";
 import { useUserSettingsViewModel } from "../../../view-models/useUserSettingsViewModel";
 import { useUser } from "../../auth/UserProvider";
 import { ErrorBoundary } from "../../errors/ErrorBoundary";
@@ -18,16 +19,18 @@ function SettingsContent({
   user: IUser;
 }) {
   const settings = use(promise);
+  const { refresh: refreshUser } = useUser();
   const notify = useNotification();
   const [color, setColor] = useState(settings.color);
   const [timezone, setTimezone] = useState(settings.timezone ?? "");
   const [pending, setPending] = useState(false);
+  const [sessionChanged, setSessionChanged] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || sessionChanged) return;
     const trimmedColor = color?.trim() || null;
     const trimmedTimezone = timezone.trim() || null;
     setMessage("");
@@ -53,13 +56,27 @@ function SettingsContent({
     }
     setPending(true);
     try {
-      const saved = await model.update(input);
-      if (saved.userId !== user.id) throw new Error("Session changed");
+      const saved = await model.update(user.id, input);
+      if (saved.userId !== user.id) throw new UserSettingsSessionChangedError();
       setColor(saved.color);
       setTimezone(saved.timezone ?? "");
       model.replace(saved);
       setMessage("Settings saved.");
-    } catch {
+    } catch (error) {
+      if (error instanceof UserSettingsSessionChangedError) {
+        const explanation =
+          "Your session changed. Your settings were not saved; check the current account before trying again.";
+        setSessionChanged(true);
+        setError(explanation);
+        notify({
+          type: NotificationType.Basic,
+          key: "settings-session-changed",
+          content: { title: "Session changed", body: explanation },
+          options: { isError: true },
+        });
+        refreshUser();
+        return;
+      }
       setError("Settings could not be saved. Please try again.");
       notify({
         type: NotificationType.Basic,
@@ -90,7 +107,11 @@ function SettingsContent({
           <span>{user.displayName}</span>
         </div>
         <form className={styles.form} onSubmit={submit}>
-          <ColorPicker color={color} onChange={setColor} disabled={pending} />
+          <ColorPicker
+            color={color}
+            onChange={setColor}
+            disabled={pending || sessionChanged}
+          />
           <label className={styles.label} htmlFor="personal-timezone">
             Personal time zone
           </label>
@@ -99,7 +120,7 @@ function SettingsContent({
             id="personal-timezone"
             value={timezone}
             onChange={(event) => setTimezone(event.target.value)}
-            disabled={pending}
+            disabled={pending || sessionChanged}
             aria-describedby="personal-timezone-help"
           />
           <small id="personal-timezone-help">
@@ -112,7 +133,11 @@ function SettingsContent({
           <p role="status" aria-live="polite">
             {message}
           </p>
-          <button className={styles.button} type="submit" disabled={pending}>
+          <button
+            className={styles.button}
+            type="submit"
+            disabled={pending || sessionChanged}
+          >
             {pending ? "Saving…" : "Save settings"}
           </button>
         </form>

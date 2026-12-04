@@ -90,11 +90,15 @@ test(
           token?: string,
           method = "GET",
           body?: unknown,
+          expectedUserId?: string,
         ) =>
           fetch(base + path, {
             method,
             headers: {
               ...(token ? { cookie: `session=${token}` } : {}),
+              ...(expectedUserId === undefined
+                ? {}
+                : { "x-expected-user-id": expectedUserId }),
               "content-type": "application/json",
             },
             body: body === undefined ? undefined : JSON.stringify(body),
@@ -165,6 +169,55 @@ test(
           defaults(other.id),
         );
         await patch(otherLogin.token, { color: "#abcdef", timezone: "UTC" });
+        const beforeMismatch = await pool.query(
+          "SELECT user_id, color, timezone, updated_at FROM user_settings ORDER BY user_id",
+        );
+        const mismatch = await request(
+          path,
+          otherLogin.token,
+          "PATCH",
+          { color: "#ffffff", timezone: null },
+          owner.id,
+        );
+        assert.equal(mismatch.status, 409);
+        assert.deepEqual(await mismatch.json(), {
+          error: "User changed",
+          code: "USER_CONTEXT_CHANGED",
+        });
+        for (const invalid of ["invalid", ""]) {
+          assert.equal(
+            (
+              await request(
+                path,
+                otherLogin.token,
+                "PATCH",
+                { color: "#ffffff" },
+                invalid,
+              )
+            ).status,
+            400,
+          );
+        }
+        assert.deepEqual(
+          (
+            await pool.query(
+              "SELECT user_id, color, timezone, updated_at FROM user_settings ORDER BY user_id",
+            )
+          ).rows,
+          beforeMismatch.rows,
+        );
+        assert.equal(
+          (
+            await request(
+              path,
+              otherLogin.token,
+              "PATCH",
+              { color: "#abcdef" },
+              other.id.toUpperCase(),
+            )
+          ).status,
+          200,
+        );
         const householdId = randomUUID();
         await pool.query(
           "INSERT INTO households (id, name, timezone) VALUES ($1, 'Home', 'Europe/London')",
