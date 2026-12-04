@@ -5,14 +5,14 @@ import { test } from "node:test";
 import { Pool } from "pg";
 import { createApp } from "../src/app";
 import { migrate } from "../src/db/migrate";
-import { PostgresHealthRepository } from "../src/repositories/health-repository";
-import { PostgresUserRepository } from "../src/repositories/user-repository";
-import { AuthService } from "../src/services/auth-service";
-import { HealthService } from "../src/services/health-service";
+import { mockDatabaseConnection } from "../src/db/DatabaseService.mock";
+import { PostgresUserRepository } from "../src/repositories/user";
+import { AuthService } from "../src/services/auth";
+import { createTestContainer } from "./test-container";
 
 const connectionString = process.env.DATABASE_URL;
 
-test("PostgreSQL migration and health smoke test", { skip: !connectionString }, async () => {
+test("PostgreSQL migration and health smoke test", { skip: !connectionString }, async (t) => {
   const schema = `smoke_${randomUUID().replaceAll("-", "")}`;
   const admin = new Pool({ connectionString });
   const pool = new Pool({ connectionString, options: `-c search_path=${schema}` });
@@ -20,6 +20,7 @@ test("PostgreSQL migration and health smoke test", { skip: !connectionString }, 
     await admin.query(`CREATE SCHEMA "${schema}"`);
     await Promise.all([migrate(pool), migrate(pool)]);
     await migrate(pool);
+    t.after(mockDatabaseConnection(pool));
 
     const tables = await pool.query<{ table_name: string }>(
       "SELECT table_name FROM information_schema.tables WHERE table_schema = $1 ORDER BY table_name",
@@ -39,7 +40,7 @@ test("PostgreSQL migration and health smoke test", { skip: !connectionString }, 
     await assert.rejects(pool.query("INSERT INTO households (id, name, timezone) VALUES ($1, $2, $3)", [randomUUID(), "Home", ""]));
     await assert.rejects(pool.query("INSERT INTO households (id, name, timezone) VALUES ($1, $2, $3)", [randomUUID(), null, "UTC"]));
 
-    const repository = new PostgresUserRepository(pool);
+    const repository = new PostgresUserRepository();
     const auth = new AuthService(repository, "test-secret-with-at-least-32-characters");
     const data = { email: "A@example.com", password: "correct horse battery", displayName: "Ada", role: "admin" as const, householdId: id };
     const user = await auth.createUser(data);
@@ -53,7 +54,7 @@ test("PostgreSQL migration and health smoke test", { skip: !connectionString }, 
     await pool.query("DELETE FROM households WHERE id = $1", [id]);
     assert.equal((await repository.findById(user.id))?.householdId, null);
 
-    const app = createApp(new HealthService(new PostgresHealthRepository(pool)));
+    const app = createApp(createTestContainer());
     app.listen(0, "127.0.0.1");
     await once(app, "listening");
     try {

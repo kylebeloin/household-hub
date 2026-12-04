@@ -5,33 +5,13 @@ import { test } from "node:test";
 import express from "express";
 import { createApp, requireAdmin, requireAuth } from "../src/app";
 import { readConfig } from "../src/config";
-import type { IUser, IUserCredentials } from "../src/models/user";
-import type { ICreateUser, IUserRepository } from "../src/repositories/user-repository";
-import { AuthService } from "../src/services/auth-service";
+import { Tokens } from "../src/container";
+import { MockPostgresUserRepository } from "../src/repositories/user/PostgresUserRepository.mock";
+import { AuthService } from "../src/services/auth";
+import { createTestContainer } from "./test-container";
 
 const secret = "test-secret-with-at-least-32-characters";
 const password = "correct horse 🔑 battery";
-
-class MemoryUsers implements IUserRepository {
-  credentials: IUserCredentials | null = null;
-  lookups = 0;
-
-  async create(input: ICreateUser): Promise<IUser> {
-    const user: IUser = {
-      id: input.id, householdId: input.householdId, email: input.email,
-      displayName: input.displayName, role: input.role, createdAt: new Date().toISOString(),
-    };
-    this.credentials = { user, passwordHash: input.passwordHash };
-    return user;
-  }
-  async findByEmail(email: string): Promise<IUserCredentials | null> {
-    return this.credentials?.user.email === email ? this.credentials : null;
-  }
-  async findById(id: string): Promise<IUser | null> {
-    this.lookups++;
-    return this.credentials?.user.id === id ? this.credentials.user : null;
-  }
-}
 
 function signed(payload: string): string {
   const body = Buffer.from(payload).toString("base64url");
@@ -45,7 +25,7 @@ test("configuration requires a secret and validates settings", () => {
 });
 
 test("auth creates public users, hashes passwords and validates signed sessions before lookup", async () => {
-  const repository = new MemoryUsers();
+  const repository = new MockPostgresUserRepository();
   const auth = new AuthService(repository, secret);
   const user = await auth.createUser({ email: "  User@Example.com ", password, displayName: "Ada", role: "admin", householdId: null });
   assert.equal(user.email, "user@example.com");
@@ -68,10 +48,12 @@ test("auth creates public users, hashes passwords and validates signed sessions 
 });
 
 test("auth HTTP contract, UTF-8 credentials, cookie security, and generic errors", async () => {
-  const repository = new MemoryUsers();
+  const repository = new MockPostgresUserRepository();
   const auth = new AuthService(repository, secret);
   const user = await auth.createUser({ email: "user@example.com", password, displayName: "Ada", role: "member", householdId: null });
-  const app = createApp({ async check() { return { status: "ok", database: "ok" }; } }, auth, true);
+  const app = createApp(
+    createTestContainer({ cookieSecure: true }).singleton(Tokens.auth, () => auth),
+  );
   app.listen(0, "127.0.0.1");
   await once(app, "listening");
   try {
@@ -111,7 +93,7 @@ test("auth HTTP contract, UTF-8 credentials, cookie security, and generic errors
 });
 
 test("admin guard rejects missing users and members and permits admins", async () => {
-  const repository = new MemoryUsers();
+  const repository = new MockPostgresUserRepository();
   const auth = new AuthService(repository, secret);
   const data = { email: "user@example.com", password, displayName: "Ada", role: "member" as const, householdId: null };
   await auth.createUser(data);

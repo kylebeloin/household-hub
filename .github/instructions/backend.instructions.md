@@ -13,6 +13,8 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 
 - **Established.** A service depends on a repository **interface** (`IHealthRepository`), never on `pg`. A Postgres repository takes `Pick<Pool, "query">` so tests can pass a stub.
 - **Established.** Models are plain data interfaces (`IHealth`, `IHousehold`) with no behaviour.
+- **Established.** Repositories take no constructor arguments; they read the connection from `DatabaseService` (`db/DatabaseService.ts`). Shutdown calls `DatabaseService.close()`.
+- **Established.** Test doubles live next to the thing they replace as `{Name}.mock.ts` (`HealthRepository.mock.ts`, `AuthService.mock.ts`) and export `Mock{Name}`. `DatabaseService.mock.ts` swaps the connection. `*.mock.ts` is excluded from the build by `tsconfig.build.json`.
 - Enforced: ESLint `no-restricted-imports` - models import no behaviour, repositories import no services, services import neither `pg`, `db` nor the HTTP layer. `I` prefix, named exports and no enums also apply here.
 - **Adopt.** `createApp` should depend on a small interface (`IHealthChecker`), not the concrete `HealthService`.
 

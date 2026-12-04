@@ -1,0 +1,83 @@
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import type { z } from "zod";
+import type { IUser } from "../../models/user";
+import type { IUserRepository } from "../../repositories/user";
+import { createUserSchema, emailSchema, sessionSchema } from "./authSchemas";
+import { dummyHash, hashPassword, verifyPassword } from "./passwordHashing";
+
+export const sessionSeconds = 604800;
+
+export class AuthService {
+  constructor(
+    private readonly repository: IUserRepository,
+    private readonly sessionSecret: string,
+  ) {}
+
+  private sign(payload: string): Buffer {
+    return createHmac("sha256", this.sessionSecret).update(payload).digest();
+  }
+
+  async createUser(input: z.input<typeof createUserSchema>): Promise<IUser> {
+    const data = createUserSchema.parse(input);
+    const { password, ...user } = data;
+    return this.repository.create({
+      ...user,
+      id: randomUUID(),
+      passwordHash: await hashPassword(password),
+    });
+  }
+
+  async login(
+    email: string,
+    password: string,
+  ): Promise<{ user: IUser; token: string } | null> {
+    const parsedEmail = emailSchema.safeParse(email);
+    const credentials = parsedEmail.success
+      ? await this.repository.findByEmail(parsedEmail.data)
+      : null;
+    const valid = await verifyPassword(
+      password,
+      credentials?.passwordHash ?? dummyHash,
+    );
+    if (!credentials || !valid) return null;
+    const payload = Buffer.from(
+      JSON.stringify({
+        id: credentials.user.id,
+        exp: Math.floor(Date.now() / 1000) + sessionSeconds,
+      }),
+    ).toString("base64url");
+    const token = `${payload}.${this.sign(payload).toString("base64url")}`;
+    return { user: credentials.user, token };
+  }
+
+  async currentUser(token: string): Promise<IUser | null> {
+    if (token.length > 1024) return null;
+    const parts = token.split(".");
+    if (
+      parts.length !== 2 ||
+      !/^[A-Za-z0-9_-]+$/.test(parts[0]) ||
+      !/^[A-Za-z0-9_-]{43}$/.test(parts[1])
+    )
+      return null;
+    const signature = Buffer.from(parts[1], "base64url");
+    const expected = this.sign(parts[0]);
+    if (
+      signature.length !== expected.length ||
+      signature.toString("base64url") !== parts[1] ||
+      !timingSafeEqual(signature, expected)
+    )
+      return null;
+    try {
+      const payload = Buffer.from(parts[0], "base64url");
+      if (payload.toString("base64url") !== parts[0]) return null;
+      const parsed = sessionSchema.safeParse(
+        JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(payload)),
+      );
+      if (!parsed.success || parsed.data.exp <= Math.floor(Date.now() / 1000))
+        return null;
+      return this.repository.findById(parsed.data.id);
+    } catch {
+      return null;
+    }
+  }
+}

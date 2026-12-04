@@ -1,20 +1,38 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
+import { HttpError, HttpErrors } from "../http";
 
 export const securityHeaders: RequestHandler = (_request, response, next) => {
-  response.set({ "cache-control": "no-store", "x-content-type-options": "nosniff" });
+  response.set({
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+  });
   next();
 };
 
-export const notFound: RequestHandler = (_request, response) => {
-  response.status(404).json({ error: "Not found" });
+export const notFound: RequestHandler = (_request, _response, next) => {
+  next(HttpErrors.notFound());
 };
 
-export const errorHandler: ErrorRequestHandler = (error, _request, response, next) => {
-  void next;
-  if (typeof error === "object" && error !== null && "type" in error &&
-      (error.type === "entity.parse.failed" || error.type === "entity.too.large")) {
-    response.status(error.type === "entity.too.large" ? 413 : 400).json({ error: "Invalid request" });
-    return;
+/** Maps body-parser failures to client errors; anything unrecognised is a 500 with no detail. */
+function toHttpError(error: unknown): HttpError {
+  if (error instanceof HttpError) return error;
+  if (typeof error === "object" && error !== null && "type" in error) {
+    if (error.type === "entity.too.large") return HttpErrors.payloadTooLarge();
+    if (error.type === "entity.parse.failed") return HttpErrors.badRequest();
   }
-  if (error) response.status(500).json({ error: "Internal server error" });
+  return HttpErrors.internal();
+}
+
+export const errorHandler: ErrorRequestHandler = (
+  error,
+  _request,
+  response,
+  next,
+) => {
+  void next;
+  const { status, message, code, headers } = toHttpError(error);
+  response
+    .set(headers)
+    .status(status)
+    .json({ error: message, ...(code && { code }) });
 };

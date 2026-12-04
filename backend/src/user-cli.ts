@@ -1,10 +1,9 @@
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import { parseArgs } from "node:util";
-import { readConfig } from "./config";
-import { createPool } from "./db/pool";
-import { PostgresUserRepository } from "./repositories/user-repository";
-import { AuthService, createUserSchema } from "./services/auth-service";
+import { createContainer } from "./container";
+import { DatabaseService } from "./db/DatabaseService";
+import { AuthService, createUserSchema } from "./services/auth";
 
 async function promptPassword(prompt: string): Promise<string> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
@@ -42,13 +41,13 @@ async function main(): Promise<void> {
     householdId: values["household-id"] ?? null, password,
   });
   if (!parsed.success) throw new Error("Invalid user data (check email, display name, role, household ID and password)");
-  const config = readConfig();
-  const pool = createPool(config.databaseUrl);
+  const container = createContainer();
   try {
-    await new AuthService(new PostgresUserRepository(pool), config.sessionSecret).createUser(parsed.data);
+    await container.resolve(AuthService).createUser(parsed.data);
     console.log("User created");
   } finally {
-    await pool.end();
+    await container.dispose();
+    await DatabaseService.close();
   }
 }
 

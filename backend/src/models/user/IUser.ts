@@ -1,4 +1,4 @@
-export type UserRole = "admin" | "member";
+import type { UserRole } from "./UserRole";
 
 export interface IUser {
   id: string;
@@ -7,9 +7,4 @@ export interface IUser {
   displayName: string;
   role: UserRole;
   createdAt: string;
-}
-
-export interface IUserCredentials {
-  user: IUser;
-  passwordHash: string;
 }

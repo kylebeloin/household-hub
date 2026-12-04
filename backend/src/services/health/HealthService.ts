@@ -1,5 +1,5 @@
-import type { IHealth } from "../models/health";
-import type { IHealthRepository } from "../repositories/health-repository";
+import type { IHealth } from "../../models/health";
+import type { IHealthRepository } from "../../repositories/health";
 
 export class HealthService {
   constructor(private readonly repository: IHealthRepository) {}

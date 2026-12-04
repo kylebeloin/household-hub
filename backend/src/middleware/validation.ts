@@ -1,28 +1,40 @@
-import type { RequestHandler } from "express";
+import express, { type RequestHandler } from "express";
 import { z } from "zod";
+import { HttpErrors, setExpectedHouseholdId, setValidatedBody } from "../http";
 
 const householdIdSchema = z.uuid().optional();
+const parseJson = express.json({ limit: "16kb" });
 
-/** Parses the JSON body with `schema` and stores the result in `response.locals.body`. */
+/** Reads the JSON body, validates it with `schema` and exposes the result through `validatedBody`. */
 export function validateBody(schema: z.ZodType): RequestHandler {
   return (request, response, next) => {
-    const parsed = schema.safeParse(request.body);
-    if (!parsed.success) {
-      response.status(400).json({ error: "Invalid request" });
-      return;
-    }
-    response.locals.body = parsed.data;
-    next();
+    parseJson(request, response, (error?: unknown) => {
+      if (error) {
+        next(error);
+        return;
+      }
+      const parsed = schema.safeParse(request.body);
+      if (!parsed.success) {
+        next(HttpErrors.badRequest());
+        return;
+      }
+      setValidatedBody(response, parsed.data);
+      next();
+    });
   };
 }
 
-/** Validates the optional X-Household-Id header and stores it in `response.locals.expectedHouseholdId`. */
-export const validateHouseholdHeader: RequestHandler = (request, response, next) => {
+/** Validates the optional X-Household-Id header and exposes it through `expectedHouseholdId`. */
+export const validateHouseholdHeader: RequestHandler = (
+  request,
+  response,
+  next,
+) => {
   const expected = householdIdSchema.safeParse(request.get("x-household-id"));
   if (!expected.success) {
-    response.status(400).json({ error: "Invalid request" });
+    next(HttpErrors.badRequest());
     return;
   }
-  response.locals.expectedHouseholdId = expected.data;
+  setExpectedHouseholdId(response, expected.data);
   next();
 };

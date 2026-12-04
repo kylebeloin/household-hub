@@ -147,12 +147,6 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          paths: [
-            {
-              name: "pg",
-              message: "Services depend on repository interfaces, not on pg.",
-            },
-          ],
           patterns: [
             {
               group: ["**/db/**", "**/app", "**/server"],

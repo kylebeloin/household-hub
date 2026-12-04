@@ -8,18 +8,33 @@ const loadModule = createRequire(__filename);
 
 function loadMigrations(): { version: number; name: string; sql: string }[] {
   const directory = join(__dirname, "migrations");
-  const files = readdirSync(directory).filter((file) => /^\d{3}-.+\.(?:ts|js)$/.test(file)).sort();
+  const files = readdirSync(directory)
+    .filter((file) => /^\d{3}-.+\.(?:ts|js)$/.test(file))
+    .sort();
   const migrations = files.map((file) => {
-    const exports: unknown[] = Object.values(loadModule(join(directory, file)) as Record<string, unknown>);
+    const exports: unknown[] = Object.values(
+      loadModule(join(directory, file)) as Record<string, unknown>,
+    );
     if (exports.length !== 1) throw new Error(`Invalid migration ${file}`);
-    const migration = exports[0] as { version: number; name: string; sql: string };
-    if (!migration || migration.version !== Number(file.slice(0, 3)) ||
-        typeof migration.name !== "string" || typeof migration.sql !== "string") {
+    const migration = exports[0] as {
+      version: number;
+      name: string;
+      sql: string;
+    };
+    if (
+      !migration ||
+      migration.version !== Number(file.slice(0, 3)) ||
+      typeof migration.name !== "string" ||
+      typeof migration.sql !== "string"
+    ) {
       throw new Error(`Invalid migration ${file}`);
     }
     return migration;
   });
-  if (new Set(migrations.map((migration) => migration.version)).size !== migrations.length) {
+  if (
+    new Set(migrations.map((migration) => migration.version)).size !==
+    migrations.length
+  ) {
     throw new Error("Duplicate migration version");
   }
   return migrations;
@@ -45,7 +60,9 @@ export async function migrate(pool: Pool): Promise<void> {
       );
       if (applied.rowCount) {
         if (applied.rows[0].name !== migration.name) {
-          throw new Error(`Migration version ${migration.version} has a different name`);
+          throw new Error(
+            `Migration version ${migration.version} has a different name`,
+          );
         }
         continue;
       }
@@ -57,7 +74,11 @@ export async function migrate(pool: Pool): Promise<void> {
     }
     await client.query("COMMIT");
   } catch (error) {
-    try { await client.query("ROLLBACK"); } catch { /* Preserve the original migration error. */ }
+    try {
+      await client.query("ROLLBACK");
+    } catch {
+      /* Preserve the original migration error. */
+    }
     throw error;
   } finally {
     client.release();

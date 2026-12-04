@@ -7,10 +7,14 @@ const configSchema = z.object({
   COOKIE_SECURE: z.enum(["true", "false"]).default("false"),
 });
 
+export type AppConfig = ReturnType<typeof readConfig>;
+
 export function readConfig(environment: NodeJS.ProcessEnv = process.env) {
   const parsed = configSchema.safeParse(environment);
   if (!parsed.success) {
-    throw new Error(`Invalid configuration: ${parsed.error.issues.map((issue) => issue.path.join(".")).join(", ")}`);
+    throw new Error(
+      `Invalid configuration: ${parsed.error.issues.map((issue) => issue.path.join(".")).join(", ")}`,
+    );
   }
   return {
     databaseUrl: parsed.data.DATABASE_URL,
