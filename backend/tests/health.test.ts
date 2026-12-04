@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Pool } from "pg";
 import { createApp } from "../src/app";
 import { Tokens } from "../src/container";
-import { mockDatabaseConnection } from "../src/db/DatabaseService.mock";
+import { MockDatabase } from "../src/db/Database.mock";
 import { HealthRepository } from "../src/repositories/health";
 import { MockHealthRepository } from "../src/repositories/health/HealthRepository.mock";
 import { HealthService } from "../src/services/health";
@@ -30,13 +30,12 @@ test("health service masks database errors", async () => {
 
 test("PostgreSQL health repository executes a connection probe", async (t) => {
   const calls: unknown[] = [];
-  t.after(
-    mockDatabaseConnection({
-      query: (async (query: unknown) => {
-        calls.push(query);
-      }) as never,
-    }),
-  );
+  const database = new MockDatabase({
+    query: (async (query: unknown) => {
+      calls.push(query);
+    }) as never,
+  });
+  t.after(() => database.restore());
   const repository = new HealthRepository();
   await repository.checkConnection();
   assert.deepEqual(calls, [{ text: "SELECT 1", query_timeout: 3000 }]);
@@ -88,7 +87,7 @@ test("stalled PostgreSQL query returns a bounded, sanitized 503", async () => {
     database: "test",
     connectionTimeoutMillis: 1000,
   });
-  const restoreDatabase = mockDatabaseConnection(pool);
+  const databaseMock = new MockDatabase(pool);
   const app = createApp(createTestContainer());
   app.listen(0, "127.0.0.1");
   await once(app, "listening");
@@ -111,7 +110,7 @@ test("stalled PostgreSQL query returns a bounded, sanitized 503", async () => {
     await new Promise<void>((resolve, reject) =>
       app.close((error) => (error ? reject(error) : resolve())),
     );
-    await restoreDatabase();
+    await databaseMock.restore();
     await pool.end();
     await new Promise<void>((resolve, reject) =>
       database.close((error) => (error ? reject(error) : resolve())),

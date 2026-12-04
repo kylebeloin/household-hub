@@ -2,6 +2,7 @@ import type { Pool } from "pg";
 import { readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { withTransaction } from "./transaction";
 
 const advisoryLockId = 1752130914;
 const loadModule = createRequire(__filename);
@@ -41,9 +42,7 @@ function loadMigrations(): { version: number; name: string; sql: string }[] {
 }
 
 export async function migrate(pool: Pool): Promise<void> {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
+  await withTransaction(pool, async (client) => {
     // Serialize migration runners, including first-time tracking table creation.
     await client.query("SELECT pg_advisory_xact_lock($1)", [advisoryLockId]);
     await client.query(`
@@ -72,15 +71,5 @@ export async function migrate(pool: Pool): Promise<void> {
         [migration.version, migration.name],
       );
     }
-    await client.query("COMMIT");
-  } catch (error) {
-    try {
-      await client.query("ROLLBACK");
-    } catch {
-      /* Preserve the original migration error. */
-    }
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }

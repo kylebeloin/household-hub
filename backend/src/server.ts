@@ -1,6 +1,6 @@
 import { createApp } from "./app";
 import { createContainer, Tokens } from "./container";
-import { DatabaseService } from "./db/DatabaseService";
+import { Database } from "./db/Database";
 
 const container = createContainer();
 const app = createApp(container);
@@ -12,7 +12,7 @@ function shutdown(): void {
   app.close(() => {
     void container
       .dispose()
-      .then(() => DatabaseService.close())
+      .then(() => Database.close())
       .then(
         () => process.exit(0),
         () => process.exit(1),

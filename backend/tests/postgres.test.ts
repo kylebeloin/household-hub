@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { Pool } from "pg";
 import { createApp } from "../src/app";
 import { migrate } from "../src/db/migrate";
-import { mockDatabaseConnection } from "../src/db/DatabaseService.mock";
+import { MockDatabase } from "../src/db/Database.mock";
 import { PostgresUserRepository } from "../src/repositories/user";
 import { AuthService } from "../src/services/auth";
 import { createTestContainer } from "./test-container";
@@ -26,7 +26,8 @@ test(
       await admin.query(`CREATE SCHEMA "${schema}"`);
       await Promise.all([migrate(pool), migrate(pool)]);
       await migrate(pool);
-      t.after(mockDatabaseConnection(pool));
+      const database = new MockDatabase(pool);
+      t.after(() => database.restore());
 
       const tables = await pool.query<{ table_name: string }>(
         "SELECT table_name FROM information_schema.tables WHERE table_schema = $1 ORDER BY table_name",

@@ -1,2 +1,2 @@
-export * from "./IHealthRepository";
-export * from "./HealthRepository";
+export { type IHealthRepository } from "./IHealthRepository";
+export { HealthRepository } from "./HealthRepository";

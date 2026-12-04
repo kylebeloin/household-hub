@@ -2,6 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import type { z } from "zod";
 import type { IUser } from "../../models/user";
 import type { IUserRepository } from "../../repositories/user";
+import { tryCatch } from "../../utils/tryCatch";
 import { createUserSchema, emailSchema, sessionSchema } from "./authSchemas";
 import { dummyHash, hashPassword, verifyPassword } from "./passwordHashing";
 
@@ -67,17 +68,15 @@ export class AuthService {
       !timingSafeEqual(signature, expected)
     )
       return null;
-    try {
-      const payload = Buffer.from(parts[0], "base64url");
-      if (payload.toString("base64url") !== parts[0]) return null;
-      const parsed = sessionSchema.safeParse(
-        JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(payload)),
-      );
-      if (!parsed.success || parsed.data.exp <= Math.floor(Date.now() / 1000))
-        return null;
-      return this.repository.findById(parsed.data.id);
-    } catch {
+    const payload = Buffer.from(parts[0], "base64url");
+    if (payload.toString("base64url") !== parts[0]) return null;
+    const [json, error] = tryCatch<unknown>(() =>
+      JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(payload)),
+    );
+    if (error) return null;
+    const parsed = sessionSchema.safeParse(json);
+    if (!parsed.success || parsed.data.exp <= Math.floor(Date.now() / 1000))
       return null;
-    }
+    return this.repository.findById(parsed.data.id);
   }
 }

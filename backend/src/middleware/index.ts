@@ -1,3 +1,4 @@
 export { requireAdmin, requireAuth } from "./auth";
+export { currentRequest } from "./currentRequest";
 export { errorHandler, notFound, securityHeaders } from "./errorHandler";
 export { validateBody, validateHouseholdHeader } from "./validation";

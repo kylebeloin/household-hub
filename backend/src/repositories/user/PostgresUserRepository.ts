@@ -1,4 +1,4 @@
-import { DatabaseService } from "../../db/DatabaseService";
+import { Database } from "../../db/Database";
 import type { IUser, IUserCredentials, UserRole } from "../../models/user";
 import type { ICreateUser } from "./ICreateUser";
 import type { IUserRepository } from "./IUserRepository";
@@ -27,7 +27,7 @@ function publicUser(row: IUserRow): IUser {
 
 export class PostgresUserRepository implements IUserRepository {
   private get pool() {
-    return DatabaseService.connection;
+    return Database.connection;
   }
 
   async create(input: ICreateUser): Promise<IUser> {

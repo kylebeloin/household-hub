@@ -1,15 +1,14 @@
 import type { IHealth } from "../../models/health";
 import type { IHealthRepository } from "../../repositories/health";
+import { tryCatch } from "../../utils/tryCatch";
 
 export class HealthService {
   constructor(private readonly repository: IHealthRepository) {}
 
   async check(): Promise<IHealth> {
-    try {
-      await this.repository.checkConnection();
-      return { status: "ok", database: "ok" };
-    } catch {
-      return { status: "error", database: "error" };
-    }
+    const [, error] = await tryCatch(() => this.repository.checkConnection());
+    return error
+      ? { status: "error", database: "error" }
+      : { status: "ok", database: "ok" };
   }
 }

@@ -2,7 +2,7 @@ import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import { parseArgs } from "node:util";
 import { createContainer } from "./container";
-import { DatabaseService } from "./db/DatabaseService";
+import { Database } from "./db/Database";
 import { AuthService, createUserSchema } from "./services/auth";
 
 async function promptPassword(prompt: string): Promise<string> {
@@ -63,7 +63,7 @@ async function main(): Promise<void> {
     console.log("User created");
   } finally {
     await container.dispose();
-    await DatabaseService.close();
+    await Database.close();
   }
 }
 

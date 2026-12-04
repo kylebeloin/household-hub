@@ -1,3 +1,3 @@
-export * from "./UserRole";
-export * from "./IUser";
-export * from "./IUserCredentials";
+export { UserRole } from "./UserRole";
+export { type IUser } from "./IUser";
+export { type IUserCredentials } from "./IUserCredentials";

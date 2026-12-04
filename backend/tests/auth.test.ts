@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { test } from "node:test";
 import express from "express";
 import { createApp, requireAdmin, requireAuth } from "../src/app";
+import { currentRequest } from "../src/middleware";
 import { readConfig } from "../src/config";
 import { Tokens } from "../src/container";
 import { MockPostgresUserRepository } from "../src/repositories/user/PostgresUserRepository.mock";
@@ -175,6 +176,7 @@ test("admin guard rejects missing users and members and permits admins", async (
   const member = await auth.login(data.email, password);
   assert(member);
   const app = express();
+  app.use(currentRequest);
   app.get("/guard", requireAdmin, (_request, response) =>
     response.sendStatus(204),
   );

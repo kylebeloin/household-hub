@@ -2,7 +2,12 @@ import { createServer, type Server } from "node:http";
 import "reflect-metadata";
 import express from "express";
 import { Tokens, type IResolver } from "./container";
-import { errorHandler, notFound, securityHeaders } from "./middleware";
+import {
+  currentRequest,
+  errorHandler,
+  notFound,
+  securityHeaders,
+} from "./middleware";
 import { loadControllers } from "./utils/router-loader";
 
 export { requireAdmin, requireAuth } from "./middleware";
@@ -10,6 +15,7 @@ export { requireAdmin, requireAuth } from "./middleware";
 export function createApp(services: IResolver): Server {
   const app = express();
   app.disable("x-powered-by");
+  app.use(currentRequest);
   app.use(securityHeaders);
   loadControllers(app, services.resolve(Tokens.controllers));
   app.use(notFound);

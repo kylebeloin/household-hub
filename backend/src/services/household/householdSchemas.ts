@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { tryCatch } from "../../utils/tryCatch";
 import { emailSchema, passwordSchema } from "../auth";
 
 const timezoneSchema = z
@@ -8,12 +9,10 @@ const timezoneSchema = z
   .max(255)
   .refine((value) => {
     if (/^[+-]/.test(value)) return false;
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: value });
-      return true;
-    } catch {
-      return false;
-    }
+    const [, error] = tryCatch(
+      () => new Intl.DateTimeFormat("en", { timeZone: value }),
+    );
+    return !error;
   });
 
 export const householdInputSchema = z

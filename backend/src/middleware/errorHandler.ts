@@ -1,5 +1,11 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
-import { HttpError, HttpErrors } from "../http";
+import {
+  HttpBadRequest,
+  HttpError,
+  HttpInternalServerError,
+  HttpNotFound,
+  HttpPayloadTooLarge,
+} from "../http";
 
 export const securityHeaders: RequestHandler = (_request, response, next) => {
   response.set({
@@ -10,17 +16,17 @@ export const securityHeaders: RequestHandler = (_request, response, next) => {
 };
 
 export const notFound: RequestHandler = (_request, _response, next) => {
-  next(HttpErrors.notFound());
+  next(new HttpNotFound());
 };
 
 /** Maps body-parser failures to client errors; anything unrecognised is a 500 with no detail. */
 function toHttpError(error: unknown): HttpError {
   if (error instanceof HttpError) return error;
   if (typeof error === "object" && error !== null && "type" in error) {
-    if (error.type === "entity.too.large") return HttpErrors.payloadTooLarge();
-    if (error.type === "entity.parse.failed") return HttpErrors.badRequest();
+    if (error.type === "entity.too.large") return new HttpPayloadTooLarge();
+    if (error.type === "entity.parse.failed") return new HttpBadRequest();
   }
-  return HttpErrors.internal();
+  return new HttpInternalServerError();
 }
 
 export const errorHandler: ErrorRequestHandler = (

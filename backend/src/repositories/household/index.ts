@@ -1,5 +1,5 @@
-export * from "./HouseholdResult";
-export * from "./IHouseholdData";
-export * from "./INewHouseholdMember";
-export * from "./IHouseholdRepository";
-export * from "./PostgresHouseholdRepository";
+export { type HouseholdError } from "./HouseholdError";
+export { type IHouseholdData } from "./IHouseholdData";
+export { type INewHouseholdMember } from "./INewHouseholdMember";
+export { type IHouseholdRepository } from "./IHouseholdRepository";
+export { PostgresHouseholdRepository } from "./PostgresHouseholdRepository";

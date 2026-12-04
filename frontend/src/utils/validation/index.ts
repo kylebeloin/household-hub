@@ -1,1 +1,1 @@
-export * from "./zodValidate";
+export { zodValidate } from "./zodValidate";

@@ -5,7 +5,7 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 ## Layout
 
 - `frontend/src`: `models`, `services`, `view-models`, `components` (by domain), `pages`, `utils`
-- `backend/src`: `app.ts` (HTTP), `services`, `repositories`, `models`, `db` (pool, migrations), `server.ts` (composition root)
+- `backend/src`: `app.ts` (HTTP), `controllers`, `services`, `repositories`, `models`, `db` (pool, migrations), `container` (composition root), `server.ts` (starts it)
 - `eslint.config.mjs` at the root lints both packages
 
 ## Commands
@@ -18,12 +18,12 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 
 ## Rules that apply to everything
 
-1. Interfaces are prefixed `I`; named exports only; no `enum`.
+1. Interfaces are prefixed `I`; named exports only (barrels re-export by name); no `enum`.
 2. Validate every API response with a zod schema (`satisfies z.ZodType<IFoo>`).
 3. Load async data with a promise, `use()`, `Suspense` and the `ErrorBoundary`, not state flags.
 4. Layers depend downward only; lint enforces it.
 5. Every `pages/` level has `Layout.tsx` and `routes.ts`.
-6. Read the environment through `EnvironmentService`.
+6. Read the environment through `EnvironmentService` (frontend) or `readConfig()` (backend).
 7. Pin dependencies exactly. Re-read a file before editing it.
 8. Run `npm run lint` and the type-check before finishing.
 

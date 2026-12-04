@@ -1,6 +1,6 @@
 import type { Express, RequestHandler } from "express";
 import { getControllerPrefix, getRoutes } from "../decorators";
-import { HttpErrors, HttpStatus } from "../http";
+import {HttpStatus, HttpMethodNotAllowed} from "../http";
 import type { Middleware, RouteHandler } from "../types";
 
 /**
@@ -44,7 +44,7 @@ export function loadControllers(app: Express, controllers: object[]): void {
 
     for (const [path, methods] of allowed) {
       app.all(path, (_request, _response, next) => {
-        next(HttpErrors.methodNotAllowed(methods));
+        next(new HttpMethodNotAllowed(methods));
       });
     }
   }

@@ -1,1 +1,1 @@
-export * from "./HealthService";
+export { HealthService } from "./HealthService";

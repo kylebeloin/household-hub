@@ -9,17 +9,16 @@ export type IDatabaseConnection = Pick<Pool, "query" | "connect">;
  * Shared database access for repositories. The pool is created from the
  * configuration on first use.
  */
-class DatabaseServiceImplementation {
-  private static instance: DatabaseServiceImplementation | null = null;
+class DatabaseInternal {
+  private static instance: DatabaseInternal | null = null;
   private current: IDatabaseConnection | null = null;
   private owned: Pool | null = null;
 
   private constructor() {}
 
-  static getInstance(): DatabaseServiceImplementation {
-    DatabaseServiceImplementation.instance ??=
-      new DatabaseServiceImplementation();
-    return DatabaseServiceImplementation.instance;
+  static getInstance(): DatabaseInternal {
+    DatabaseInternal.instance ??= new DatabaseInternal();
+    return DatabaseInternal.instance;
   }
 
   get connection(): IDatabaseConnection {
@@ -35,7 +34,7 @@ class DatabaseServiceImplementation {
     this.current = connection;
   }
 
-  /** Ends the pool this service created and forgets any replaced connection. */
+  /** Ends the pool created here and forgets any replaced connection. */
   async close(): Promise<void> {
     const pool = this.owned;
     this.owned = null;
@@ -44,4 +43,4 @@ class DatabaseServiceImplementation {
   }
 }
 
-export const DatabaseService = DatabaseServiceImplementation.getInstance();
+export const Database = DatabaseInternal.getInstance();

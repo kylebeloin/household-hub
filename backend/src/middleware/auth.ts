@@ -1,5 +1,5 @@
 import type { Request, RequestHandler } from "express";
-import { currentUser, HttpErrors, setCurrentUser } from "../http";
+import { RequestContext, HttpForbidden, HttpUnauthorized } from "../http";
 import type { IAuthService } from "../types";
 
 function sessionToken(request: Request): string {
@@ -11,20 +11,20 @@ function sessionToken(request: Request): string {
 }
 
 export function requireAuth(auth: IAuthService): RequestHandler {
-  return async (request, response, next) => {
+  return async (request, _response, next) => {
     const user = await auth.currentUser(sessionToken(request));
     if (!user) {
-      next(HttpErrors.unauthorized());
+      next(new HttpUnauthorized());
       return;
     }
-    setCurrentUser(response, user);
+    RequestContext.current.user = user;
     next();
   };
 }
 
-export const requireAdmin: RequestHandler = (_request, response, next) => {
-  if (currentUser(response).role !== "admin") {
-    next(HttpErrors.forbidden());
+export const requireAdmin: RequestHandler = (_request, _response, next) => {
+  if (RequestContext.current.user.role !== "admin") {
+    next(new HttpForbidden());
     return;
   }
   next();

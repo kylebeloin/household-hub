@@ -1,7 +1,11 @@
 import type { PoolClient } from "pg";
-import { DatabaseService } from "../../db/DatabaseService";
+import { Database } from "../../db/Database";
+import { isDeadlock, isUniqueViolation } from "../../db/postgresErrors";
+import { withTransaction } from "../../db/transaction";
 import type { IHousehold, IHouseholdMember } from "../../models/household";
-import type { HouseholdResult } from "./HouseholdResult";
+import { tryCatch } from "../../utils/tryCatch";
+import type { Result } from "../../utils/types";
+import type { HouseholdError } from "./HouseholdError";
 import type { IHouseholdData } from "./IHouseholdData";
 import type { IHouseholdRepository } from "./IHouseholdRepository";
 import type { INewHouseholdMember } from "./INewHouseholdMember";
@@ -31,7 +35,7 @@ const maxTransactionAttempts = 3;
 
 export class PostgresHouseholdRepository implements IHouseholdRepository {
   private get pool() {
-    return DatabaseService.connection;
+    return Database.connection;
   }
 
   private async withActor<T>(
@@ -40,102 +44,72 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
     action: (
       client: PoolClient,
       actor: IActorRow,
-    ) => Promise<HouseholdResult<T>>,
+    ) => Promise<Result<T, HouseholdError>>,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<T>> {
+  ): Promise<Result<T, HouseholdError>> {
     for (let attempt = 1; ; attempt++) {
-      try {
-        return await this.withActorOnce(
-          actorId,
-          access,
-          action,
-          expectedHouseholdId,
-        );
-      } catch (error) {
-        if (
-          attempt >= maxTransactionAttempts ||
-          typeof error !== "object" ||
-          error === null ||
-          !("code" in error) ||
-          error.code !== "40P01"
-        )
-          throw error;
-      }
+      const [result, error] = await tryCatch(() =>
+        this.withActorOnce(actorId, access, action, expectedHouseholdId),
+      );
+      if (!error) return result;
+      if (attempt >= maxTransactionAttempts || !isDeadlock(error)) throw error;
     }
   }
 
-  private async withActorOnce<T>(
+  private withActorOnce<T>(
     actorId: string,
     access: "read" | "create" | "delete" | "write",
     action: (
       client: PoolClient,
       actor: IActorRow,
-    ) => Promise<HouseholdResult<T>>,
+    ) => Promise<Result<T, HouseholdError>>,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<T>> {
-    const client = await this.pool.connect();
-    try {
-      await client.query("BEGIN");
+  ): Promise<Result<T, HouseholdError>> {
+    return withTransaction(this.pool, async (client) => {
       const result = await client.query<IActorRow>(
         "SELECT household_id, role FROM users WHERE id = $1 FOR UPDATE",
         [actorId],
       );
       const actor = result.rows[0];
-      let outcome: HouseholdResult<T>;
-      if (!actor) {
-        outcome = { error: "forbidden" };
-      } else if (
+      if (!actor) return [null, "forbidden"];
+      if (
         expectedHouseholdId !== undefined &&
         expectedHouseholdId.toLowerCase() !== actor.household_id
       ) {
-        outcome = { error: "stale-household" };
-      } else if (
+        return [null, "stale-household"];
+      }
+      if (
         (access === "create" || access === "delete") &&
         actor.role !== "admin"
       ) {
-        outcome = { error: "forbidden" };
-      } else if (access === "write" && !actor.household_id) {
-        outcome = { error: "not-found" };
-      } else if (access === "write" && actor.role !== "admin") {
+        return [null, "forbidden"];
+      }
+      if (access === "write" && !actor.household_id) return [null, "not-found"];
+      if (access === "write" && actor.role !== "admin") {
         const owner = await client.query<{ owner_user_id: string | null }>(
           "SELECT owner_user_id FROM households WHERE id = $1 FOR UPDATE",
           [actor.household_id],
         );
-        outcome = !owner.rows[0]
-          ? { error: "not-found" }
-          : owner.rows[0].owner_user_id !== actorId
-            ? { error: "forbidden" }
-            : await action(client, actor);
-      } else {
-        outcome = await action(client, actor);
+        if (!owner.rows[0]) return [null, "not-found"];
+        if (owner.rows[0].owner_user_id !== actorId) return [null, "forbidden"];
       }
-      await client.query("COMMIT");
-      return outcome;
-    } catch (error) {
-      try {
-        await client.query("ROLLBACK");
-      } catch {
-        /* Preserve the original error. */
-      }
-      throw error;
-    } finally {
-      client.release();
-    }
+      return action(client, actor);
+    });
   }
 
-  async get(actorId: string): Promise<HouseholdResult<IHousehold>> {
+  async get(actorId: string): Promise<Result<IHousehold, HouseholdError>> {
     return this.withActor<IHousehold>(
       actorId,
       "read",
       async (client, actor) => {
-        if (!actor.household_id) return { error: "not-found" };
+        if (!actor.household_id) return [null, "not-found"];
         const result = await client.query<IHouseholdRow>(
           "SELECT id, name, timezone, owner_user_id FROM households WHERE id = $1",
           [actor.household_id],
         );
         return result.rows[0]
-          ? { value: household(result.rows[0]) }
-          : { error: "not-found" };
+          ? [household(result.rows[0]), null]
+          : [null, "not-found"];
       },
     );
   }
@@ -143,18 +117,18 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
   async listMembers(
     actorId: string,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<IHouseholdMember[]>> {
+  ): Promise<Result<IHouseholdMember[], HouseholdError>> {
     return this.withActor<IHouseholdMember[]>(
       actorId,
       "read",
       async (client, actor) => {
-        if (!actor.household_id) return { error: "not-found" };
+        if (!actor.household_id) return [null, "not-found"];
         const result = await client.query<IHouseholdMember>(
           `SELECT id, email, display_name AS "displayName", role
          FROM users WHERE household_id = $1 ORDER BY created_at, id`,
           [actor.household_id],
         );
-        return { value: result.rows };
+        return [result.rows, null];
       },
       expectedHouseholdId,
     );
@@ -164,12 +138,12 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
     actorId: string,
     id: string,
     data: IHouseholdData,
-  ): Promise<HouseholdResult<IHousehold>> {
+  ): Promise<Result<IHousehold, HouseholdError>> {
     return this.withActor<IHousehold>(
       actorId,
       "create",
       async (client, actor) => {
-        if (actor.household_id) return { error: "conflict" };
+        if (actor.household_id) return [null, "conflict"];
         const result = await client.query<IHouseholdRow>(
           `INSERT INTO households (id, name, timezone, owner_user_id)
          VALUES ($1, $2, $3, $4) RETURNING id, name, timezone, owner_user_id`,
@@ -179,7 +153,7 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
           "UPDATE users SET household_id = $1, updated_at = now() WHERE id = $2",
           [id, actorId],
         );
-        return { value: household(result.rows[0]) };
+        return [household(result.rows[0]), null];
       },
     );
   }
@@ -188,20 +162,20 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
     actorId: string,
     data: Partial<IHouseholdData>,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<IHousehold>> {
+  ): Promise<Result<IHousehold, HouseholdError>> {
     return this.withActor<IHousehold>(
       actorId,
       "write",
       async (client, actor) => {
-        if (!actor.household_id) return { error: "not-found" };
+        if (!actor.household_id) return [null, "not-found"];
         const result = await client.query<IHouseholdRow>(
           `UPDATE households SET name = COALESCE($1, name), timezone = COALESCE($2, timezone)
          WHERE id = $3 RETURNING id, name, timezone, owner_user_id`,
           [data.name, data.timezone, actor.household_id],
         );
         return result.rows[0]
-          ? { value: household(result.rows[0]) }
-          : { error: "not-found" };
+          ? [household(result.rows[0]), null]
+          : [null, "not-found"];
       },
       expectedHouseholdId,
     );
@@ -210,17 +184,17 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
   async delete(
     actorId: string,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<null>> {
+  ): Promise<Result<null, HouseholdError>> {
     return this.withActor<null>(
       actorId,
       "delete",
       async (client, actor) => {
-        if (!actor.household_id) return { error: "not-found" };
+        if (!actor.household_id) return [null, "not-found"];
         const result = await client.query(
           "DELETE FROM households WHERE id = $1",
           [actor.household_id],
         );
-        return result.rowCount ? { value: null } : { error: "not-found" };
+        return result.rowCount ? [null, null] : [null, "not-found"];
       },
       expectedHouseholdId,
     );
@@ -230,13 +204,13 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
     actorId: string,
     data: INewHouseholdMember,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<IHouseholdMember>> {
-    try {
-      return await this.withActor<IHouseholdMember>(
+  ): Promise<Result<IHouseholdMember, HouseholdError>> {
+    const [result, error] = await tryCatch(() =>
+      this.withActor<IHouseholdMember>(
         actorId,
         "write",
         async (client, actor) => {
-          if (!actor.household_id) return { error: "not-found" };
+          if (!actor.household_id) return [null, "not-found"];
           const result = await client.query<IHouseholdMember>(
             `INSERT INTO users (id, household_id, email, display_name, role, password_hash)
            VALUES ($1, $2, $3, $4, 'member', $5)
@@ -249,21 +223,13 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
               data.passwordHash,
             ],
           );
-          return { value: result.rows[0] };
+          return [result.rows[0], null];
         },
         expectedHouseholdId,
-      );
-    } catch (error) {
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        error.code === "23505" &&
-        "constraint" in error &&
-        error.constraint === "users_email_key"
-      )
-        return { error: "conflict" };
-      throw error;
-    }
+      ),
+    );
+    if (!error) return result;
+    if (isUniqueViolation(error, "users_email_key")) return [null, "conflict"];
+    throw error;
   }
 }

@@ -1,2 +1,6 @@
-export * from "./HouseholdService";
-export * from "./householdSchemas";
+export { HouseholdService } from "./HouseholdService";
+export {
+  householdInputSchema,
+  householdUpdateSchema,
+  householdMemberInputSchema,
+} from "./householdSchemas";

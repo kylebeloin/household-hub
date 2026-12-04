@@ -8,7 +8,7 @@ import { migrate } from "../src/db/migrate";
 import { initialHouseholdsMigration } from "../src/db/migrations/001-households";
 import { usersMigration } from "../src/db/migrations/002-users";
 import { Tokens } from "../src/container";
-import { mockDatabaseConnection } from "../src/db/DatabaseService.mock";
+import { MockDatabase } from "../src/db/Database.mock";
 import { PostgresHouseholdRepository } from "../src/repositories/household";
 import { PostgresUserRepository } from "../src/repositories/user";
 import { AuthService } from "../src/services/auth";
@@ -91,11 +91,11 @@ test(
       connectionString,
       options: `-c search_path=${schema}`,
     });
-    let restoreDatabase = async () => {};
+    let database: MockDatabase | undefined;
     try {
       await admin.query(`CREATE SCHEMA "${schema}"`);
       await migrate(pool);
-      restoreDatabase = mockDatabaseConnection(pool);
+      database = new MockDatabase(pool);
       const users = new PostgresUserRepository();
       const auth = new AuthService(
         users,
@@ -264,9 +264,10 @@ test(
           name: "Other",
           timezone: "UTC",
         });
-        assert(other.value);
+        const [otherHousehold] = other;
+        assert(otherHousehold);
         await pool.query("UPDATE users SET household_id = $1 WHERE id = $2", [
-          other.value.id,
+          otherHousehold.id,
           owner.id,
         ]);
         const mismatches = [
@@ -288,14 +289,15 @@ test(
           });
         }
         assert.deepEqual(await service.get(outsider.id), other);
-        assert.equal((await service.listMembers(outsider.id)).value?.length, 2);
+        assert.equal((await service.listMembers(outsider.id))[0]?.length, 2);
         await pool.query("UPDATE users SET household_id = $1 WHERE id = $2", [
           household.id,
           owner.id,
         ]);
-        assert.deepEqual(await service.delete(outsider.id, other.value.id), {
-          value: null,
-        });
+        assert.deepEqual(
+          await service.delete(outsider.id, otherHousehold.id),
+          [null, null],
+        );
         assert.equal(
           (await request("", "PATCH", { name: "Header match" }, household.id))
             .status,
@@ -314,9 +316,7 @@ test(
           timezone: "UTC",
         });
         assert.equal((await request("", "PATCH", {})).status, 400);
-        assert.deepEqual(await service.get(outsider.id), {
-          error: "not-found",
-        });
+        assert.deepEqual(await service.get(outsider.id), [null, "not-found"]);
         staleAuth.staleSession = { token: login.token, user: owner };
         await pool.query("UPDATE users SET role = 'member' WHERE id = $1", [
           owner.id,
@@ -401,7 +401,7 @@ test(
         );
       }
     } finally {
-      await restoreDatabase();
+      await database?.restore();
       await pool.end();
       try {
         await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
@@ -420,57 +420,56 @@ test("deadlocks retry whole transactions with fresh authorization and a strict b
   let releases = 0;
   let revoke = false;
   let alwaysDeadlock = false;
-  t.after(
-    mockDatabaseConnection({
-      async connect() {
-        attempts++;
-        return {
-          async query(sql: string) {
-            if (sql === "ROLLBACK") {
-              rollbacks++;
-              return { rows: [] };
-            }
-            if (sql.includes("FROM users")) {
-              return {
-                rows: [
-                  {
-                    household_id: household,
-                    role: revoke && attempts > 1 ? "member" : "admin",
-                  },
-                ],
-              };
-            }
-            if (sql.includes("SELECT owner_user_id"))
-              return { rows: [{ owner_user_id: randomUUID() }] };
-            if (
-              sql.startsWith("UPDATE households") &&
-              (alwaysDeadlock || attempts === 1)
-            ) {
-              throw Object.assign(new Error("deadlock"), { code: "40P01" });
-            }
-            if (sql.startsWith("UPDATE households")) {
-              return {
-                rows: [
-                  {
-                    id: household,
-                    name: "Home",
-                    timezone: "UTC",
-                    owner_user_id: actor,
-                  },
-                ],
-              };
-            }
+  const database = new MockDatabase({
+    async connect() {
+      attempts++;
+      return {
+        async query(sql: string) {
+          if (sql === "ROLLBACK") {
+            rollbacks++;
             return { rows: [] };
-          },
-          release() {
-            releases++;
-          },
-        } as never;
-      },
-    }),
-  );
+          }
+          if (sql.includes("FROM users")) {
+            return {
+              rows: [
+                {
+                  household_id: household,
+                  role: revoke && attempts > 1 ? "member" : "admin",
+                },
+              ],
+            };
+          }
+          if (sql.includes("SELECT owner_user_id"))
+            return { rows: [{ owner_user_id: randomUUID() }] };
+          if (
+            sql.startsWith("UPDATE households") &&
+            (alwaysDeadlock || attempts === 1)
+          ) {
+            throw Object.assign(new Error("deadlock"), { code: "40P01" });
+          }
+          if (sql.startsWith("UPDATE households")) {
+            return {
+              rows: [
+                {
+                  id: household,
+                  name: "Home",
+                  timezone: "UTC",
+                  owner_user_id: actor,
+                },
+              ],
+            };
+          }
+          return { rows: [] };
+        },
+        release() {
+          releases++;
+        },
+      } as never;
+    },
+  });
+  t.after(() => database.restore());
   const repository = new PostgresHouseholdRepository();
-  assert((await repository.update(actor, { name: "Home" }, household)).value);
+  assert((await repository.update(actor, { name: "Home" }, household))[0]);
   assert.equal(attempts, 2);
   assert.equal(rollbacks, 1);
   assert.equal(releases, 2);
@@ -478,7 +477,7 @@ test("deadlocks retry whole transactions with fresh authorization and a strict b
   revoke = true;
   assert.deepEqual(
     await repository.update(actor, { name: "Home" }, household),
-    { error: "forbidden" },
+    [null, "forbidden"],
   );
   assert.equal(attempts, 2);
   attempts = 0;

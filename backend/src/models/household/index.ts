@@ -1,3 +1,3 @@
-export * from "./HouseholdRole";
-export * from "./IHousehold";
-export * from "./IHouseholdMember";
+export { HouseholdRole } from "./HouseholdRole";
+export { type IHousehold } from "./IHousehold";
+export { type IHouseholdMember } from "./IHouseholdMember";

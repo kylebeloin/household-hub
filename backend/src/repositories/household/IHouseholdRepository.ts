@@ -1,31 +1,32 @@
 import type { IHousehold, IHouseholdMember } from "../../models/household";
-import type { HouseholdResult } from "./HouseholdResult";
+import type { Result } from "../../utils/types";
+import type { HouseholdError } from "./HouseholdError";
 import type { IHouseholdData } from "./IHouseholdData";
 import type { INewHouseholdMember } from "./INewHouseholdMember";
 
 export interface IHouseholdRepository {
-  get(actorId: string): Promise<HouseholdResult<IHousehold>>;
+  get(actorId: string): Promise<Result<IHousehold, HouseholdError>>;
   listMembers(
     actorId: string,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<IHouseholdMember[]>>;
+  ): Promise<Result<IHouseholdMember[], HouseholdError>>;
   create(
     actorId: string,
     id: string,
     data: IHouseholdData,
-  ): Promise<HouseholdResult<IHousehold>>;
+  ): Promise<Result<IHousehold, HouseholdError>>;
   update(
     actorId: string,
     data: Partial<IHouseholdData>,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<IHousehold>>;
+  ): Promise<Result<IHousehold, HouseholdError>>;
   delete(
     actorId: string,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<null>>;
+  ): Promise<Result<null, HouseholdError>>;
   addMember(
     actorId: string,
     data: INewHouseholdMember,
     expectedHouseholdId?: string,
-  ): Promise<HouseholdResult<IHouseholdMember>>;
+  ): Promise<Result<IHouseholdMember, HouseholdError>>;
 }
