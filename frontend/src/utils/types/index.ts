@@ -1,1 +1,1 @@
-export * from "./result";
+export { type Result } from "./result";

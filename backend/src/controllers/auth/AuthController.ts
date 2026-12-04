@@ -1,0 +1,69 @@
+import type { CookieOptions, Request, Response } from "express";
+import { Controller, Get, Post, Protected } from "../../decorators";
+import { RequestContext, HttpUnauthorized } from "../../http";
+import type { IUser } from "../../models/user";
+import { sessionSeconds } from "../../services/auth";
+import type { IAuthService } from "../../types";
+import { tryCatch } from "../../utils/tryCatch";
+import { credentialsSchema } from "./schemas";
+import { ICredentials } from "./types";
+
+function basicCredentials(header: string | undefined): ICredentials | null {
+  const match = /^Basic ([A-Za-z0-9+/]+={0,2})$/i.exec(header ?? "");
+  if (!match || match[1].length > 4096) return null;
+  const bytes = Buffer.from(match[1], "base64");
+  if (bytes.toString("base64") !== match[1]) return null;
+  const [decoded, error] = tryCatch(() =>
+    new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+  );
+  if (error) return null;
+  const separator = decoded.indexOf(":");
+  if (separator < 0) return null;
+  const result = credentialsSchema.safeParse({
+    email: decoded.slice(0, separator),
+    password: decoded.slice(separator + 1),
+  });
+  return result.success ? result.data : null;
+}
+
+@Controller("/api/auth")
+export class AuthController {
+  private readonly cookieOptions: CookieOptions;
+
+  constructor(
+    private readonly auth: IAuthService,
+    cookieSecure = false,
+  ) {
+    this.cookieOptions = {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: cookieSecure,
+      path: "/",
+    };
+  }
+
+  @Post("/login")
+  async login(request: Request, response: Response): Promise<IUser> {
+    const credentials = basicCredentials(request.get("authorization"));
+    const result = credentials
+      ? await this.auth.login(credentials.email, credentials.password)
+      : null;
+    if (!result) throw new HttpUnauthorized();
+    response.cookie("session", result.token, {
+      ...this.cookieOptions,
+      maxAge: sessionSeconds * 1000,
+    });
+    return result.user;
+  }
+
+  @Get("/me")
+  @Protected()
+  me(): IUser {
+    return RequestContext.current.user;
+  }
+
+  @Post("/logout")
+  logout(_request: Request, response: Response): void {
+    response.clearCookie("session", this.cookieOptions);
+  }
+}

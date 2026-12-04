@@ -39,16 +39,46 @@ const noEnums = {
     "Use a const object and a derived type instead of an enum (see conventions).",
 };
 
+const noExportAll = {
+  selector: "ExportAllDeclaration",
+  message:
+    "Re-export by name (export { X } from ...) so a barrel lists its API.",
+};
+
 const noNodeNamespace = {
   selector: "TSQualifiedName[left.name='NodeJS']",
   message:
     "Browser code must not use NodeJS types; use ReturnType<typeof setTimeout> and similar.",
 };
 
+const noResponseLocals = {
+  selector: "MemberExpression[property.name='locals']",
+  message: "Read request state through RequestContext, not response.locals.",
+};
+
+const noProcessEnv = {
+  selector: "MemberExpression[object.name='process'][property.name='env']",
+  message: "Read the environment through readConfig() in config.ts.",
+};
+
+const noTryCatch = {
+  selector: "TryStatement[handler]",
+  message:
+    "Use tryCatch() from utils/tryCatch and branch on the returned error; try/finally is fine.",
+};
+
 const noDirectViteEnv = {
   selector: "MemberExpression[object.type='MetaProperty'][property.name='env']",
   message: "Read the environment through EnvironmentService.",
 };
+
+const backendSourceRules = [
+  noEnums,
+  noExportAll,
+  noTryCatch,
+  noResponseLocals,
+  noProcessEnv,
+];
 
 const sharedTypeScriptRules = {
   "@typescript-eslint/naming-convention": [
@@ -83,6 +113,7 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         noEnums,
+        noExportAll,
         noNodeNamespace,
         noDirectViteEnv,
       ],
@@ -91,7 +122,7 @@ export default tseslint.config(
   {
     files: ["frontend/src/services/environmentService.ts"],
     rules: {
-      "no-restricted-syntax": ["error", noEnums, noNodeNamespace],
+      "no-restricted-syntax": ["error", noEnums, noExportAll, noNodeNamespace],
     },
   },
   ...frontendLayers.map(frontendLayerRestrictions),
@@ -100,8 +131,27 @@ export default tseslint.config(
   {
     files: [`backend/**/${sourceFiles}`],
     languageOptions: { globals: globals.node },
-    rules: { "no-restricted-syntax": ["error", noEnums] },
+    rules: {
+      "no-restricted-syntax": ["error", noEnums, noExportAll, noTryCatch],
+    },
   },
+  {
+    files: [`backend/src/**/${sourceFiles}`],
+    rules: { "no-restricted-syntax": ["error", ...backendSourceRules] },
+  },
+  ...[
+    ["backend/src/http/RequestContext.ts", noResponseLocals],
+    ["backend/src/config.ts", noProcessEnv],
+    ["backend/src/utils/tryCatch.ts", noTryCatch],
+  ].map(([file, exempt]) => ({
+    files: [file],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...backendSourceRules.filter((rule) => rule !== exempt),
+      ],
+    },
+  })),
   {
     files: [`backend/src/models/**/${sourceFiles}`],
     rules: {
@@ -132,7 +182,19 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ["**/services/**", "**/app", "**/server"],
+              group: [
+                "**/services/**",
+                "**/app",
+                "**/server",
+                "**/http",
+                "**/http/**",
+                "**/middleware",
+                "**/middleware/**",
+                "**/controllers",
+                "**/controllers/**",
+                "**/container",
+                "**/container/**",
+              ],
               message:
                 "Repositories must not depend on services or the HTTP layer.",
             },
@@ -155,7 +217,19 @@ export default tseslint.config(
           ],
           patterns: [
             {
-              group: ["**/db/**", "**/app", "**/server"],
+              group: [
+                "**/db/**",
+                "**/app",
+                "**/server",
+                "**/http",
+                "**/http/**",
+                "**/middleware",
+                "**/middleware/**",
+                "**/controllers",
+                "**/controllers/**",
+                "**/container",
+                "**/container/**",
+              ],
               message:
                 "Services depend on repository interfaces, not on db or the HTTP layer.",
             },

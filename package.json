@@ -8,7 +8,9 @@
     "dev:down": "docker compose down",
     "migrate": "docker compose exec api npm run migrate",
     "test:dev": "node --test scripts/dev.test.mjs",
-    "lint": "eslint frontend/src backend/src backend/tests"
+    "lint": "eslint frontend/src backend/src backend/tests",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "private": true,
   "devDependencies": {
@@ -16,6 +18,7 @@
     "eslint": "10.16.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.0",
+    "prettier": "3.10.2",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0"
   }

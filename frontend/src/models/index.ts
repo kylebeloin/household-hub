@@ -1,3 +1,10 @@
-export * from "./health";
-export * from "./household";
-export * from "./user";
+export { healthSchema, type IHealth } from "./health";
+export {
+  householdMemberSchema,
+  householdSchema,
+  type IHousehold,
+  type IHouseholdInput,
+  type IHouseholdMember,
+  type IHouseholdMemberInput,
+} from "./household";
+export { userSchema, type IUser } from "./user";

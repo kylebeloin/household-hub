@@ -13,7 +13,10 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message.replace(/postgres(?:ql)?:\/\/\S+/gi, "[redacted]") : "Unknown error";
+  const message =
+    error instanceof Error
+      ? error.message.replace(/postgres(?:ql)?:\/\/\S+/gi, "[redacted]")
+      : "Unknown error";
   console.error(`Migration failed: ${message}`);
   process.exitCode = 1;
 });

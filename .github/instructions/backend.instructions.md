@@ -1,5 +1,5 @@
 ---
-description: "Backend layering, repositories, services, migrations, HTTP handling and config. Use when changing anything under backend/, adding an endpoint, a table or migration, or reading environment variables."
+description: "Backend layering, controllers, request context, repositories, services, migrations, error handling and config. Use when changing anything under backend/, adding an endpoint, a table or migration, handling errors or try/catch, or reading environment variables."
 applyTo: "backend/**"
 ---
 
@@ -9,34 +9,70 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 
 ## Layering
 
-`app.ts` (HTTP) -> `services` -> `repositories` (interface) <- `PostgresRepository` (implementation). `server.ts` is the **composition root** and the only place that wires concrete classes together.
+`controllers` (HTTP) -> `services` -> `repositories` (interface) <- `PostgresRepository` (implementation). `container/composition.ts` is the **composition root** and the only place that wires concrete classes together; `server.ts` only starts it.
 
-- **Established.** A service depends on a repository **interface** (`IHealthRepository`), never on `pg`. A Postgres repository takes `Pick<Pool, "query">` so tests can pass a stub.
-- **Established.** Models are plain data interfaces (`IHealth`, `IHousehold`) with no behaviour.
-- Enforced: ESLint `no-restricted-imports` - models import no behaviour, repositories import no services, services import neither `pg`, `db` nor the HTTP layer. `I` prefix, named exports and no enums also apply here.
-- **Adopt.** `createApp` should depend on a small interface (`IHealthChecker`), not the concrete `HealthService`.
+- **Established.** A service depends on a repository **interface** (`IHealthRepository`), never on `pg`. A Postgres repository reads the connection from `Database` and takes no constructor arguments.
+- **Established.** Models are plain data interfaces (`IHousehold`) with no behaviour.
+- **Established.** Shutdown calls `container.dispose()` then `Database.close()`.
+- Enforced: ESLint `no-restricted-imports` - models import no behaviour, repositories import no services or HTTP layer, services import none of `pg`, `db`, `http`, `middleware`, `controllers` or `container`.
 
-## HTTP
+## Folder shape
 
-- **Established.** JSON responses set `content-type`. Health returns 503 with a valid body when the database is down, and sets `cache-control: no-store`.
-- **Adopt.** Wrap async handlers in `try/catch` and answer 500 with a generic JSON error. An exception in an async `createServer` callback otherwise leaves the request hanging.
-- **Adopt.** Parse `req.url` with `new URL`, so query strings do not break routing. Answer 405 with `Allow` for a known path with the wrong method. Add `cache-control` and `x-content-type-options: nosniff` to every response.
-- **Adopt.** Adopt a router (Fastify, Hono or Express) when a second route is added, rather than extending the `if` chain.
-- **Adopt.** Validate request input at the boundary with a schema (zod), as the frontend does for responses. Never trust `req` bodies or params.
+- **Established.** Every layer (`controllers`, `models`, `repositories`, `services`) has one folder per feature with an `index.ts` barrel. Classes and interfaces get one PascalCase file each (`AuthService.ts`, `IUserRepository.ts`); function-only modules are camelCase (`passwordHashing.ts`). A controller folder adds `types.ts` and `schemas.ts` when it needs them.
+- Barrels re-export by name; see [conventions](conventions.instructions.md).
+
+## Controllers and HTTP
+
+- **Established.** A controller is a class decorated with `@Controller(prefix)` and `@Get`/`@Post`/`@Put`/`@Patch`/`@Delete`. Middleware is passed as an array or `(controller) => [...]` to reach injected dependencies. The handler returns the body; returning `undefined` answers 204, and `{ status }` sets another success status.
+- **Established.** Authentication is declared with `@Protected()` (signed-in user) and `@Admin()` (signed-in admin, implies `@Protected()`), on a route or on the whole controller; `loadControllers` adds `requireAuth`/`requireAdmin` ahead of the route's own middleware. Controllers do not build auth middleware themselves.
+- **Established.** Controllers are built in `composition.ts` and listed under `Tokens.controllers`; `loadControllers` mounts them and answers 405 with `Allow` for a known path with another method.
+- **Established.** Request input is validated at the boundary: `validateBody(schema)` runs the zod schema and the handler reads `RequestContext.current.validatedBody<T>()`.
+- **Established.** Handlers and middleware throw an `HttpError` subclass (`HttpNotFound`, ...). Only `errorHandler` turns it into a response, and anything unrecognised becomes a 500 with no detail. Every response carries `cache-control: no-store` and `x-content-type-options: nosniff`.
+- **Established.** Health returns 503 with a valid body when the database is down.
+
+## Request context
+
+- **Established.** Per-request state (user, validated body, expected household, abort signal) is read and written through `RequestContext.current`, an `AsyncLocalStorage` instance created by the `currentRequest` middleware. Register `currentRequest` before anything that reads it, including in standalone test apps. Handlers do not need `request`/`response` parameters for this state.
+- **Established.** Wrap a callback that Node runs outside the async chain (body-parser's stream events) in `RequestContext.bind`.
+- Enforced: ESLint bans `response.locals` outside `http/RequestContext.ts`.
+- **Name by role.** `Service` means an injectable, interface-backed class holding business logic (`AuthService`). Ambient or infrastructure state is named for what it is (`RequestContext`, `Database`).
+
+## Errors
+
+- **Established.** Expected failures are returned as `Result<T, E>` (`utils/types`): `[data, null]` or `[null, error]`. A repository returns a `DomainError` subclass from `errors/` (`NotFoundError`, `ForbiddenError`, `ConflictError`); a controller calls `unwrap(result)` (`utils/unwrap`), which throws it, and `errorHandler` maps the class to a status once. Do not add a per-controller mapping table.
+- **Established.** A failure with its own meaning gets its own class next to the layer that raises it, extending the nearest generic one (`StaleHouseholdError extends ConflictError` carries the `HOUSEHOLD_CONTEXT_CHANGED` code). The message and code live on the error, not in the controller.
+- **Established.** Never write `try`/`catch`. Wrap the throwing call in `tryCatch` (`utils/tryCatch`), branch on the error, and carry on:
+
+  ```ts
+  const [json, error] = tryCatch(() => JSON.parse(text));
+  if (error) return null;
+  ```
+
+  `try`/`finally` stays for cleanup. Enforced: ESLint `TryStatement[handler]`.
+
+- **Established.** Postgres error codes are read through `db/postgresErrors.ts` (`isDeadlock`, `isUniqueViolation`), not by inspecting the error inline.
+- **Adopt.** Services log the cause of a failure they convert into an error result instead of swallowing it.
 
 ## Config
 
-- **Established.** `PORT` is validated at startup; the pool has connection and query timeouts; the pool swallows idle-client errors so connection details are not leaked or crash the process.
-- **Adopt.** Read and validate all environment variables in one `config.ts`, and fail fast on a missing `DATABASE_URL`. Name magic values (advisory lock id, timeouts, default port) as constants.
+- **Established.** The environment is read and validated once in `config.ts` (`readConfig`) and fails fast on a missing `DATABASE_URL` or short `SESSION_SECRET`. Consumers receive it through `Tokens.config`. Enforced: ESLint bans `process.env` outside `config.ts` in `src`.
+- **Established.** The pool has connection and query timeouts and swallows idle-client errors so connection details are not leaked and the process does not crash.
+- **Adopt.** Name remaining magic values (advisory lock id, timeouts) as constants.
 
 ## Database and migrations
 
+- **Established.** Transactions go through `withTransaction(pool, work)` (`db/transaction.ts`): it commits on success and rolls back on a throw without masking the original error.
+- **Established.** A repository authorizes the signed-in user from their current row with `withActor(actorId, policy, action)` (`repositories/access`). A policy is data (`Access.adminOnly`, `Access.householdOwnerOrAdmin`, or a local `IAccessPolicy`), not a branch in the repository, so a new feature adds a policy instead of a new check.
 - **Established.** Migrations run in one transaction under an advisory lock, are recorded in `schema_migrations`, and refuse a version whose name changed. Migration SQL is static; use parameters (`$1`) for any value.
-- **Adopt.** Guard `ROLLBACK` so it cannot mask the original error. Load migrations from a directory instead of a hand-edited array. Give tables `created_at`/`updated_at`.
-- **Adopt.** `migrate-cli.ts` must log the failure reason (message only, never connection strings). A bare "Migration failed" is not debuggable.
+- **Adopt.** Give tables `created_at`/`updated_at`.
+- **Adopt.** `migrate-cli.ts` must log the failure reason (message only, never connection strings).
+
+## Tests
+
+- **Established.** Test doubles live next to the thing they replace as `{Name}.mock.ts` and export `Mock{Name}` (`HealthRepository.mock.ts` -> `MockHealthRepository`, `Database.mock.ts` -> `MockDatabase`). `*.mock.ts` is excluded from the build by `tsconfig.build.json`.
+- **Established.** Tests compose the app with `createTestContainer()` and override only what the case needs with `.singleton(token, ...)`.
+- Tests run inside the container: `docker compose exec api npm test` (they include a PostgreSQL smoke test).
 
 ## Other
 
-- **Adopt.** Services log the cause of a failure they convert into an error result instead of swallowing it.
-- The calendar import port (`calendar/import-port.ts`) and `IHousehold` are forward design with no implementation. Do not build on them until a feature needs them.
-- Tests run inside the container: `docker compose exec api npm test` (they include a PostgreSQL smoke test).
+- The calendar import port (`calendar/import-port.ts`) is forward design with no implementation. Do not build on it until a feature needs it.
