@@ -3,13 +3,16 @@
 A local POC foundation for a shared household calendar and planner. This is
 not yet a usable calendar, chore tracker, grocery list, or notification system.
 The [ERD](erd.md) describes the target domain and the boundary for future
-read-only calendar imports; only the initial household table exists today.
+read-only calendar imports. User accounts are provisioned by an administrator;
+there is no self-service sign-up.
 
 ## Local development
 
 Requirements: Node.js 22.12 or later and Docker with the Compose plugin.
-Copy `.env.example` to `.env` if you want to change the local database
-settings, then run:
+Copy `.env.example` to `.env` and set `SESSION_SECRET` to a unique, random
+secret of at least 32 characters. For example, generate one with
+`node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+Keep it private and do not commit `.env`. Then run:
 
 ```sh
 npm run dev
@@ -22,6 +25,16 @@ and frontend source directories are mounted into the containers: `tsx watch`
 restarts the API and Vite hot-reloads frontend changes. Follow their output
 with `npm run dev:logs`; stop the containers with `npm run dev:down`.
 `docker compose up` remains available for an attached, non-debug session.
+
+Create an account from an interactive terminal after startup:
+
+```sh
+docker compose exec api npm run user:create -- --email person@example.com --display-name "Person" --role admin
+```
+
+The CLI prompts for a password of at least 12 characters without echoing it;
+do not pass it on the command line. Roles are `admin` and `member` (the
+default). An optional `--household-id` assigns an existing household.
 
 ### VS Code debugging
 
@@ -67,7 +80,8 @@ also runs the API tests; the PostgreSQL smoke test is skipped unless
 `DATABASE_URL` is set. It creates and removes an isolated temporary schema, so
 the database user must have permission to create schemas.
 For local development outside Compose, use Node.js 22.12 or later, set
-`DATABASE_URL` in the backend, and run `npm run migrate` and `npm run dev`.
+`DATABASE_URL` and `SESSION_SECRET` in the backend, and run `npm run migrate`
+and `npm run dev`.
 Run `npm run dev` in the frontend separately; its API proxy defaults to
 `http://localhost:3000` and can be changed with `API_PROXY_TARGET`.
 Migrations are transactional and can be rerun; add future ordered migrations
@@ -85,4 +99,8 @@ for development, but a phone accessing a plain HTTP LAN address does not get
 that exception. The service worker is registered only in production; PWA
 behavior should be checked with a production build and a secure origin.
 A production web server would also need to serve `index.html` for `/kiosk`
-and forward `/api` to the backend.
+and forward `/api` to the backend. Login credentials and session cookies need
+HTTPS in transit; do not use the plain HTTP development server on an
+untrusted network. Set `COOKIE_SECURE=true` when serving over HTTPS. Logging
+out clears the browser cookie but does not revoke a copied cookie before its
+expiry; rotating `SESSION_SECRET` invalidates all existing sessions.

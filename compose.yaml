@@ -20,6 +20,8 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-household_hub}:${POSTGRES_PASSWORD:-local-development-only}@db:5432/${POSTGRES_DB:-household_hub}
       PORT: "3000"
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SESSION_SECRET: ${SESSION_SECRET:-}
     volumes:
       - ./backend:/app
       - backend_modules:/app/node_modules

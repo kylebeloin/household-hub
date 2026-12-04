@@ -1,0 +1,19 @@
+.menu {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.link {
+  color: var(--color-on-primary);
+}
+.button {
+  color: var(--color-on-primary);
+  background: transparent;
+  padding: var(--control-padding-sm);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: var(--opacity-disabled);
+}

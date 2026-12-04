@@ -1,15 +1,15 @@
 import { createApp } from "./app";
+import { readConfig } from "./config";
 import { createPool } from "./db/pool";
 import { PostgresHealthRepository } from "./repositories/health-repository";
+import { PostgresUserRepository } from "./repositories/user-repository";
+import { AuthService } from "./services/auth-service";
 import { HealthService } from "./services/health-service";
 
-const pool = createPool();
-const app = createApp(new HealthService(new PostgresHealthRepository(pool)));
-const port = Number(process.env.PORT ?? "3000");
-
-if (!Number.isInteger(port) || port < 0 || port > 65535) {
-  throw new Error("PORT must be an integer between 0 and 65535");
-}
+const config = readConfig();
+const pool = createPool(config.databaseUrl);
+const app = createApp(new HealthService(new PostgresHealthRepository(pool)), new AuthService(new PostgresUserRepository(pool), config.sessionSecret), config.cookieSecure);
+const port = config.port;
 
 app.listen(port, () => console.log(`Backend listening on port ${port}`));
 
