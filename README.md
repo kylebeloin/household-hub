@@ -36,6 +36,13 @@ The CLI prompts for a password of at least 12 characters without echoing it;
 do not pass it on the command line. Roles are `admin` and `member` (the
 default). An optional `--household-id` assigns an existing household.
 
+After signing in, an admin without a household can create one on the Household
+page. Its owner or an admin in the household can edit its name and IANA
+timezone and create member accounts with temporary passwords of at least 12
+characters. Members can view the household and its members. Only admins can
+delete a household; deletion detaches its users without deleting their accounts.
+There is currently no password-change flow for temporary passwords.
+
 ### VS Code debugging
 
 Open the repository root in VS Code and select **Household Hub: Full stack**
@@ -98,8 +105,8 @@ intentionally out of scope. Browsers also permit service workers on localhost
 for development, but a phone accessing a plain HTTP LAN address does not get
 that exception. The service worker is registered only in production; PWA
 behavior should be checked with a production build and a secure origin.
-A production web server would also need to serve `index.html` for `/kiosk`
-and forward `/api` to the backend. Login credentials and session cookies need
+A production web server would also need to serve `index.html` for client-side
+routes and forward `/api` to the backend. Login credentials and session cookies need
 HTTPS in transit; do not use the plain HTTP development server on an
 untrusted network. Set `COOKIE_SECURE=true` when serving over HTTPS. Logging
 out clears the browser cookie but does not revoke a copied cookie before its
