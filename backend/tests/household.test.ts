@@ -422,52 +422,52 @@ test("deadlocks retry whole transactions with fresh authorization and a strict b
   let alwaysDeadlock = false;
   t.after(
     mockDatabaseConnection({
-    async connect() {
-      attempts++;
-      return {
-        async query(sql: string) {
-          if (sql === "ROLLBACK") {
-            rollbacks++;
+      async connect() {
+        attempts++;
+        return {
+          async query(sql: string) {
+            if (sql === "ROLLBACK") {
+              rollbacks++;
+              return { rows: [] };
+            }
+            if (sql.includes("FROM users")) {
+              return {
+                rows: [
+                  {
+                    household_id: household,
+                    role: revoke && attempts > 1 ? "member" : "admin",
+                  },
+                ],
+              };
+            }
+            if (sql.includes("SELECT owner_user_id"))
+              return { rows: [{ owner_user_id: randomUUID() }] };
+            if (
+              sql.startsWith("UPDATE households") &&
+              (alwaysDeadlock || attempts === 1)
+            ) {
+              throw Object.assign(new Error("deadlock"), { code: "40P01" });
+            }
+            if (sql.startsWith("UPDATE households")) {
+              return {
+                rows: [
+                  {
+                    id: household,
+                    name: "Home",
+                    timezone: "UTC",
+                    owner_user_id: actor,
+                  },
+                ],
+              };
+            }
             return { rows: [] };
-          }
-          if (sql.includes("FROM users")) {
-            return {
-              rows: [
-                {
-                  household_id: household,
-                  role: revoke && attempts > 1 ? "member" : "admin",
-                },
-              ],
-            };
-          }
-          if (sql.includes("SELECT owner_user_id"))
-            return { rows: [{ owner_user_id: randomUUID() }] };
-          if (
-            sql.startsWith("UPDATE households") &&
-            (alwaysDeadlock || attempts === 1)
-          ) {
-            throw Object.assign(new Error("deadlock"), { code: "40P01" });
-          }
-          if (sql.startsWith("UPDATE households")) {
-            return {
-              rows: [
-                {
-                  id: household,
-                  name: "Home",
-                  timezone: "UTC",
-                  owner_user_id: actor,
-                },
-              ],
-            };
-          }
-          return { rows: [] };
-        },
-        release() {
-          releases++;
-        },
-      } as never;
-    },
-  }),
+          },
+          release() {
+            releases++;
+          },
+        } as never;
+      },
+    }),
   );
   const repository = new PostgresHouseholdRepository();
   assert((await repository.update(actor, { name: "Home" }, household)).value);
