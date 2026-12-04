@@ -6,6 +6,7 @@ import {
 import { zodValidate } from "../utils/validation";
 
 const OK = 200;
+const UNAUTHORIZED = 401;
 const CONFLICT = 409;
 
 export class UserSettingsSessionChangedError extends Error {
@@ -15,6 +16,9 @@ export class UserSettingsSessionChangedError extends Error {
 }
 
 async function readSettings(response: Response): Promise<IUserSettings> {
+  if (response.status === UNAUTHORIZED) {
+    throw new UserSettingsSessionChangedError();
+  }
   if (response.status !== OK) throw new Error("User settings request failed");
   const [settings, error] = zodValidate(
     await response.json(),

@@ -64,6 +64,7 @@ function SettingsContent({
       setMessage("Settings saved.");
     } catch (error) {
       if (error instanceof UserSettingsSessionChangedError) {
+        model.clearSessionError();
         const explanation =
           "Your session changed. Your settings were not saved; check the current account before trying again.";
         setSessionChanged(true);
@@ -140,6 +141,11 @@ function SettingsContent({
           >
             {pending ? "Saving…" : "Save settings"}
           </button>
+          {sessionChanged && (
+            <button type="button" onClick={() => window.location.reload()}>
+              Reload page
+            </button>
+          )}
         </form>
       </section>
     </div>
@@ -163,11 +169,25 @@ function UserSettingsForUser({
 }) {
   const model = useUserSettingsViewModel(user.id, userPromise);
   const notify = useNotification();
+  const { refresh: refreshUser, isRefreshing: isUserRefreshing } = useUser();
 
   return (
     <ErrorBoundary
       resetKeys={[model.settingsPromise]}
-      onError={() =>
+      onError={(error) => {
+        if (error instanceof UserSettingsSessionChangedError) {
+          notify({
+            type: NotificationType.Basic,
+            key: "settings-session-changed",
+            content: {
+              title: "Session changed",
+              body: "Your session changed. Check the current account before continuing.",
+            },
+            options: { isError: true },
+          });
+          refreshUser();
+          return;
+        }
         notify({
           type: NotificationType.Basic,
           key: "settings-unavailable",
@@ -176,15 +196,15 @@ function UserSettingsForUser({
             body: "We couldn't load your settings. Please try again.",
           },
           options: { isError: true },
-        })
-      }
+        });
+      }}
       fallback={
         <div>
           <p>Unable to load settings.</p>
           <button
             type="button"
             onClick={model.refresh}
-            disabled={model.isRefreshing}
+            disabled={model.isRefreshing || isUserRefreshing}
           >
             Try again
           </button>
