@@ -75,8 +75,7 @@ export class Container implements IResolver {
 
   resolve<T>(key: ServiceKey<T>): T {
     const registration = this.registrations.get(key) as
-      | IRegistration<T>
-      | undefined;
+      IRegistration<T> | undefined;
     if (!registration) {
       throw new Error(`No registration for ${describe(key)}`);
     }

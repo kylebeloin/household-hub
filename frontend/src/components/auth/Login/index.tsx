@@ -9,8 +9,11 @@ function getDestination(from: unknown): string {
   if (typeof from !== "string" || !from.startsWith("/")) return "/";
   try {
     const target = new URL(from, window.location.origin);
-    if (target.origin !== window.location.origin ||
-        target.pathname.replace(/\/+$/, "").toLowerCase() === "/login") return "/";
+    if (
+      target.origin !== window.location.origin ||
+      target.pathname.replace(/\/+$/, "").toLowerCase() === "/login"
+    )
+      return "/";
     return `${target.pathname}${target.search}${target.hash}`;
   } catch {
     return "/";
@@ -57,7 +60,9 @@ function LoginForm() {
     <section className={styles.card} aria-labelledby="login-heading">
       <h1 id="login-heading">Sign in</h1>
       <form className={styles.form} onSubmit={submit}>
-        <label className={styles.label} htmlFor="email">Email</label>
+        <label className={styles.label} htmlFor="email">
+          Email
+        </label>
         <input
           className={styles.input}
           id="email"
@@ -67,7 +72,9 @@ function LoginForm() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <label className={styles.label} htmlFor="password">Password</label>
+        <label className={styles.label} htmlFor="password">
+          Password
+        </label>
         <input
           className={styles.input}
           id="password"
@@ -77,7 +84,9 @@ function LoginForm() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <p className={styles.error} role="alert">{error}</p>
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
         <button className={styles.button} type="submit" disabled={pending}>
           {pending ? "Signing in…" : "Sign in"}
         </button>
@@ -87,5 +96,9 @@ function LoginForm() {
 }
 
 export function Login() {
-  return <AuthBoundary><LoginForm /></AuthBoundary>;
+  return (
+    <AuthBoundary>
+      <LoginForm />
+    </AuthBoundary>
+  );
 }

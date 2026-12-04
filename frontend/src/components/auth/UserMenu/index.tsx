@@ -32,12 +32,21 @@ function UserMenuContent() {
   }
 
   if (!user) {
-    return <NavLink className={styles.link} to="/login">Sign in</NavLink>;
+    return (
+      <NavLink className={styles.link} to="/login">
+        Sign in
+      </NavLink>
+    );
   }
   return (
     <div className={styles.menu}>
       <span>{user.displayName}</span>
-      <button className={styles.button} type="button" onClick={signOut} disabled={pending}>
+      <button
+        className={styles.button}
+        type="button"
+        onClick={signOut}
+        disabled={pending}
+      >
         {pending ? "Signing out…" : "Sign out"}
       </button>
     </div>
@@ -45,5 +54,9 @@ function UserMenuContent() {
 }
 
 export function UserMenu() {
-  return <AuthBoundary><UserMenuContent /></AuthBoundary>;
+  return (
+    <AuthBoundary>
+      <UserMenuContent />
+    </AuthBoundary>
+  );
 }

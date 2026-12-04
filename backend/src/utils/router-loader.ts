@@ -1,6 +1,6 @@
 import type { Express, RequestHandler } from "express";
 import { getControllerPrefix, getGuard, getRoutes } from "../decorators";
-import {HttpStatus, HttpMethodNotAllowed} from "../http";
+import { HttpStatus, HttpMethodNotAllowed } from "../http";
 import { requireAdmin, requireAuth } from "../middleware";
 import type { IAuthService, Middleware, RouteHandler } from "../types";
 
@@ -22,8 +22,7 @@ export function loadControllers(
     for (const route of getRoutes(controller)) {
       const path = `${prefix}${route.path}`;
       const source = route.middleware as
-        | Middleware[]
-        | ((instance: object) => Middleware[]);
+        Middleware[] | ((instance: object) => Middleware[]);
       const guard = getGuard(controller, route.handlerName);
       const guards: Middleware[] =
         guard === "admin"

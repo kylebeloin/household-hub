@@ -70,7 +70,6 @@ export function Patch<T extends object = object>(
 export function getRoutes(target: object): ControllerMetadata[] {
   return (
     (Reflect.getMetadata(routesKey, target) as
-      | ControllerMetadata[]
-      | undefined) ?? []
+      ControllerMetadata[] | undefined) ?? []
   );
 }

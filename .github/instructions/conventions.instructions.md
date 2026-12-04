@@ -12,7 +12,7 @@ Format: **Rule** - why. `Enforced:` names what fails if it is broken.
 - **Barrels re-export by name** (`export { X, type IX } from "./X"`), never `export *`, so a folder's public API is visible in its `index.ts`. Enforced: ESLint `ExportAllDeclaration`.
 - **No `enum`.** Use a `const` object plus a derived type: `export const X = { A: "a" } as const; export type X = (typeof X)[keyof typeof X];`. Use `typeof X.A` where a single member is needed as a type. Enforced: ESLint, and `erasableSyntaxOnly` in the frontend. Parameter properties are also banned there.
 - **No `NodeJS.*` types in frontend code.** The browser `setTimeout` returns a number; use `ReturnType<typeof setTimeout>`. Enforced: ESLint.
-- **Double quotes and semicolons** (Prettier defaults). Enforced: formatter, not lint.
+- **Prettier defaults** (double quotes, semicolons, 80 columns) for every file it covers; markdown and `frontend/public` are ignored. Enforced: `npm run format:check`. Run `npm run format` before finishing.
 - **Pin dependencies to exact versions** (`npm install --save-exact`). Reproducible container installs.
 - **Comments say only why**, in one short line. Never restate the next line or explain a change to a reviewer. Use JSDoc on exported types and functions whose contract is not obvious from the signature.
 - **`Result<T, E>` (`utils/types`) for expected failures**, in both packages. Success is `[data, null]`, failure is `[null, error]`. Check the second element first. `E` is an `Error` (the backend uses `DomainError` subclasses) or, in the frontend, any non-empty value.

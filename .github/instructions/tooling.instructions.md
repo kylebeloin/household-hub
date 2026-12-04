@@ -6,6 +6,7 @@ applyTo: "{compose.yaml,scripts/**,**/package.json,eslint.config.mjs}"
 # Tooling and environment
 
 - **Containers install dependencies only at start.** `api` and `frontend` run `npm ci` in their start command with `node_modules` in named volumes. After adding or upgrading a dependency, run `docker compose restart frontend` (or `api`). A "failed to resolve" error for a package that is in `package.json` almost always means the container predates the install.
+- **Formatting lives at the repo root** too: `prettier` with the default options (`.prettierrc.json` is empty on purpose) and `.prettierignore`. Run `npm run format` from the root; do not add Prettier to a package or set per-package options. ESLint carries no stylistic rules, so the two do not conflict.
 - **Install with exact versions**: `npm install <pkg> --save-exact`, run inside the package folder, and commit the lockfile.
 - **TypeScript is 7 in each package** (frontend and backend), used through `tsc`. It has no JavaScript API, so tools that parse TypeScript cannot use it.
 - **Linting lives at the repo root** with its own `typescript@6`, ESLint, `typescript-eslint` and `eslint-plugin-react-hooks`. Run `npm run lint` from the root. Do not add ESLint to a package. Revisit when typescript-eslint supports TypeScript 7.

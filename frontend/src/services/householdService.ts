@@ -57,25 +57,38 @@ async function write(
   return response;
 }
 
-async function validateResponse<T>(response: Response, schema: z.ZodType<T>): Promise<void> {
+async function validateResponse<T>(
+  response: Response,
+  schema: z.ZodType<T>,
+): Promise<void> {
   const [, error] = zodValidate(await response.json(), schema);
   if (error) throw error;
 }
 
 export class HouseholdService {
-  static async getHousehold(signal?: AbortSignal): Promise<IHouseholdData | null> {
-    const options: RequestInit = { signal, credentials: "same-origin", cache: "no-store" };
+  static async getHousehold(
+    signal?: AbortSignal,
+  ): Promise<IHouseholdData | null> {
+    const options: RequestInit = {
+      signal,
+      credentials: "same-origin",
+      cache: "no-store",
+    };
     const response = await fetch("/api/household", options);
     if (response.status === NOT_FOUND) return null;
     if (response.status !== OK) throw new Error("Household request failed");
-    const [household, householdError] = zodValidate(await response.json(), householdSchema);
+    const [household, householdError] = zodValidate(
+      await response.json(),
+      householdSchema,
+    );
     if (householdError) throw householdError;
 
     const membersResponse = await fetch("/api/household/members", {
       ...options,
       headers: { "X-Household-Id": household.id },
     });
-    if (membersResponse.status !== OK) throw new Error("Household members request failed");
+    if (membersResponse.status !== OK)
+      throw new Error("Household members request failed");
     const [members, membersError] = zodValidate(
       await membersResponse.json(),
       z.array(householdMemberSchema),
@@ -89,13 +102,31 @@ export class HouseholdService {
     await validateResponse(response, householdSchema);
   }
 
-  static async update(householdId: string, input: IHouseholdInput): Promise<void> {
-    const response = await write("/api/household", "PATCH", OK, input, householdId);
+  static async update(
+    householdId: string,
+    input: IHouseholdInput,
+  ): Promise<void> {
+    const response = await write(
+      "/api/household",
+      "PATCH",
+      OK,
+      input,
+      householdId,
+    );
     await validateResponse(response, householdSchema);
   }
 
-  static async addMember(householdId: string, input: IHouseholdMemberInput): Promise<void> {
-    const response = await write("/api/household/members", "POST", CREATED, input, householdId);
+  static async addMember(
+    householdId: string,
+    input: IHouseholdMemberInput,
+  ): Promise<void> {
+    const response = await write(
+      "/api/household/members",
+      "POST",
+      CREATED,
+      input,
+      householdId,
+    );
     await validateResponse(response, householdMemberSchema);
   }
 

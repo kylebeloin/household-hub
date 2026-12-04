@@ -47,11 +47,9 @@ export function getGuard(
   handlerName: string | symbol,
 ): Guard | undefined {
   const onClass = Reflect.getMetadata(guardKey, controller.constructor) as
-    | Guard
-    | undefined;
+    Guard | undefined;
   const onHandler = Reflect.getMetadata(guardKey, controller, handlerName) as
-    | Guard
-    | undefined;
+    Guard | undefined;
   return [onClass, onHandler]
     .filter((level) => level !== undefined)
     .sort((a, b) => rank[b] - rank[a])[0];

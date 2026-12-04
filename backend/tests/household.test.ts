@@ -295,10 +295,10 @@ test(
           household.id,
           owner.id,
         ]);
-        assert.deepEqual(
-          await service.delete(outsider.id, otherHousehold.id),
-          [null, null],
-        );
+        assert.deepEqual(await service.delete(outsider.id, otherHousehold.id), [
+          null,
+          null,
+        ]);
         assert.equal(
           (await request("", "PATCH", { name: "Header match" }, household.id))
             .status,
@@ -317,7 +317,10 @@ test(
           timezone: "UTC",
         });
         assert.equal((await request("", "PATCH", {})).status, 400);
-        assert.deepEqual(await service.get(outsider.id), [null, new NotFoundError()]);
+        assert.deepEqual(await service.get(outsider.id), [
+          null,
+          new NotFoundError(),
+        ]);
         staleAuth.staleSession = { token: login.token, user: owner };
         await pool.query("UPDATE users SET role = 'member' WHERE id = $1", [
           owner.id,
@@ -549,7 +552,10 @@ test(
         assert.equal((await remove(memberLogin.token)).status, 403);
         assert.deepEqual(await service.get(owner.id), [household, null]);
         assert.equal((await remove(ownerLogin.token)).status, 204);
-        assert.deepEqual(await service.get(owner.id), [null, new NotFoundError()]);
+        assert.deepEqual(await service.get(owner.id), [
+          null,
+          new NotFoundError(),
+        ]);
         assert.equal((await remove(ownerLogin.token)).status, 404);
       } finally {
         await new Promise<void>((resolve, reject) =>

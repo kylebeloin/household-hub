@@ -1,12 +1,10 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 type ErrorBoundaryState =
-  | { didCatch: true; error: unknown }
-  | { didCatch: false; error: null };
+  { didCatch: true; error: unknown } | { didCatch: false; error: null };
 
 type ErrorBoundaryFallback =
-  | ReactNode
-  | ((error: unknown, reset: () => void) => ReactNode);
+  ReactNode | ((error: unknown, reset: () => void) => ReactNode);
 
 interface IErrorBoundaryProps {
   children?: ReactNode;

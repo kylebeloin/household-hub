@@ -12,6 +12,7 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 
 - Start / stop: `npm run dev` / `npm run dev:down`
 - Lint: `npm run lint` (repo root)
+- Format: `npm run format` writes, `npm run format:check` verifies (repo root)
 - Type-check: `npx tsc -b` in `frontend`; `npx tsc --noEmit -p .` in `backend`
 - Backend tests (in the container): `docker compose exec api npm test`
 - After changing dependencies, restart the container: `docker compose restart frontend` (or `api`)
@@ -25,7 +26,7 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 5. Every `pages/` level has `Layout.tsx` and `routes.ts`.
 6. Read the environment through `EnvironmentService` (frontend) or `readConfig()` (backend).
 7. Pin dependencies exactly. Re-read a file before editing it.
-8. Run `npm run lint` and the type-check before finishing.
+8. Run `npm run format`, `npm run lint` and the type-check before finishing.
 
 ## Detailed guidance
 

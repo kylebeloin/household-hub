@@ -28,7 +28,9 @@ export class UserService {
     signal?: AbortSignal,
   ): Promise<IUser | null> {
     const bytes = new TextEncoder().encode(`${email}:${password}`);
-    const credentials = btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
+    const credentials = btoa(
+      Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""),
+    );
     const response = await fetch("/api/auth/login", {
       method: "POST",
       headers: { Authorization: `Basic ${credentials}` },

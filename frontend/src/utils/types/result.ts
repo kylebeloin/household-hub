@@ -14,5 +14,4 @@
  */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- `{}` deliberately excludes null and undefined.
 export type Result<T, E extends {} = Error> =
-  | [data: T, null]
-  | [null, error: E];
+  [data: T, null] | [null, error: E];

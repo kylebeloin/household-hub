@@ -56,10 +56,16 @@ export function useResource<T>(load: Loader<T>) {
     });
   }, [load, resource]);
 
-  const replace = useCallback((value: T) => {
-    resource.controller.abort();
-    setResource({ promise: Promise.resolve(value), controller: new AbortController() });
-  }, [resource]);
+  const replace = useCallback(
+    (value: T) => {
+      resource.controller.abort();
+      setResource({
+        promise: Promise.resolve(value),
+        controller: new AbortController(),
+      });
+    },
+    [resource],
+  );
 
   return { promise: resource.promise, refresh, isRefreshing, replace };
 }

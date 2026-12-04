@@ -27,20 +27,16 @@ function household(row: IHouseholdRow): IHousehold {
 
 export class PostgresHouseholdRepository implements IHouseholdRepository {
   async get(actorId: string): Promise<Result<IHousehold, DomainError>> {
-    return withActor<IHousehold>(
-      actorId,
-      Access.any,
-      async (client, actor) => {
-        if (!actor.householdId) return [null, new NotFoundError()];
-        const result = await client.query<IHouseholdRow>(
-          "SELECT id, name, timezone, owner_user_id FROM households WHERE id = $1",
-          [actor.householdId],
-        );
-        return result.rows[0]
-          ? [household(result.rows[0]), null]
-          : [null, new NotFoundError()];
-      },
-    );
+    return withActor<IHousehold>(actorId, Access.any, async (client, actor) => {
+      if (!actor.householdId) return [null, new NotFoundError()];
+      const result = await client.query<IHouseholdRow>(
+        "SELECT id, name, timezone, owner_user_id FROM households WHERE id = $1",
+        [actor.householdId],
+      );
+      return result.rows[0]
+        ? [household(result.rows[0]), null]
+        : [null, new NotFoundError()];
+    });
   }
 
   async listMembers(
