@@ -6,6 +6,8 @@ import { Pool } from "pg";
 import { createApp } from "../src/app";
 import { migrate } from "../src/db/migrate";
 import { PostgresHealthRepository } from "../src/repositories/health-repository";
+import { PostgresUserRepository } from "../src/repositories/user-repository";
+import { AuthService } from "../src/services/auth-service";
 import { HealthService } from "../src/services/health-service";
 
 const connectionString = process.env.DATABASE_URL;
@@ -23,9 +25,9 @@ test("PostgreSQL migration and health smoke test", { skip: !connectionString }, 
       "SELECT table_name FROM information_schema.tables WHERE table_schema = $1 ORDER BY table_name",
       [schema],
     );
-    assert.deepEqual(tables.rows.map((row) => row.table_name), ["households", "schema_migrations"]);
-    const migrations = await pool.query("SELECT version, name FROM schema_migrations");
-    assert.deepEqual(migrations.rows, [{ version: 1, name: "households" }]);
+    assert.deepEqual(tables.rows.map((row) => row.table_name), ["households", "schema_migrations", "users"]);
+    const migrations = await pool.query("SELECT version, name FROM schema_migrations ORDER BY version");
+    assert.deepEqual(migrations.rows, [{ version: 1, name: "households" }, { version: 2, name: "users" }]);
 
     const id = randomUUID();
     await pool.query("INSERT INTO households (id, name, timezone) VALUES ($1, $2, $3)", [id, "Home", "Europe/London"]);
@@ -33,6 +35,20 @@ test("PostgreSQL migration and health smoke test", { skip: !connectionString }, 
     await assert.rejects(pool.query("INSERT INTO households (id, name, timezone) VALUES ($1, $2, $3)", [randomUUID(), "  ", "UTC"]));
     await assert.rejects(pool.query("INSERT INTO households (id, name, timezone) VALUES ($1, $2, $3)", [randomUUID(), "Home", ""]));
     await assert.rejects(pool.query("INSERT INTO households (id, name, timezone) VALUES ($1, $2, $3)", [randomUUID(), null, "UTC"]));
+
+    const repository = new PostgresUserRepository(pool);
+    const auth = new AuthService(repository, "test-secret-with-at-least-32-characters");
+    const data = { email: "A@example.com", password: "correct horse battery", displayName: "Ada", role: "admin" as const, householdId: id };
+    const user = await auth.createUser(data);
+    assert.equal(user.householdId, id);
+    assert.equal(user.email, "a@example.com");
+    assert(!("passwordHash" in user));
+    assert.deepEqual(await repository.findById(user.id), user);
+    assert(await auth.login(data.email, data.password));
+    await assert.rejects(auth.createUser(data));
+    await assert.rejects(auth.createUser({ ...data, email: "other@example.com", householdId: randomUUID() }));
+    await pool.query("DELETE FROM households WHERE id = $1", [id]);
+    assert.equal((await repository.findById(user.id))?.householdId, null);
 
     const app = createApp(new HealthService(new PostgresHealthRepository(pool)));
     app.listen(0, "127.0.0.1");

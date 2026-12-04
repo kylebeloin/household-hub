@@ -4,11 +4,13 @@ import { routes as devRoutes } from "./dev/routes";
 import { HomePage } from "./HomePage";
 import { KioskPage } from "./KioskPage";
 import { Layout } from "./Layout";
+import { routes as loginRoutes } from "./login/routes";
 import { NotFoundPage } from "./NotFoundPage";
 
 export const routes: RouteObject = {
   Component: Layout,
   children: [
+    loginRoutes,
     { index: true, Component: HomePage },
     { path: "kiosk", Component: KioskPage },
     ...(EnvironmentService.isProduction() ? [] : [devRoutes]),

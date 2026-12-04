@@ -1,3 +1,6 @@
+export * from "./auth/AuthenticatedRoute";
+export * from "./auth/Login";
+export * from "./auth/UserProvider";
 export * from "./content/PageIntro";
 export * from "./errors/ErrorBoundary";
 export * from "./health/HealthCard";
