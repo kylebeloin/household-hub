@@ -14,6 +14,9 @@ export function Header() {
           <NavLink className={styles.navLink} to="/" end>
             Home
           </NavLink>
+          <NavLink className={styles.navLink} to="/household">
+            Household
+          </NavLink>
           <NavLink className={styles.navLink} to="/kiosk">
             Kiosk
           </NavLink>
