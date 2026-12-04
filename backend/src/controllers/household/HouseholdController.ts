@@ -1,67 +1,40 @@
-import { Controller, Delete, Get, Patch, Post } from "../../decorators";
 import {
-  RequestContext,
-  HttpConflict,
-  HttpForbidden,
-  HttpNotFound,
-  HttpStatus,
-  type HttpError,
-} from "../../http";
-import {
-  requireAuth,
-  validateBody,
-  validateHouseholdHeader,
-} from "../../middleware";
+  Controller,
+  Delete,
+  Get,
+  Patch,
+  Post,
+  Protected,
+  Admin,
+} from "../../decorators";
+import { RequestContext, HttpStatus } from "../../http";
+import { validateBody, validateHouseholdHeader } from "../../middleware";
 import type { IHousehold, IHouseholdMember } from "../../models/household";
-import type { HouseholdError } from "../../repositories/household";
 import {
   householdInputSchema,
   householdMemberInputSchema,
   householdUpdateSchema,
 } from "../../services/household";
-import type { IAuthService, Middleware } from "../../types";
-import type { Result } from "../../utils/types";
+import { unwrap } from "../../utils/unwrap";
 import type { IHouseholdService } from "./types";
 
-const householdErrors: Record<HouseholdError, () => HttpError> = {
-  forbidden: () => new HttpForbidden(),
-  "not-found": () => new HttpNotFound(),
-  conflict: () => new HttpConflict(),
-  "stale-household": () =>
-    new HttpConflict("Household changed", "HOUSEHOLD_CONTEXT_CHANGED"),
-};
-
-function unwrap<T>(result: Result<T, HouseholdError>): T {
-  const [value, error] = result;
-  if (error) throw householdErrors[error]();
-  return value;
-}
-
 @Controller("/api/household")
+@Protected()
 export class HouseholdController {
-  readonly authenticate: Middleware;
-
-  constructor(
-    auth: IAuthService,
-    private readonly households: IHouseholdService,
-  ) {
-    this.authenticate = requireAuth(auth);
-  }
+  constructor(private readonly households: IHouseholdService) {}
 
   private get current(): RequestContext {
     return RequestContext.current;
   }
 
-  @Get<HouseholdController>("", (c) => [c.authenticate])
+  @Get()
   async get(): Promise<IHousehold> {
     return unwrap(await this.households.get(this.current.user.id));
   }
 
-  @Post<HouseholdController>(
-    "",
-    (c) => [c.authenticate, validateBody(householdInputSchema)],
-    { status: HttpStatus.Created },
-  )
+  @Post("", [validateBody(householdInputSchema)], {
+    status: HttpStatus.Created,
+  })
   async create(): Promise<IHousehold> {
     return unwrap(
       await this.households.create(
@@ -71,11 +44,7 @@ export class HouseholdController {
     );
   }
 
-  @Patch<HouseholdController>("", (c) => [
-    c.authenticate,
-    validateHouseholdHeader,
-    validateBody(householdUpdateSchema),
-  ])
+  @Patch("", [validateHouseholdHeader, validateBody(householdUpdateSchema)])
   async update(): Promise<IHousehold> {
     return unwrap(
       await this.households.update(
@@ -86,10 +55,8 @@ export class HouseholdController {
     );
   }
 
-  @Delete<HouseholdController>("", (c) => [
-    c.authenticate,
-    validateHouseholdHeader,
-  ])
+  @Delete("", [validateHouseholdHeader])
+  @Admin()
   async remove(): Promise<void> {
     unwrap(
       await this.households.delete(
@@ -99,10 +66,7 @@ export class HouseholdController {
     );
   }
 
-  @Get<HouseholdController>("/members", (c) => [
-    c.authenticate,
-    validateHouseholdHeader,
-  ])
+  @Get("/members", [validateHouseholdHeader])
   async listMembers(): Promise<IHouseholdMember[]> {
     return unwrap(
       await this.households.listMembers(
@@ -112,13 +76,9 @@ export class HouseholdController {
     );
   }
 
-  @Post<HouseholdController>(
+  @Post(
     "/members",
-    (c) => [
-      c.authenticate,
-      validateHouseholdHeader,
-      validateBody(householdMemberInputSchema),
-    ],
+    [validateHouseholdHeader, validateBody(householdMemberInputSchema)],
     { status: HttpStatus.Created },
   )
   async addMember(): Promise<IHouseholdMember> {

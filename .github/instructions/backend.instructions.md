@@ -24,6 +24,7 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 ## Controllers and HTTP
 
 - **Established.** A controller is a class decorated with `@Controller(prefix)` and `@Get`/`@Post`/`@Put`/`@Patch`/`@Delete`. Middleware is passed as an array or `(controller) => [...]` to reach injected dependencies. The handler returns the body; returning `undefined` answers 204, and `{ status }` sets another success status.
+- **Established.** Authentication is declared with `@Protected()` (signed-in user) and `@Admin()` (signed-in admin, implies `@Protected()`), on a route or on the whole controller; `loadControllers` adds `requireAuth`/`requireAdmin` ahead of the route's own middleware. Controllers do not build auth middleware themselves.
 - **Established.** Controllers are built in `composition.ts` and listed under `Tokens.controllers`; `loadControllers` mounts them and answers 405 with `Allow` for a known path with another method.
 - **Established.** Request input is validated at the boundary: `validateBody(schema)` runs the zod schema and the handler reads `RequestContext.current.validatedBody<T>()`.
 - **Established.** Handlers and middleware throw an `HttpError` subclass (`HttpNotFound`, ...). Only `errorHandler` turns it into a response, and anything unrecognised becomes a 500 with no detail. Every response carries `cache-control: no-store` and `x-content-type-options: nosniff`.
@@ -38,7 +39,8 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 
 ## Errors
 
-- **Established.** Expected failures are returned as `Result<T, E>` (`utils/types`): `[data, null]` or `[null, error]`. A repository uses a string union for domain errors (`HouseholdError`) and the controller maps it to an `HttpError`.
+- **Established.** Expected failures are returned as `Result<T, E>` (`utils/types`): `[data, null]` or `[null, error]`. A repository returns a `DomainError` subclass from `errors/` (`NotFoundError`, `ForbiddenError`, `ConflictError`); a controller calls `unwrap(result)` (`utils/unwrap`), which throws it, and `errorHandler` maps the class to a status once. Do not add a per-controller mapping table.
+- **Established.** A failure with its own meaning gets its own class next to the layer that raises it, extending the nearest generic one (`StaleHouseholdError extends ConflictError` carries the `HOUSEHOLD_CONTEXT_CHANGED` code). The message and code live on the error, not in the controller.
 - **Established.** Never write `try`/`catch`. Wrap the throwing call in `tryCatch` (`utils/tryCatch`), branch on the error, and carry on:
 
   ```ts
@@ -60,6 +62,7 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 ## Database and migrations
 
 - **Established.** Transactions go through `withTransaction(pool, work)` (`db/transaction.ts`): it commits on success and rolls back on a throw without masking the original error.
+- **Established.** A repository authorizes the signed-in user from their current row with `withActor(actorId, policy, action)` (`repositories/access`). A policy is data (`Access.adminOnly`, `Access.householdOwnerOrAdmin`, or a local `IAccessPolicy`), not a branch in the repository, so a new feature adds a policy instead of a new check.
 - **Established.** Migrations run in one transaction under an advisory lock, are recorded in `schema_migrations`, and refuse a version whose name changed. Migration SQL is static; use parameters (`$1`) for any value.
 - **Adopt.** Give tables `created_at`/`updated_at`.
 - **Adopt.** `migrate-cli.ts` must log the failure reason (message only, never connection strings).

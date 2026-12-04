@@ -4,11 +4,13 @@ import { once } from "node:events";
 import { test } from "node:test";
 import express from "express";
 import { createApp, requireAdmin, requireAuth } from "../src/app";
-import { currentRequest } from "../src/middleware";
+import { Admin, Controller, Get, Protected } from "../src/decorators";
+import { currentRequest, errorHandler } from "../src/middleware";
 import { readConfig } from "../src/config";
 import { Tokens } from "../src/container";
 import { MockPostgresUserRepository } from "../src/repositories/user/PostgresUserRepository.mock";
 import { AuthService } from "../src/services/auth";
+import { loadControllers } from "../src/utils/router-loader";
 import { createTestContainer } from "./test-container";
 
 const secret = "test-secret-with-at-least-32-characters";
@@ -209,6 +211,102 @@ test("admin guard rejects missing users and members and permits admins", async (
         })
       ).status,
       204,
+    );
+  } finally {
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    );
+  }
+});
+
+@Controller("/api")
+class GuardedController {
+  @Get("/open")
+  open() {
+    return { ok: true };
+  }
+
+  @Get("/user")
+  @Protected()
+  user() {
+    return { ok: true };
+  }
+
+  @Get("/admin")
+  @Protected()
+  @Admin()
+  admin() {
+    return { ok: true };
+  }
+}
+
+@Controller("/api/all")
+@Protected()
+class ProtectedClassController {
+  @Get()
+  list() {
+    return { ok: true };
+  }
+
+  @Get("/admin")
+  @Admin()
+  admin() {
+    return { ok: true };
+  }
+}
+
+test("@Protected and @Admin guard routes and whole controllers", async () => {
+  const auth = new AuthService(new MockPostgresUserRepository(), secret);
+  const data = {
+    email: "user@example.com",
+    password,
+    displayName: "Ada",
+    role: "member" as const,
+    householdId: null,
+  };
+  await auth.createUser(data);
+  const member = await auth.login(data.email, password);
+  assert(member);
+  const app = express();
+  app.use(currentRequest);
+  loadControllers(
+    app,
+    [new GuardedController(), new ProtectedClassController()],
+    auth,
+  );
+  app.use(errorHandler);
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const address = server.address();
+    assert(address && typeof address !== "string");
+    const status = async (path: string, token?: string) =>
+      (
+        await fetch(`http://127.0.0.1:${address.port}${path}`, {
+          headers: token ? { cookie: `session=${token}` } : {},
+        })
+      ).status;
+    const paths = [
+      "/api/open",
+      "/api/user",
+      "/api/admin",
+      "/api/all",
+      "/api/all/admin",
+    ];
+    assert.deepEqual(
+      await Promise.all(paths.map((path) => status(path))),
+      [200, 401, 401, 401, 401],
+    );
+    assert.deepEqual(
+      await Promise.all(paths.map((path) => status(path, member.token))),
+      [200, 200, 403, 200, 403],
+    );
+    await auth.createUser({ ...data, role: "admin" });
+    const admin = await auth.login(data.email, password);
+    assert(admin);
+    assert.deepEqual(
+      await Promise.all(paths.map((path) => status(path, admin.token))),
+      [200, 200, 200, 200, 200],
     );
   } finally {
     await new Promise<void>((resolve, reject) =>

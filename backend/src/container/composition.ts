@@ -46,9 +46,6 @@ export function createContainer(config: AppConfig = readConfig()): Container {
         c.resolve(Tokens.auth),
         c.resolve(Tokens.config).cookieSecure,
       ),
-      new HouseholdController(
-        c.resolve(Tokens.auth),
-        c.resolve(Tokens.households),
-      ),
+      new HouseholdController(c.resolve(Tokens.households)),
     ]);
 }

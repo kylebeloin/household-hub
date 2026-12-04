@@ -1,10 +1,9 @@
 import type { CookieOptions, Request, Response } from "express";
-import { Controller, Get, Post } from "../../decorators";
+import { Controller, Get, Post, Protected } from "../../decorators";
 import { RequestContext, HttpUnauthorized } from "../../http";
-import { requireAuth } from "../../middleware";
 import type { IUser } from "../../models/user";
 import { sessionSeconds } from "../../services/auth";
-import type { IAuthService, Middleware } from "../../types";
+import type { IAuthService } from "../../types";
 import { tryCatch } from "../../utils/tryCatch";
 import { credentialsSchema } from "./schemas";
 import { ICredentials } from "./types";
@@ -29,14 +28,12 @@ function basicCredentials(header: string | undefined): ICredentials | null {
 
 @Controller("/api/auth")
 export class AuthController {
-  readonly authenticate: Middleware;
   private readonly cookieOptions: CookieOptions;
 
   constructor(
     private readonly auth: IAuthService,
     cookieSecure = false,
   ) {
-    this.authenticate = requireAuth(auth);
     this.cookieOptions = {
       httpOnly: true,
       sameSite: "lax",
@@ -59,7 +56,8 @@ export class AuthController {
     return result.user;
   }
 
-  @Get<AuthController>("/me", (controller) => [controller.authenticate])
+  @Get("/me")
+  @Protected()
   me(): IUser {
     return RequestContext.current.user;
   }

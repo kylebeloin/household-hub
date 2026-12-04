@@ -1,7 +1,10 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
+import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
 import {
   HttpBadRequest,
+  HttpConflict,
   HttpError,
+  HttpForbidden,
   HttpInternalServerError,
   HttpNotFound,
   HttpPayloadTooLarge,
@@ -19,9 +22,14 @@ export const notFound: RequestHandler = (_request, _response, next) => {
   next(new HttpNotFound());
 };
 
-/** Maps body-parser failures to client errors; anything unrecognised is a 500 with no detail. */
+/** Maps domain errors and body-parser failures to client errors; anything unrecognised is a 500 with no detail. */
 function toHttpError(error: unknown): HttpError {
   if (error instanceof HttpError) return error;
+  if (error instanceof NotFoundError) return new HttpNotFound(error.message);
+  if (error instanceof ForbiddenError) return new HttpForbidden(error.message);
+  if (error instanceof ConflictError) {
+    return new HttpConflict(error.message, error.code);
+  }
   if (typeof error === "object" && error !== null && "type" in error) {
     if (error.type === "entity.too.large") return new HttpPayloadTooLarge();
     if (error.type === "entity.parse.failed") return new HttpBadRequest();

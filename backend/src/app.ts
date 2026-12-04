@@ -17,7 +17,11 @@ export function createApp(services: IResolver): Server {
   app.disable("x-powered-by");
   app.use(currentRequest);
   app.use(securityHeaders);
-  loadControllers(app, services.resolve(Tokens.controllers));
+  loadControllers(
+    app,
+    services.resolve(Tokens.controllers),
+    services.resolve(Tokens.auth),
+  );
   app.use(notFound);
   app.use(errorHandler);
   return createServer(app);

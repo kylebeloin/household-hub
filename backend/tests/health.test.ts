@@ -52,7 +52,7 @@ test("stalled PostgreSQL query returns a bounded, sanitized 503", async () => {
         receivedQuery = true;
         return;
       }
-      startup = Buffer.concat([startup, chunk]);
+      startup = Buffer.concat([startup, Buffer.from(chunk)]);
       if (startup.length < 4 || startup.length < startup.readInt32BE(0)) return;
       ready = true;
       socket.write(

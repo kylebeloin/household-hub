@@ -1,14 +1,20 @@
 import type { Express, RequestHandler } from "express";
-import { getControllerPrefix, getRoutes } from "../decorators";
+import { getControllerPrefix, getGuard, getRoutes } from "../decorators";
 import {HttpStatus, HttpMethodNotAllowed} from "../http";
-import type { Middleware, RouteHandler } from "../types";
+import { requireAdmin, requireAuth } from "../middleware";
+import type { IAuthService, Middleware, RouteHandler } from "../types";
 
 /**
  * Registers every decorated route of the controller instances and writes the
  * response from the handler's return value. A known path with another method
  * answers 405 with Allow.
  */
-export function loadControllers(app: Express, controllers: object[]): void {
+export function loadControllers(
+  app: Express,
+  controllers: object[],
+  auth: IAuthService,
+): void {
+  const authenticate = requireAuth(auth);
   for (const controller of controllers) {
     const prefix = getControllerPrefix(controller.constructor);
     const allowed = new Map<string, string[]>();
@@ -18,8 +24,17 @@ export function loadControllers(app: Express, controllers: object[]): void {
       const source = route.middleware as
         | Middleware[]
         | ((instance: object) => Middleware[]);
-      const middleware =
-        typeof source === "function" ? source(controller) : source;
+      const guard = getGuard(controller, route.handlerName);
+      const guards: Middleware[] =
+        guard === "admin"
+          ? [authenticate, requireAdmin]
+          : guard === "protected"
+            ? [authenticate]
+            : [];
+      const middleware = [
+        ...guards,
+        ...(typeof source === "function" ? source(controller) : source),
+      ];
       const handle = (controller as Record<string | symbol, RouteHandler>)[
         route.handlerName
       ].bind(controller);

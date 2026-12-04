@@ -9,6 +9,7 @@ import { initialHouseholdsMigration } from "../src/db/migrations/001-households"
 import { usersMigration } from "../src/db/migrations/002-users";
 import { Tokens } from "../src/container";
 import { MockDatabase } from "../src/db/Database.mock";
+import { ForbiddenError, NotFoundError } from "../src/errors";
 import { PostgresHouseholdRepository } from "../src/repositories/household";
 import { PostgresUserRepository } from "../src/repositories/user";
 import { AuthService } from "../src/services/auth";
@@ -316,7 +317,7 @@ test(
           timezone: "UTC",
         });
         assert.equal((await request("", "PATCH", {})).status, 400);
-        assert.deepEqual(await service.get(outsider.id), [null, "not-found"]);
+        assert.deepEqual(await service.get(outsider.id), [null, new NotFoundError()]);
         staleAuth.staleSession = { token: login.token, user: owner };
         await pool.query("UPDATE users SET role = 'member' WHERE id = $1", [
           owner.id,
@@ -477,7 +478,7 @@ test("deadlocks retry whole transactions with fresh authorization and a strict b
   revoke = true;
   assert.deepEqual(
     await repository.update(actor, { name: "Home" }, household),
-    [null, "forbidden"],
+    [null, new ForbiddenError()],
   );
   assert.equal(attempts, 2);
   attempts = 0;
@@ -490,3 +491,79 @@ test("deadlocks retry whole transactions with fresh authorization and a strict b
   assert.equal(rollbacks, 5);
   assert.equal(releases, 7);
 });
+
+test(
+  "only an admin member can delete a household",
+  { skip: !connectionString },
+  async () => {
+    const schema = `household_delete_${randomUUID().replaceAll("-", "")}`;
+    const admin = new Pool({ connectionString });
+    const pool = new Pool({
+      connectionString,
+      options: `-c search_path=${schema}`,
+    });
+    let database: MockDatabase | undefined;
+    try {
+      await admin.query(`CREATE SCHEMA "${schema}"`);
+      await migrate(pool);
+      database = new MockDatabase(pool);
+      const auth = new AuthService(
+        new PostgresUserRepository(),
+        "test-secret-with-at-least-32-characters",
+      );
+      const service = new HouseholdService(new PostgresHouseholdRepository());
+      const owner = await auth.createUser({
+        email: "owner@example.com",
+        password,
+        displayName: "Owner",
+        role: "admin",
+        householdId: null,
+      });
+      const [household] = await service.create(owner.id, {
+        name: "Home",
+        timezone: "UTC",
+      });
+      assert(household);
+      const member = await auth.createUser({
+        email: "member@example.com",
+        password,
+        displayName: "Member",
+        role: "member",
+        householdId: household.id,
+      });
+      const ownerLogin = await auth.login(owner.email, password);
+      const memberLogin = await auth.login(member.email, password);
+      assert(ownerLogin && memberLogin);
+      const app = createApp(createTestContainer());
+      app.listen(0, "127.0.0.1");
+      await once(app, "listening");
+      try {
+        const address = app.address();
+        assert(address && typeof address !== "string");
+        const remove = (token?: string) =>
+          fetch(`http://127.0.0.1:${address.port}/api/household`, {
+            method: "DELETE",
+            headers: token ? { cookie: `session=${token}` } : {},
+          });
+        assert.equal((await remove()).status, 401);
+        assert.equal((await remove(memberLogin.token)).status, 403);
+        assert.deepEqual(await service.get(owner.id), [household, null]);
+        assert.equal((await remove(ownerLogin.token)).status, 204);
+        assert.deepEqual(await service.get(owner.id), [null, new NotFoundError()]);
+        assert.equal((await remove(ownerLogin.token)).status, 404);
+      } finally {
+        await new Promise<void>((resolve, reject) =>
+          app.close((error) => (error ? reject(error) : resolve())),
+        );
+      }
+    } finally {
+      await database?.restore();
+      await pool.end();
+      try {
+        await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+      } finally {
+        await admin.end();
+      }
+    }
+  },
+);
