@@ -43,6 +43,11 @@ characters. Members can view the household and its members. Only admins can
 delete a household; deletion detaches its users without deleting their accounts.
 There is currently no password-change flow for temporary passwords.
 
+API clients can include `X-Household-Id` with household updates, deletion, and
+member requests to reject a stale household view with HTTP 409 if the caller's
+household has changed. The household is still selected from the current user,
+not from this header.
+
 ### VS Code debugging
 
 Open the repository root in VS Code and select **Household Hub: Full stack**
