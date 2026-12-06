@@ -72,6 +72,12 @@ export class HttpPayloadTooLarge extends HttpError {
   }
 }
 
+export class HttpUnprocessableEntity extends HttpError {
+  constructor(message = "Unprocessable entity", code?: string) {
+    super(422, message, { code });
+  }
+}
+
 export class HttpInternalServerError extends HttpError {
   constructor(message = "Internal server error") {
     super(500, message);

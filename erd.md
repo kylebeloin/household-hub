@@ -1,9 +1,9 @@
 # Target domain model
 
 This ERD describes the planned product, not the current database schema. The
-current schema includes households, users, and user settings; the remaining
-entities and relationships are future work. Messaging and devices are included
-for context, not implementation in this POC.
+current schema includes households, users, user settings, and to-do lists and
+items; the remaining entities and relationships are future work. Messaging and
+devices are included for context, not implementation in this POC.
 
 Identifiers are UUIDs. Data belongs to a household either directly or through
 its parent; future queries and constraints must enforce household isolation.
@@ -22,6 +22,11 @@ erDiagram
   HOUSEHOLD ||--o{ DEVICE : pairs
   HOUSEHOLD ||--o{ CALENDAR : owns
   HOUSEHOLD ||--o{ CHORE : has
+  HOUSEHOLD ||--|| TODO_LIST : owns
+  TODO_LIST ||--o{ TODO_ITEM : contains
+  USER |o--o{ TODO_ITEM : "assigned to"
+  USER ||--o{ TODO_ITEM : creates
+  USER |o--o{ TODO_ITEM : completes
   HOUSEHOLD ||--o{ GROCERY_LIST : has
   HOUSEHOLD ||--o{ PHOTO : has
   HOUSEHOLD ||--o{ MESSAGE : has
@@ -66,6 +71,19 @@ erDiagram
     string timezone "nullable"
     string avatar_blob_key "nullable"
     string avatar_content_type "nullable" }
+  TODO_LIST { uuid id PK
+    uuid household_id FK, UK
+    timestamptz created_at
+    timestamptz updated_at }
+  TODO_ITEM { uuid id PK
+    uuid list_id FK
+    string title "trimmed, 1-200 characters"
+    uuid assignee_user_id FK "nullable"
+    uuid created_by FK
+    timestamptz completed_at "nullable, paired with completed_by"
+    uuid completed_by FK "nullable"
+    timestamptz created_at
+    timestamptz updated_at }
   DEVICE { uuid id PK
     uuid household_id FK
     string token_hash

@@ -35,7 +35,14 @@ test(
       );
       assert.deepEqual(
         tables.rows.map((row) => row.table_name),
-        ["households", "schema_migrations", "user_settings", "users"],
+        [
+          "households",
+          "schema_migrations",
+          "todo_items",
+          "todo_lists",
+          "user_settings",
+          "users",
+        ],
       );
       const migrations = await pool.query(
         "SELECT version, name FROM schema_migrations ORDER BY version",
@@ -44,6 +51,7 @@ test(
         { version: 1, name: "households" },
         { version: 2, name: "users" },
         { version: 3, name: "household-owner" },
+        { version: 4, name: "todo" },
         { version: 5, name: "user-settings" },
       ]);
 
