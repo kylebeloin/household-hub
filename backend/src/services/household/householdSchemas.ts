@@ -1,19 +1,13 @@
 import { z } from "zod";
-import { tryCatch } from "../../utils/tryCatch";
+import { isValidTimeZone } from "../../utils/timezone";
 import { emailSchema, passwordSchema } from "../auth";
 
-const timezoneSchema = z
+export const timezoneSchema = z
   .string()
   .trim()
   .min(1)
   .max(255)
-  .refine((value) => {
-    if (/^[+-]/.test(value)) return false;
-    const [, error] = tryCatch(
-      () => new Intl.DateTimeFormat("en", { timeZone: value }),
-    );
-    return !error;
-  });
+  .refine(isValidTimeZone);
 
 export const householdInputSchema = z
   .object({

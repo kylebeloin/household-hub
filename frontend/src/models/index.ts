@@ -8,3 +8,8 @@ export {
   type IHouseholdMemberInput,
 } from "./household";
 export { userSchema, type IUser } from "./user";
+export {
+  userSettingsSchema,
+  type IUserSettings,
+  type IUserSettingsInput,
+} from "./userSettings";

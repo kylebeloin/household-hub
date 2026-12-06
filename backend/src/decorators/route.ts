@@ -1,10 +1,7 @@
 import "reflect-metadata";
-import type {
-  ControllerMetadata,
-  HttpMethod,
-  IRouteOptions,
-  MiddlewareSource,
-} from "../types";
+import type { IControllerMetadata } from "./IControllerMetadata";
+import type { IRouteOptions } from "./IRouteOptions";
+import type { HttpMethod, MiddlewareSource } from "./types";
 
 const routesKey = Symbol("controller:routes");
 
@@ -67,9 +64,9 @@ export function Patch<T extends object = object>(
   return route<T>("patch", path, middleware, options);
 }
 
-export function getRoutes(target: object): ControllerMetadata[] {
+export function getRoutes(target: object): IControllerMetadata[] {
   return (
     (Reflect.getMetadata(routesKey, target) as
-      ControllerMetadata[] | undefined) ?? []
+      IControllerMetadata[] | undefined) ?? []
   );
 }

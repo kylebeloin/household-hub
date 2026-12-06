@@ -1,5 +1,5 @@
-import { HealthService } from "../services/healthService";
-import { useResource } from "./useResource";
+import { HealthService } from "../services/health";
+import { useResource } from "../utils/resource";
 
 export function useHealthViewModel() {
   const { promise, refresh, isRefreshing } = useResource(

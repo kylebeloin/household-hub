@@ -1,0 +1,31 @@
+import { useId, type ComponentProps } from "react";
+import styles from "./styles.module.css";
+
+export interface ITextFieldProps extends Omit<
+  ComponentProps<"input">,
+  "id" | "className"
+> {
+  label: string;
+  /** Hint shown under the input and announced with it. */
+  help?: string;
+}
+
+/** A labelled input; inside a `Form` it is disabled with the rest of the form. */
+export function TextField({ label, help, ...inputProps }: ITextFieldProps) {
+  const id = useId();
+  const helpId = `${id}-help`;
+  return (
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={id}>
+        {label}
+      </label>
+      <input
+        {...inputProps}
+        className={styles.input}
+        id={id}
+        aria-describedby={help ? helpId : inputProps["aria-describedby"]}
+      />
+      {help && <small id={helpId}>{help}</small>}
+    </div>
+  );
+}

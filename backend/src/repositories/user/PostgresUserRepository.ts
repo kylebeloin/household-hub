@@ -1,5 +1,7 @@
 import { Database } from "../../db/Database";
 import type { IUser, IUserCredentials, UserRole } from "../../models/user";
+import type { IUserSettings } from "../../models/user-settings";
+import { defaultSettings, settingsJson } from "../user-settings";
 import type { ICreateUser } from "./ICreateUser";
 import type { IUserRepository } from "./IUserRepository";
 
@@ -10,9 +12,13 @@ interface IUserRow {
   display_name: string;
   role: UserRole;
   created_at: Date;
+  settings?: IUserSettings;
 }
 
-const userColumns = "id, household_id, email, display_name, role, created_at";
+const insertedColumns =
+  "id, household_id, email, display_name, role, created_at";
+const userColumns = `u.id, u.household_id, u.email, u.display_name, u.role, u.created_at, ${settingsJson} AS settings`;
+const userSource = "users u LEFT JOIN user_settings s ON s.user_id = u.id";
 
 function publicUser(row: IUserRow): IUser {
   return {
@@ -22,6 +28,7 @@ function publicUser(row: IUserRow): IUser {
     displayName: row.display_name,
     role: row.role,
     createdAt: row.created_at.toISOString(),
+    settings: row.settings ?? defaultSettings,
   };
 }
 
@@ -33,7 +40,7 @@ export class PostgresUserRepository implements IUserRepository {
   async create(input: ICreateUser): Promise<IUser> {
     const result = await this.pool.query<IUserRow>(
       `INSERT INTO users (id, household_id, email, display_name, role, password_hash)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${userColumns}`,
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${insertedColumns}`,
       [
         input.id,
         input.householdId,
@@ -48,7 +55,7 @@ export class PostgresUserRepository implements IUserRepository {
 
   async findByEmail(email: string): Promise<IUserCredentials | null> {
     const result = await this.pool.query<IUserRow & { password_hash: string }>(
-      `SELECT ${userColumns}, password_hash FROM users WHERE email = $1`,
+      `SELECT ${userColumns}, u.password_hash FROM ${userSource} WHERE u.email = $1`,
       [email],
     );
     const row = result.rows[0];
@@ -59,7 +66,7 @@ export class PostgresUserRepository implements IUserRepository {
 
   async findById(id: string): Promise<IUser | null> {
     const result = await this.pool.query<IUserRow>(
-      `SELECT ${userColumns} FROM users WHERE id = $1`,
+      `SELECT ${userColumns} FROM ${userSource} WHERE u.id = $1`,
       [id],
     );
     return result.rows[0] ? publicUser(result.rows[0]) : null;

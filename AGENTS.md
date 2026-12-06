@@ -4,7 +4,7 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 
 ## Layout
 
-- `frontend/src`: `models`, `services`, `view-models`, `components` (by domain), `pages`, `utils`
+- `frontend/src`: `models`, `services`, `contexts`, `view-models`, `components` (by domain), `pages`, `utils`
 - `backend/src`: `app.ts` (HTTP), `controllers`, `services`, `repositories`, `models`, `db` (pool, migrations), `container` (composition root), `server.ts` (starts it)
 - `eslint.config.mjs` at the root lints both packages
 

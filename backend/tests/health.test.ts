@@ -9,7 +9,7 @@ import { MockDatabase } from "../src/db/Database.mock";
 import { HealthRepository } from "../src/repositories/health";
 import { MockHealthRepository } from "../src/repositories/health/HealthRepository.mock";
 import { HealthService } from "../src/services/health";
-import { createTestContainer } from "./test-container";
+import { createTestContainer } from "./testContainer";
 
 test("health service checks the database", async () => {
   const repository = new MockHealthRepository();

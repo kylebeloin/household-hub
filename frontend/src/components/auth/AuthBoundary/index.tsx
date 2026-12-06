@@ -1,24 +1,19 @@
 import { Suspense, type PropsWithChildren } from "react";
+import { useUserStore } from "../../../contexts/user";
 import { ErrorBoundary } from "../../errors/ErrorBoundary";
-import { NotificationType, useNotification } from "../../notifications";
-import { useUser } from "../UserProvider";
+import { useNotifyError } from "../../notifications";
 
 export function AuthBoundary({ children }: PropsWithChildren) {
-  const { userPromise, refresh, isRefreshing } = useUser();
-  const notify = useNotification();
+  const { promise, refresh, isRefreshing } = useUserStore();
+  const notifyError = useNotifyError();
   return (
     <ErrorBoundary
-      resetKeys={[userPromise]}
+      resetKeys={[promise]}
       onError={() =>
-        notify({
-          type: NotificationType.Basic,
-          key: "session-unavailable",
-          content: {
-            title: "Session unavailable",
-            body: "We couldn't check your session. Please try again.",
-          },
-          options: { isError: true },
-        })
+        notifyError(
+          "session-unavailable",
+          "We couldn't check your session. Please try again.",
+        )
       }
       fallback={
         <div>

@@ -1,9 +1,9 @@
 # Target domain model
 
 This ERD describes the planned product, not the current database schema. The
-current schema includes households and users; the remaining entities
-and relationships are future work. Messaging and devices are included for
-context, not implementation in this POC.
+current schema includes households, users, and user settings; the remaining
+entities and relationships are future work. Messaging and devices are included
+for context, not implementation in this POC.
 
 Identifiers are UUIDs. Data belongs to a household either directly or through
 its parent; future queries and constraints must enforce household isolation.
@@ -26,6 +26,7 @@ erDiagram
   HOUSEHOLD ||--o{ PHOTO : has
   HOUSEHOLD ||--o{ MESSAGE : has
   HOUSEHOLD ||--o{ REWARD : offers
+  USER ||--o| USER_SETTINGS : has
   USER ||--o{ PUSH_SUBSCRIPTION : registers
   USER ||--o{ NOTIFICATION_PREFERENCE : sets
   USER ||--o{ CALENDAR : "owns (optional)"
@@ -59,8 +60,12 @@ erDiagram
     string email UK
     string password_hash
     string display_name
-    string color
     string role }
+  USER_SETTINGS { uuid user_id PK, FK
+    string color "nullable"
+    string timezone "nullable"
+    string avatar_blob_key "nullable"
+    string avatar_content_type "nullable" }
   DEVICE { uuid id PK
     uuid household_id FK
     string token_hash

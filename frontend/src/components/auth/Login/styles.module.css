@@ -5,36 +5,3 @@
   border: var(--border-default);
   border-radius: var(--radius-card);
 }
-.form {
-  display: grid;
-  gap: var(--space-2);
-}
-.label {
-  font-weight: var(--font-weight-semibold);
-}
-.input {
-  font: inherit;
-  padding: var(--control-padding);
-  border: var(--border-default);
-  border-radius: var(--radius-control);
-}
-.input:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-.error {
-  color: var(--color-error-text);
-  margin: 0;
-}
-.button {
-  justify-self: start;
-  padding: var(--control-padding);
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border: var(--border-control);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-.button:disabled {
-  opacity: var(--opacity-disabled);
-}

@@ -1,4 +1,5 @@
 import type { IUser, IUserCredentials } from "../../models/user";
+import { defaultSettings } from "../user-settings";
 import type { ICreateUser } from "./ICreateUser";
 import type { IUserRepository } from "./IUserRepository";
 
@@ -15,6 +16,7 @@ export class MockPostgresUserRepository implements IUserRepository {
       displayName: input.displayName,
       role: input.role,
       createdAt: new Date().toISOString(),
+      settings: defaultSettings,
     };
     this.credentials = { user, passwordHash: input.passwordHash };
     return user;

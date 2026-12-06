@@ -1,0 +1,12 @@
+.button {
+  justify-self: start;
+  padding: var(--control-padding);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: var(--border-control);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: var(--opacity-disabled);
+}

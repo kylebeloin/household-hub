@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router";
-import { EnvironmentService } from "../../../services/environmentService";
+import { EnvironmentService } from "../../../services/environment";
 import { UserMenu } from "../../auth/UserMenu";
 import styles from "./styles.module.css";
 
@@ -16,6 +16,9 @@ export function Header() {
           </NavLink>
           <NavLink className={styles.navLink} to="/household">
             Household
+          </NavLink>
+          <NavLink className={styles.navLink} to="/settings">
+            Settings
           </NavLink>
           <NavLink className={styles.navLink} to="/kiosk">
             Kiosk
