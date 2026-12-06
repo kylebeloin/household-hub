@@ -1,6 +1,10 @@
 import { use, useState, type FormEvent } from "react";
 import type { IUser, IUserSettingsInput } from "../../../models";
 import { UserSettingsSessionChangedError } from "../../../services/user-settings";
+import {
+  INVALID_TIME_ZONE_MESSAGE,
+  isValidTimeZone,
+} from "../../../utils/timezone";
 import { useUser } from "../../auth/UserProvider";
 import { NotificationType, useNotification } from "../../notifications";
 import { Avatar, fallbackColor } from "../../user/Avatar";
@@ -27,13 +31,9 @@ function SettingsContent({ user }: ISettingsContentProps) {
     if (pending || sessionChanged) return;
     const trimmedTimezone = timezone.trim() || null;
     setMessage("");
-    if (trimmedTimezone) {
-      try {
-        new Intl.DateTimeFormat("en", { timeZone: trimmedTimezone });
-      } catch {
-        setError("Enter a valid IANA time zone, such as Europe/London.");
-        return;
-      }
+    if (trimmedTimezone && !isValidTimeZone(trimmedTimezone)) {
+      setError(INVALID_TIME_ZONE_MESSAGE);
+      return;
     }
     setError("");
     const input: IUserSettingsInput = {};

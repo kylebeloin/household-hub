@@ -5,6 +5,11 @@ import {
   type IHouseholdData,
 } from "../../../services/household";
 import { useHouseholdViewModel } from "../../../view-models/useHouseholdViewModel";
+import {
+  getBrowserTimeZone,
+  INVALID_TIME_ZONE_MESSAGE,
+  isValidTimeZone,
+} from "../../../utils/timezone";
 import { useUser } from "../../auth/UserProvider";
 import { ErrorBoundary } from "../../errors/ErrorBoundary";
 import { NotificationType, useNotification } from "../../notifications";
@@ -21,9 +26,7 @@ interface IHouseholdFormProps {
 function HouseholdForm({ household, pending, onSave }: IHouseholdFormProps) {
   const [name, setName] = useState(household?.name ?? "");
   const [timezone, setTimezone] = useState(
-    household?.timezone ??
-      Intl.DateTimeFormat().resolvedOptions().timeZone ??
-      "UTC",
+    household?.timezone ?? getBrowserTimeZone(),
   );
   const [error, setError] = useState("");
 
@@ -35,10 +38,8 @@ function HouseholdForm({ household, pending, onSave }: IHouseholdFormProps) {
       setError("Enter a name and time zone.");
       return;
     }
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: trimmedTimezone });
-    } catch {
-      setError("Enter a valid IANA time zone, such as Europe/London.");
+    if (!isValidTimeZone(trimmedTimezone)) {
+      setError(INVALID_TIME_ZONE_MESSAGE);
       return;
     }
     setError("");
