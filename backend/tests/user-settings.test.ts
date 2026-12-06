@@ -23,8 +23,7 @@ test("settings validation accepts nullable preferences and validates formats", (
     },
   );
   assert(
-    userSettingsUpdateSchema.safeParse({ color: null, timezone: null })
-      .success,
+    userSettingsUpdateSchema.safeParse({ color: null, timezone: null }).success,
   );
   for (const body of [
     {},
