@@ -1,9 +1,20 @@
-import { use, useState, type SubmitEvent } from "react";
+import { use, useState } from "react";
 import { Navigate, useLocation } from "react-router";
-import { NotificationType, useNotification } from "../../notifications";
+import { Form, type IFormMessages } from "../../forms/Form";
+import { FormMessages } from "../../forms/FormMessages";
+import { SubmitButton } from "../../forms/SubmitButton";
 import { AuthBoundary } from "../AuthBoundary";
 import { useUser } from "../UserProvider";
 import styles from "./styles.module.css";
+
+const messages: IFormMessages = {
+  failed: {
+    key: "login-failed",
+    title: "Sign in failed",
+    body: "Please try again.",
+    error: "Unable to sign in. Please try again.",
+  },
+};
 
 function getDestination(from: unknown): string {
   if (typeof from !== "string" || !from.startsWith("/")) return "/";
@@ -24,33 +35,14 @@ function LoginForm() {
   const { userPromise, login } = useUser();
   const user = use(userPromise);
   const location = useLocation();
-  const notify = useNotification();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
 
   const destination = getDestination(location.state?.from);
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending) return;
-    setPending(true);
-    setError("");
-    try {
-      if (!(await login(email, password))) {
-        setError("Email or password is incorrect.");
-      }
-    } catch {
-      setError("Unable to sign in. Please try again.");
-      notify({
-        type: NotificationType.Basic,
-        key: "login-failed",
-        content: { title: "Sign in failed", body: "Please try again." },
-        options: { isError: true },
-      });
-    } finally {
-      setPending(false);
+  async function signIn() {
+    if (!(await login(email, password))) {
+      return { error: "Email or password is incorrect." };
     }
   }
 
@@ -59,7 +51,7 @@ function LoginForm() {
   return (
     <section className={styles.card} aria-labelledby="login-heading">
       <h1 id="login-heading">Sign in</h1>
-      <form className={styles.form} onSubmit={submit}>
+      <Form action={signIn} messages={messages}>
         <label className={styles.label} htmlFor="email">
           Email
         </label>
@@ -84,13 +76,9 @@ function LoginForm() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <p className={styles.error} role="alert">
-          {error}
-        </p>
-        <button className={styles.button} type="submit" disabled={pending}>
-          {pending ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+        <FormMessages />
+        <SubmitButton label="Sign in" pendingLabel="Signing in…" />
+      </Form>
     </section>
   );
 }
