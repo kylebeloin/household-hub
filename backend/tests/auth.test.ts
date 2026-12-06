@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { createHmac, randomUUID } from "node:crypto";
-import { once } from "node:events";
 import { test } from "node:test";
 import express from "express";
 import { createApp, requireAdmin, requireAuth } from "../src/app";
@@ -12,6 +11,7 @@ import { MockPostgresUserRepository } from "../src/repositories/user/PostgresUse
 import { AuthService } from "../src/services/auth";
 import { loadControllers } from "../src/utils/routerLoader";
 import { createTestContainer } from "./testContainer";
+import { withServer } from "./testServer";
 
 const secret = "test-secret-with-at-least-32-characters";
 const password = "correct horse 🔑 battery";
@@ -96,12 +96,7 @@ test("auth HTTP contract, UTF-8 credentials, cookie security, and generic errors
       () => auth,
     ),
   );
-  app.listen(0, "127.0.0.1");
-  await once(app, "listening");
-  try {
-    const address = app.address();
-    assert(address && typeof address !== "string");
-    const base = `http://127.0.0.1:${address.port}`;
+  await withServer(app, async (base) => {
     const get = () => fetch(`${base}/api/auth/me`);
     assert.equal((await get()).status, 401);
     for (const value of [
@@ -157,11 +152,7 @@ test("auth HTTP contract, UTF-8 credentials, cookie security, and generic errors
       /Expires=Thu, 01 Jan 1970/,
     );
     assert.equal((await get()).status, 401);
-  } finally {
-    await new Promise<void>((resolve, reject) =>
-      app.close((error) => (error ? reject(error) : resolve())),
-    );
-  }
+  });
 });
 
 test("admin guard rejects missing users and members and permits admins", async () => {
@@ -185,12 +176,7 @@ test("admin guard rejects missing users and members and permits admins", async (
   app.get("/protected", requireAuth(auth), requireAdmin, (_request, response) =>
     response.sendStatus(204),
   );
-  const server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  try {
-    const address = server.address();
-    assert(address && typeof address !== "string");
-    const base = `http://127.0.0.1:${address.port}`;
+  await withServer(app, async (base) => {
     assert.equal((await fetch(`${base}/guard`)).status, 401);
     assert.equal((await fetch(`${base}/protected`)).status, 401);
     assert.equal(
@@ -212,11 +198,7 @@ test("admin guard rejects missing users and members and permits admins", async (
       ).status,
       204,
     );
-  } finally {
-    await new Promise<void>((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve())),
-    );
-  }
+  });
 });
 
 @Controller("/api")
@@ -275,14 +257,10 @@ test("@Protected and @Admin guard routes and whole controllers", async () => {
     auth,
   );
   app.use(errorHandler);
-  const server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  try {
-    const address = server.address();
-    assert(address && typeof address !== "string");
+  await withServer(app, async (base) => {
     const status = async (path: string, token?: string) =>
       (
-        await fetch(`http://127.0.0.1:${address.port}${path}`, {
+        await fetch(`${base}${path}`, {
           headers: token ? { cookie: `session=${token}` } : {},
         })
       ).status;
@@ -308,9 +286,5 @@ test("@Protected and @Admin guard routes and whole controllers", async () => {
       await Promise.all(paths.map((path) => status(path, admin.token))),
       [200, 200, 200, 200, 200],
     );
-  } finally {
-    await new Promise<void>((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve())),
-    );
-  }
+  });
 });

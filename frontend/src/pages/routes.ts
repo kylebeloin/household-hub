@@ -8,6 +8,7 @@ import { Layout } from "./Layout";
 import { routes as loginRoutes } from "./login/routes";
 import { NotFoundPage } from "./NotFoundPage";
 import { routes as settingsRoutes } from "./settings/routes";
+import { routes as todoRoutes } from "./todos/routes";
 
 export const routes: RouteObject = {
   Component: Layout,
@@ -16,6 +17,7 @@ export const routes: RouteObject = {
     { index: true, Component: HomePage },
     householdRoutes,
     settingsRoutes,
+    todoRoutes,
     { path: "kiosk", Component: KioskPage },
     ...(EnvironmentService.isProduction() ? [] : [devRoutes]),
     { path: "*", Component: NotFoundPage },

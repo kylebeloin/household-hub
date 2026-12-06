@@ -9,6 +9,7 @@ export {
   HttpNotFound,
   HttpPayloadTooLarge,
   HttpUnauthorized,
+  HttpUnprocessableEntity,
   HttpStatus,
   type IHttpErrorOptions,
 } from "./HttpError";

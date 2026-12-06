@@ -1,17 +1,15 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { once } from "node:events";
 import { test } from "node:test";
-import { Pool } from "pg";
 import { createApp } from "../src/app";
-import { MockDatabase } from "../src/db/Database.mock";
 import { migrate } from "../src/db/migrate";
 import { PostgresUserRepository } from "../src/repositories/user";
 import { AuthService } from "../src/services/auth";
 import { userSettingsUpdateSchema } from "../src/services/user-settings";
 import { createTestContainer } from "./testContainer";
+import { connectionString, withTestSchema } from "./testDatabase";
+import { withServer } from "./testServer";
 
-const connectionString = process.env.DATABASE_URL;
 const password = "correct horse battery";
 
 test("settings validation accepts nullable preferences and validates formats", () => {
@@ -45,18 +43,9 @@ test("settings validation accepts nullable preferences and validates formats", (
 test(
   "settings endpoints isolate users, persist partial updates and cascade on deletion",
   { skip: !connectionString },
-  async () => {
-    const schema = `settings_${randomUUID().replaceAll("-", "")}`;
-    const admin = new Pool({ connectionString });
-    const pool = new Pool({
-      connectionString,
-      options: `-c search_path=${schema}`,
-    });
-    let database: MockDatabase | undefined;
-    try {
-      await admin.query(`CREATE SCHEMA "${schema}"`);
+  () =>
+    withTestSchema("settings", async (pool) => {
       await migrate(pool);
-      database = new MockDatabase(pool);
       const auth = new AuthService(
         new PostgresUserRepository(),
         "test-secret-with-at-least-32-characters",
@@ -78,13 +67,7 @@ test(
       const ownerLogin = await auth.login(owner.email, password);
       const otherLogin = await auth.login(other.email, password);
       assert(ownerLogin && otherLogin);
-      const app = createApp(createTestContainer());
-      app.listen(0, "127.0.0.1");
-      await once(app, "listening");
-      try {
-        const address = app.address();
-        assert(address && typeof address !== "string");
-        const base = `http://127.0.0.1:${address.port}`;
+      await withServer(createApp(createTestContainer()), async (base) => {
         const request = (
           path: string,
           token?: string,
@@ -292,19 +275,6 @@ test(
           color: "#abcdef",
           timezone: "UTC",
         });
-      } finally {
-        await new Promise<void>((resolve, reject) =>
-          app.close((error) => (error ? reject(error) : resolve())),
-        );
-      }
-    } finally {
-      await database?.restore();
-      await pool.end();
-      try {
-        await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
-      } finally {
-        await admin.end();
-      }
-    }
-  },
+      });
+    }),
 );

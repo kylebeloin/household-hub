@@ -9,6 +9,12 @@ export {
 } from "./household";
 export { userSchema, type IUser } from "./user";
 export {
+  todoItemSchema,
+  type ITodoItem,
+  type ITodoInput,
+  type ITodoUpdate,
+} from "./todo";
+export {
   userSettingsSchema,
   type IUserSettings,
   type IUserSettingsInput,

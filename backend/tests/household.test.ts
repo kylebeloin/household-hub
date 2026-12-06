@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { once } from "node:events";
 import { test } from "node:test";
-import { Pool } from "pg";
 import { createApp } from "../src/app";
 import { migrate } from "../src/db/migrate";
 import { initialHouseholdsMigration } from "../src/db/migrations/001-households";
@@ -19,8 +17,9 @@ import {
   householdInputSchema,
 } from "../src/services/household";
 import { createTestContainer } from "./testContainer";
+import { connectionString, withTestSchema } from "./testDatabase";
+import { withServer } from "./testServer";
 
-const connectionString = process.env.DATABASE_URL;
 const password = "correct horse battery";
 
 test("validates household names and time zones", () => {
@@ -38,15 +37,8 @@ test("validates household names and time zones", () => {
 test(
   "migration preserves existing households without assigning an owner",
   { skip: !connectionString },
-  async () => {
-    const schema = `household_upgrade_${randomUUID().replaceAll("-", "")}`;
-    const admin = new Pool({ connectionString });
-    const pool = new Pool({
-      connectionString,
-      options: `-c search_path=${schema}`,
-    });
-    try {
-      await admin.query(`CREATE SCHEMA "${schema}"`);
+  () =>
+    withTestSchema("household_upgrade", async (pool) => {
       await pool.query(initialHouseholdsMigration.sql);
       await pool.query(usersMigration.sql);
       await pool.query(
@@ -79,32 +71,15 @@ test(
       assert.deepEqual(settings.rows, [
         { id: userId, color: null, timezone: null },
       ]);
-    } finally {
-      await pool.end();
-      try {
-        await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
-      } finally {
-        await admin.end();
-      }
-    }
-  },
+    }),
 );
 
 test(
   "household endpoints enforce fresh membership and roles and preserve atomicity",
   { skip: !connectionString },
-  async () => {
-    const schema = `household_test_${randomUUID().replaceAll("-", "")}`;
-    const admin = new Pool({ connectionString });
-    const pool = new Pool({
-      connectionString,
-      options: `-c search_path=${schema}`,
-    });
-    let database: MockDatabase | undefined;
-    try {
-      await admin.query(`CREATE SCHEMA "${schema}"`);
+  () =>
+    withTestSchema("household_test", async (pool) => {
       await migrate(pool);
-      database = new MockDatabase(pool);
       const users = new PostgresUserRepository();
       const auth = new AuthService(
         users,
@@ -133,12 +108,8 @@ test(
           .singleton(Tokens.auth, () => staleAuth)
           .singleton(Tokens.households, () => service),
       );
-      app.listen(0, "127.0.0.1");
-      await once(app, "listening");
-      try {
-        const address = app.address();
-        assert(address && typeof address !== "string");
-        const base = `http://127.0.0.1:${address.port}/api/household`;
+      await withServer(app, async (root) => {
+        const base = `${root}/api/household`;
         const request = (
           path = "",
           method = "GET",
@@ -408,21 +379,8 @@ test(
           "SELECT count(*)::int AS count FROM households",
         );
         assert.equal(count.rows[0].count, 0);
-      } finally {
-        await new Promise<void>((resolve, reject) =>
-          app.close((error) => (error ? reject(error) : resolve())),
-        );
-      }
-    } finally {
-      await database?.restore();
-      await pool.end();
-      try {
-        await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
-      } finally {
-        await admin.end();
-      }
-    }
-  },
+      });
+    }),
 );
 
 test("deadlocks retry whole transactions with fresh authorization and a strict bound", async (t) => {
@@ -507,18 +465,9 @@ test("deadlocks retry whole transactions with fresh authorization and a strict b
 test(
   "only an admin member can delete a household",
   { skip: !connectionString },
-  async () => {
-    const schema = `household_delete_${randomUUID().replaceAll("-", "")}`;
-    const admin = new Pool({ connectionString });
-    const pool = new Pool({
-      connectionString,
-      options: `-c search_path=${schema}`,
-    });
-    let database: MockDatabase | undefined;
-    try {
-      await admin.query(`CREATE SCHEMA "${schema}"`);
+  () =>
+    withTestSchema("household_delete", async (pool) => {
       await migrate(pool);
-      database = new MockDatabase(pool);
       const auth = new AuthService(
         new PostgresUserRepository(),
         "test-secret-with-at-least-32-characters",
@@ -546,14 +495,9 @@ test(
       const ownerLogin = await auth.login(owner.email, password);
       const memberLogin = await auth.login(member.email, password);
       assert(ownerLogin && memberLogin);
-      const app = createApp(createTestContainer());
-      app.listen(0, "127.0.0.1");
-      await once(app, "listening");
-      try {
-        const address = app.address();
-        assert(address && typeof address !== "string");
+      await withServer(createApp(createTestContainer()), async (base) => {
         const remove = (token?: string) =>
-          fetch(`http://127.0.0.1:${address.port}/api/household`, {
+          fetch(`${base}/api/household`, {
             method: "DELETE",
             headers: token ? { cookie: `session=${token}` } : {},
           });
@@ -566,19 +510,6 @@ test(
           new NotFoundError(),
         ]);
         assert.equal((await remove(ownerLogin.token)).status, 404);
-      } finally {
-        await new Promise<void>((resolve, reject) =>
-          app.close((error) => (error ? reject(error) : resolve())),
-        );
-      }
-    } finally {
-      await database?.restore();
-      await pool.end();
-      try {
-        await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
-      } finally {
-        await admin.end();
-      }
-    }
-  },
+      });
+    }),
 );

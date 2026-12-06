@@ -1,5 +1,5 @@
 ---
-description: "Component folder layout, CSS Modules, design tokens, barrels, accessibility and the notification system. Use when creating or editing components, styling or CSS, choosing colours or spacing, or showing messages, toasts or error banners."
+description: "Component folder layout, CSS Modules, design tokens, barrels, forms, accessibility and the notification system. Use when creating or editing components or forms, styling or CSS, choosing colours or spacing, or showing messages, toasts or error banners."
 applyTo: "frontend/src/{components/**,**/*.css}"
 ---
 
@@ -12,6 +12,8 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 - **Give elements explicit class names.** Do not style by element selector (`.header a`); it couples CSS to markup.
 - Components are presentational. Global data comes from a context (`useUser()`, `useHousehold()`); screen state comes from a view-model hook in the nearest stateful component.
 - Props interfaces are `IFooProps` (`I` prefix) and live in the component file unless shared.
+- **Established.** A form's field values type is `I{Component}FormInputs` in its own file beside the component (`Login/ILoginFormInputs.ts`), passed to `useFormInput<T>()`.
+- **Established.** `Form`'s `action` throws for a failure (shown with `messages.failed` and a notification) and returns an `IFormOutcome` (`{ error }` or `{ message }`) for an expected result that is not an exception, such as a message from a view-model command.
 - `components/index.ts` is the public barrel. **Heavy or dev-only components are not exported from barrels**; import them by module path so they stay out of the main bundle (barrels are evaluated by it).
 
 ## Accessibility (required)
@@ -44,4 +46,5 @@ Shared values are CSS custom properties on `:root` in `src/global.css`. Styleshe
 - **Use an existing token before adding one.** Add a token when a value appears in two or more places, is clearly part of the palette, or belongs to a group that is likely to be reused (all buttons share padding, borders, disabled state); one-off values may stay literal in their own module.
 - Name tokens by role (`--color-border`), not by value (`--grey-300`). Add new ones to `global.css` only.
 - `index.html` and `manifest.webmanifest` cannot read CSS variables; keep their `theme-color` and `background_color` in step with `--color-primary` and `--color-background`.
-- Not yet shared: the card and button rule sets are duplicated in `HealthCard` and `NotificationPlayground`. Extract one shared module (CSS Modules `composes`) the next time either changes.
+- **Share rule sets between related components with CSS Modules `composes`** from the owning component's module (`MyTodosCard` composes `.card` and `.list` from `Todos`) instead of copying them.
+- **Adopt.** The card and button rule sets are still duplicated in `HealthCard` and `NotificationPlayground`. Extract one shared module the next time either changes.

@@ -1,0 +1,62 @@
+import type { IHouseholdMember, ITodoInput } from "../../../models";
+import { useFormInput } from "../../../view-models/useFormInput";
+import { Form, type IFormMessages } from "../../forms/Form";
+import { FormMessages } from "../../forms/FormMessages";
+import { SubmitButton } from "../../forms/SubmitButton";
+import { TextField } from "../../forms/TextField";
+import { AssigneeSelect } from "../AssigneeSelect";
+import type { IAddTodoFormInputs } from "./IAddTodoFormInputs";
+
+const messages: IFormMessages = {
+  success: "To-do added.",
+  failed: {
+    key: "todo-add-failed",
+    message: "Unable to add this to-do. Please try again.",
+  },
+  stale: {
+    key: "todo-household-changed",
+    message: "Your household changed, so this to-do was not added.",
+  },
+};
+
+interface IAddTodoFormProps {
+  members: IHouseholdMember[];
+  defaultAssigneeId: string | null;
+  onAdd: (input: ITodoInput) => Promise<void>;
+}
+
+export function AddTodoForm({
+  members,
+  defaultAssigneeId,
+  onAdd,
+}: IAddTodoFormProps) {
+  const { values, bind, set, reset } = useFormInput<IAddTodoFormInputs>({
+    title: "",
+    assigneeUserId: defaultAssigneeId,
+  });
+
+  return (
+    <Form
+      action={() =>
+        onAdd({
+          title: values.title.trim(),
+          assigneeUserId: values.assigneeUserId,
+        })
+      }
+      messages={messages}
+      validate={() => (values.title.trim() ? null : "Enter a title.")}
+      onSuccess={() => reset()}
+      // The store reloads the household, so the form can be used again straight away.
+      onStale={() => {}}
+    >
+      <TextField label="Title" required maxLength={200} {...bind("title")} />
+      <AssigneeSelect
+        members={members}
+        value={values.assigneeUserId}
+        onChange={(value) => set("assigneeUserId", value)}
+      />
+      <FormMessages />
+      <SubmitButton label="Add to-do" pendingLabel="Adding…" />
+    </Form>
+  );
+}

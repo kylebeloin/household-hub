@@ -1,12 +1,6 @@
 import { userSchema, type IUser } from "../../models";
 import { HttpStatus } from "../../utils/http";
-import { zodValidate } from "../../utils/validation";
-
-async function readUser(response: Response): Promise<IUser> {
-  const [user, error] = zodValidate(await response.json(), userSchema);
-  if (error) throw error;
-  return user;
-}
+import { readJson } from "../../utils/validation";
 
 export class UserService {
   static async getCurrentUser(signal?: AbortSignal): Promise<IUser | null> {
@@ -18,7 +12,7 @@ export class UserService {
     if (response.status === HttpStatus.Unauthorized) return null;
     if (response.status !== HttpStatus.Ok)
       throw new Error("Session request failed");
-    return readUser(response);
+    return readJson(response, userSchema);
   }
 
   static async login(
@@ -40,7 +34,7 @@ export class UserService {
     if (response.status === HttpStatus.Unauthorized) return null;
     if (response.status !== HttpStatus.Ok)
       throw new Error("Login request failed");
-    return readUser(response);
+    return readJson(response, userSchema);
   }
 
   static async logout(signal?: AbortSignal): Promise<void> {

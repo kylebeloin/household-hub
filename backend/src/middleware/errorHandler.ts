@@ -1,5 +1,10 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
-import { ConflictError, ForbiddenError, NotFoundError } from "../errors";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  UnprocessableError,
+} from "../errors";
 import {
   HttpBadRequest,
   HttpConflict,
@@ -8,6 +13,7 @@ import {
   HttpInternalServerError,
   HttpNotFound,
   HttpPayloadTooLarge,
+  HttpUnprocessableEntity,
 } from "../http";
 
 export const securityHeaders: RequestHandler = (_request, response, next) => {
@@ -29,6 +35,9 @@ function toHttpError(error: unknown): HttpError {
   if (error instanceof ForbiddenError) return new HttpForbidden(error.message);
   if (error instanceof ConflictError) {
     return new HttpConflict(error.message, error.code);
+  }
+  if (error instanceof UnprocessableError) {
+    return new HttpUnprocessableEntity(error.message, error.code);
   }
   if (typeof error === "object" && error !== null && "type" in error) {
     if (error.type === "entity.too.large") return new HttpPayloadTooLarge();

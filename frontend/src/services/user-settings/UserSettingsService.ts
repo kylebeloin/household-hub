@@ -4,7 +4,7 @@ import {
   type IUserSettingsInput,
 } from "../../models";
 import { HttpStatus } from "../../utils/http";
-import { zodValidate } from "../../utils/validation";
+import { readJson, zodValidate } from "../../utils/validation";
 import { UserSettingsSessionChangedError } from "./errors";
 import { userContextChangedSchema } from "./userSettingsSchemas";
 
@@ -36,11 +36,6 @@ export class UserSettingsService {
     if (response.status !== HttpStatus.Ok) {
       throw new Error("User settings request failed");
     }
-    const [settings, error] = zodValidate(
-      await response.json(),
-      userSettingsSchema,
-    );
-    if (error) throw error;
-    return settings;
+    return readJson(response, userSettingsSchema);
   }
 }
