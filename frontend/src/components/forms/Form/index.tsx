@@ -1,7 +1,7 @@
 import { use, type ReactNode, type SubmitEvent } from "react";
 import { StaleContextError } from "../../../services/errors";
 import { useSubmission } from "../../../view-models/useSubmission";
-import { NotificationType, useNotification } from "../../notifications";
+import { useNotifyError } from "../../notifications";
 import { FormContext, type IFormContext } from "./context";
 import type { IFormMessages } from "./IFormMessages";
 import type { IFormOutcome } from "./IFormOutcome";
@@ -12,8 +12,8 @@ export type { IFormOutcome } from "./IFormOutcome";
 
 const defaultStale = {
   key: "form-stale",
-  title: "Content changed",
-  body: "This content changed, so your changes were not saved. Reload the page before trying again.",
+  message:
+    "This content changed, so your changes were not saved. Reload the page before trying again.",
 };
 
 export interface IFormProps {
@@ -24,7 +24,11 @@ export interface IFormProps {
   /** Returns an inline error to stop the submit, or `null` to proceed. */
   validate?: () => string | null;
   onSuccess?: () => void;
-  /** Called when the server reports the targeted data changed. */
+  /**
+   * Called when the server reports the targeted data changed. Giving it means
+   * the owner reloads that data, so the form becomes usable again; without it
+   * the form stays disabled and offers a page reload.
+   */
   onStale?: () => void;
   /** Disables the form from outside, for example while a sibling form saves. */
   disabled?: boolean;
@@ -39,8 +43,8 @@ export function Form({
   onStale,
   disabled: externallyDisabled = false,
 }: IFormProps) {
-  const notify = useNotification();
-  const { state, isPending, isStale, submit } =
+  const notifyError = useNotifyError();
+  const { state, isPending, isStale, submit, reset } =
     useSubmission<IFormOutcome | void>();
 
   const disabled = isPending || isStale || externallyDisabled;
@@ -53,10 +57,10 @@ export function Form({
       error = state.message;
       break;
     case "failed":
-      error = messages.failed.error;
+      error = messages.failed.message;
       break;
     case "stale":
-      error = stale.body;
+      error = stale.message;
       break;
     case "succeeded":
       error = state.data?.error ?? "";
@@ -82,15 +86,13 @@ export function Form({
       if (!data?.error) onSuccess?.();
       return;
     }
-    const toast =
+    const notice =
       failure instanceof StaleContextError ? stale : messages.failed;
-    notify({
-      type: NotificationType.Basic,
-      key: toast.key,
-      content: { title: toast.title, body: toast.body },
-      options: { isError: true },
-    });
-    if (failure instanceof StaleContextError) onStale?.();
+    notifyError(notice.key, notice.message);
+    if (failure instanceof StaleContextError && onStale) {
+      onStale();
+      reset();
+    }
   }
 
   return (

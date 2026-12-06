@@ -1,35 +1,25 @@
-import { use, useState } from "react";
+import { useState } from "react";
 import { NavLink } from "react-router";
-import { NotificationType, useNotification } from "../../notifications";
+import { useUser, useUserStore } from "../../../contexts/user";
+import { tryCatch } from "../../../utils/tryCatch";
+import { useNotifyError } from "../../notifications";
 import { Avatar } from "../../user/Avatar";
 import { AuthBoundary } from "../AuthBoundary";
-import { useUser } from "../UserProvider";
 import styles from "./styles.module.css";
 
 function UserMenuContent() {
-  const { userPromise, logout } = useUser();
-  const user = use(userPromise);
-  const notify = useNotification();
+  const user = useUser();
+  const { logout } = useUserStore();
+  const notifyError = useNotifyError();
   const [pending, setPending] = useState(false);
 
   async function signOut() {
     if (pending) return;
     setPending(true);
-    try {
-      await logout();
-    } catch {
-      notify({
-        type: NotificationType.Basic,
-        key: "logout-failed",
-        content: {
-          title: "Sign out failed",
-          body: "Please try again.",
-        },
-        options: { isError: true },
-      });
-    } finally {
-      setPending(false);
-    }
+    const [, error] = await tryCatch(logout);
+    setPending(false);
+    if (error)
+      notifyError("logout-failed", "Sign out failed. Please try again.");
   }
 
   if (!user) {

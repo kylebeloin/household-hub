@@ -1,11 +1,10 @@
-import { use } from "react";
 import type { IUser, IUserSettingsInput } from "../../../models";
+import { useUser, useUserStore } from "../../../contexts/user";
 import {
   INVALID_TIME_ZONE_MESSAGE,
   isValidTimeZone,
 } from "../../../utils/timezone";
 import { useFormInput } from "../../../view-models/useFormInput";
-import { useUser } from "../../auth/UserProvider";
 import { Form, type IFormMessages, type IFormOutcome } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
@@ -18,14 +17,12 @@ import styles from "./styles.module.css";
 const messages: IFormMessages = {
   failed: {
     key: "settings-write-failed",
-    title: "Settings not saved",
-    body: "Please check your details and try again.",
-    error: "Settings could not be saved. Please try again.",
+    message: "Settings could not be saved. Please try again.",
   },
   stale: {
     key: "settings-session-changed",
-    title: "Session changed",
-    body: "Your session changed. Your settings were not saved; check the current account before trying again.",
+    message:
+      "Your session changed. Your settings were not saved; check the current account before trying again.",
   },
 };
 
@@ -35,7 +32,7 @@ interface ISettingsContentProps {
 
 function SettingsContent({ user }: ISettingsContentProps) {
   const { settings } = user;
-  const { refresh: refreshUser, updateSettings } = useUser();
+  const { updateSettings } = useUserStore();
   const { values, set, patch, bind } = useFormInput<IUserSettingsFormInputs>({
     color: settings.color,
     timezone: settings.timezone ?? "",
@@ -74,12 +71,7 @@ function SettingsContent({ user }: ISettingsContentProps) {
           />
           <span>{user.displayName}</span>
         </div>
-        <Form
-          action={save}
-          messages={messages}
-          validate={validate}
-          onStale={refreshUser}
-        >
+        <Form action={save} messages={messages} validate={validate}>
           <ColorPicker
             color={values.color}
             defaultColor={fallbackColor(user.id)}
@@ -99,7 +91,6 @@ function SettingsContent({ user }: ISettingsContentProps) {
 }
 
 export function UserSettings() {
-  const { userPromise } = useUser();
-  const user = use(userPromise);
+  const user = useUser();
   return user ? <SettingsContent key={user.id} user={user} /> : null;
 }

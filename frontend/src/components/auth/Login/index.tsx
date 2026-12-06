@@ -1,12 +1,11 @@
-import { use } from "react";
 import { Navigate, useLocation } from "react-router";
+import { useUser, useUserStore } from "../../../contexts/user";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { AuthBoundary } from "../AuthBoundary";
-import { useUser } from "../UserProvider";
 import type { ILoginFormInputs } from "./ILoginFormInputs";
 import styles from "./styles.module.css";
 
@@ -15,9 +14,7 @@ const defaults: ILoginFormInputs = { email: "", password: "" };
 const messages: IFormMessages = {
   failed: {
     key: "login-failed",
-    title: "Sign in failed",
-    body: "Please try again.",
-    error: "Unable to sign in. Please try again.",
+    message: "Unable to sign in. Please try again.",
   },
 };
 
@@ -37,8 +34,8 @@ function getDestination(from: unknown): string {
 }
 
 function LoginForm() {
-  const { userPromise, login } = useUser();
-  const user = use(userPromise);
+  const user = useUser();
+  const { login } = useUserStore();
   const location = useLocation();
   const { values, bind } = useFormInput(defaults);
 

@@ -10,6 +10,7 @@ const frontendLayers = [
   "utils",
   "models",
   "services",
+  "contexts",
   "view-models",
   "components",
   "pages",

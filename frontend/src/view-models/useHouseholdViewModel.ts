@@ -1,17 +1,55 @@
-import { HouseholdService } from "../services/household";
-import { useResource } from "./useResource";
+import { useState } from "react";
+import { useHousehold, useHouseholdStore } from "../contexts/household";
+import { useUser, useUserStore } from "../contexts/user";
+import type { IHouseholdInput, IHouseholdMemberInput } from "../models";
+import { tryCatch } from "../utils/tryCatch";
 
+/** Presentation state and commands for the household page. */
 export function useHouseholdViewModel() {
-  const { promise, refresh, isRefreshing } = useResource(
-    HouseholdService.getHousehold,
-  );
+  const user = useUser();
+  const household = useHousehold();
+  const store = useHouseholdStore();
+  const { isRefreshing: isUserRefreshing } = useUserStore();
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+  const [changed, setChanged] = useState(false);
+
+  const isAdmin = user?.role === "admin";
+  const canManage = isAdmin || (!!user && household?.ownerUserId === user.id);
+  const busy = pending || store.isRefreshing || isUserRefreshing;
+
+  // A failure rethrows to the Form, which owns the toast and inline error.
+  async function run(work: () => Promise<void>, success: string) {
+    setPending(true);
+    setMessage("");
+    setChanged(false);
+    const [, error] = await tryCatch(work);
+    setPending(false);
+    if (error) throw error;
+    setMessage(success);
+  }
+
+  function loadedId(): string {
+    if (!household) throw new Error("No household is loaded");
+    return household.id;
+  }
+
   return {
-    householdPromise: promise,
-    refresh,
-    isRefreshing,
-    create: HouseholdService.create,
-    update: HouseholdService.update,
-    addMember: HouseholdService.addMember,
-    deleteHousehold: HouseholdService.delete,
+    household,
+    isAdmin,
+    canManage,
+    busy,
+    message,
+    /** The server rejected a write because the household changed under us. */
+    changed,
+    create: (input: IHouseholdInput) =>
+      run(() => store.create(input), "Household created."),
+    update: (input: IHouseholdInput) =>
+      run(() => store.update(loadedId(), input), "Household updated."),
+    addMember: (input: IHouseholdMemberInput) =>
+      run(() => store.addMember(loadedId(), input), "Member added."),
+    remove: () =>
+      run(() => store.deleteHousehold(loadedId()), "Household deleted."),
+    handleStale: () => setChanged(true),
   };
 }

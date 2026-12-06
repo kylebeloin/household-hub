@@ -77,7 +77,7 @@ export class HouseholdService {
       z.array(householdMemberSchema),
     );
     if (membersError) throw membersError;
-    return { household, members };
+    return { ...household, members };
   }
 
   static async create(input: IHouseholdInput): Promise<void> {

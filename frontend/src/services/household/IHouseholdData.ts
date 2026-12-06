@@ -1,6 +1,6 @@
 import type { IHousehold, IHouseholdMember } from "../../models";
 
-export interface IHouseholdData {
-  household: IHousehold;
+/** The household the signed-in user belongs to, with its members. */
+export interface IHouseholdData extends IHousehold {
   members: IHouseholdMember[];
 }

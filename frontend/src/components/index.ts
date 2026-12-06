@@ -1,6 +1,5 @@
 export { RequireUser } from "./auth/AuthenticatedRoute";
 export { Login } from "./auth/Login";
-export { UserProvider, useUser } from "./auth/UserProvider";
 export { PageIntro } from "./content/PageIntro";
 export { ErrorBoundary } from "./errors/ErrorBoundary";
 export {
