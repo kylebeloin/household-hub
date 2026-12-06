@@ -1,8 +1,6 @@
 import { userSchema, type IUser } from "../models";
+import { HttpStatus } from "../utils/http";
 import { zodValidate } from "../utils/validation";
-
-const OK = 200;
-const UNAUTHORIZED = 401;
 
 async function readUser(response: Response): Promise<IUser> {
   const [user, error] = zodValidate(await response.json(), userSchema);
@@ -17,8 +15,9 @@ export class UserService {
       cache: "no-store",
       credentials: "same-origin",
     });
-    if (response.status === UNAUTHORIZED) return null;
-    if (response.status !== OK) throw new Error("Session request failed");
+    if (response.status === HttpStatus.Unauthorized) return null;
+    if (response.status !== HttpStatus.Ok)
+      throw new Error("Session request failed");
     return readUser(response);
   }
 
@@ -38,8 +37,9 @@ export class UserService {
       cache: "no-store",
       credentials: "same-origin",
     });
-    if (response.status === UNAUTHORIZED) return null;
-    if (response.status !== OK) throw new Error("Login request failed");
+    if (response.status === HttpStatus.Unauthorized) return null;
+    if (response.status !== HttpStatus.Ok)
+      throw new Error("Login request failed");
     return readUser(response);
   }
 

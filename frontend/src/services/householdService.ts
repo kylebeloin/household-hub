@@ -7,13 +7,9 @@ import {
   type IHouseholdMember,
   type IHouseholdMemberInput,
 } from "../models";
+import { HttpStatus } from "../utils/http";
 import { zodValidate } from "../utils/validation";
 
-const OK = 200;
-const CREATED = 201;
-const NO_CONTENT = 204;
-const NOT_FOUND = 404;
-const CONFLICT = 409;
 const householdContextChangedSchema = z.object({
   code: z.literal("HOUSEHOLD_CONTEXT_CHANGED"),
 });
@@ -47,7 +43,7 @@ async function write(
     cache: "no-store",
   });
   if (response.status !== status) {
-    if (householdId && response.status === CONFLICT) {
+    if (householdId && response.status === HttpStatus.Conflict) {
       const body: unknown = await response.json().catch(() => null);
       const [, error] = zodValidate(body, householdContextChangedSchema);
       if (!error) throw new HouseholdContextChangedError();
@@ -75,8 +71,9 @@ export class HouseholdService {
       cache: "no-store",
     };
     const response = await fetch("/api/household", options);
-    if (response.status === NOT_FOUND) return null;
-    if (response.status !== OK) throw new Error("Household request failed");
+    if (response.status === HttpStatus.NotFound) return null;
+    if (response.status !== HttpStatus.Ok)
+      throw new Error("Household request failed");
     const [household, householdError] = zodValidate(
       await response.json(),
       householdSchema,
@@ -87,7 +84,7 @@ export class HouseholdService {
       ...options,
       headers: { "X-Household-Id": household.id },
     });
-    if (membersResponse.status !== OK)
+    if (membersResponse.status !== HttpStatus.Ok)
       throw new Error("Household members request failed");
     const [members, membersError] = zodValidate(
       await membersResponse.json(),
@@ -98,7 +95,12 @@ export class HouseholdService {
   }
 
   static async create(input: IHouseholdInput): Promise<void> {
-    const response = await write("/api/household", "POST", CREATED, input);
+    const response = await write(
+      "/api/household",
+      "POST",
+      HttpStatus.Created,
+      input,
+    );
     await validateResponse(response, householdSchema);
   }
 
@@ -109,7 +111,7 @@ export class HouseholdService {
     const response = await write(
       "/api/household",
       "PATCH",
-      OK,
+      HttpStatus.Ok,
       input,
       householdId,
     );
@@ -123,7 +125,7 @@ export class HouseholdService {
     const response = await write(
       "/api/household/members",
       "POST",
-      CREATED,
+      HttpStatus.Created,
       input,
       householdId,
     );
@@ -131,6 +133,12 @@ export class HouseholdService {
   }
 
   static async delete(householdId: string): Promise<void> {
-    await write("/api/household", "DELETE", NO_CONTENT, undefined, householdId);
+    await write(
+      "/api/household",
+      "DELETE",
+      HttpStatus.NoContent,
+      undefined,
+      householdId,
+    );
   }
 }

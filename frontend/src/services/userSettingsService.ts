@@ -1,13 +1,15 @@
+import { z } from "zod";
 import {
   userSettingsSchema,
   type IUserSettings,
   type IUserSettingsInput,
 } from "../models";
+import { HttpStatus } from "../utils/http";
 import { zodValidate } from "../utils/validation";
 
-const OK = 200;
-const UNAUTHORIZED = 401;
-const CONFLICT = 409;
+const userContextChangedSchema = z.object({
+  code: z.literal("USER_CONTEXT_CHANGED"),
+});
 
 export class UserSettingsSessionChangedError extends Error {
   constructor() {
@@ -15,29 +17,7 @@ export class UserSettingsSessionChangedError extends Error {
   }
 }
 
-async function readSettings(response: Response): Promise<IUserSettings> {
-  if (response.status === UNAUTHORIZED) {
-    throw new UserSettingsSessionChangedError();
-  }
-  if (response.status !== OK) throw new Error("User settings request failed");
-  const [settings, error] = zodValidate(
-    await response.json(),
-    userSettingsSchema,
-  );
-  if (error) throw error;
-  return settings;
-}
-
 export class UserSettingsService {
-  static async getSettings(signal?: AbortSignal): Promise<IUserSettings> {
-    const response = await fetch("/api/me/settings", {
-      signal,
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-    return readSettings(response);
-  }
-
   static async update(
     expectedUserId: string,
     input: IUserSettingsInput,
@@ -54,9 +34,22 @@ export class UserSettingsService {
       credentials: "same-origin",
       cache: "no-store",
     });
-    if (response.status === CONFLICT) {
+    if (response.status === HttpStatus.Unauthorized) {
       throw new UserSettingsSessionChangedError();
     }
-    return readSettings(response);
+    if (response.status === HttpStatus.Conflict) {
+      const body: unknown = await response.json().catch(() => null);
+      const [, contextError] = zodValidate(body, userContextChangedSchema);
+      if (!contextError) throw new UserSettingsSessionChangedError();
+    }
+    if (response.status !== HttpStatus.Ok) {
+      throw new Error("User settings request failed");
+    }
+    const [settings, error] = zodValidate(
+      await response.json(),
+      userSettingsSchema,
+    );
+    if (error) throw error;
+    return settings;
   }
 }

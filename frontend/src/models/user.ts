@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { userSettingsSchema, type IUserSettings } from "./userSettings";
 
 export interface IUser {
   id: string;
@@ -7,6 +8,7 @@ export interface IUser {
   displayName: string;
   role: "admin" | "member";
   createdAt: string;
+  settings: IUserSettings;
 }
 
 export const userSchema = z.object({
@@ -16,4 +18,5 @@ export const userSchema = z.object({
   displayName: z.string(),
   role: z.enum(["admin", "member"]),
   createdAt: z.string(),
+  settings: userSettingsSchema,
 }) satisfies z.ZodType<IUser>;

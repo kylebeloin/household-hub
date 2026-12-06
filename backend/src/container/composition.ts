@@ -23,7 +23,7 @@ export function createContainer(config: AppConfig = readConfig()): Container {
     .singleton(Tokens.healthRepository, () => new HealthRepository())
     .singleton(Tokens.userRepository, () => new PostgresUserRepository())
     .singleton(
-      Tokens.settingsRepository,
+      Tokens.userSettingsRepository,
       () => new PostgresUserSettingsRepository(),
     )
     .singleton(
@@ -48,8 +48,9 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       (c) => new HouseholdService(c.resolve(Tokens.householdRepository)),
     )
     .singleton(
-      Tokens.settings,
-      (c) => new UserSettingsService(c.resolve(Tokens.settingsRepository)),
+      Tokens.userSettings,
+      (c) =>
+        new UserSettingsService(c.resolve(Tokens.userSettingsRepository)),
     )
     .singleton(Tokens.controllers, (c) => [
       new HealthController(c.resolve(Tokens.healthChecker)),
@@ -58,6 +59,6 @@ export function createContainer(config: AppConfig = readConfig()): Container {
         c.resolve(Tokens.config).cookieSecure,
       ),
       new HouseholdController(c.resolve(Tokens.households)),
-      new UserSettingsController(c.resolve(Tokens.settings)),
+      new UserSettingsController(c.resolve(Tokens.userSettings)),
     ]);
 }

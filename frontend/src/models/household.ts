@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { userSettingsSchema, type IUserSettings } from "./userSettings";
 
 export interface IHousehold {
   id: string;
@@ -12,7 +13,7 @@ export interface IHouseholdMember {
   email: string;
   displayName: string;
   role: "admin" | "member";
-  color: string | null;
+  settings: IUserSettings;
 }
 
 export interface IHouseholdInput {
@@ -38,5 +39,5 @@ export const householdMemberSchema = z.object({
   email: z.string(),
   displayName: z.string(),
   role: z.enum(["admin", "member"]),
-  color: z.string().nullable(),
+  settings: userSettingsSchema,
 }) satisfies z.ZodType<IHouseholdMember>;

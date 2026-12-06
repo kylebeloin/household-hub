@@ -17,7 +17,7 @@ const fallbackColors = [
   "#526377",
 ];
 
-function fallbackColor(userId: string): string {
+export function fallbackColor(userId: string): string {
   let hash = 0;
   for (const character of userId) {
     hash = (Math.imul(hash, 31) + character.codePointAt(0)!) >>> 0;

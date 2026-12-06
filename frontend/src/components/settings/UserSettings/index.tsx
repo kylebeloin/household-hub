@@ -1,25 +1,19 @@
-import { Suspense, use, useState, type FormEvent } from "react";
-import type { IUser, IUserSettings, IUserSettingsInput } from "../../../models";
+import { use, useState, type FormEvent } from "react";
+import type { IUser, IUserSettingsInput } from "../../../models";
 import { UserSettingsSessionChangedError } from "../../../services/userSettingsService";
-import { useUserSettingsViewModel } from "../../../view-models/useUserSettingsViewModel";
 import { useUser } from "../../auth/UserProvider";
-import { ErrorBoundary } from "../../errors/ErrorBoundary";
 import { NotificationType, useNotification } from "../../notifications";
-import { Avatar } from "../../user/Avatar";
+import { Avatar, fallbackColor } from "../../user/Avatar";
 import { ColorPicker } from "../ColorPicker";
 import styles from "./styles.module.css";
 
-function SettingsContent({
-  promise,
-  model,
-  user,
-}: {
-  promise: Promise<IUserSettings>;
-  model: ReturnType<typeof useUserSettingsViewModel>;
+interface ISettingsContentProps {
   user: IUser;
-}) {
-  const settings = use(promise);
-  const { refresh: refreshUser } = useUser();
+}
+
+function SettingsContent({ user }: ISettingsContentProps) {
+  const { settings } = user;
+  const { refresh: refreshUser, updateSettings } = useUser();
   const notify = useNotification();
   const [color, setColor] = useState(settings.color);
   const [timezone, setTimezone] = useState(settings.timezone ?? "");
@@ -31,13 +25,8 @@ function SettingsContent({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || sessionChanged) return;
-    const trimmedColor = color?.trim() || null;
     const trimmedTimezone = timezone.trim() || null;
     setMessage("");
-    if (trimmedColor && !/^#[\da-f]{6}$/i.test(trimmedColor)) {
-      setError("Enter a six-digit hex color, such as #123456.");
-      return;
-    }
     if (trimmedTimezone) {
       try {
         new Intl.DateTimeFormat("en", { timeZone: trimmedTimezone });
@@ -48,7 +37,7 @@ function SettingsContent({
     }
     setError("");
     const input: IUserSettingsInput = {};
-    if (trimmedColor !== settings.color) input.color = trimmedColor;
+    if (color !== settings.color) input.color = color;
     if (trimmedTimezone !== settings.timezone) input.timezone = trimmedTimezone;
     if (Object.keys(input).length === 0) {
       setMessage("No changes to save.");
@@ -56,15 +45,11 @@ function SettingsContent({
     }
     setPending(true);
     try {
-      const saved = await model.update(user.id, input);
-      if (saved.userId !== user.id) throw new UserSettingsSessionChangedError();
-      setColor(saved.color);
-      setTimezone(saved.timezone ?? "");
-      model.replace(saved);
+      await updateSettings(user, input);
+      setTimezone(trimmedTimezone ?? "");
       setMessage("Settings saved.");
     } catch (error) {
       if (error instanceof UserSettingsSessionChangedError) {
-        model.clearSessionError();
         const explanation =
           "Your session changed. Your settings were not saved; check the current account before trying again.";
         setSessionChanged(true);
@@ -100,7 +85,7 @@ function SettingsContent({
         <h2 id="preferences-heading">Personal preferences</h2>
         <div className={styles.preview}>
           <Avatar
-            userId={settings.userId}
+            userId={user.id}
             name={user.displayName}
             color={color}
             avatarUrl={settings.avatarUrl}
@@ -110,6 +95,7 @@ function SettingsContent({
         <form className={styles.form} onSubmit={submit}>
           <ColorPicker
             color={color}
+            defaultColor={fallbackColor(user.id)}
             onChange={setColor}
             disabled={pending || sessionChanged}
           />
@@ -155,69 +141,5 @@ function SettingsContent({
 export function UserSettings() {
   const { userPromise } = useUser();
   const user = use(userPromise);
-  return user ? (
-    <UserSettingsForUser key={user.id} user={user} userPromise={userPromise} />
-  ) : null;
-}
-
-function UserSettingsForUser({
-  user,
-  userPromise,
-}: {
-  user: IUser;
-  userPromise: Promise<IUser | null>;
-}) {
-  const model = useUserSettingsViewModel(user.id, userPromise);
-  const notify = useNotification();
-  const { refresh: refreshUser, isRefreshing: isUserRefreshing } = useUser();
-
-  return (
-    <ErrorBoundary
-      resetKeys={[model.settingsPromise]}
-      onError={(error) => {
-        if (error instanceof UserSettingsSessionChangedError) {
-          notify({
-            type: NotificationType.Basic,
-            key: "settings-session-changed",
-            content: {
-              title: "Session changed",
-              body: "Your session changed. Check the current account before continuing.",
-            },
-            options: { isError: true },
-          });
-          refreshUser();
-          return;
-        }
-        notify({
-          type: NotificationType.Basic,
-          key: "settings-unavailable",
-          content: {
-            title: "Settings unavailable",
-            body: "We couldn't load your settings. Please try again.",
-          },
-          options: { isError: true },
-        });
-      }}
-      fallback={
-        <div>
-          <p>Unable to load settings.</p>
-          <button
-            type="button"
-            onClick={model.refresh}
-            disabled={model.isRefreshing || isUserRefreshing}
-          >
-            Try again
-          </button>
-        </div>
-      }
-    >
-      <Suspense fallback={<p role="status">Loading settings…</p>}>
-        <SettingsContent
-          promise={model.settingsPromise}
-          model={model}
-          user={user}
-        />
-      </Suspense>
-    </ErrorBoundary>
-  );
+  return user ? <SettingsContent key={user.id} user={user} /> : null;
 }

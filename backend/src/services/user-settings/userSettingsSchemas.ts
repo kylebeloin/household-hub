@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { IUserSettingsUpdate } from "../../models/user-settings";
 import { timezoneSchema } from "../household";
 
-export const settingsUpdateSchema = z
+export const userSettingsUpdateSchema = z
   .object({
     color: z
       .string()

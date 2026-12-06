@@ -8,18 +8,6 @@ import { Access, withActor } from "../access";
 import type { IUserSettingsRepository } from "./IUserSettingsRepository";
 
 export class PostgresUserSettingsRepository implements IUserSettingsRepository {
-  async get(actorId: string): Promise<Result<IUserSettings, DomainError>> {
-    return withActor(actorId, Access.any, async (client) => {
-      const result = await client.query<IUserSettings>(
-        `SELECT u.id AS "userId", s.color, NULL AS "avatarUrl", s.timezone
-         FROM users u LEFT JOIN user_settings s ON s.user_id = u.id
-         WHERE u.id = $1`,
-        [actorId],
-      );
-      return [result.rows[0], null];
-    });
-  }
-
   async update(
     actorId: string,
     data: IUserSettingsUpdate,
@@ -32,7 +20,7 @@ export class PostgresUserSettingsRepository implements IUserSettingsRepository {
            color = CASE WHEN $4 THEN EXCLUDED.color ELSE user_settings.color END,
            timezone = CASE WHEN $5 THEN EXCLUDED.timezone ELSE user_settings.timezone END,
            updated_at = now()
-         RETURNING user_id AS "userId", color, NULL AS "avatarUrl", timezone`,
+         RETURNING color, NULL AS "avatarUrl", timezone`,
         [
           actorId,
           data.color ?? null,

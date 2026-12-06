@@ -4,6 +4,7 @@ import type { IHousehold, IHouseholdMember } from "../../models/household";
 import { tryCatch } from "../../utils/tryCatch";
 import type { Result } from "../../utils/types";
 import { Access, withActor } from "../access";
+import { defaultSettings, settingsJson } from "../user-settings";
 import { EmailInUseError, HouseholdExistsError } from "./errors";
 import type { IHouseholdData } from "./IHouseholdData";
 import type { IHouseholdRepository } from "./IHouseholdRepository";
@@ -49,7 +50,7 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
       async (client, actor) => {
         if (!actor.householdId) return [null, new NotFoundError()];
         const result = await client.query<IHouseholdMember>(
-          `SELECT u.id, u.email, u.display_name AS "displayName", u.role, s.color
+          `SELECT u.id, u.email, u.display_name AS "displayName", u.role, ${settingsJson} AS settings
          FROM users u LEFT JOIN user_settings s ON s.user_id = u.id
          WHERE u.household_id = $1 ORDER BY u.created_at, u.id`,
           [actor.householdId],
@@ -137,10 +138,10 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
         Access.householdOwnerOrAdmin,
         async (client, actor) => {
           if (!actor.householdId) return [null, new NotFoundError()];
-          const result = await client.query<IHouseholdMember>(
+          const result = await client.query<Omit<IHouseholdMember, "settings">>(
             `INSERT INTO users (id, household_id, email, display_name, role, password_hash)
            VALUES ($1, $2, $3, $4, 'member', $5)
-           RETURNING id, email, display_name AS "displayName", role, NULL AS color`,
+           RETURNING id, email, display_name AS "displayName", role`,
             [
               data.id,
               actor.householdId,
@@ -149,7 +150,7 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
               data.passwordHash,
             ],
           );
-          return [result.rows[0], null];
+          return [{ ...result.rows[0], settings: defaultSettings }, null];
         },
         expectedHouseholdId,
       ),

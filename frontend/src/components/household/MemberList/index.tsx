@@ -16,7 +16,8 @@ export function MemberList({ members, ownerUserId }: IMemberListProps) {
           <Avatar
             userId={member.id}
             name={member.displayName}
-            color={member.color}
+            color={member.settings.color}
+            avatarUrl={member.settings.avatarUrl}
           />
           <span>
             <strong>{member.displayName}</strong> — {member.email} (

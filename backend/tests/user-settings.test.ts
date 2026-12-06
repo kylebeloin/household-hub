@@ -8,7 +8,7 @@ import { MockDatabase } from "../src/db/Database.mock";
 import { migrate } from "../src/db/migrate";
 import { PostgresUserRepository } from "../src/repositories/user";
 import { AuthService } from "../src/services/auth";
-import { settingsUpdateSchema } from "../src/services/user-settings";
+import { userSettingsUpdateSchema } from "../src/services/user-settings";
 import { createTestContainer } from "./test-container";
 
 const connectionString = process.env.DATABASE_URL;
@@ -16,14 +16,15 @@ const password = "correct horse battery";
 
 test("settings validation accepts nullable preferences and validates formats", () => {
   assert.deepEqual(
-    settingsUpdateSchema.parse({ color: "#AbC123", timezone: " UTC " }),
+    userSettingsUpdateSchema.parse({ color: "#AbC123", timezone: " UTC " }),
     {
       color: "#abc123",
       timezone: "UTC",
     },
   );
   assert(
-    settingsUpdateSchema.safeParse({ color: null, timezone: null }).success,
+    userSettingsUpdateSchema.safeParse({ color: null, timezone: null })
+      .success,
   );
   for (const body of [
     {},
@@ -38,7 +39,7 @@ test("settings validation accepts nullable preferences and validates formats", (
     { avatarUrl: null },
     { userId: randomUUID() },
   ]) {
-    assert(!settingsUpdateSchema.safeParse(body).success);
+    assert(!userSettingsUpdateSchema.safeParse(body).success);
   }
 });
 
@@ -104,26 +105,26 @@ test(
             body: body === undefined ? undefined : JSON.stringify(body),
           });
         const path = "/api/me/settings";
-        const defaults = (userId: string) => ({
-          userId,
+        const defaults = {
           color: null,
           avatarUrl: null,
           timezone: null,
-        });
-        assert.equal((await request(path)).status, 401);
+        };
+        const readSettings = async (token: string) =>
+          (
+            (await (await request("/api/auth/me", token)).json()) as {
+              settings: unknown;
+            }
+          ).settings;
+        assert.equal((await request("/api/auth/me")).status, 401);
+        assert.equal((await request(path)).status, 405);
         assert.equal(
           (await request(path, undefined, "PATCH", { color: "#abcdef" }))
             .status,
           401,
         );
-        assert.deepEqual(
-          await (await request(path, ownerLogin.token)).json(),
-          defaults(owner.id),
-        );
-        assert.deepEqual(
-          await (await request(path, otherLogin.token)).json(),
-          defaults(other.id),
-        );
+        assert.deepEqual(await readSettings(ownerLogin.token), defaults);
+        assert.deepEqual(await readSettings(otherLogin.token), defaults);
         for (const body of [
           {},
           { color: "red" },
@@ -144,30 +145,27 @@ test(
         });
         assert.equal(response.status, 200);
         assert.deepEqual(await response.json(), {
-          ...defaults(owner.id),
+          ...defaults,
           color: "#aabbcc",
           timezone: "Europe/Paris",
         });
         response = await patch(ownerLogin.token, { color: null });
         assert.deepEqual(await response.json(), {
-          ...defaults(owner.id),
+          ...defaults,
           timezone: "Europe/Paris",
         });
         response = await patch(ownerLogin.token, { color: "#123456" });
         assert.deepEqual(await response.json(), {
-          ...defaults(owner.id),
+          ...defaults,
           color: "#123456",
           timezone: "Europe/Paris",
         });
         response = await patch(ownerLogin.token, { timezone: null });
         assert.deepEqual(await response.json(), {
-          ...defaults(owner.id),
+          ...defaults,
           color: "#123456",
         });
-        assert.deepEqual(
-          await (await request(path, otherLogin.token)).json(),
-          defaults(other.id),
-        );
+        assert.deepEqual(await readSettings(otherLogin.token), defaults);
         await patch(otherLogin.token, { color: "#abcdef", timezone: "UTC" });
         const beforeMismatch = await pool.query(
           "SELECT user_id, color, timezone, updated_at FROM user_settings ORDER BY user_id",
@@ -229,18 +227,21 @@ test(
         );
         const members = (await (
           await request("/api/household/members", ownerLogin.token)
-        ).json()) as { id: string; color: string | null }[];
-        assert.equal(
-          members.find((member) => member.id === owner.id)?.color,
-          "#123456",
+        ).json()) as {
+          id: string;
+          settings: { color: string | null; timezone: string | null };
+        }[];
+        assert.deepEqual(
+          members.find((member) => member.id === owner.id)?.settings,
+          { ...defaults, color: "#123456" },
         );
-        assert.equal(
-          members.find((member) => member.id === other.id)?.color,
-          "#abcdef",
+        assert.deepEqual(
+          members.find((member) => member.id === other.id)?.settings,
+          { ...defaults, color: "#abcdef", timezone: "UTC" },
         );
         await pool.query("DELETE FROM households WHERE id = $1", [householdId]);
-        assert.deepEqual(await (await request(path, otherLogin.token)).json(), {
-          ...defaults(other.id),
+        assert.deepEqual(await readSettings(otherLogin.token), {
+          ...defaults,
           color: "#abcdef",
           timezone: "UTC",
         });
@@ -263,12 +264,14 @@ test(
           "UPDATE user_settings SET avatar_blob_key = 'key', avatar_content_type = 'image/png' WHERE user_id = $1",
           [owner.id],
         );
-        assert.equal(
+        assert.deepEqual(
           (
-            (await (await request(path, ownerLogin.token)).json()) as {
-              avatarUrl: unknown;
+            (await (
+              await request("/api/auth/me", ownerLogin.token)
+            ).json()) as {
+              settings: { avatarUrl: unknown };
             }
-          ).avatarUrl,
+          ).settings.avatarUrl,
           null,
         );
         await pool.query("DELETE FROM users WHERE id = $1", [owner.id]);
@@ -281,9 +284,12 @@ test(
           ).rowCount,
           0,
         );
-        assert.equal((await request(path, ownerLogin.token)).status, 401);
-        assert.deepEqual(await (await request(path, otherLogin.token)).json(), {
-          ...defaults(other.id),
+        assert.equal(
+          (await request("/api/auth/me", ownerLogin.token)).status,
+          401,
+        );
+        assert.deepEqual(await readSettings(otherLogin.token), {
+          ...defaults,
           color: "#abcdef",
           timezone: "UTC",
         });

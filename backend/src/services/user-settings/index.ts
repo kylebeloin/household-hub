@@ -1,2 +1,2 @@
 export { UserSettingsService } from "./UserSettingsService";
-export { settingsUpdateSchema } from "./settingsSchemas";
+export { userSettingsUpdateSchema } from "./userSettingsSchemas";

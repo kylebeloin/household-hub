@@ -6,7 +6,6 @@ import type {
 import type { Result } from "../../utils/types";
 
 export interface IUserSettingsRepository {
-  get(actorId: string): Promise<Result<IUserSettings, DomainError>>;
   update(
     actorId: string,
     data: IUserSettingsUpdate,

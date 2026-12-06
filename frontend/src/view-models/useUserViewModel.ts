@@ -1,4 +1,6 @@
+import type { IUser, IUserSettingsInput } from "../models";
 import { UserService } from "../services/userService";
+import { UserSettingsService } from "../services/userSettingsService";
 import { useResource } from "./useResource";
 
 export function useUserViewModel() {
@@ -18,5 +20,20 @@ export function useUserViewModel() {
     replace(null);
   }
 
-  return { userPromise: promise, refresh, isRefreshing, login, logout };
+  async function updateSettings(
+    user: IUser,
+    input: IUserSettingsInput,
+  ): Promise<void> {
+    const settings = await UserSettingsService.update(user.id, input);
+    replace({ ...user, settings });
+  }
+
+  return {
+    userPromise: promise,
+    refresh,
+    isRefreshing,
+    login,
+    logout,
+    updateSettings,
+  };
 }

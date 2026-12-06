@@ -12,12 +12,12 @@ export const Tokens = {
   healthRepository: new Token<IHealthRepository>("IHealthRepository"),
   userRepository: new Token<IUserRepository>("IUserRepository"),
   householdRepository: new Token<IHouseholdRepository>("IHouseholdRepository"),
-  settingsRepository: new Token<IUserSettingsRepository>(
+  userSettingsRepository: new Token<IUserSettingsRepository>(
     "IUserSettingsRepository",
   ),
   healthChecker: new Token<IHealthChecker>("IHealthChecker"),
   auth: new Token<IAuthService>("IAuthService"),
   households: new Token<IHouseholdService>("IHouseholdService"),
-  settings: new Token<IUserSettingsService>("IUserSettingsService"),
+  userSettings: new Token<IUserSettingsService>("IUserSettingsService"),
   controllers: new Token<object[]>("Controllers"),
 } as const;

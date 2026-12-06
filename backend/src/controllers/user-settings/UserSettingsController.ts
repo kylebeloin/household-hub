@@ -1,28 +1,26 @@
-import { Controller, Get, Patch, Protected } from "../../decorators";
+import { Controller, Patch, Protected } from "../../decorators";
 import { RequestContext } from "../../http";
-import { validateBody } from "../../middleware";
+import { validateBody, validateUserHeader } from "../../middleware";
 import type { IUserSettings } from "../../models/user-settings";
-import { settingsUpdateSchema } from "../../services/user-settings";
+import { userSettingsUpdateSchema } from "../../services/user-settings";
 import { unwrap } from "../../utils/unwrap";
 import type { IUserSettingsService } from "./types";
-import { validateExpectedUser } from "./validateExpectedUser";
 
 @Controller("/api/me/settings")
 @Protected()
 export class UserSettingsController {
-  constructor(private readonly settings: IUserSettingsService) {}
+  constructor(private readonly userSettings: IUserSettingsService) {}
 
-  @Get()
-  async get(): Promise<IUserSettings> {
-    return unwrap(await this.settings.get(RequestContext.current.user.id));
+  private get current(): RequestContext {
+    return RequestContext.current;
   }
 
-  @Patch("", [validateExpectedUser, validateBody(settingsUpdateSchema)])
+  @Patch("", [validateUserHeader, validateBody(userSettingsUpdateSchema)])
   async update(): Promise<IUserSettings> {
     return unwrap(
-      await this.settings.update(
-        RequestContext.current.user.id,
-        RequestContext.current.validatedBody(),
+      await this.userSettings.update(
+        this.current.user.id,
+        this.current.validatedBody(),
       ),
     );
   }

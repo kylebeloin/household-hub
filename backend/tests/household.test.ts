@@ -209,7 +209,7 @@ test(
           email: "member@example.com",
           displayName: "Member",
           role: "member",
-          color: null,
+          settings: { color: null, avatarUrl: null, timezone: null },
         });
         assert(await auth.login(member.email, password));
         const duplicate = await request("/members", "POST", {

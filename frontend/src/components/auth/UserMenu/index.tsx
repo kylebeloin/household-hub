@@ -1,6 +1,7 @@
 import { use, useState } from "react";
 import { NavLink } from "react-router";
 import { NotificationType, useNotification } from "../../notifications";
+import { Avatar } from "../../user/Avatar";
 import { AuthBoundary } from "../AuthBoundary";
 import { useUser } from "../UserProvider";
 import styles from "./styles.module.css";
@@ -40,6 +41,12 @@ function UserMenuContent() {
   }
   return (
     <div className={styles.menu}>
+      <Avatar
+        userId={user.id}
+        name={user.displayName}
+        color={user.settings.color}
+        avatarUrl={user.settings.avatarUrl}
+      />
       <span>{user.displayName}</span>
       <button
         className={styles.button}

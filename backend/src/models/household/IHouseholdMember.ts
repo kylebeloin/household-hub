@@ -1,3 +1,4 @@
+import type { IUserSettings } from "../user-settings";
 import type { HouseholdRole } from "./HouseholdRole";
 
 export interface IHouseholdMember {
@@ -5,5 +6,5 @@ export interface IHouseholdMember {
   email: string;
   displayName: string;
   role: HouseholdRole;
-  color: string | null;
+  settings: IUserSettings;
 }

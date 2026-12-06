@@ -45,7 +45,9 @@ There is currently no password-change flow for temporary passwords.
 
 On the Settings page, each user can choose a personal color and an optional
 IANA timezone independently of the household. Unset preferences use defaults;
-avatar uploads are not yet supported.
+avatar uploads are not yet supported. A user's settings are returned as
+`settings` on `GET /api/auth/me`, and each household member's settings on
+`GET /api/household/members`; `PATCH /api/me/settings` updates your own.
 
 API clients can include `X-Household-Id` with household updates, deletion, and
 member requests to reject a stale household view with HTTP 409 if the caller's

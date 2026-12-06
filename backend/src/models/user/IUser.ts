@@ -1,3 +1,4 @@
+import type { IUserSettings } from "../user-settings";
 import type { UserRole } from "./UserRole";
 
 export interface IUser {
@@ -7,4 +8,5 @@ export interface IUser {
   displayName: string;
   role: UserRole;
   createdAt: string;
+  settings: IUserSettings;
 }
