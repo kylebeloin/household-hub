@@ -8,7 +8,7 @@ import { migrate } from "../src/db/migrate";
 import { MockDatabase } from "../src/db/Database.mock";
 import { PostgresUserRepository } from "../src/repositories/user";
 import { AuthService } from "../src/services/auth";
-import { createTestContainer } from "./test-container";
+import { createTestContainer } from "./testContainer";
 
 const connectionString = process.env.DATABASE_URL;
 

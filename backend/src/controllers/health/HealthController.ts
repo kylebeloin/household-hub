@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { Controller, Get } from "../../decorators";
 import { HttpStatus } from "../../http";
-import type { IHealthChecker } from "../../types";
+import type { IHealthChecker } from "../../services/health";
 
 @Controller("/api/health")
 export class HealthController {

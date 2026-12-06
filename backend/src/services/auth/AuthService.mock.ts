@@ -1,5 +1,5 @@
 import type { IUser } from "../../models/user";
-import type { IAuthService } from "../../types";
+import type { IAuthService } from "./IAuthService";
 
 /** Wraps a real auth service so a session can be made to resolve to a user that the database no longer agrees with. */
 export class MockAuthService implements IAuthService {

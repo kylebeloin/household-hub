@@ -18,7 +18,7 @@ import {
   HouseholdService,
   householdInputSchema,
 } from "../src/services/household";
-import { createTestContainer } from "./test-container";
+import { createTestContainer } from "./testContainer";
 
 const connectionString = process.env.DATABASE_URL;
 const password = "correct horse battery";

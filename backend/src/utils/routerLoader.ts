@@ -1,8 +1,14 @@
 import type { Express, RequestHandler } from "express";
-import { getControllerPrefix, getGuard, getRoutes } from "../decorators";
+import {
+  getControllerPrefix,
+  getGuard,
+  getRoutes,
+  type Middleware,
+  type RouteHandler,
+} from "../decorators";
 import { HttpStatus, HttpMethodNotAllowed } from "../http";
 import { requireAdmin, requireAuth } from "../middleware";
-import type { IAuthService, Middleware, RouteHandler } from "../types";
+import type { IAuthService } from "../services/auth";
 
 /**
  * Registers every decorated route of the controller instances and writes the

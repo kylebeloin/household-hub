@@ -49,8 +49,7 @@ export function createContainer(config: AppConfig = readConfig()): Container {
     )
     .singleton(
       Tokens.userSettings,
-      (c) =>
-        new UserSettingsService(c.resolve(Tokens.userSettingsRepository)),
+      (c) => new UserSettingsService(c.resolve(Tokens.userSettingsRepository)),
     )
     .singleton(Tokens.controllers, (c) => [
       new HealthController(c.resolve(Tokens.healthChecker)),

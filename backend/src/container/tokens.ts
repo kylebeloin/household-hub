@@ -4,7 +4,8 @@ import type { IHealthRepository } from "../repositories/health";
 import type { IHouseholdRepository } from "../repositories/household";
 import type { IUserRepository } from "../repositories/user";
 import type { IUserSettingsRepository } from "../repositories/user-settings";
-import type { IAuthService, IHealthChecker } from "../types";
+import type { IAuthService } from "../services/auth";
+import type { IHealthChecker } from "../services/health";
 import { Token } from "./container";
 
 export const Tokens = {

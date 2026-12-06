@@ -8,7 +8,7 @@ import {
   notFound,
   securityHeaders,
 } from "./middleware";
-import { loadControllers } from "./utils/router-loader";
+import { loadControllers } from "./utils/routerLoader";
 
 export { requireAdmin, requireAuth } from "./middleware";
 

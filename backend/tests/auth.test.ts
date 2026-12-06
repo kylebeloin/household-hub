@@ -10,8 +10,8 @@ import { readConfig } from "../src/config";
 import { Tokens } from "../src/container";
 import { MockPostgresUserRepository } from "../src/repositories/user/PostgresUserRepository.mock";
 import { AuthService } from "../src/services/auth";
-import { loadControllers } from "../src/utils/router-loader";
-import { createTestContainer } from "./test-container";
+import { loadControllers } from "../src/utils/routerLoader";
+import { createTestContainer } from "./testContainer";
 
 const secret = "test-secret-with-at-least-32-characters";
 const password = "correct horse 🔑 battery";

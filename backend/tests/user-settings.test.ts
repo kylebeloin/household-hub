@@ -9,7 +9,7 @@ import { migrate } from "../src/db/migrate";
 import { PostgresUserRepository } from "../src/repositories/user";
 import { AuthService } from "../src/services/auth";
 import { userSettingsUpdateSchema } from "../src/services/user-settings";
-import { createTestContainer } from "./test-container";
+import { createTestContainer } from "./testContainer";
 
 const connectionString = process.env.DATABASE_URL;
 const password = "correct horse battery";

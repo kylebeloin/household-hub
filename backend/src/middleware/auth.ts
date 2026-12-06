@@ -1,6 +1,6 @@
 import type { Request, RequestHandler } from "express";
 import { RequestContext, HttpForbidden, HttpUnauthorized } from "../http";
-import type { IAuthService } from "../types";
+import type { IAuthService } from "../services/auth";
 
 function sessionToken(request: Request): string {
   const matches = (request.headers.cookie ?? "")
