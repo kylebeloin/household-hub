@@ -1,4 +1,4 @@
-import { use, useState, type FormEvent } from "react";
+import { use, useState, type SubmitEvent } from "react";
 import { Navigate, useLocation } from "react-router";
 import { NotificationType, useNotification } from "../../notifications";
 import { AuthBoundary } from "../AuthBoundary";
@@ -32,7 +32,7 @@ function LoginForm() {
 
   const destination = getDestination(location.state?.from);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     setPending(true);

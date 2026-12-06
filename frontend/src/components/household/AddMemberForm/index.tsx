@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import type { IHouseholdMemberInput } from "../../../models";
 import styles from "./styles.module.css";
 
@@ -13,7 +13,7 @@ export function AddMemberForm({ pending, onAdd }: IAddMemberFormProps) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!displayName.trim() || !email.trim()) {
       setError("Enter a display name and email.");

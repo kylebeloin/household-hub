@@ -1,4 +1,4 @@
-import { Suspense, use, useState, type FormEvent } from "react";
+import { Suspense, use, useState, type SubmitEvent } from "react";
 import type { IHousehold, IHouseholdInput } from "../../../models";
 import {
   HouseholdContextChangedError,
@@ -30,7 +30,7 @@ function HouseholdForm({ household, pending, onSave }: IHouseholdFormProps) {
   );
   const [error, setError] = useState("");
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmedName = name.trim();
     const trimmedTimezone = timezone.trim();

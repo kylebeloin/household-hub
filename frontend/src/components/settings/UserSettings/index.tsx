@@ -1,4 +1,4 @@
-import { use, useState, type FormEvent } from "react";
+import { use, useState, type SubmitEvent } from "react";
 import type { IUser, IUserSettingsInput } from "../../../models";
 import { UserSettingsSessionChangedError } from "../../../services/user-settings";
 import {
@@ -26,7 +26,7 @@ function SettingsContent({ user }: ISettingsContentProps) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || sessionChanged) return;
     const trimmedTimezone = timezone.trim() || null;

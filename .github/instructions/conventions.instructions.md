@@ -16,7 +16,7 @@ Format: **Rule** - why. `Enforced:` names what fails if it is broken.
 - **Pin dependencies to exact versions** (`npm install --save-exact`). Reproducible container installs.
 - **Comments say only why**, in one short line. Never restate the next line or explain a change to a reviewer. Use JSDoc on exported types and functions whose contract is not obvious from the signature.
 - **`Result<T, E>` (`utils/types`) for expected failures**, in both packages. Success is `[data, null]`, failure is `[null, error]`. Check the second element first. `E` is an `Error` (the backend uses `DomainError` subclasses) or, in the frontend, any non-empty value.
-- **Backend: no `try`/`catch`.** Wrap the throwing call in `tryCatch` and branch on the error; see [backend](backend.instructions.md#errors). Enforced: ESLint in `backend`. The frontend has no `tryCatch` helper yet.
+- **Backend: no `try`/`catch`.** Wrap the throwing call in `tryCatch` and branch on the error; see [backend](backend.instructions.md#errors). Enforced: ESLint in `backend`. The frontend has `utils/tryCatch` with the same shape; it is not yet enforced or used by services.
 - **Do not edit files that the user or formatter may have changed without re-reading them.** Re-read before every edit.
 
 ## Verification

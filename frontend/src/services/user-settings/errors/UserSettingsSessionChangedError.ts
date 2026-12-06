@@ -1,4 +1,6 @@
-export class UserSettingsSessionChangedError extends Error {
+import { StaleContextError } from "../../errors";
+
+export class UserSettingsSessionChangedError extends StaleContextError {
   constructor() {
     super("Session changed");
   }
