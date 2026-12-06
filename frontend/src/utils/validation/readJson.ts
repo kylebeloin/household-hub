@@ -6,7 +6,8 @@ export async function readJson<T>(
   response: Response,
   schema: ZodType<T>,
 ): Promise<T> {
-  const [data, error] = zodValidate(await response.json(), schema);
+  const body: unknown = await response.json();
+  const [data, error] = zodValidate(body, schema);
   if (error) throw error;
   return data;
 }

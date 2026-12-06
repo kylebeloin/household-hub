@@ -13,6 +13,7 @@ Format: **Rule** - why. `Enforced:` names what fails if it is broken.
 - **No `enum`.** Use a `const` object plus a derived type: `export const X = { A: "a" } as const; export type X = (typeof X)[keyof typeof X];`. Use `typeof X.A` where a single member is needed as a type. Enforced: ESLint, and `erasableSyntaxOnly` in the frontend. Parameter properties are also banned there.
 - **No `NodeJS.*` types in frontend code.** The browser `setTimeout` returns a number; use `ReturnType<typeof setTimeout>`. Enforced: ESLint.
 - **Prettier defaults** (double quotes, semicolons, 80 columns) for every file it covers; markdown and `frontend/public` are ignored. Enforced: `npm run format:check`. Run `npm run format` before finishing.
+- **Adopt. A resource's model interfaces have the same names in both packages** (the backend's `ITodoItemInput` is the frontend's `ITodoInput` today), so a field can be traced across the API by name.
 - **Pin dependencies to exact versions** (`npm install --save-exact`). Reproducible container installs.
 - **Comments say only why**, in one short line. Never restate the next line or explain a change to a reviewer. Use JSDoc on exported types and functions whose contract is not obvious from the signature.
 - **`Result<T, E>` (`utils/types`) for expected failures**, in both packages. Success is `[data, null]`, failure is `[null, error]`. Check the second element first. `E` is an `Error` (the backend uses `DomainError` subclasses) or, in the frontend, any non-empty value.

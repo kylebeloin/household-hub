@@ -73,6 +73,13 @@ const noDirectViteEnv = {
   message: "Read the environment through EnvironmentService.",
 };
 
+const noInlineResponseParse = {
+  selector:
+    "CallExpression[callee.name='zodValidate'] > AwaitExpression > CallExpression[callee.property.name='json']",
+  message:
+    "Read a response body with readJson(response, schema) from utils/validation.",
+};
+
 const backendSourceRules = [
   noEnums,
   noExportAll,
@@ -117,13 +124,20 @@ export default tseslint.config(
         noExportAll,
         noNodeNamespace,
         noDirectViteEnv,
+        noInlineResponseParse,
       ],
     },
   },
   {
     files: ["frontend/src/services/environment/EnvironmentService.ts"],
     rules: {
-      "no-restricted-syntax": ["error", noEnums, noExportAll, noNodeNamespace],
+      "no-restricted-syntax": [
+        "error",
+        noEnums,
+        noExportAll,
+        noNodeNamespace,
+        noInlineResponseParse,
+      ],
     },
   },
   ...frontendLayers.map(frontendLayerRestrictions),
