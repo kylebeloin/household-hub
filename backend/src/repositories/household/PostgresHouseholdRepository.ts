@@ -77,10 +77,6 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
           [id, data.name, data.timezone, actorId],
         );
         await client.query(
-          "INSERT INTO todo_lists (household_id) VALUES ($1)",
-          [id],
-        );
-        await client.query(
           "UPDATE users SET household_id = $1, updated_at = now() WHERE id = $2",
           [id, actorId],
         );

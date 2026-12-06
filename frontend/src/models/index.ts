@@ -13,7 +13,6 @@ export {
   type ITodoItem,
   type ITodoInput,
   type ITodoUpdate,
-  type ITodoFilters,
 } from "./todo";
 export {
   userSettingsSchema,

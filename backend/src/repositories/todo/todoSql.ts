@@ -1,16 +1,8 @@
 import type { ITodoItem } from "../../models/todo";
+import type { ITodoRow } from "./ITodoRow";
 
-export interface ITodoRow {
-  id: string;
-  list_id: string;
-  title: string;
-  assignee_user_id: string | null;
-  created_by: string;
-  completed_at: Date | null;
-  completed_by: string | null;
-  created_at: Date;
-  updated_at: Date;
-}
+/** How long a completed item stays in the default list. */
+export const recentlyCompletedWindow = "24 hours";
 
 export const todoColumns = `id, list_id, title, assignee_user_id, created_by,
   completed_at, completed_by, created_at, updated_at`;
@@ -18,12 +10,13 @@ export const todoColumns = `id, list_id, title, assignee_user_id, created_by,
 export const todoSql = {
   assignee:
     "SELECT id FROM users WHERE id = $1 AND household_id = $2 FOR UPDATE",
-  listId: "SELECT id FROM todo_lists WHERE household_id = $1",
+  // A household's list is created with its first item, so no other feature has to know about it.
+  ensureList: `INSERT INTO todo_lists (household_id) VALUES ($1)
+    ON CONFLICT (household_id) DO UPDATE SET household_id = EXCLUDED.household_id
+    RETURNING id`,
   list: `SELECT ${todoColumns} FROM todo_items
     WHERE list_id = (SELECT id FROM todo_lists WHERE household_id = $1)
-      AND ((completed_at IS NOT NULL) = $2)
-      AND ($3::text IS NULL OR ($3 = 'me' AND assignee_user_id = $4)
-        OR ($3 = 'unassigned' AND assignee_user_id IS NULL))
+      AND (completed_at IS NULL OR completed_at > now() - $2::interval)
     ORDER BY created_at, id`,
   create: `INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by)
     VALUES ($1, $2, $3, $4, $5) RETURNING ${todoColumns}`,

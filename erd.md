@@ -22,7 +22,7 @@ erDiagram
   HOUSEHOLD ||--o{ DEVICE : pairs
   HOUSEHOLD ||--o{ CALENDAR : owns
   HOUSEHOLD ||--o{ CHORE : has
-  HOUSEHOLD ||--|| TODO_LIST : owns
+  HOUSEHOLD ||--o| TODO_LIST : owns
   TODO_LIST ||--o{ TODO_ITEM : contains
   USER |o--o{ TODO_ITEM : "assigned to"
   USER ||--o{ TODO_ITEM : creates

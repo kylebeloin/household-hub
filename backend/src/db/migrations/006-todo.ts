@@ -1,5 +1,5 @@
 export const todoMigration = {
-  version: 4,
+  version: 6,
   name: "todo",
   sql: `
     CREATE TABLE todo_lists (
@@ -8,7 +8,6 @@ export const todoMigration = {
       created_at timestamptz NOT NULL DEFAULT now(),
       updated_at timestamptz NOT NULL DEFAULT now()
     );
-    INSERT INTO todo_lists (household_id) SELECT id FROM households;
 
     CREATE TABLE todo_items (
       id uuid PRIMARY KEY,

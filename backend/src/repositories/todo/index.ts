@@ -1,6 +1,3 @@
-export type {
-  ITodoRepository,
-  ITodoFilters,
-  ITodoItemInput,
-} from "./ITodoRepository";
+export { InvalidAssigneeError } from "./errors";
+export type { ITodoRepository } from "./ITodoRepository";
 export { PostgresTodoRepository } from "./PostgresTodoRepository";

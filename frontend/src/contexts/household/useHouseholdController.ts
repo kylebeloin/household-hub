@@ -13,45 +13,33 @@ export function useHouseholdController() {
     HouseholdService.getHousehold,
   );
 
-  // A stale rejection means the server's view differs from ours, so reload both.
-  async function write(work: () => Promise<void>) {
-    const [, error] = await tryCatch(work);
-    if (error) {
-      if (error instanceof StaleContextError) {
-        refresh();
-        refreshUser();
-      }
-      throw error;
-    }
+  // Membership lives on the user, so a household change reloads both.
+  function invalidate() {
     refresh();
-  }
-
-  async function create(input: IHouseholdInput) {
-    await write(() => HouseholdService.create(input));
     refreshUser();
   }
 
-  function update(householdId: string, input: IHouseholdInput) {
-    return write(() => HouseholdService.update(householdId, input));
-  }
-
-  function addMember(householdId: string, input: IHouseholdMemberInput) {
-    return write(() => HouseholdService.addMember(householdId, input));
-  }
-
-  async function deleteHousehold(householdId: string) {
-    await write(() => HouseholdService.delete(householdId));
-    refreshUser();
+  async function write(work: () => Promise<void>, onSuccess = refresh) {
+    const [, error] = await tryCatch(work);
+    if (error instanceof StaleContextError) invalidate();
+    if (error) throw error;
+    onSuccess();
   }
 
   return {
     promise,
     refresh,
     isRefreshing,
-    create,
-    update,
-    addMember,
-    deleteHousehold,
+    /** Reloads the household and the user's membership after a stale rejection. */
+    invalidate,
+    create: (input: IHouseholdInput) =>
+      write(() => HouseholdService.create(input), invalidate),
+    update: (householdId: string, input: IHouseholdInput) =>
+      write(() => HouseholdService.update(householdId, input)),
+    addMember: (householdId: string, input: IHouseholdMemberInput) =>
+      write(() => HouseholdService.addMember(householdId, input)),
+    deleteHousehold: (householdId: string) =>
+      write(() => HouseholdService.delete(householdId), invalidate),
   };
 }
 

@@ -71,6 +71,7 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 
 - **Established.** Test doubles live next to the thing they replace as `{Name}.mock.ts` and export `Mock{Name}` (`HealthRepository.mock.ts` -> `MockHealthRepository`, `Database.mock.ts` -> `MockDatabase`). `*.mock.ts` is excluded from the build by `tsconfig.build.json`.
 - **Established.** Tests compose the app with `createTestContainer()` and override only what the case needs with `.singleton(token, ...)`.
+- **Established.** Serve an app with `withServer(app, async (base) => ...)` (`tests/testServer.ts`) and run PostgreSQL cases in a throwaway schema with `withTestSchema(prefix, async (pool) => ...)` (`tests/testDatabase.ts`), which also routes repositories to that pool.
 - Tests run inside the container: `docker compose exec api npm test` (they include a PostgreSQL smoke test).
 
 ## Other

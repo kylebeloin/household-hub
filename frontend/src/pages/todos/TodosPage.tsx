@@ -1,5 +1,5 @@
-import { TodoContainer } from "../../components/todo/TodoContainer";
+import { Todos } from "../../components";
 
 export function TodosPage() {
-  return <TodoContainer />;
+  return <Todos />;
 }

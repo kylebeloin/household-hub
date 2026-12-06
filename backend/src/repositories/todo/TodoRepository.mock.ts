@@ -1,11 +1,10 @@
 import { randomUUID } from "node:crypto";
-import {
-  ForbiddenError,
-  NotFoundError,
-  UnprocessableError,
-  type DomainError,
-} from "../../errors";
-import type { ITodoItem, ITodoItemUpdate } from "../../models/todo";
+import { ForbiddenError, NotFoundError, type DomainError } from "../../errors";
+import type {
+  ITodoItem,
+  ITodoItemInput,
+  ITodoItemUpdate,
+} from "../../models/todo";
 import type { Result } from "../../utils/types";
 import {
   Access,
@@ -13,11 +12,10 @@ import {
   type IAccessPolicy,
   type IActor,
 } from "../access";
-import type {
-  ITodoFilters,
-  ITodoItemInput,
-  ITodoRepository,
-} from "./ITodoRepository";
+import { InvalidAssigneeError } from "./errors";
+import type { ITodoRepository } from "./ITodoRepository";
+
+const recentlyCompletedMs = 24 * 60 * 60 * 1000;
 
 /** An in-memory repository with fresh actor membership and household-scoped lists. */
 export class MockTodoRepository implements ITodoRepository {
@@ -25,7 +23,9 @@ export class MockTodoRepository implements ITodoRepository {
   readonly lists = new Map<string, string>();
   readonly items = new Map<string, ITodoItem>();
 
-  addHousehold(householdId: string): string {
+  private listFor(householdId: string): string {
+    const existing = this.lists.get(householdId);
+    if (existing) return existing;
     const id = randomUUID();
     this.lists.set(householdId, id);
     return id;
@@ -48,22 +48,22 @@ export class MockTodoRepository implements ITodoRepository {
     if (policy.inHousehold && !actor.householdId)
       return [null, new NotFoundError()];
     if (!actor.householdId) return [null, new NotFoundError()];
-    const listId = this.lists.get(actor.householdId);
-    return listId ? action(listId) : [null, new NotFoundError()];
+    return action(this.listFor(actor.householdId));
   }
 
   private validateAssignee(
     actorId: string,
     assigneeUserId?: string | null,
-  ): UnprocessableError | null {
+  ): InvalidAssigneeError | null {
     if (!assigneeUserId) return null;
     return this.users.get(assigneeUserId)?.householdId ===
       this.users.get(actorId)?.householdId
       ? null
-      : new UnprocessableError("Assignee must belong to this household");
+      : new InvalidAssigneeError();
   }
 
-  list(actorId: string, filters: ITodoFilters, expectedHouseholdId?: string) {
+  list(actorId: string, expectedHouseholdId?: string) {
+    const cutoff = Date.now() - recentlyCompletedMs;
     return this.withActor<ITodoItem[]>(
       actorId,
       Access.householdMember,
@@ -72,11 +72,8 @@ export class MockTodoRepository implements ITodoRepository {
           .filter(
             (item) =>
               item.listId === listId &&
-              (item.completedAt !== null) === (filters.status === "done") &&
-              (filters.assignee === undefined ||
-                (filters.assignee === "me"
-                  ? item.assigneeUserId === actorId
-                  : item.assigneeUserId === null)),
+              (item.completedAt === null ||
+                Date.parse(item.completedAt) > cutoff),
           )
           .sort(
             (a, b) =>

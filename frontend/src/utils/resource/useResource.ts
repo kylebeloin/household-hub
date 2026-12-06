@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
 interface IResource<T> {
   promise: Promise<T>;
@@ -47,24 +47,30 @@ export function useResource<T>(load: Loader<T>) {
   // Effects never run for a discarded render, so only a mounted consumer releases the shared request.
   useEffect(() => () => void inFlight.delete(load), [load]);
 
+  // Writes call these after an await, so they must abort the newest resource, not the one their render saw.
+  const latest = useRef(resource);
+
+  const swap = useCallback((next: IResource<T>) => {
+    latest.current.controller.abort();
+    latest.current = next;
+    setResource(next);
+  }, []);
+
   const refresh = useCallback(() => {
-    resource.controller.abort();
     startTransition(() => {
       const next = createResource(load);
       inFlight.set(load, next);
-      setResource(next);
+      swap(next);
     });
-  }, [load, resource]);
+  }, [load, swap]);
 
   const replace = useCallback(
-    (value: T) => {
-      resource.controller.abort();
-      setResource({
+    (value: T) =>
+      swap({
         promise: Promise.resolve(value),
         controller: new AbortController(),
-      });
-    },
-    [resource],
+      }),
+    [swap],
   );
 
   return { promise: resource.promise, refresh, isRefreshing, replace };

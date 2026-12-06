@@ -1,5 +1,4 @@
-import { HealthCard, PageIntro } from "../components";
-import { MyTodosCard } from "../components/todo/MyTodosCard";
+import { HealthCard, MyTodosCard, PageIntro } from "../components";
 
 export function HomePage() {
   return (

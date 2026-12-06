@@ -11,11 +11,7 @@ import {
 import { HttpBadRequest, HttpStatus, RequestContext } from "../../http";
 import { validateBody, validateHouseholdHeader } from "../../middleware";
 import type { ITodoItem } from "../../models/todo";
-import {
-  todoInputSchema,
-  todoQuerySchema,
-  todoUpdateSchema,
-} from "../../services/todo";
+import { todoInputSchema, todoUpdateSchema } from "../../services/todo";
 import { unwrap } from "../../utils/unwrap";
 import type { ITodoService } from "./types";
 
@@ -35,13 +31,10 @@ export class TodoController {
   }
 
   @Get("", [validateHouseholdHeader])
-  async list(request: Request): Promise<ITodoItem[]> {
-    const filters = todoQuerySchema.safeParse(request.query);
-    if (!filters.success) throw new HttpBadRequest();
+  async list(): Promise<ITodoItem[]> {
     return unwrap(
       await this.todos.list(
         this.current.user.id,
-        filters.data,
         this.current.expectedHouseholdId,
       ),
     );

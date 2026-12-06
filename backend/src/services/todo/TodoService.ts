@@ -1,36 +1,19 @@
 import { randomUUID } from "node:crypto";
-import type { z } from "zod";
+import type { ITodoItemInput, ITodoItemUpdate } from "../../models/todo";
 import type { ITodoRepository } from "../../repositories/todo";
-import {
-  todoInputSchema,
-  todoQuerySchema,
-  todoUpdateSchema,
-} from "./todoSchemas";
 
 export class TodoService {
   constructor(private readonly repository: ITodoRepository) {}
 
-  list(
-    actorId: string,
-    filters: z.input<typeof todoQuerySchema> = {},
-    expectedHouseholdId?: string,
-  ) {
-    return this.repository.list(
-      actorId,
-      todoQuerySchema.parse(filters),
-      expectedHouseholdId,
-    );
+  list(actorId: string, expectedHouseholdId?: string) {
+    return this.repository.list(actorId, expectedHouseholdId);
   }
 
-  create(
-    actorId: string,
-    input: z.input<typeof todoInputSchema>,
-    expectedHouseholdId?: string,
-  ) {
+  create(actorId: string, input: ITodoItemInput, expectedHouseholdId?: string) {
     return this.repository.create(
       actorId,
       randomUUID(),
-      todoInputSchema.parse(input),
+      input,
       expectedHouseholdId,
     );
   }
@@ -38,15 +21,10 @@ export class TodoService {
   update(
     actorId: string,
     id: string,
-    input: z.input<typeof todoUpdateSchema>,
+    input: ITodoItemUpdate,
     expectedHouseholdId?: string,
   ) {
-    return this.repository.update(
-      actorId,
-      id,
-      todoUpdateSchema.parse(input),
-      expectedHouseholdId,
-    );
+    return this.repository.update(actorId, id, input, expectedHouseholdId);
   }
 
   delete(actorId: string, id: string, expectedHouseholdId?: string) {

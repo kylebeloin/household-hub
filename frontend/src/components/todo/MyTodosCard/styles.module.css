@@ -1,3 +1,37 @@
-.container {
-  min-width: 0;
+.card {
+  composes: card from "../Todos/styles.module.css";
+}
+
+.heading {
+  composes: heading from "../Todos/styles.module.css";
+}
+
+.list {
+  composes: list from "../Todos/styles.module.css";
+}
+
+.item {
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-subtle);
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  composes: empty from "../Todos/styles.module.css";
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.button {
+  composes: button from "../Todos/styles.module.css";
+}
+
+.link {
+  composes: link from "../Todos/styles.module.css";
 }

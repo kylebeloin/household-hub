@@ -48,11 +48,6 @@
   cursor: not-allowed;
 }
 
-.assignee {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
 .error {
   color: var(--color-error-text);
   margin: 0;

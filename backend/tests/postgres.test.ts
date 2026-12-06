@@ -1,33 +1,21 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { once } from "node:events";
 import { test } from "node:test";
-import { Pool } from "pg";
 import { createApp } from "../src/app";
 import { migrate } from "../src/db/migrate";
-import { MockDatabase } from "../src/db/Database.mock";
 import { PostgresUserRepository } from "../src/repositories/user";
 import { AuthService } from "../src/services/auth";
 import { createTestContainer } from "./testContainer";
-
-const connectionString = process.env.DATABASE_URL;
+import { connectionString, withTestSchema } from "./testDatabase";
+import { withServer } from "./testServer";
 
 test(
   "PostgreSQL migration and health smoke test",
   { skip: !connectionString },
-  async (t) => {
-    const schema = `smoke_${randomUUID().replaceAll("-", "")}`;
-    const admin = new Pool({ connectionString });
-    const pool = new Pool({
-      connectionString,
-      options: `-c search_path=${schema}`,
-    });
-    try {
-      await admin.query(`CREATE SCHEMA "${schema}"`);
+  () =>
+    withTestSchema("smoke", async (pool, schema) => {
       await Promise.all([migrate(pool), migrate(pool)]);
       await migrate(pool);
-      const database = new MockDatabase(pool);
-      t.after(() => database.restore());
 
       const tables = await pool.query<{ table_name: string }>(
         "SELECT table_name FROM information_schema.tables WHERE table_schema = $1 ORDER BY table_name",
@@ -51,8 +39,8 @@ test(
         { version: 1, name: "households" },
         { version: 2, name: "users" },
         { version: 3, name: "household-owner" },
-        { version: 4, name: "todo" },
         { version: 5, name: "user-settings" },
+        { version: 6, name: "todo" },
       ]);
 
       const id = randomUUID();
@@ -114,32 +102,13 @@ test(
       await pool.query("DELETE FROM households WHERE id = $1", [id]);
       assert.equal((await repository.findById(user.id))?.householdId, null);
 
-      const app = createApp(createTestContainer());
-      app.listen(0, "127.0.0.1");
-      await once(app, "listening");
-      try {
-        const address = app.address();
-        assert(address && typeof address !== "string");
-        const response = await fetch(
-          `http://127.0.0.1:${address.port}/api/health`,
-        );
+      await withServer(createApp(createTestContainer()), async (base) => {
+        const response = await fetch(`${base}/api/health`);
         assert.equal(response.status, 200);
         assert.deepEqual(await response.json(), {
           status: "ok",
           database: "ok",
         });
-      } finally {
-        await new Promise<void>((resolve, reject) =>
-          app.close((error) => (error ? reject(error) : resolve())),
-        );
-      }
-    } finally {
-      await pool.end();
-      try {
-        await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
-      } finally {
-        await admin.end();
-      }
-    }
-  },
+      });
+    }),
 );

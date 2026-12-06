@@ -24,7 +24,8 @@ Enforced: ESLint `no-restricted-imports` per layer. A lower layer importing a hi
 - One folder per feature (`services/household/`) with an `index.ts` barrel; import from the folder, not its files. A service is a **static class** named `FooService` in `FooService.ts`, with static async methods (`HealthService.getHealth`). Static methods keep call sites trivial and can be passed as loaders.
 - Interfaces, error classes (`errors/`) and zod schemas (`fooSchemas.ts`) the service needs live in their own files beside it, not inside the service file.
 - A service fetches, checks the status code against a **named constant** of accepted codes, validates the body, and returns typed data. It throws on failure.
-- **Validate every response** with `zodValidate(json, schema)` from `utils/validation`. It returns a `Result` and preserves the original object. Never trust `response.json()` as a type.
+- **Validate every response** with `zodValidate(json, schema)` from `utils/validation`. It returns a `Result` and preserves the original object. Never trust `response.json()` as a type. `readJson(response, schema)` reads, validates and throws in one call.
+- Household-scoped requests go through `householdRequest` (`services/household`), which sets the headers, checks the status and turns a household-changed conflict into `HouseholdContextChangedError`.
 - Accept an optional `AbortSignal` and pass it to `fetch`.
 - `EnvironmentService` is the only place that reads `import.meta.env`. Everything else asks it (`isProduction()`). Enforced: ESLint.
 
@@ -34,7 +35,7 @@ Global server state that many screens need: who the user is, which household the
 
 - **Read it with one call.** `const user = useUser()` and `const household = useHousehold()` return the resolved value (or `null`) and suspend while it loads, so call them under a `Suspense` and `ErrorBoundary`. Do not read a promise and call `use()` at the call site.
 - **Commands and status come from the store**: `useUserStore()` (`login`, `logout`, `updateSettings`, `refresh`, `isRefreshing`, `promise`) and `useHouseholdStore()`. Use the store only to act or to build a boundary (`resetKeys={[promise]}`); use `useX()` to read.
-- **A controller owns the resource.** `useUserController` and `useHouseholdController` compose `useResource`, run the writes, and perform the refreshes those writes imply, so no caller has to refresh afterwards. A `StaleContextError` reloads what it invalidated, then rethrows.
+- **A controller owns the resource.** `useUserController` and `useHouseholdController` compose `useResource`, run the writes, and perform the refreshes those writes imply, so no caller has to refresh afterwards. A `StaleContextError` reloads what it invalidated, then rethrows. Only the household controller decides what a stale household reloads; other controllers call `useHouseholdStore().invalidate()`.
 - **A provider puts the controller in context** (`UserProvider`, `HouseholdProvider`) and renders no UI. `UserProvider` is mounted in `main.tsx`; `HouseholdProvider` is mounted by `RequireUser`, keyed by user id so another user never sees a previous household.
 - Contexts may read earlier contexts (`household` reads `user`), never the reverse.
 
@@ -47,7 +48,7 @@ Global server state that many screens need: who the user is, which household the
 
 ## Utils (`utils/`)
 
-- `utils/types` holds shared types (`Result`). `utils/validation` holds validation helpers (`zodValidate`). `utils/resource` holds `useResource`, the promise-and-refresh hook (see data-fetching). Each folder has an `index.ts` barrel. Utils import nothing from other layers.
+- `utils/types` holds shared types (`Result`). `utils/validation` holds validation helpers (`zodValidate`, `readJson`). `utils/resource` holds `useResource`, the promise-and-refresh hook (see data-fetching). Each folder has an `index.ts` barrel. Utils import nothing from other layers.
 
 ## Known trade-off
 

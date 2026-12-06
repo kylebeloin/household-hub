@@ -1,10 +1,51 @@
-import { TodoContainer } from "../TodoContainer";
+import { useId } from "react";
+import { Link } from "react-router";
+import { useMyTodosViewModel } from "../../../view-models/todo";
+import { TodoBoundary } from "../TodoBoundary";
 import styles from "./styles.module.css";
 
-export function MyTodosCard() {
+function MyTodos() {
+  const vm = useMyTodosViewModel();
   return (
-    <div className={styles.container}>
-      <TodoContainer summary />
-    </div>
+    <>
+      {vm.items.length ? (
+        <ul className={styles.list}>
+          {vm.items.map((item) => (
+            <li key={item.id} className={styles.item}>
+              {item.title}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.empty}>You have no open to-dos.</p>
+      )}
+      <div className={styles.actions}>
+        <Link className={styles.link} to="/todos">
+          Manage to-dos
+        </Link>
+        <button
+          className={styles.button}
+          type="button"
+          disabled={vm.isRefreshing}
+          onClick={vm.refresh}
+        >
+          Refresh
+        </button>
+      </div>
+    </>
+  );
+}
+
+export function MyTodosCard() {
+  const id = useId();
+  return (
+    <section className={styles.card} aria-labelledby={id}>
+      <h2 className={styles.heading} id={id}>
+        My to-dos
+      </h2>
+      <TodoBoundary>
+        <MyTodos />
+      </TodoBoundary>
+    </section>
   );
 }

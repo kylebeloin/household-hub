@@ -1,6 +1,5 @@
 import type { AppConfig } from "../src/config";
-import { createContainer, Tokens } from "../src/container";
-import { MockTodoRepository } from "../src/repositories/todo/TodoRepository.mock";
+import { createContainer } from "../src/container";
 
 export const testConfig: AppConfig = {
   databaseUrl: "postgres://unused:unused@127.0.0.1:1/unused",
@@ -11,7 +10,4 @@ export const testConfig: AppConfig = {
 
 /** A real composition whose pool is never connected unless a test overrides or uses it. */
 export const createTestContainer = (config: Partial<AppConfig> = {}) =>
-  createContainer({ ...testConfig, ...config }).singleton(
-    Tokens.todoRepository,
-    () => new MockTodoRepository(),
-  );
+  createContainer({ ...testConfig, ...config });

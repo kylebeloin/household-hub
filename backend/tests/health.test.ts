@@ -10,6 +10,7 @@ import { HealthRepository } from "../src/repositories/health";
 import { MockHealthRepository } from "../src/repositories/health/HealthRepository.mock";
 import { HealthService } from "../src/services/health";
 import { createTestContainer } from "./testContainer";
+import { withServer } from "./testServer";
 
 test("health service checks the database", async () => {
   const repository = new MockHealthRepository();
@@ -88,28 +89,19 @@ test("stalled PostgreSQL query returns a bounded, sanitized 503", async () => {
     connectionTimeoutMillis: 1000,
   });
   const databaseMock = new MockDatabase(pool);
-  const app = createApp(createTestContainer());
-  app.listen(0, "127.0.0.1");
-  await once(app, "listening");
   try {
-    const appAddress = app.address();
-    assert(appAddress && typeof appAddress !== "string");
-    const response = await fetch(
-      `http://127.0.0.1:${appAddress.port}/api/health`,
-      {
+    await withServer(createApp(createTestContainer()), async (base) => {
+      const response = await fetch(`${base}/api/health`, {
         signal: AbortSignal.timeout(6000),
-      },
-    );
-    assert(receivedQuery);
-    assert.equal(response.status, 503);
-    assert.deepEqual(await response.json(), {
-      status: "error",
-      database: "error",
+      });
+      assert(receivedQuery);
+      assert.equal(response.status, 503);
+      assert.deepEqual(await response.json(), {
+        status: "error",
+        database: "error",
+      });
     });
   } finally {
-    await new Promise<void>((resolve, reject) =>
-      app.close((error) => (error ? reject(error) : resolve())),
-    );
     await databaseMock.restore();
     await pool.end();
     await new Promise<void>((resolve, reject) =>
@@ -129,14 +121,8 @@ for (const failing of [false, true]) {
           ),
       ),
     );
-    app.listen(0, "127.0.0.1");
-    await once(app, "listening");
-    try {
-      const address = app.address();
-      assert(address && typeof address !== "string");
-      const response = await fetch(
-        `http://127.0.0.1:${address.port}/api/health`,
-      );
+    await withServer(app, async (base) => {
+      const response = await fetch(`${base}/api/health`);
       assert.equal(response.status, failing ? 503 : 200);
       assert.match(
         response.headers.get("content-type") ?? "",
@@ -150,10 +136,6 @@ for (const failing of [false, true]) {
           ? { status: "error", database: "error" }
           : { status: "ok", database: "ok" },
       );
-    } finally {
-      await new Promise<void>((resolve, reject) =>
-        app.close((error) => (error ? reject(error) : resolve())),
-      );
-    }
+    });
   });
 }

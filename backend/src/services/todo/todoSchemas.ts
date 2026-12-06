@@ -1,6 +1,5 @@
 import { z } from "zod";
-import type { ITodoItemUpdate } from "../../models/todo";
-import type { ITodoFilters, ITodoItemInput } from "../../repositories/todo";
+import type { ITodoItemInput, ITodoItemUpdate } from "../../models/todo";
 
 export const todoInputSchema = z
   .object({
@@ -21,10 +20,3 @@ export const todoUpdateSchema = todoInputSchema
   .refine((value) =>
     Object.values(value).some((field) => field !== undefined),
   ) satisfies z.ZodType<ITodoItemUpdate>;
-
-export const todoQuerySchema = z
-  .object({
-    assignee: z.literal(["me", "unassigned"]).optional(),
-    status: z.literal(["open", "done"]).default("open"),
-  })
-  .strict() satisfies z.ZodType<ITodoFilters>;

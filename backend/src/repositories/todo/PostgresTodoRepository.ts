@@ -1,38 +1,33 @@
 import type { PoolClient } from "pg";
-import {
-  NotFoundError,
-  UnprocessableError,
-  type DomainError,
-} from "../../errors";
-import type { ITodoItem, ITodoItemUpdate } from "../../models/todo";
+import { NotFoundError, type DomainError } from "../../errors";
+import type {
+  ITodoItem,
+  ITodoItemInput,
+  ITodoItemUpdate,
+} from "../../models/todo";
 import type { Result } from "../../utils/types";
 import { Access, withActor } from "../access";
-import type {
-  ITodoFilters,
-  ITodoItemInput,
-  ITodoRepository,
-} from "./ITodoRepository";
-import { todoSql, todoItem, type ITodoRow } from "./todoSql";
+import { InvalidAssigneeError } from "./errors";
+import type { ITodoRepository } from "./ITodoRepository";
+import type { ITodoRow } from "./ITodoRow";
+import { recentlyCompletedWindow, todoItem, todoSql } from "./todoSql";
 
 async function validateAssignee(
   client: PoolClient,
   householdId: string | null,
   assigneeUserId: string | null | undefined,
-): Promise<UnprocessableError | null> {
+): Promise<InvalidAssigneeError | null> {
   if (!assigneeUserId) return null;
   const result = await client.query(todoSql.assignee, [
     assigneeUserId,
     householdId,
   ]);
-  return result.rowCount
-    ? null
-    : new UnprocessableError("Assignee must belong to this household");
+  return result.rowCount ? null : new InvalidAssigneeError();
 }
 
 export class PostgresTodoRepository implements ITodoRepository {
   async list(
     actorId: string,
-    filters: ITodoFilters,
     expectedHouseholdId?: string,
   ): Promise<Result<ITodoItem[], DomainError>> {
     return withActor<ITodoItem[]>(
@@ -41,9 +36,7 @@ export class PostgresTodoRepository implements ITodoRepository {
       async (client, actor) => {
         const result = await client.query<ITodoRow>(todoSql.list, [
           actor.householdId,
-          filters.status === "done",
-          filters.assignee ?? null,
-          actorId,
+          recentlyCompletedWindow,
         ]);
         return [result.rows.map(todoItem), null];
       },
@@ -61,16 +54,15 @@ export class PostgresTodoRepository implements ITodoRepository {
       actorId,
       Access.householdMember,
       async (client, actor) => {
-        const list = await client.query<{ id: string }>(todoSql.listId, [
-          actor.householdId,
-        ]);
-        if (!list.rows[0]) return [null, new NotFoundError()];
         const invalid = await validateAssignee(
           client,
           actor.householdId,
           data.assigneeUserId,
         );
         if (invalid) return [null, invalid];
+        const list = await client.query<{ id: string }>(todoSql.ensureList, [
+          actor.householdId,
+        ]);
         const result = await client.query<ITodoRow>(todoSql.create, [
           id,
           list.rows[0].id,

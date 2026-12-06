@@ -23,11 +23,6 @@ export interface ITodoUpdate {
   completed?: boolean;
 }
 
-export interface ITodoFilters {
-  assignee?: "me" | "unassigned";
-  status?: "open" | "done";
-}
-
 export const todoItemSchema = z.object({
   id: z.uuid(),
   listId: z.uuid(),

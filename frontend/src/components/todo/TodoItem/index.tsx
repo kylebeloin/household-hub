@@ -1,134 +1,100 @@
 import { useState } from "react";
 import type { IHouseholdMember, ITodoItem } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
-import { useSubmission } from "../../../view-models/useSubmission";
-import type { TodoViewModel } from "../../../view-models/useTodoViewModel";
-import { Form } from "../../forms/Form";
+import { useTodoItemViewModel } from "../../../view-models/todo";
+import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { useNotifyError } from "../../notifications";
 import { AssigneeSelect } from "../AssigneeSelect";
+import type { ITodoItemFormInputs } from "./ITodoItemFormInputs";
 import styles from "./styles.module.css";
-
-export type TodoActions = Pick<
-  TodoViewModel,
-  "toggle" | "assign" | "edit" | "remove"
->;
 
 interface ITodoItemProps {
   item: ITodoItem;
   members: IHouseholdMember[];
-  busy?: boolean;
-  actions?: TodoActions;
 }
 
-export function TodoItem({
-  item,
-  members,
-  busy = false,
-  actions,
-}: ITodoItemProps) {
-  const [editing, setEditing] = useState(false);
-  const input = useFormInput({ title: item.title });
-  const submission = useSubmission<void>();
+export function TodoItem({ item, members }: ITodoItemProps) {
+  const vm = useTodoItemViewModel(item);
   const notifyError = useNotifyError();
-  const disabled = busy || submission.isPending || submission.isStale;
-  const assignee = item.assigneeUserId
-    ? (members.find((member) => member.id === item.assigneeUserId)
-        ?.displayName ?? "Former member")
-    : "Unassigned";
-  const error =
-    submission.state.status === "failed"
-      ? "Unable to change this to-do. Please try again."
-      : submission.isStale
-        ? "Your household changed. Your change was not saved."
-        : "";
+  const [editing, setEditing] = useState(false);
+  const { values, bind, reset } = useFormInput<ITodoItemFormInputs>({
+    title: item.title,
+  });
+  const renameMessages: IFormMessages = {
+    failed: {
+      key: `todo-rename-${item.id}`,
+      message: "Unable to rename this to-do. Please try again.",
+    },
+  };
 
-  async function act(work: () => Promise<void>) {
-    if (disabled) return;
-    const result = await submission.submit(work);
-    if (result?.[1]) {
-      notifyError(
-        `todo-change-${item.id}`,
-        "We couldn't change your to-do. Please try again.",
-      );
-    }
+  async function act(run: () => Promise<string | null>) {
+    const error = await run();
+    if (error) notifyError(`todo-change-${item.id}`, error);
   }
 
   return (
     <li className={styles.item}>
       <div className={styles.row}>
-        {actions ? (
-          <label className={styles.title}>
-            <input
-              className={styles.checkbox}
-              type="checkbox"
-              checked={item.completedAt !== null}
-              disabled={disabled}
-              onChange={() => void act(() => actions.toggle(item))}
-            />
-            <span>{item.title}</span>
-          </label>
-        ) : (
-          <span className={styles.title}>{item.title}</span>
-        )}
-        {actions && (
-          <div className={styles.controls}>
-            <button
-              className={styles.button}
-              type="button"
-              disabled={disabled}
-              aria-label={`Edit ${item.title}`}
-              onClick={() => {
-                input.reset({ title: item.title });
-                setEditing(true);
-              }}
-            >
-              Edit
-            </button>
-            <button
-              className={styles.button}
-              type="button"
-              disabled={disabled}
-              aria-label={`Delete ${item.title}`}
-              onClick={() => void act(() => actions.remove(item))}
-            >
-              Delete
-            </button>
-          </div>
-        )}
+        <label className={styles.title}>
+          <input
+            className={styles.checkbox}
+            type="checkbox"
+            checked={vm.isDone}
+            disabled={vm.disabled}
+            onChange={() => void act(vm.toggle)}
+          />
+          <span>{item.title}</span>
+        </label>
+        <div className={styles.controls}>
+          <button
+            className={styles.button}
+            type="button"
+            disabled={vm.disabled}
+            aria-label={`Edit ${item.title}`}
+            onClick={() => {
+              reset({ title: item.title });
+              setEditing(true);
+            }}
+          >
+            Edit
+          </button>
+          <button
+            className={styles.button}
+            type="button"
+            disabled={vm.disabled}
+            aria-label={`Delete ${item.title}`}
+            onClick={() => void act(vm.remove)}
+          >
+            Delete
+          </button>
+        </div>
       </div>
-      {actions ? (
-        <AssigneeSelect
-          members={members}
-          value={item.assigneeUserId}
-          label={`Assignee for ${item.title}`}
-          disabled={disabled}
-          onChange={(value) => void act(() => actions.assign(item, value))}
-        />
-      ) : (
-        <span className={styles.assignee}>{assignee}</span>
-      )}
-      {editing && actions && (
+      <AssigneeSelect
+        members={members}
+        value={item.assigneeUserId}
+        label={`Assignee for ${item.title}`}
+        disabled={vm.disabled}
+        onChange={(value) => void act(() => vm.assign(value))}
+      />
+      {editing && (
         <Form
-          action={() => actions.edit(item, input.values.title.trim())}
-          messages={{
-            failed: {
-              key: `todo-edit-${item.id}`,
-              message: "Unable to edit this to-do.",
-            },
-            success: "To-do updated.",
+          action={async () => {
+            const error = await vm.rename(values.title.trim());
+            return error ? { error } : undefined;
           }}
-          validate={() => (input.values.title.trim() ? null : "Enter a title.")}
+          messages={renameMessages}
+          validate={() => (values.title.trim() ? null : "Enter a title.")}
           onSuccess={() => setEditing(false)}
-          disabled={disabled}
+          disabled={vm.disabled}
         >
           <TextField
             label="Edit title"
             required
             maxLength={200}
-            {...input.bind("title")}
+            {...bind("title")}
           />
           <FormMessages />
           <div className={styles.controls}>
@@ -136,7 +102,6 @@ export function TodoItem({
             <button
               className={styles.button}
               type="button"
-              disabled={disabled}
               onClick={() => setEditing(false)}
             >
               Cancel
@@ -145,7 +110,7 @@ export function TodoItem({
         </Form>
       )}
       <p className={styles.error} role="alert">
-        {error}
+        {vm.error}
       </p>
     </li>
   );
