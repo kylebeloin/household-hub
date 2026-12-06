@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router";
-import { EnvironmentService } from "../../../services/environmentService";
+import { EnvironmentService } from "../../../services/environment";
 import { UserMenu } from "../../auth/UserMenu";
 import styles from "./styles.module.css";
 

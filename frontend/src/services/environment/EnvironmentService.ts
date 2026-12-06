@@ -1,4 +1,4 @@
-export type Environment = "development" | "production";
+import type { Environment } from "./Environment";
 
 export class EnvironmentService {
   static getEnvironment(): Environment {

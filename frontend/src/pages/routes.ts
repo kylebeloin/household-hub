@@ -1,5 +1,5 @@
 import type { RouteObject } from "react-router";
-import { EnvironmentService } from "../services/environmentService";
+import { EnvironmentService } from "../services/environment";
 import { routes as devRoutes } from "./dev/routes";
 import { HomePage } from "./HomePage";
 import { routes as householdRoutes } from "./household/routes";

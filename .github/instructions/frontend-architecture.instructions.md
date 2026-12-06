@@ -21,7 +21,8 @@ Enforced: ESLint `no-restricted-imports` per layer. A lower layer importing a hi
 
 ## Services (`services/`)
 
-- A service is a **static class** named `FooService` in `fooService.ts`, with static async methods (`HealthService.getHealth`). Static methods keep call sites trivial and can be passed as loaders.
+- One folder per feature (`services/household/`) with an `index.ts` barrel; import from the folder, not its files. A service is a **static class** named `FooService` in `FooService.ts`, with static async methods (`HealthService.getHealth`). Static methods keep call sites trivial and can be passed as loaders.
+- Interfaces, error classes (`errors/`) and zod schemas (`fooSchemas.ts`) the service needs live in their own files beside it, not inside the service file.
 - A service fetches, checks the status code against a **named constant** of accepted codes, validates the body, and returns typed data. It throws on failure.
 - **Validate every response** with `zodValidate(json, schema)` from `utils/validation`. It returns a `Result` and preserves the original object. Never trust `response.json()` as a type.
 - Accept an optional `AbortSignal` and pass it to `fetch`.

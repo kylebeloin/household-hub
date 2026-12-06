@@ -1,6 +1,6 @@
 import type { IUser, IUserSettingsInput } from "../models";
-import { UserService } from "../services/userService";
-import { UserSettingsService } from "../services/userSettingsService";
+import { UserService } from "../services/user";
+import { UserSettingsService } from "../services/user-settings";
 import { useResource } from "./useResource";
 
 export function useUserViewModel() {

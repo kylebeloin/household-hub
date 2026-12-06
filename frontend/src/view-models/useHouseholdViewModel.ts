@@ -1,4 +1,4 @@
-import { HouseholdService } from "../services/householdService";
+import { HouseholdService } from "../services/household";
 import { useResource } from "./useResource";
 
 export function useHouseholdViewModel() {

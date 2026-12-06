@@ -120,7 +120,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["frontend/src/services/environmentService.ts"],
+    files: ["frontend/src/services/environment/EnvironmentService.ts"],
     rules: {
       "no-restricted-syntax": ["error", noEnums, noExportAll, noNodeNamespace],
     },

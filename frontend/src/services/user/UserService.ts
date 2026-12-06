@@ -1,6 +1,6 @@
-import { userSchema, type IUser } from "../models";
-import { HttpStatus } from "../utils/http";
-import { zodValidate } from "../utils/validation";
+import { userSchema, type IUser } from "../../models";
+import { HttpStatus } from "../../utils/http";
+import { zodValidate } from "../../utils/validation";
 
 async function readUser(response: Response): Promise<IUser> {
   const [user, error] = zodValidate(await response.json(), userSchema);

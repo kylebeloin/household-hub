@@ -2,28 +2,14 @@ import { z } from "zod";
 import {
   householdMemberSchema,
   householdSchema,
-  type IHousehold,
   type IHouseholdInput,
-  type IHouseholdMember,
   type IHouseholdMemberInput,
-} from "../models";
-import { HttpStatus } from "../utils/http";
-import { zodValidate } from "../utils/validation";
-
-const householdContextChangedSchema = z.object({
-  code: z.literal("HOUSEHOLD_CONTEXT_CHANGED"),
-});
-
-export interface IHouseholdData {
-  household: IHousehold;
-  members: IHouseholdMember[];
-}
-
-export class HouseholdContextChangedError extends Error {
-  constructor() {
-    super("Household context changed");
-  }
-}
+} from "../../models";
+import { HttpStatus } from "../../utils/http";
+import { zodValidate } from "../../utils/validation";
+import { HouseholdContextChangedError } from "./errors";
+import type { IHouseholdData } from "./IHouseholdData";
+import { householdContextChangedSchema } from "./householdSchemas";
 
 async function write(
   path: string,

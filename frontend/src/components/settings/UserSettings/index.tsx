@@ -1,6 +1,6 @@
 import { use, useState, type FormEvent } from "react";
 import type { IUser, IUserSettingsInput } from "../../../models";
-import { UserSettingsSessionChangedError } from "../../../services/userSettingsService";
+import { UserSettingsSessionChangedError } from "../../../services/user-settings";
 import { useUser } from "../../auth/UserProvider";
 import { NotificationType, useNotification } from "../../notifications";
 import { Avatar, fallbackColor } from "../../user/Avatar";

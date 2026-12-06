@@ -1,4 +1,4 @@
-import { HealthService } from "../services/healthService";
+import { HealthService } from "../services/health";
 import { useResource } from "./useResource";
 
 export function useHealthViewModel() {

@@ -1,7 +1,7 @@
-import { healthSchema } from "../models";
-import type { IHealth } from "../models";
-import { HttpStatus } from "../utils/http";
-import { zodValidate } from "../utils/validation";
+import { healthSchema } from "../../models";
+import type { IHealth } from "../../models";
+import { HttpStatus } from "../../utils/http";
+import { zodValidate } from "../../utils/validation";
 
 // The API returns 503 with a valid body when a dependency is down.
 const HEALTH_STATUS_CODES: number[] = [

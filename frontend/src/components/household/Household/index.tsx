@@ -3,7 +3,7 @@ import type { IHousehold, IHouseholdInput } from "../../../models";
 import {
   HouseholdContextChangedError,
   type IHouseholdData,
-} from "../../../services/householdService";
+} from "../../../services/household";
 import { useHouseholdViewModel } from "../../../view-models/useHouseholdViewModel";
 import { useUser } from "../../auth/UserProvider";
 import { ErrorBoundary } from "../../errors/ErrorBoundary";

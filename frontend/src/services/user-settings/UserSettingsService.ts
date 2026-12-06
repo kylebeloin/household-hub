@@ -1,21 +1,12 @@
-import { z } from "zod";
 import {
   userSettingsSchema,
   type IUserSettings,
   type IUserSettingsInput,
-} from "../models";
-import { HttpStatus } from "../utils/http";
-import { zodValidate } from "../utils/validation";
-
-const userContextChangedSchema = z.object({
-  code: z.literal("USER_CONTEXT_CHANGED"),
-});
-
-export class UserSettingsSessionChangedError extends Error {
-  constructor() {
-    super("Session changed");
-  }
-}
+} from "../../models";
+import { HttpStatus } from "../../utils/http";
+import { zodValidate } from "../../utils/validation";
+import { UserSettingsSessionChangedError } from "./errors";
+import { userContextChangedSchema } from "./userSettingsSchemas";
 
 export class UserSettingsService {
   static async update(
