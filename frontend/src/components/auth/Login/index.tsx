@@ -1,11 +1,16 @@
-import { use, useState } from "react";
+import { use } from "react";
 import { Navigate, useLocation } from "react-router";
+import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
+import { TextField } from "../../forms/TextField";
 import { AuthBoundary } from "../AuthBoundary";
 import { useUser } from "../UserProvider";
+import type { ILoginFormInputs } from "./ILoginFormInputs";
 import styles from "./styles.module.css";
+
+const defaults: ILoginFormInputs = { email: "", password: "" };
 
 const messages: IFormMessages = {
   failed: {
@@ -35,13 +40,12 @@ function LoginForm() {
   const { userPromise, login } = useUser();
   const user = use(userPromise);
   const location = useLocation();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const { values, bind } = useFormInput(defaults);
 
   const destination = getDestination(location.state?.from);
 
   async function signIn() {
-    if (!(await login(email, password))) {
+    if (!(await login(values.email, values.password))) {
       return { error: "Email or password is incorrect." };
     }
   }
@@ -52,29 +56,19 @@ function LoginForm() {
     <section className={styles.card} aria-labelledby="login-heading">
       <h1 id="login-heading">Sign in</h1>
       <Form action={signIn} messages={messages}>
-        <label className={styles.label} htmlFor="email">
-          Email
-        </label>
-        <input
-          className={styles.input}
-          id="email"
+        <TextField
+          label="Email"
           type="email"
           autoComplete="username"
           required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          {...bind("email")}
         />
-        <label className={styles.label} htmlFor="password">
-          Password
-        </label>
-        <input
-          className={styles.input}
-          id="password"
+        <TextField
+          label="Password"
           type="password"
           autoComplete="current-password"
           required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          {...bind("password")}
         />
         <FormMessages />
         <SubmitButton label="Sign in" pendingLabel="Signing in…" />

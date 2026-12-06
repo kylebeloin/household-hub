@@ -1,9 +1,7 @@
-import { Suspense, use, useState, type SubmitEvent } from "react";
+import { Suspense, use, useState } from "react";
 import type { IHousehold, IHouseholdInput } from "../../../models";
-import {
-  HouseholdContextChangedError,
-  type IHouseholdData,
-} from "../../../services/household";
+import type { IHouseholdData } from "../../../services/household";
+import { useFormInput } from "../../../view-models/useFormInput";
 import { useHouseholdViewModel } from "../../../view-models/useHouseholdViewModel";
 import {
   getBrowserTimeZone,
@@ -12,107 +10,110 @@ import {
 } from "../../../utils/timezone";
 import { useUser } from "../../auth/UserProvider";
 import { ErrorBoundary } from "../../errors/ErrorBoundary";
+import { Form } from "../../forms/Form";
+import { FormMessages } from "../../forms/FormMessages";
+import { SubmitButton } from "../../forms/SubmitButton";
+import { TextField } from "../../forms/TextField";
 import { NotificationType, useNotification } from "../../notifications";
 import { AddMemberForm } from "../AddMemberForm";
+import { householdFormMessages } from "../householdFormMessages";
 import { MemberList } from "../MemberList";
+import type { IHouseholdFormInputs } from "./IHouseholdFormInputs";
 import styles from "./styles.module.css";
 
 interface IHouseholdFormProps {
   household?: IHousehold;
-  pending: boolean;
-  onSave: (input: IHouseholdInput) => Promise<boolean>;
+  onSave: (input: IHouseholdInput) => Promise<void>;
+  onStale: () => void;
+  disabled: boolean;
 }
 
-function HouseholdForm({ household, pending, onSave }: IHouseholdFormProps) {
-  const [name, setName] = useState(household?.name ?? "");
-  const [timezone, setTimezone] = useState(
-    household?.timezone ?? getBrowserTimeZone(),
-  );
-  const [error, setError] = useState("");
+function HouseholdForm({
+  household,
+  onSave,
+  onStale,
+  disabled,
+}: IHouseholdFormProps) {
+  const { values, bind } = useFormInput<IHouseholdFormInputs>({
+    name: household?.name ?? "",
+    timezone: household?.timezone ?? getBrowserTimeZone(),
+  });
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmedName = name.trim();
-    const trimmedTimezone = timezone.trim();
-    if (!trimmedName || !trimmedTimezone) {
-      setError("Enter a name and time zone.");
-      return;
-    }
-    if (!isValidTimeZone(trimmedTimezone)) {
-      setError(INVALID_TIME_ZONE_MESSAGE);
-      return;
-    }
-    setError("");
-    await onSave({ name: trimmedName, timezone: trimmedTimezone });
+  function validate() {
+    const timezone = values.timezone.trim();
+    if (!values.name.trim() || !timezone) return "Enter a name and time zone.";
+    return isValidTimeZone(timezone) ? null : INVALID_TIME_ZONE_MESSAGE;
   }
 
   return (
-    <form className={styles.form} onSubmit={submit}>
-      <label className={styles.label} htmlFor="household-name">
-        Household name
-      </label>
-      <input
-        className={styles.input}
-        id="household-name"
+    <Form
+      action={() =>
+        onSave({
+          name: values.name.trim(),
+          timezone: values.timezone.trim(),
+        })
+      }
+      messages={householdFormMessages}
+      validate={validate}
+      onStale={onStale}
+      disabled={disabled}
+    >
+      <TextField
+        label="Household name"
         required
         maxLength={200}
-        value={name}
-        onChange={(event) => setName(event.target.value)}
+        {...bind("name")}
       />
-      <label className={styles.label} htmlFor="household-timezone">
-        Time zone
-      </label>
-      <input
-        className={styles.input}
-        id="household-timezone"
+      <TextField
+        label="Time zone"
         required
-        value={timezone}
-        onChange={(event) => setTimezone(event.target.value)}
-        aria-describedby="timezone-help"
+        help="Use an IANA time zone, for example Europe/London or UTC."
+        {...bind("timezone")}
       />
-      <small id="timezone-help">
-        Use an IANA time zone, for example Europe/London or UTC.
-      </small>
-      <p className={styles.error} role="alert">
-        {error}
-      </p>
-      <button className={styles.button} type="submit" disabled={pending}>
-        {household ? "Save changes" : "Create household"}
-      </button>
-    </form>
+      <FormMessages />
+      <SubmitButton label={household ? "Save changes" : "Create household"} />
+    </Form>
   );
 }
 
+interface IDeleteHouseholdProps {
+  onDelete: () => Promise<void>;
+  onStale: () => void;
+  disabled: boolean;
+}
+
 function DeleteHousehold({
-  busy,
   onDelete,
-}: {
-  busy: boolean;
-  onDelete: () => void;
-}) {
+  onStale,
+  disabled,
+}: IDeleteHouseholdProps) {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   return (
     <section className={styles.card} aria-labelledby="delete-heading">
       <h2 id="delete-heading">Delete household</h2>
       <p>Deleting the household removes its shared household data.</p>
-      <label className={styles.confirm}>
-        <input
-          type="checkbox"
-          checked={confirmDelete}
-          disabled={busy}
-          onChange={(event) => setConfirmDelete(event.target.checked)}
-        />
-        I understand that this cannot be undone.
-      </label>
-      <button
-        className={styles.button}
-        type="button"
-        disabled={!confirmDelete || busy}
-        onClick={onDelete}
+      <Form
+        action={onDelete}
+        messages={householdFormMessages}
+        onStale={onStale}
+        disabled={disabled}
       >
-        Delete household
-      </button>
+        <label className={styles.confirm}>
+          <input
+            type="checkbox"
+            checked={confirmDelete}
+            onChange={(event) => setConfirmDelete(event.target.checked)}
+          />
+          I understand that this cannot be undone.
+        </label>
+        <FormMessages />
+        <SubmitButton
+          label="Delete household"
+          pendingLabel="Deleting…"
+          disabled={!confirmDelete}
+        />
+      </Form>
     </section>
   );
 }
@@ -131,7 +132,6 @@ function HouseholdContent({
     isRefreshing: isUserRefreshing,
   } = useUser();
   const user = use(userPromise);
-  const notify = useNotification();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [formVersion, setFormVersion] = useState(0);
@@ -140,50 +140,30 @@ function HouseholdContent({
     isAdmin || (!!user && data?.household.ownerUserId === user.id);
   const busy = pending || model.isRefreshing || isUserRefreshing;
 
-  async function perform(
-    action: () => Promise<void>,
+  // A failure rethrows to the Form, which owns the toast and inline error.
+  async function run(
+    work: () => Promise<void>,
     success: string,
     refreshSession = false,
   ) {
-    if (busy) return false;
     setPending(true);
     setMessage("");
     try {
-      await action();
+      await work();
       model.refresh();
       if (refreshSession) refreshUser();
       setMessage(success);
-      return true;
-    } catch (error) {
-      if (error instanceof HouseholdContextChangedError) {
-        const explanation =
-          "Your household changed. The change was not saved; review the refreshed household before trying again.";
-        setFormVersion((version) => version + 1);
-        setMessage(explanation);
-        notify({
-          type: NotificationType.Basic,
-          key: "household-context-changed",
-          content: { title: "Household changed", body: explanation },
-          options: { isError: true },
-        });
-        model.refresh();
-        refreshUser();
-        return false;
-      }
-      notify({
-        type: NotificationType.Basic,
-        key: "household-write-failed",
-        content: {
-          title: "Household change failed",
-          body: "Please check your details and permissions, then try again.",
-        },
-        options: { isError: true },
-      });
-      setMessage("The change could not be saved. Please try again.");
-      return false;
     } finally {
       setPending(false);
     }
+  }
+
+  // Remounting the forms discards their stale state once fresh data is loading.
+  function handleStale() {
+    setFormVersion((version) => version + 1);
+    setMessage(householdFormMessages.stale?.body ?? "");
+    model.refresh();
+    refreshUser();
   }
 
   return (
@@ -197,9 +177,10 @@ function HouseholdContent({
           <h2 id="create-heading">No household yet</h2>
           {isAdmin ? (
             <HouseholdForm
-              pending={busy}
+              disabled={busy}
+              onStale={handleStale}
               onSave={(input) =>
-                perform(() => model.create(input), "Household created.", true)
+                run(() => model.create(input), "Household created.", true)
               }
             />
           ) : (
@@ -214,9 +195,10 @@ function HouseholdContent({
               <HouseholdForm
                 key={`${data.household.id}:${data.household.name}:${data.household.timezone}:${formVersion}`}
                 household={data.household}
-                pending={busy}
+                disabled={busy}
+                onStale={handleStale}
                 onSave={(input) =>
-                  perform(
+                  run(
                     () => model.update(data.household.id, input),
                     "Household updated.",
                   )
@@ -242,9 +224,10 @@ function HouseholdContent({
                 <h3>Add a member</h3>
                 <AddMemberForm
                   key={`${data.household.id}:${formVersion}`}
-                  pending={busy}
+                  disabled={busy}
+                  onStale={handleStale}
                   onAdd={(input) =>
-                    perform(
+                    run(
                       () => model.addMember(data.household.id, input),
                       "Member added.",
                     )
@@ -256,9 +239,10 @@ function HouseholdContent({
           {isAdmin && (
             <DeleteHousehold
               key={`${data.household.id}:${formVersion}`}
-              busy={busy}
+              disabled={busy}
+              onStale={handleStale}
               onDelete={() =>
-                void perform(
+                run(
                   () => model.deleteHousehold(data.household.id),
                   "Household deleted.",
                   true,

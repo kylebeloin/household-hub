@@ -1,86 +1,78 @@
-import { useState, type SubmitEvent } from "react";
 import type { IHouseholdMemberInput } from "../../../models";
-import styles from "./styles.module.css";
+import { useFormInput } from "../../../view-models/useFormInput";
+import { Form } from "../../forms/Form";
+import { FormMessages } from "../../forms/FormMessages";
+import { SubmitButton } from "../../forms/SubmitButton";
+import { TextField } from "../../forms/TextField";
+import { householdFormMessages } from "../householdFormMessages";
+import type { IAddMemberFormInputs } from "./IAddMemberFormInputs";
 
 interface IAddMemberFormProps {
-  pending: boolean;
-  onAdd: (input: IHouseholdMemberInput) => Promise<boolean>;
+  onAdd: (input: IHouseholdMemberInput) => Promise<void>;
+  onStale: () => void;
+  disabled: boolean;
 }
 
-export function AddMemberForm({ pending, onAdd }: IAddMemberFormProps) {
-  const [email, setEmail] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+const defaults: IAddMemberFormInputs = {
+  email: "",
+  displayName: "",
+  password: "",
+};
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!displayName.trim() || !email.trim()) {
-      setError("Enter a display name and email.");
-      return;
-    }
-    setError("");
-    if (
-      await onAdd({
-        email: email.trim(),
-        displayName: displayName.trim(),
-        password,
-      })
-    ) {
-      setEmail("");
-      setDisplayName("");
-      setPassword("");
-    }
+export function AddMemberForm({
+  onAdd,
+  onStale,
+  disabled,
+}: IAddMemberFormProps) {
+  const { values, bind, reset } = useFormInput(defaults);
+
+  function validate() {
+    return values.displayName.trim() && values.email.trim()
+      ? null
+      : "Enter a display name and email.";
   }
 
   return (
-    <form className={styles.form} onSubmit={submit}>
-      <label className={styles.label} htmlFor="member-name">
-        Display name
-      </label>
-      <input
-        className={styles.input}
-        id="member-name"
+    <Form
+      action={() =>
+        onAdd({
+          email: values.email.trim(),
+          displayName: values.displayName.trim(),
+          password: values.password,
+        })
+      }
+      messages={householdFormMessages}
+      validate={validate}
+      onSuccess={() => reset()}
+      onStale={onStale}
+      disabled={disabled}
+    >
+      <TextField
+        label="Display name"
         required
         maxLength={200}
-        value={displayName}
-        onChange={(event) => setDisplayName(event.target.value)}
+        {...bind("displayName")}
       />
-      <label className={styles.label} htmlFor="member-email">
-        Email
-      </label>
-      <input
-        className={styles.input}
-        id="member-email"
+      <TextField
+        label="Email"
         type="email"
         required
         maxLength={254}
         autoComplete="email"
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
+        {...bind("email")}
       />
-      <label className={styles.label} htmlFor="member-password">
-        Initial password
-      </label>
-      <input
-        className={styles.input}
-        id="member-password"
+      <TextField
+        label="Initial password"
         type="password"
         required
         minLength={12}
         maxLength={1024}
         autoComplete="new-password"
-        aria-describedby="password-help"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
+        help="At least 12 characters."
+        {...bind("password")}
       />
-      <small id="password-help">At least 12 characters.</small>
-      <p className={styles.error} role="alert">
-        {error}
-      </p>
-      <button className={styles.button} type="submit" disabled={pending}>
-        Add member
-      </button>
-    </form>
+      <FormMessages />
+      <SubmitButton label="Add member" pendingLabel="Adding…" />
+    </Form>
   );
 }

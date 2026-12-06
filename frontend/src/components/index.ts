@@ -12,6 +12,7 @@ export {
 } from "./forms/Form";
 export { FormMessages } from "./forms/FormMessages";
 export { SubmitButton } from "./forms/SubmitButton";
+export { TextField, type ITextFieldProps } from "./forms/TextField";
 export { HealthCard } from "./health/HealthCard";
 export { Household } from "./household/Household";
 export { Footer } from "./navigation/Footer";

@@ -5,16 +5,3 @@
   border: var(--border-default);
   border-radius: var(--radius-card);
 }
-.label {
-  font-weight: var(--font-weight-semibold);
-}
-.input {
-  font: inherit;
-  padding: var(--control-padding);
-  border: var(--border-default);
-  border-radius: var(--radius-control);
-}
-.input:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}

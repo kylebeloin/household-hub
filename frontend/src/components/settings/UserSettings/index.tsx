@@ -1,15 +1,33 @@
-import { use, useState, type SubmitEvent } from "react";
+import { use } from "react";
 import type { IUser, IUserSettingsInput } from "../../../models";
-import { UserSettingsSessionChangedError } from "../../../services/user-settings";
 import {
   INVALID_TIME_ZONE_MESSAGE,
   isValidTimeZone,
 } from "../../../utils/timezone";
+import { useFormInput } from "../../../view-models/useFormInput";
 import { useUser } from "../../auth/UserProvider";
-import { NotificationType, useNotification } from "../../notifications";
+import { Form, type IFormMessages, type IFormOutcome } from "../../forms/Form";
+import { FormMessages } from "../../forms/FormMessages";
+import { SubmitButton } from "../../forms/SubmitButton";
+import { TextField } from "../../forms/TextField";
 import { Avatar, fallbackColor } from "../../user/Avatar";
 import { ColorPicker } from "../ColorPicker";
+import type { IUserSettingsFormInputs } from "./IUserSettingsFormInputs";
 import styles from "./styles.module.css";
+
+const messages: IFormMessages = {
+  failed: {
+    key: "settings-write-failed",
+    title: "Settings not saved",
+    body: "Please check your details and try again.",
+    error: "Settings could not be saved. Please try again.",
+  },
+  stale: {
+    key: "settings-session-changed",
+    title: "Session changed",
+    body: "Your session changed. Your settings were not saved; check the current account before trying again.",
+  },
+};
 
 interface ISettingsContentProps {
   user: IUser;
@@ -18,64 +36,28 @@ interface ISettingsContentProps {
 function SettingsContent({ user }: ISettingsContentProps) {
   const { settings } = user;
   const { refresh: refreshUser, updateSettings } = useUser();
-  const notify = useNotification();
-  const [color, setColor] = useState(settings.color);
-  const [timezone, setTimezone] = useState(settings.timezone ?? "");
-  const [pending, setPending] = useState(false);
-  const [sessionChanged, setSessionChanged] = useState(false);
-  const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const { values, set, patch, bind } = useFormInput<IUserSettingsFormInputs>({
+    color: settings.color,
+    timezone: settings.timezone ?? "",
+  });
+  const timezone = values.timezone.trim() || null;
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending || sessionChanged) return;
-    const trimmedTimezone = timezone.trim() || null;
-    setMessage("");
-    if (trimmedTimezone && !isValidTimeZone(trimmedTimezone)) {
-      setError(INVALID_TIME_ZONE_MESSAGE);
-      return;
-    }
-    setError("");
+  function validate() {
+    return timezone && !isValidTimeZone(timezone)
+      ? INVALID_TIME_ZONE_MESSAGE
+      : null;
+  }
+
+  async function save(): Promise<IFormOutcome> {
     const input: IUserSettingsInput = {};
-    if (color !== settings.color) input.color = color;
-    if (trimmedTimezone !== settings.timezone) input.timezone = trimmedTimezone;
+    if (values.color !== settings.color) input.color = values.color;
+    if (timezone !== settings.timezone) input.timezone = timezone;
     if (Object.keys(input).length === 0) {
-      setMessage("No changes to save.");
-      return;
+      return { message: "No changes to save." };
     }
-    setPending(true);
-    try {
-      await updateSettings(user, input);
-      setTimezone(trimmedTimezone ?? "");
-      setMessage("Settings saved.");
-    } catch (error) {
-      if (error instanceof UserSettingsSessionChangedError) {
-        const explanation =
-          "Your session changed. Your settings were not saved; check the current account before trying again.";
-        setSessionChanged(true);
-        setError(explanation);
-        notify({
-          type: NotificationType.Basic,
-          key: "settings-session-changed",
-          content: { title: "Session changed", body: explanation },
-          options: { isError: true },
-        });
-        refreshUser();
-        return;
-      }
-      setError("Settings could not be saved. Please try again.");
-      notify({
-        type: NotificationType.Basic,
-        key: "settings-write-failed",
-        content: {
-          title: "Settings not saved",
-          body: "Please check your details and try again.",
-        },
-        options: { isError: true },
-      });
-    } finally {
-      setPending(false);
-    }
+    await updateSettings(user, input);
+    patch({ timezone: timezone ?? "" });
+    return { message: "Settings saved." };
   }
 
   return (
@@ -87,52 +69,30 @@ function SettingsContent({ user }: ISettingsContentProps) {
           <Avatar
             userId={user.id}
             name={user.displayName}
-            color={color}
+            color={values.color}
             avatarUrl={settings.avatarUrl}
           />
           <span>{user.displayName}</span>
         </div>
-        <form className={styles.form} onSubmit={submit}>
+        <Form
+          action={save}
+          messages={messages}
+          validate={validate}
+          onStale={refreshUser}
+        >
           <ColorPicker
-            color={color}
+            color={values.color}
             defaultColor={fallbackColor(user.id)}
-            onChange={setColor}
-            disabled={pending || sessionChanged}
+            onChange={(color) => set("color", color)}
           />
-          <label className={styles.label} htmlFor="personal-timezone">
-            Personal time zone
-          </label>
-          <input
-            className={styles.input}
-            id="personal-timezone"
-            value={timezone}
-            onChange={(event) => setTimezone(event.target.value)}
-            disabled={pending || sessionChanged}
-            aria-describedby="personal-timezone-help"
+          <TextField
+            label="Personal time zone"
+            help="Optional IANA time zone, for example Europe/London or UTC. Leave blank to use the default."
+            {...bind("timezone")}
           />
-          <small id="personal-timezone-help">
-            Optional IANA time zone, for example Europe/London or UTC. Leave
-            blank to use the default.
-          </small>
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-          <p role="status" aria-live="polite">
-            {message}
-          </p>
-          <button
-            className={styles.button}
-            type="submit"
-            disabled={pending || sessionChanged}
-          >
-            {pending ? "Saving…" : "Save settings"}
-          </button>
-          {sessionChanged && (
-            <button type="button" onClick={() => window.location.reload()}>
-              Reload page
-            </button>
-          )}
-        </form>
+          <FormMessages />
+          <SubmitButton label="Save settings" pendingLabel="Saving…" />
+        </Form>
       </section>
     </div>
   );
