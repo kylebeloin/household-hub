@@ -1,6 +1,6 @@
 ---
 description: "How to load async data in React here: promises read with use(), Suspense and a custom ErrorBoundary. Use when fetching data, adding a view-model, handling loading or error states, or touching useResource or ErrorBoundary."
-applyTo: "frontend/src/{view-models,components}/**"
+applyTo: "frontend/src/{contexts,view-models,components}/**"
 ---
 
 # Async data in React
@@ -20,7 +20,7 @@ HealthCard            owns the promise (useHealthViewModel -> useResource)
 
 - **The component that calls `use()` must be a child of the boundaries.** A boundary only catches its descendants.
 - **The promise is created by an already-mounted parent.** A component that suspends on its first render loses its state, so a promise created there would be recreated forever.
-- **`useResource(load)`** keeps `{ promise, controller }` in one state object and returns `{ promise, refresh, isRefreshing }`. Use it instead of writing new fetch state by hand.
+- **`useResource(load)`** (`utils/resource`) keeps `{ promise, controller }` in one state object and returns `{ promise, refresh, isRefreshing }`. Use it instead of writing new fetch state by hand.
 - **`useResource` shares one request per `load` function** until the mounted consumer unmounts or a load fails. Suspense throttling and StrictMode discard the state of renders that never commit, and without sharing each retry refetched (a hard load of the household page made about 23 requests). Pass a stable `load` (a static method or module function), not an inline arrow, or sharing is lost.
 - **Refresh in a transition** so the old result stays visible while the next loads.
 - **Abort on refresh only**: `refresh()` aborts the current request, then starts a new one. Never abort inside a `useState` initializer: StrictMode runs it twice and may keep either result.

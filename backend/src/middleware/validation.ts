@@ -1,8 +1,10 @@
 import express, { type RequestHandler } from "express";
 import { z } from "zod";
 import { RequestContext, HttpBadRequest } from "../http";
+import { StaleUserError } from "./StaleUserError";
 
 const householdIdSchema = z.uuid().optional();
+const userIdSchema = z.uuid().optional();
 const parseJson = express.json({ limit: "16kb" });
 
 /** Reads the JSON body, validates it with `schema` and exposes the result through `validatedBody`. */
@@ -40,5 +42,26 @@ export const validateHouseholdHeader: RequestHandler = (
     return;
   }
   RequestContext.current.expectedHouseholdId = expected.data;
+  next();
+};
+
+/** Validates the optional X-Expected-User-Id header and answers 409 when it is not the signed-in user. */
+export const validateUserHeader: RequestHandler = (
+  request,
+  _response,
+  next,
+) => {
+  const expected = userIdSchema.safeParse(request.get("x-expected-user-id"));
+  if (!expected.success) {
+    next(new HttpBadRequest());
+    return;
+  }
+  if (
+    expected.data !== undefined &&
+    expected.data.toLowerCase() !== RequestContext.current.user.id.toLowerCase()
+  ) {
+    next(new StaleUserError());
+    return;
+  }
   next();
 };

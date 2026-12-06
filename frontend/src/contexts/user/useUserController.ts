@@ -1,0 +1,51 @@
+import type { IUser, IUserSettingsInput } from "../../models";
+import { StaleContextError } from "../../services/errors";
+import { UserService } from "../../services/user";
+import { UserSettingsService } from "../../services/user-settings";
+import { useResource } from "../../utils/resource";
+import { tryCatch } from "../../utils/tryCatch";
+
+/** Owns the signed-in user's resource and the writes that change it. */
+export function useUserController() {
+  const { promise, refresh, isRefreshing, replace } = useResource(
+    UserService.getCurrentUser,
+  );
+
+  async function login(email: string, password: string): Promise<boolean> {
+    const user = await UserService.login(email, password);
+    if (!user) return false;
+    replace(user);
+    return true;
+  }
+
+  async function logout(): Promise<void> {
+    await UserService.logout();
+    replace(null);
+  }
+
+  async function updateSettings(
+    user: IUser,
+    input: IUserSettingsInput,
+  ): Promise<void> {
+    const [settings, error] = await tryCatch(() =>
+      UserSettingsService.update(user.id, input),
+    );
+    if (error) {
+      // A stale rejection means the signed-in user is no longer who we think.
+      if (error instanceof StaleContextError) refresh();
+      throw error;
+    }
+    replace({ ...user, settings });
+  }
+
+  return {
+    promise,
+    refresh,
+    isRefreshing,
+    login,
+    logout,
+    updateSettings,
+  };
+}
+
+export type UserStore = ReturnType<typeof useUserController>;

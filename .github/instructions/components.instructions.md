@@ -10,7 +10,7 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 - Group by domain, then one folder per component: `components/<domain>/<Component>/index.tsx` and `styles.module.css`. Example: `navigation/Footer/index.tsx`.
 - Style with **CSS Modules** only, in `styles.module.css` (the `.module.css` suffix is required for class-name scoping).
 - **Give elements explicit class names.** Do not style by element selector (`.header a`); it couples CSS to markup.
-- Components are presentational. Data comes from a view-model hook in the nearest stateful component.
+- Components are presentational. Global data comes from a context (`useUser()`, `useHousehold()`); screen state comes from a view-model hook in the nearest stateful component.
 - Props interfaces are `IFooProps` (`I` prefix) and live in the component file unless shared.
 - `components/index.ts` is the public barrel. **Heavy or dev-only components are not exported from barrels**; import them by module path so they stay out of the main bundle (barrels are evaluated by it).
 

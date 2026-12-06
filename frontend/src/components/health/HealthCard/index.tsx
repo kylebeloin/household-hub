@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { useHealthViewModel } from "../../../view-models/useHealthViewModel";
 import { ErrorBoundary } from "../../errors/ErrorBoundary";
-import { NotificationType, useNotification } from "../../notifications";
+import { useNotifyError } from "../../notifications";
 import { HealthStatus } from "../HealthStatus";
 import styles from "./styles.module.css";
 
 export function HealthCard() {
   const { healthPromise, refresh, isRefreshing } = useHealthViewModel();
-  const notify = useNotification();
+  const notifyError = useNotifyError();
 
   return (
     <section className={styles.card} aria-labelledby="health-heading">
@@ -28,15 +28,10 @@ export function HealthCard() {
         <ErrorBoundary
           resetKeys={[healthPromise]}
           onError={() =>
-            notify({
-              type: NotificationType.Basic,
-              key: "health-unavailable",
-              content: {
-                title: "System status unavailable",
-                body: "We couldn't reach the Household Hub service.",
-              },
-              options: { isError: true },
-            })
+            notifyError(
+              "health-unavailable",
+              "We couldn't reach the Household Hub service.",
+            )
           }
           fallback={<p>Unable to check system status. Please try again.</p>}
         >

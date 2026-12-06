@@ -65,7 +65,7 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 - **Established.** A repository authorizes the signed-in user from their current row with `withActor(actorId, policy, action)` (`repositories/access`). A policy is data (`Access.adminOnly`, `Access.householdOwnerOrAdmin`, or a local `IAccessPolicy`), not a branch in the repository, so a new feature adds a policy instead of a new check.
 - **Established.** Migrations run in one transaction under an advisory lock, are recorded in `schema_migrations`, and refuse a version whose name changed. Migration SQL is static; use parameters (`$1`) for any value.
 - **Adopt.** Give tables `created_at`/`updated_at`.
-- **Adopt.** `migrate-cli.ts` must log the failure reason (message only, never connection strings).
+- **Adopt.** `migrateCli.ts` must log the failure reason (message only, never connection strings).
 
 ## Tests
 
@@ -75,4 +75,4 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 
 ## Other
 
-- The calendar import port (`calendar/import-port.ts`) is forward design with no implementation. Do not build on it until a feature needs it.
+- The calendar import port (`calendar/`) is forward design with no implementation. Do not build on it until a feature needs it.

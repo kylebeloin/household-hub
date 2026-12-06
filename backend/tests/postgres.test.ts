@@ -8,7 +8,7 @@ import { migrate } from "../src/db/migrate";
 import { MockDatabase } from "../src/db/Database.mock";
 import { PostgresUserRepository } from "../src/repositories/user";
 import { AuthService } from "../src/services/auth";
-import { createTestContainer } from "./test-container";
+import { createTestContainer } from "./testContainer";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -35,7 +35,7 @@ test(
       );
       assert.deepEqual(
         tables.rows.map((row) => row.table_name),
-        ["households", "schema_migrations", "users"],
+        ["households", "schema_migrations", "user_settings", "users"],
       );
       const migrations = await pool.query(
         "SELECT version, name FROM schema_migrations ORDER BY version",
@@ -44,6 +44,7 @@ test(
         { version: 1, name: "households" },
         { version: 2, name: "users" },
         { version: 3, name: "household-owner" },
+        { version: 5, name: "user-settings" },
       ]);
 
       const id = randomUUID();
