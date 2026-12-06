@@ -63,6 +63,7 @@
   --z-skip-link: 1;
   --z-toast: 10;
 
+  color-scheme: light dark;
   font-family:
     system-ui,
     -apple-system,
@@ -73,6 +74,25 @@
   background: var(--color-background);
   font-synthesis: none;
   line-height: var(--line-height-base);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-primary: #7fc4b5;
+    --color-on-primary: #0d1f1c;
+    --color-text: #e3efeb;
+    --color-text-muted: #a3bcb4;
+    --color-text-accent: #8fb8ab;
+    --color-background: #0f1715;
+    --color-surface: #18231f;
+    --color-border: #2f423c;
+    --color-border-subtle: #243530;
+    --color-focus: #f0a35e;
+    --color-error-surface: #3a1917;
+    --color-error-border: #f2877f;
+    --color-error-text: #fbd3d0;
+    --shadow-raised: 0 4px 12px rgb(0 0 0 / 0.5);
+  }
 }
 
 * {
