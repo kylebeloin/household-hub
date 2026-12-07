@@ -25,6 +25,9 @@ test(
         tables.rows.map((row) => row.table_name),
         [
           "calendars",
+          "chore_occurrences",
+          "chore_rotation_members",
+          "chores",
           "event_attendees",
           "event_exceptions",
           "events",
@@ -51,6 +54,7 @@ test(
         { version: 7, name: "calendar" },
         { version: 8, name: "calendar-recurrence" },
         { version: 9, name: "grocery" },
+        { version: 10, name: "chores" },
       ]);
 
       const id = randomUUID();

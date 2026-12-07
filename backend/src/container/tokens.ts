@@ -2,6 +2,7 @@ import type { AppConfig } from "../config";
 import type {
   ICalendarEventService,
   ICalendarService,
+  IChoreService,
   IGroceryService,
   IHouseholdService,
   ITodoService,
@@ -11,6 +12,7 @@ import type {
   ICalendarEventRepository,
   ICalendarRepository,
 } from "../repositories/calendar";
+import type { IChoreRepository } from "../repositories/chore";
 import type { IGroceryRepository } from "../repositories/grocery";
 import type { ITodoRepository } from "../repositories/todo";
 import type { IHealthRepository } from "../repositories/health";
@@ -36,6 +38,8 @@ export const Tokens = {
   todos: new Token<ITodoService>("ITodoService"),
   groceryRepository: new Token<IGroceryRepository>("IGroceryRepository"),
   groceries: new Token<IGroceryService>("IGroceryService"),
+  choreRepository: new Token<IChoreRepository>("IChoreRepository"),
+  chores: new Token<IChoreService>("IChoreService"),
   calendarRepository: new Token<ICalendarRepository>("ICalendarRepository"),
   calendars: new Token<ICalendarService>("ICalendarService"),
   calendarEventRepository: new Token<ICalendarEventRepository>(

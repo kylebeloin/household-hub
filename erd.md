@@ -3,7 +3,8 @@
 This ERD describes the planned product, not the current database schema. The
 current schema includes households, users, user settings, to-do lists and
 items, calendars, recurring events with exceptions, event attendees, per-user
-calendar preferences, and grocery lists and items; the remaining entities and relationships are future work. Messaging and
+calendar preferences, grocery lists and items, and chores with rotation members
+and occurrences; the remaining entities and relationships are future work. Messaging and
 devices are included for context, not implementation in this POC.
 
 Identifiers are UUIDs. Data belongs to a household either directly or through
@@ -28,7 +29,10 @@ lower-cased tag groups trips of the same kind for search and "start from last".
 
 A chore keeps at most one open occurrence. Completing or skipping it generates
 the next one (from the RRULE for `fixed`, from the completion date for
-`after_completion`), so missed days roll into one overdue occurrence.
+`after_completion`), so missed days roll into one overdue occurrence. A
+rotating chore takes turns through an ordered subset of members. An occurrence
+is shown only once it is due (today or overdue, in the household's zone);
+chores do not appear on the calendar.
 
 ```mermaid
 erDiagram
@@ -59,8 +63,11 @@ erDiagram
   CHORE ||--o{ REMINDER : triggers
   REMINDER ||--o{ NOTIFICATION_OUTBOX : emits
   CHORE ||--o{ CHORE_OCCURRENCE : generates
+  CHORE ||--o{ CHORE_ROTATION_MEMBER : "rotates through"
+  USER ||--o{ CHORE_ROTATION_MEMBER : "takes turns"
+  USER |o--o{ CHORE : "always assigned"
   USER |o--o{ CHORE_OCCURRENCE : "assigned to"
-  USER |o--o{ CHORE_OCCURRENCE : completes
+  USER |o--o{ CHORE_OCCURRENCE : resolves
   CHORE_OCCURRENCE ||--o| POINTS_LEDGER : awards
   USER ||--o{ POINTS_LEDGER : earns
   REWARD ||--o{ REWARD_REDEMPTION : redeemed
@@ -159,24 +166,28 @@ erDiagram
     bool enabled }
   CHORE { uuid id PK
     uuid household_id FK
-    string title
-    int points
-    string schedule_kind "fixed|after_completion|once"
+    string title "trimmed, 1-200 characters"
+    int points "0-1000"
+    string schedule "fixed|after_completion|once"
     string rrule "fixed only"
-    int interval_days "after_completion only"
+    int interval_days "after_completion only, 1-365"
     date starts_on "in the household timezone"
-    uuid default_assignee_id FK "nullable"
-    string assignment_mode "fixed|rotate"
+    string assignment "fixed|rotate"
+    uuid assignee_user_id FK "fixed only, nullable = anyone"
+    uuid created_by FK
     timestamptz archived_at "nullable"
     timestamptz created_at
     timestamptz updated_at }
+  CHORE_ROTATION_MEMBER { uuid chore_id PK, FK
+    uuid user_id PK, FK
+    int position UK "per chore, turn order" }
   CHORE_OCCURRENCE { uuid id PK
     uuid chore_id FK
-    uuid assignee_id FK "nullable"
+    uuid assignee_user_id FK "nullable"
     date due_date
-    string status "open|done|skipped"
-    timestamptz completed_at "nullable, paired with completed_by"
-    uuid completed_by FK "nullable"
+    string status "open|done|skipped, one open per chore"
+    timestamptz resolved_at "set unless open, paired with resolved_by"
+    uuid resolved_by FK "nullable"
     timestamptz created_at
     timestamptz updated_at }
   POINTS_LEDGER { uuid id PK

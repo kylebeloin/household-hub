@@ -3,6 +3,7 @@ import {
   AuthController,
   CalendarController,
   CalendarEventController,
+  ChoreController,
   GroceryController,
   HealthController,
   HouseholdController,
@@ -13,6 +14,7 @@ import {
   PostgresCalendarEventRepository,
   PostgresCalendarRepository,
 } from "../repositories/calendar";
+import { PostgresChoreRepository } from "../repositories/chore";
 import { PostgresGroceryRepository } from "../repositories/grocery";
 import { HealthRepository } from "../repositories/health";
 import { PostgresHouseholdRepository } from "../repositories/household";
@@ -21,6 +23,7 @@ import { PostgresUserRepository } from "../repositories/user";
 import { PostgresUserSettingsRepository } from "../repositories/user-settings";
 import { AuthService } from "../services/auth";
 import { CalendarEventService, CalendarService } from "../services/calendar";
+import { ChoreService } from "../services/chore";
 import { GroceryService } from "../services/grocery";
 import { HealthService } from "../services/health";
 import { HouseholdService } from "../services/household";
@@ -44,6 +47,11 @@ export function createContainer(config: AppConfig = readConfig()): Container {
     .singleton(
       Tokens.groceries,
       (c) => new GroceryService(c.resolve(Tokens.groceryRepository)),
+    )
+    .singleton(Tokens.choreRepository, () => new PostgresChoreRepository())
+    .singleton(
+      Tokens.chores,
+      (c) => new ChoreService(c.resolve(Tokens.choreRepository)),
     )
     .singleton(
       Tokens.calendarRepository,
@@ -100,6 +108,7 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       new HouseholdController(c.resolve(Tokens.households)),
       new TodoController(c.resolve(Tokens.todos)),
       new GroceryController(c.resolve(Tokens.groceries)),
+      new ChoreController(c.resolve(Tokens.chores)),
       new CalendarController(c.resolve(Tokens.calendars)),
       new CalendarEventController(c.resolve(Tokens.calendarEvents)),
       new UserSettingsController(c.resolve(Tokens.userSettings)),
