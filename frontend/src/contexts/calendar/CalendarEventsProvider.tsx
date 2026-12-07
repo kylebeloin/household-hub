@@ -7,7 +7,7 @@ interface ICalendarEventsProviderProps extends PropsWithChildren {
   range: ICalendarEventRange;
 }
 
-/** Mount under `HouseholdScope`, keyed by the range so a new range loads afresh. */
+/** Mount under `HouseholdScope`; a new range loads in place, so change it in a transition to keep the old range on screen. */
 export function CalendarEventsProvider({
   range,
   children,

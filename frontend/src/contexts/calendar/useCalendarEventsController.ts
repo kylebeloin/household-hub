@@ -6,7 +6,7 @@ import type {
 import { CalendarEventService } from "../../services/calendar";
 import { useHouseholdResource } from "../household";
 
-/** Owns the occurrences in one range and the event writes, which reload it. Mount keyed by the range. */
+/** Owns the occurrences in one range and the event writes, which reload it. */
 export function useCalendarEventsController(range: ICalendarEventRange) {
   const { household, write, promise, refresh, isRefreshing } =
     useHouseholdResource(

@@ -2,6 +2,7 @@ import type { PropsWithChildren } from "react";
 import { matchPath, Navigate, useLocation } from "react-router";
 import { HouseholdProvider } from "../../../contexts/household";
 import { SignedInUserContext, useUser } from "../../../contexts/user";
+import { PageFallback } from "../../loading";
 import { AuthBoundary } from "../AuthBoundary";
 
 function AuthenticatedContent({ children }: PropsWithChildren) {
@@ -23,7 +24,7 @@ export function RequireUser({ children }: PropsWithChildren) {
   const { pathname } = useLocation();
   if (matchPath({ path: "/login", end: true }, pathname)) return children;
   return (
-    <AuthBoundary>
+    <AuthBoundary fallback={<PageFallback />}>
       <AuthenticatedContent>{children}</AuthenticatedContent>
     </AuthBoundary>
   );

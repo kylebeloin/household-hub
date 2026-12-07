@@ -1,0 +1,12 @@
+.heading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-md);
+}
+
+.card {
+  max-width: var(--card-max-width);
+  padding: var(--card-padding);
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-card);
+}

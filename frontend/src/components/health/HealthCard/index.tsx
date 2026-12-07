@@ -1,13 +1,11 @@
-import { Suspense } from "react";
 import { useHealthViewModel } from "../../../view-models/useHealthViewModel";
-import { ErrorBoundary } from "../../errors/ErrorBoundary";
-import { useNotifyError } from "../../notifications";
+import { ResourceBoundary } from "../../errors/ResourceBoundary";
 import { HealthStatus } from "../HealthStatus";
+import { HealthStatusFallback } from "../HealthStatus/Fallback";
 import styles from "./styles.module.css";
 
 export function HealthCard() {
   const { healthPromise, refresh, isRefreshing } = useHealthViewModel();
-  const notifyError = useNotifyError();
 
   return (
     <section className={styles.card} aria-labelledby="health-heading">
@@ -24,21 +22,18 @@ export function HealthCard() {
           Refresh
         </button>
       </div>
-      <div role="status" aria-live="polite">
-        <ErrorBoundary
-          resetKeys={[healthPromise]}
-          onError={() =>
-            notifyError(
-              "health-unavailable",
-              "We couldn't reach the Household Hub service.",
-            )
-          }
-          fallback={<p>Unable to check system status. Please try again.</p>}
+      <div aria-live="polite">
+        <ResourceBoundary
+          store={{ promise: healthPromise, refresh, isRefreshing }}
+          fallback={<HealthStatusFallback />}
+          failure="Unable to check system status."
+          notification={{
+            key: "health-unavailable",
+            message: "We couldn't reach the Household Hub service.",
+          }}
         >
-          <Suspense fallback={<p>Checking connection…</p>}>
-            <HealthStatus promise={healthPromise} />
-          </Suspense>
-        </ErrorBoundary>
+          <HealthStatus promise={healthPromise} />
+        </ResourceBoundary>
       </div>
     </section>
   );

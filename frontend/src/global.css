@@ -59,6 +59,11 @@
   --line-height-base: 1.5;
   --letter-spacing-caps: 0.1em;
 
+  /* Loading; skeletons tint the surrounding text colour so they suit any surface */
+  --color-skeleton: color-mix(in srgb, currentColor 10%, transparent);
+  --color-skeleton-highlight: color-mix(in srgb, currentColor 4%, transparent);
+  --duration-skeleton: 1.6s;
+
   /* Stacking */
   --z-skip-link: 1;
   --z-toast: 10;

@@ -6,6 +6,7 @@ import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { AuthBoundary } from "../AuthBoundary";
+import { LoginFallback } from "./Fallback";
 import type { ILoginFormInputs } from "./ILoginFormInputs";
 import styles from "./styles.module.css";
 
@@ -50,34 +51,34 @@ function LoginForm() {
   if (user) return <Navigate to={destination} replace />;
 
   return (
-    <section className={styles.card} aria-labelledby="login-heading">
-      <h1 id="login-heading">Sign in</h1>
-      <Form action={signIn} messages={messages}>
-        <TextField
-          label="Email"
-          type="email"
-          autoComplete="username"
-          required
-          {...bind("email")}
-        />
-        <TextField
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          required
-          {...bind("password")}
-        />
-        <FormMessages />
-        <SubmitButton label="Sign in" pendingLabel="Signing in…" />
-      </Form>
-    </section>
+    <Form action={signIn} messages={messages}>
+      <TextField
+        label="Email"
+        type="email"
+        autoComplete="username"
+        required
+        {...bind("email")}
+      />
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        required
+        {...bind("password")}
+      />
+      <FormMessages />
+      <SubmitButton label="Sign in" pendingLabel="Signing in…" />
+    </Form>
   );
 }
 
 export function Login() {
   return (
-    <AuthBoundary>
-      <LoginForm />
-    </AuthBoundary>
+    <section className={styles.card} aria-labelledby="login-heading">
+      <h1 id="login-heading">Sign in</h1>
+      <AuthBoundary fallback={<LoginFallback />}>
+        <LoginForm />
+      </AuthBoundary>
+    </section>
   );
 }

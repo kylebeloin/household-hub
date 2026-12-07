@@ -38,10 +38,19 @@ function acquireResource<T>(load: Loader<T>): IResource<T> {
  * Holds a promise for `use()` to read under Suspense and an ErrorBoundary.
  * Refreshing swaps in a new promise inside a transition, so the previous
  * result stays on screen while the next one loads. Each refresh aborts
- * the request it replaces.
+ * the request it replaces. A new `load` (such as a new date range) replaces
+ * the promise without a remount, so a transition can keep the old result too.
  */
 export function useResource<T>(load: Loader<T>) {
-  const [resource, setResource] = useState(() => acquireResource(load));
+  const [current, setCurrent] = useState(() => ({
+    load,
+    resource: acquireResource(load),
+  }));
+  let { resource } = current;
+  if (current.load !== load) {
+    resource = acquireResource(load);
+    setCurrent({ load, resource });
+  }
   const [isRefreshing, startTransition] = useTransition();
 
   // Effects never run for a discarded render, so only a mounted consumer releases the shared request.
@@ -49,11 +58,14 @@ export function useResource<T>(load: Loader<T>) {
 
   // Writes call these after an await, so they must abort the newest resource, not the one their render saw.
   const latest = useRef(resource);
+  useEffect(() => {
+    latest.current = resource;
+  }, [resource]);
 
   const swap = useCallback((next: IResource<T>) => {
     latest.current.controller.abort();
     latest.current = next;
-    setResource(next);
+    setCurrent((previous) => ({ load: previous.load, resource: next }));
   }, []);
 
   const refresh = useCallback(() => {

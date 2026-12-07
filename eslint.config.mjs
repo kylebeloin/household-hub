@@ -80,6 +80,13 @@ const noInlineResponseParse = {
     "Read a response body with readJson(response, schema) from utils/validation.",
 };
 
+const noTextFallback = {
+  selector:
+    "JSXAttribute[name.name='fallback'] > Literal, JSXAttribute[name.name='fallback'] > JSXExpressionContainer > :matches(Literal, TemplateLiteral, JSXElement[openingElement.name.name=/^[a-z]/])",
+  message:
+    "A fallback is the suspended component's Fallback, built from components/loading, not text or a bare element.",
+};
+
 const backendSourceRules = [
   noEnums,
   noExportAll,
@@ -125,6 +132,7 @@ export default tseslint.config(
         noNodeNamespace,
         noDirectViteEnv,
         noInlineResponseParse,
+        noTextFallback,
       ],
     },
   },

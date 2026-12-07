@@ -15,6 +15,7 @@ export { SubmitButton } from "./forms/SubmitButton";
 export { TextField, type ITextFieldProps } from "./forms/TextField";
 export { HealthCard } from "./health/HealthCard";
 export { Household } from "./household/Household";
+export { PageFallback } from "./loading";
 export { Footer } from "./navigation/Footer";
 export { Header } from "./navigation/Header";
 export { RouteList, type IRouteListItem } from "./navigation/RouteList";

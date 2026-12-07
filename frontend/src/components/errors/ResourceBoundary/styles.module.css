@@ -1,3 +1,36 @@
+.failed {
+  display: grid;
+}
+
+.placeholder,
+.failure {
+  grid-area: 1 / 1;
+}
+
+.placeholder {
+  --skeleton-play-state: paused;
+  opacity: 0.4;
+}
+
+.failure {
+  align-self: start;
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+}
+
+.message {
+  margin: 0;
+}
+
 .button {
   font: inherit;
   padding: var(--control-padding);

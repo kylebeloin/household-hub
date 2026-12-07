@@ -6,12 +6,14 @@ import {
 } from "../../../view-models/calendar";
 import { useNotifyError } from "../../notifications";
 import { AgendaView } from "../AgendaView";
+import { AgendaViewFallback } from "../AgendaView/Fallback";
 import { CalendarBoundary } from "../CalendarBoundary";
 import { CalendarEventsBoundary } from "../CalendarEventsBoundary";
 import { CalendarFilter } from "../CalendarFilter";
 import { CalendarManager } from "../CalendarManager";
 import { CalendarToolbar } from "../CalendarToolbar";
 import { EventEditor } from "../EventEditor";
+import { CalendarFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
 function editorKey(editor: EventEditorState): string {
@@ -57,7 +59,7 @@ function CalendarWorkspace() {
         Manage calendars
       </button>
       {vm.isManaging && <CalendarManager onClose={vm.toggleManaging} />}
-      <CalendarEventsProvider key={vm.rangeKey} range={vm.range}>
+      <CalendarEventsProvider range={vm.range}>
         {vm.editor.mode !== "closed" && (
           <EventEditor
             key={editorKey(vm.editor)}
@@ -68,16 +70,21 @@ function CalendarWorkspace() {
             onClose={vm.closeEditor}
           />
         )}
-        <CalendarEventsBoundary>
-          <AgendaView
-            timeZone={vm.timeZone}
-            start={vm.start}
-            days={vm.days}
-            calendars={vm.calendars}
-            hiddenCalendarIds={vm.hiddenCalendarIds}
-            onSelect={vm.openEdit}
-          />
-        </CalendarEventsBoundary>
+        <div
+          className={vm.isChangingRange ? styles.pending : undefined}
+          aria-busy={vm.isChangingRange}
+        >
+          <CalendarEventsBoundary fallback={<AgendaViewFallback />}>
+            <AgendaView
+              timeZone={vm.timeZone}
+              start={vm.start}
+              days={vm.days}
+              calendars={vm.calendars}
+              hiddenCalendarIds={vm.hiddenCalendarIds}
+              onSelect={vm.openEdit}
+            />
+          </CalendarEventsBoundary>
+        </div>
       </CalendarEventsProvider>
     </>
   );
@@ -90,7 +97,7 @@ export function Calendar() {
       <h1 className={styles.heading} id={id}>
         Calendar
       </h1>
-      <CalendarBoundary>
+      <CalendarBoundary fallback={<CalendarFallback />}>
         <CalendarWorkspace />
       </CalendarBoundary>
     </section>

@@ -1,18 +1,20 @@
-import type { PropsWithChildren } from "react";
 import {
   ResolveTodos,
   TodoProvider,
   useTodoStore,
 } from "../../../contexts/todo";
-import { ResourceBoundary } from "../../errors/ResourceBoundary";
+import {
+  ResourceBoundary,
+  type IBoundaryProps,
+} from "../../errors/ResourceBoundary";
 import { HouseholdScope } from "../../household/HouseholdScope";
 
-function TodoLoadBoundary({ children }: PropsWithChildren) {
+function TodoLoadBoundary({ fallback, children }: IBoundaryProps) {
   const store = useTodoStore();
   return (
     <ResourceBoundary
       store={store}
-      loading="Loading to-dos…"
+      fallback={fallback}
       failure="Unable to load to-dos."
       notification={{
         key: "todos-unavailable",
@@ -25,11 +27,11 @@ function TodoLoadBoundary({ children }: PropsWithChildren) {
 }
 
 /** Loads the household, then its to-dos, and provides both to `children`. */
-export function TodoBoundary({ children }: PropsWithChildren) {
+export function TodoBoundary({ fallback, children }: IBoundaryProps) {
   return (
-    <HouseholdScope purpose="to share to-dos">
+    <HouseholdScope purpose="to share to-dos" fallback={fallback}>
       <TodoProvider>
-        <TodoLoadBoundary>{children}</TodoLoadBoundary>
+        <TodoLoadBoundary fallback={fallback}>{children}</TodoLoadBoundary>
       </TodoProvider>
     </HouseholdScope>
   );

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useSearchParams } from "react-router";
 import { useCalendars, useCalendarStore } from "../../contexts/calendar";
 import { useCurrentHousehold } from "../../contexts/household";
@@ -29,6 +29,7 @@ export function useCalendarViewModel() {
   // Unsaved visibility choices; `null` means the saved settings apply.
   const [hiddenDraft, setHiddenDraft] = useState<string[] | null>(null);
   const { isPending, submit, reset } = useSubmission<void>();
+  const [isChangingRange, startRangeChange] = useTransition();
 
   const timeZone = viewerTimeZone(user.settings.timezone, household.timezone);
   const today = Temporal.Now.plainDateISO(timeZone);
@@ -43,7 +44,9 @@ export function useCalendarViewModel() {
 
   function goTo(date: Temporal.PlainDate) {
     setEditor({ mode: "closed" });
-    setParams(date.equals(today) ? {} : { date: date.toString() });
+    startRangeChange(() =>
+      setParams(date.equals(today) ? {} : { date: date.toString() }),
+    );
   }
 
   function toggleCalendar(calendarId: string) {
@@ -75,8 +78,8 @@ export function useCalendarViewModel() {
     start: start.toString(),
     days: agendaDays,
     range,
-    /** Changes whenever the loaded range does; key the events provider with it. */
-    rangeKey: `${range.from}/${range.to}`,
+    /** The previous range stays on screen while the next one loads. */
+    isChangingRange,
     rangeLabel: `${formatShortDate(start)} – ${formatShortDate(
       start.add({ days: agendaDays - 1 }),
     )}`,

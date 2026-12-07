@@ -28,9 +28,21 @@ HealthCard            owns the promise (useHealthViewModel -> useResource)
 - **No refs read or written during render.** Keep the controller in state beside its promise. Enforced: `react-hooks/refs`.
 - **Attach a no-op `.catch` to a side branch** of every loader promise so an aborted, unread request does not log an unhandled rejection.
 - **`ErrorBoundary` is our own class component** (`components/errors/ErrorBoundary`): `fallback` (node or function), `resetKeys`, `onError`. Do not add a boundary library.
-- **Use `ResourceBoundary` for a context resource** (`components/errors/ResourceBoundary`): given the store, loading and failure text and a notification, it renders the `ErrorBoundary` (reset by the promise), the retry button and `Suspense`. Put the resource's `ResolveX` inside it.
+- **Use `ResourceBoundary` for a context resource** (`components/errors/ResourceBoundary`): given the store, a `fallback`, failure text and a notification, it renders the `ErrorBoundary` (reset by the promise), the retry and `Suspense`. Put the resource's `ResolveX` inside it.
 - **Reset by key.** Pass the promise in `resetKeys` so a refresh clears a previous error.
 - **Report to the user, not only inline.** Use the boundary's `onError` to queue an error notification with a stable `key`, so repeated failures show one banner.
+
+## Fallbacks
+
+The goal is no layout shift and no "Loading…" text.
+
+- **The component that suspends owns its fallback**, in `Fallback.tsx` beside its `index.tsx`, exported as `<Component>Fallback` (`AgendaView/Fallback.tsx` exports `AgendaViewFallback`). Fallbacks are not exported from barrels. A component whose workspace suspends (`Todos` renders `TodoWorkspace`) keeps it in its own folder.
+- **Fallbacks are built from `components/loading`**: `LoadingRegion` at the root (a `role="status"` label for screen readers, an `aria-hidden` skeleton), then `Skeleton` and `SkeletonText`. Reuse building-block fallbacks such as `FormFallback`, `TextFieldFallback` and `AssigneeSelectFallback`.
+- **Mirror the real layout.** Use the real component's CSS module classes for containers (rows, lists, cards) and fill them with skeletons, so the content lands where the skeleton was. Static text, such as a page or card heading, stays outside the boundary.
+- **Boundaries take a required `fallback`** (`IBoundaryProps`) and pass it to every nested `ResourceBoundary`, so a chain (household, then calendars) shows one skeleton instead of a sequence of messages. The consumer passes its own fallback: `<TodoBoundary fallback={<TodosFallback />}>`.
+- **A failure keeps the footprint**: `ResourceBoundary` shows the failure and retry over the still, dimmed fallback.
+- **Prefer a transition to a fallback again.** Refreshes and changes of arguments (a calendar range) run in a transition so the old result stays on screen, dimmed with `isPending`. Do not key a provider by its arguments; that mounts a new Suspense boundary, which always shows its fallback. `useResource` replaces its promise when `load` changes.
+- Enforced: ESLint `no-restricted-syntax` rejects a `fallback` that is text or a bare HTML element.
 
 ## Hook rules
 

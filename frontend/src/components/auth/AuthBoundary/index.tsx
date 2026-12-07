@@ -1,13 +1,15 @@
-import type { PropsWithChildren } from "react";
 import { useUserStore } from "../../../contexts/user";
-import { ResourceBoundary } from "../../errors/ResourceBoundary";
+import {
+  ResourceBoundary,
+  type IBoundaryProps,
+} from "../../errors/ResourceBoundary";
 
-export function AuthBoundary({ children }: PropsWithChildren) {
+export function AuthBoundary({ fallback, children }: IBoundaryProps) {
   const store = useUserStore();
   return (
     <ResourceBoundary
       store={store}
-      loading="Checking session…"
+      fallback={fallback}
       failure="Unable to check your session."
       notification={{
         key: "session-unavailable",

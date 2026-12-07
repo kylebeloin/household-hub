@@ -13,3 +13,6 @@
 .reload {
   composes: button from "../SubmitButton/styles.module.css";
 }
+.submitFallback {
+  justify-self: start;
+}

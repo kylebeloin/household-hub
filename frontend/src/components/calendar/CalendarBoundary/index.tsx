@@ -1,18 +1,20 @@
-import type { PropsWithChildren } from "react";
 import {
   CalendarProvider,
   ResolveCalendars,
   useCalendarStore,
 } from "../../../contexts/calendar";
-import { ResourceBoundary } from "../../errors/ResourceBoundary";
+import {
+  ResourceBoundary,
+  type IBoundaryProps,
+} from "../../errors/ResourceBoundary";
 import { HouseholdScope } from "../../household/HouseholdScope";
 
-function CalendarLoadBoundary({ children }: PropsWithChildren) {
+function CalendarLoadBoundary({ fallback, children }: IBoundaryProps) {
   const store = useCalendarStore();
   return (
     <ResourceBoundary
       store={store}
-      loading="Loading calendars…"
+      fallback={fallback}
       failure="Unable to load calendars."
       notification={{
         key: "calendars-unavailable",
@@ -25,11 +27,13 @@ function CalendarLoadBoundary({ children }: PropsWithChildren) {
 }
 
 /** Loads the household, then its calendars, and provides both to `children`. */
-export function CalendarBoundary({ children }: PropsWithChildren) {
+export function CalendarBoundary({ fallback, children }: IBoundaryProps) {
   return (
-    <HouseholdScope purpose="to share a calendar">
+    <HouseholdScope purpose="to share a calendar" fallback={fallback}>
       <CalendarProvider>
-        <CalendarLoadBoundary>{children}</CalendarLoadBoundary>
+        <CalendarLoadBoundary fallback={fallback}>
+          {children}
+        </CalendarLoadBoundary>
       </CalendarProvider>
     </HouseholdScope>
   );

@@ -7,7 +7,7 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 
 ## Layout
 
-- Group by domain, then one folder per component: `components/<domain>/<Component>/index.tsx` and `styles.module.css`. Example: `navigation/Footer/index.tsx`.
+- Group by domain, then one folder per component: `components/<domain>/<Component>/index.tsx` and `styles.module.css`. Example: `navigation/Footer/index.tsx`. A component that suspends also has `Fallback.tsx` (see [data fetching](data-fetching.instructions.md#fallbacks)).
 - Style with **CSS Modules** only, in `styles.module.css` (the `.module.css` suffix is required for class-name scoping).
 - **Give elements explicit class names.** Do not style by element selector (`.header a`); it couples CSS to markup.
 - Components are presentational. Global data comes from a context (`useUser()`, `useHousehold()`); screen state comes from a view-model hook in the nearest stateful component.
@@ -43,6 +43,7 @@ Shared values are CSS custom properties on `:root` in `src/global.css`. Styleshe
 - Controls: `--control-padding`, `--control-padding-sm`, `--opacity-disabled`, `--focus-ring`, `--focus-ring-offset`. A new button or input uses these so controls stay uniform.
 - Type: `--font-size-xs`, `--font-size-sm`, `--font-size-md`, `--font-size-lg` (sm and up are responsive `clamp()` values), `--font-weight-{semibold,bold}`, `--line-height-{tight,base}`, `--letter-spacing-caps`. Name new scales `--font-{property}-{size}`. Do not use literal font sizes.
 - Stacking: `--z-skip-link`, `--z-toast`. Add a named layer instead of a bare `z-index` number.
+- Loading: `--color-skeleton`, `--color-skeleton-highlight` (mixed from `currentColor`, so skeletons suit any surface), `--duration-skeleton`. Animations stop under `prefers-reduced-motion`.
 - **Use an existing token before adding one.** Add a token when a value appears in two or more places, is clearly part of the palette, or belongs to a group that is likely to be reused (all buttons share padding, borders, disabled state); one-off values may stay literal in their own module.
 - Name tokens by role (`--color-border`), not by value (`--grey-300`). Add new ones to `global.css` only.
 - `index.html` and `manifest.webmanifest` cannot read CSS variables; keep their `theme-color` and `background_color` in step with `--color-primary` and `--color-background`.

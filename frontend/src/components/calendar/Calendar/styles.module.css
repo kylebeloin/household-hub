@@ -16,3 +16,12 @@
   composes: button from "../CalendarBoundary/styles.module.css";
   margin-bottom: var(--space-4);
 }
+
+.manageFallback {
+  margin-bottom: var(--space-4);
+}
+
+.pending {
+  opacity: var(--opacity-disabled);
+  transition: opacity 0.2s;
+}

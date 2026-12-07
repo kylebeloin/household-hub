@@ -5,6 +5,7 @@ import { tryCatch } from "../../../utils/tryCatch";
 import { useNotifyError } from "../../notifications";
 import { Avatar } from "../../user/Avatar";
 import { AuthBoundary } from "../AuthBoundary";
+import { UserMenuFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
 function UserMenuContent() {
@@ -52,7 +53,7 @@ function UserMenuContent() {
 
 export function UserMenu() {
   return (
-    <AuthBoundary>
+    <AuthBoundary fallback={<UserMenuFallback />}>
       <UserMenuContent />
     </AuthBoundary>
   );

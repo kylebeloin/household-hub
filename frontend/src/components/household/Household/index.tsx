@@ -19,6 +19,7 @@ import {
   householdStaleMessage,
 } from "../householdFormMessages";
 import { MemberList } from "../MemberList";
+import { HouseholdFallback } from "./Fallback";
 import type { IHouseholdFormInputs } from "./IHouseholdFormInputs";
 import styles from "./styles.module.css";
 
@@ -128,8 +129,7 @@ function HouseholdContent() {
   const notice = vm.changed ? householdStaleMessage.message : vm.message;
 
   return (
-    <div className={styles.container}>
-      <h1>Household</h1>
+    <>
       <p role="status" aria-live="polite">
         {notice}
       </p>
@@ -195,23 +195,26 @@ function HouseholdContent() {
           )}
         </>
       )}
-    </div>
+    </>
   );
 }
 
 export function Household() {
   const store = useHouseholdStore();
   return (
-    <ResourceBoundary
-      store={store}
-      loading="Loading household…"
-      failure="Unable to load household."
-      notification={{
-        key: "household-unavailable",
-        message: "We couldn't load your household. Please try again.",
-      }}
-    >
-      <HouseholdContent />
-    </ResourceBoundary>
+    <div className={styles.container}>
+      <h1>Household</h1>
+      <ResourceBoundary
+        store={store}
+        fallback={<HouseholdFallback />}
+        failure="Unable to load household."
+        notification={{
+          key: "household-unavailable",
+          message: "We couldn't load your household. Please try again.",
+        }}
+      >
+        <HouseholdContent />
+      </ResourceBoundary>
+    </div>
   );
 }

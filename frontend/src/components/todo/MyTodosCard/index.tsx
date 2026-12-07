@@ -2,6 +2,7 @@ import { useId } from "react";
 import { Link } from "react-router";
 import { useMyTodosViewModel } from "../../../view-models/todo";
 import { TodoBoundary } from "../TodoBoundary";
+import { MyTodosCardFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
 function MyTodos() {
@@ -43,7 +44,7 @@ export function MyTodosCard() {
       <h2 className={styles.heading} id={id}>
         My to-dos
       </h2>
-      <TodoBoundary>
+      <TodoBoundary fallback={<MyTodosCardFallback />}>
         <MyTodos />
       </TodoBoundary>
     </section>

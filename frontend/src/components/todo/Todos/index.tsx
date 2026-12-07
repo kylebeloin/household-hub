@@ -4,6 +4,7 @@ import { AddTodoForm } from "../AddTodoForm";
 import { TodoBoundary } from "../TodoBoundary";
 import { TodoItem } from "../TodoItem";
 import { TodoTabs } from "../TodoTabs";
+import { TodosFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
 function TodoWorkspace() {
@@ -80,7 +81,7 @@ export function Todos() {
       <h1 className={styles.heading} id={id}>
         To-dos
       </h1>
-      <TodoBoundary>
+      <TodoBoundary fallback={<TodosFallback />}>
         <TodoWorkspace />
       </TodoBoundary>
     </section>

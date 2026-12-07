@@ -29,7 +29,7 @@ pages/
 
 - Live in `pages/dev/` and are mounted at `/dev`. `dev/routes.ts` keeps the list of pages (path, title, description, lazy component); `DevPage` receives it as a prop and renders the links.
 - The root `routes.ts` includes `dev` only when `!EnvironmentService.isProduction()`. The header's "Dev" link follows the same check. Unknown `/dev/...` paths in production hit the 404 page.
-- **Dev pages are `React.lazy`**, and `dev/Layout.tsx` wraps the `Outlet` in `Suspense`. React Router's `lazy` route option needs a data router, which this app does not use.
+- **Dev pages are `React.lazy`**, and `dev/Layout.tsx` wraps the `Outlet` in `Suspense` with `PageFallback`. React Router's `lazy` route option needs a data router, which this app does not use.
 - A dev page imports its dev-only components **by module path**, never through a barrel, so they stay in the lazy chunk. Check with a throwaway `vite build --outDir /tmp/x` and look at the emitted chunks.
 
 ## Routing
