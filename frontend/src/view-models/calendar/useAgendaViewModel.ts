@@ -5,7 +5,7 @@ import {
 import type { CalendarEventOccurrence, ICalendar } from "../../models";
 import { Temporal } from "../../utils/time";
 import { formatDay, timeLabel } from "./calendarTime";
-import { groupByDay } from "./groupByDay";
+import { groupByDay, type IDayEntry } from "./groupByDay";
 import { describeRecurrence } from "./recurrence";
 
 interface IAgendaOptions {
@@ -33,6 +33,25 @@ export interface IAgendaDay {
   label: string;
   isToday: boolean;
   items: IAgendaItem[];
+}
+
+export function agendaItem({
+  key,
+  occurrence,
+  calendar,
+  span,
+  day,
+}: IDayEntry): IAgendaItem {
+  return {
+    key,
+    occurrence,
+    title: occurrence.title,
+    location: occurrence.location,
+    timeLabel: timeLabel(span, day),
+    calendarName: calendar.name,
+    color: calendar.color,
+    recurrence: occurrence.rrule ? describeRecurrence(occurrence.rrule) : null,
+  };
 }
 
 /** Visible occurrences grouped under each day they cover, in the viewer's zone. */
@@ -63,18 +82,7 @@ export function useAgendaViewModel({
         date,
         label: formatDay(plain),
         isToday: plain.equals(today),
-        items: entries.map(({ key, occurrence, calendar, span, day }) => ({
-          key,
-          occurrence,
-          title: occurrence.title,
-          location: occurrence.location,
-          timeLabel: timeLabel(span, day),
-          calendarName: calendar.name,
-          color: calendar.color,
-          recurrence: occurrence.rrule
-            ? describeRecurrence(occurrence.rrule)
-            : null,
-        })),
+        items: entries.map(agendaItem),
       };
     });
 

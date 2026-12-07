@@ -22,6 +22,18 @@ export {
   useCalendarManagerViewModel,
 } from "./useCalendarManagerViewModel";
 export { useEventFormViewModel } from "./useEventFormViewModel";
+export { useEventEditor, type EventEditorController } from "./useEventEditor";
+export {
+  KioskEventState,
+  useKioskAgendaViewModel,
+  type IKioskDay,
+  type IKioskItem,
+} from "./useKioskAgendaViewModel";
+export {
+  kioskDays,
+  kioskRefreshMs,
+  useKioskViewModel,
+} from "./useKioskViewModel";
 export { useDeleteEventViewModel } from "./useDeleteEventViewModel";
 export { useQuickCreateViewModel } from "./useQuickCreateViewModel";
 export {

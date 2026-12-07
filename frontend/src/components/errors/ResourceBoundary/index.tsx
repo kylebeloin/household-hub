@@ -1,5 +1,6 @@
 import { Suspense, type PropsWithChildren, type ReactNode } from "react";
 import type { IResourceStore } from "../../../utils/resource";
+import { usePolling } from "../../../utils/resource";
 import { useNotifyError } from "../../notifications";
 import { ErrorBoundary } from "../ErrorBoundary";
 import styles from "./styles.module.css";
@@ -7,6 +8,8 @@ import styles from "./styles.module.css";
 export interface IBoundaryProps extends PropsWithChildren {
   /** Shown while `children` load and, dimmed, behind a failure; size it like `children`. */
   fallback: ReactNode;
+  /** Reload every this many milliseconds while the page is visible, which also retries a failure. */
+  refreshEvery?: number;
 }
 
 interface IResourceBoundaryProps extends IBoundaryProps {
@@ -53,10 +56,12 @@ export function ResourceBoundary({
   fallback,
   failure,
   notification,
+  refreshEvery,
   children,
 }: IResourceBoundaryProps) {
   const { promise, refresh, isRefreshing } = store;
   const notifyError = useNotifyError();
+  usePolling(refresh, refreshEvery);
   return (
     <ErrorBoundary
       resetKeys={[promise]}

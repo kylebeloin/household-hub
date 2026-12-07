@@ -64,6 +64,8 @@
   --font-size-sm: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
   --font-size-md: clamp(1.1rem, 1.05rem + 0.25vw, 1.25rem);
   --font-size-lg: clamp(2rem, 5vw, 3rem);
+  /* The kiosk clock, read from across a room. */
+  --font-size-display: clamp(3.5rem, 10vw, 7rem);
   --font-weight-semibold: 650;
   --font-weight-bold: 700;
   --line-height-tight: 1.1;

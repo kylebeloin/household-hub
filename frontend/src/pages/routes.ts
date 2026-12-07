@@ -4,7 +4,7 @@ import { routes as calendarRoutes } from "./calendar/routes";
 import { routes as devRoutes } from "./dev/routes";
 import { HomePage } from "./HomePage";
 import { routes as householdRoutes } from "./household/routes";
-import { KioskPage } from "./KioskPage";
+import { routes as kioskRoutes } from "./kiosk/routes";
 import { Layout } from "./Layout";
 import { routes as loginRoutes } from "./login/routes";
 import { NotFoundPage } from "./NotFoundPage";
@@ -20,7 +20,7 @@ export const routes: RouteObject = {
     calendarRoutes,
     settingsRoutes,
     todoRoutes,
-    { path: "kiosk", Component: KioskPage },
+    kioskRoutes,
     ...(EnvironmentService.isProduction() ? [] : [devRoutes]),
     { path: "*", Component: NotFoundPage },
   ],

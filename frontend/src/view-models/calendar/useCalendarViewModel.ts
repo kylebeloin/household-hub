@@ -3,14 +3,12 @@ import { useSearchParams } from "react-router";
 import { useCalendars, useCalendarStore } from "../../contexts/calendar";
 import { useCurrentHousehold } from "../../contexts/household";
 import { useSignedInUser, useUserStore } from "../../contexts/user";
-import type { CalendarEventOccurrence } from "../../models";
 import { StaleContextError } from "../../services/errors";
-import type { OverlayAnchor } from "../../utils/overlay";
 import { Temporal } from "../../utils/time";
 import { useSubmission } from "../useSubmission";
 import { parseDate, queryRange, viewerTimeZone } from "./calendarTime";
 import { CalendarView, layoutFor, parseView } from "./calendarLayout";
-import type { EventEditorState, IEventPrefill } from "./EventEditorState";
+import { useEventEditor } from "./useEventEditor";
 
 /** The calendar page: which view and days are shown, which calendars are visible, and the editor. */
 export function useCalendarViewModel() {
@@ -20,7 +18,7 @@ export function useCalendarViewModel() {
   const userStore = useUserStore();
   const calendarStore = useCalendarStore();
   const [params, setParams] = useSearchParams();
-  const [editor, setEditor] = useState<EventEditorState>({ mode: "closed" });
+  const events = useEventEditor();
   const [isManaging, setIsManaging] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
   // Unsaved visibility choices; `null` means the saved settings apply.
@@ -45,7 +43,7 @@ export function useCalendarViewModel() {
     const next: Record<string, string> = {};
     if (nextView !== CalendarView.Agenda) next.view = nextView;
     if (!date.equals(today)) next.date = date.toString();
-    setEditor({ mode: "closed" });
+    events.closeEditor();
     startRangeChange(() => setParams(next));
   }
 
@@ -105,25 +103,8 @@ export function useCalendarViewModel() {
     isSavingFilter: isPending || userStore.isRefreshing,
     isRefreshing: calendarStore.isRefreshing,
     members: household.members,
-    editor,
-    openCreate: () =>
-      setEditor({ mode: "create", date: layout.newEventDate.toString() }),
-    /** Quick create beside a tapped slot (with a time) or day (all-day). */
-    openQuickCreate: (date: string, anchor: OverlayAnchor, time?: string) =>
-      setEditor({ mode: "quick", date, time, anchor }),
-    /** From quick create on to the full form, keeping what was typed. */
-    moreOptions: (
-      date: string,
-      time: string | undefined,
-      prefill: IEventPrefill,
-    ) => setEditor({ mode: "create", date, time, prefill }),
-    openSummary: (occurrence: CalendarEventOccurrence, anchor: OverlayAnchor) =>
-      setEditor({ mode: "summary", occurrence, anchor }),
-    openEdit: (occurrence: CalendarEventOccurrence) =>
-      setEditor({ mode: "edit", occurrence }),
-    openDelete: (occurrence: CalendarEventOccurrence) =>
-      setEditor({ mode: "delete", occurrence }),
-    closeEditor: () => setEditor({ mode: "closed" }),
+    ...events,
+    openCreate: () => events.openCreate(layout.newEventDate.toString()),
     isManaging,
     toggleManaging: () => setIsManaging((open) => !open),
     /** The calendar filter's sheet on phones. */

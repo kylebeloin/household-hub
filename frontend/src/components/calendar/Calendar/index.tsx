@@ -14,11 +14,11 @@ import { CalendarEventsBoundary } from "../CalendarEventsBoundary";
 import { CalendarFilter } from "../CalendarFilter";
 import { CalendarManager } from "../CalendarManager";
 import { CalendarToolbar } from "../CalendarToolbar";
+import { EventOverlays } from "../EventOverlays";
 import { MonthView } from "../MonthView";
 import { MonthViewFallback } from "../MonthView/Fallback";
 import { TimeGrid } from "../TimeGrid";
 import { TimeGridFallback } from "../TimeGrid/Fallback";
-import { EventOverlays } from "./EventOverlays";
 import { CalendarFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
@@ -98,7 +98,12 @@ function CalendarWorkspace() {
         <CalendarManager />
       </Modal>
       <CalendarEventsProvider range={vm.range}>
-        <EventOverlays vm={vm} calendars={vm.calendars} members={vm.members} />
+        <EventOverlays
+          vm={vm}
+          timeZone={vm.timeZone}
+          calendars={vm.calendars}
+          members={vm.members}
+        />
         <div
           className={vm.isChangingRange ? styles.pending : undefined}
           aria-busy={vm.isChangingRange}

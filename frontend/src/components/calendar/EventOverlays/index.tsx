@@ -1,5 +1,5 @@
 import type { ICalendar, IHouseholdMember } from "../../../models";
-import type { useCalendarViewModel } from "../../../view-models/calendar";
+import type { EventEditorController } from "../../../view-models/calendar";
 import { Modal } from "../../overlays/Modal";
 import { Popover } from "../../overlays/Popover";
 import { DeleteEventDialog } from "../DeleteEventDialog";
@@ -8,13 +8,19 @@ import { EventSummary } from "../EventSummary";
 import { QuickCreate } from "../QuickCreate";
 
 interface IEventOverlaysProps {
-  vm: ReturnType<typeof useCalendarViewModel>;
-  calendars: ICalendar[];
+  vm: EventEditorController;
+  timeZone: string;
+  calendars: (ICalendar & { visible?: boolean })[];
   members: IHouseholdMember[];
 }
 
 /** The one event overlay the page has open: summary, quick create, full form or delete. */
-export function EventOverlays({ vm, calendars, members }: IEventOverlaysProps) {
+export function EventOverlays({
+  vm,
+  timeZone,
+  calendars,
+  members,
+}: IEventOverlaysProps) {
   const { editor } = vm;
   const summary = editor.mode === "summary" ? editor : null;
   const quick = editor.mode === "quick" ? editor : null;
@@ -32,7 +38,7 @@ export function EventOverlays({ vm, calendars, members }: IEventOverlaysProps) {
         {summary && (
           <EventSummary
             occurrence={summary.occurrence}
-            timeZone={vm.timeZone}
+            timeZone={timeZone}
             calendars={calendars}
             members={members}
             onEdit={() => vm.openEdit(summary.occurrence)}
@@ -51,8 +57,8 @@ export function EventOverlays({ vm, calendars, members }: IEventOverlaysProps) {
             key={`${quick.date}/${quick.time ?? ""}`}
             date={quick.date}
             time={quick.time}
-            timeZone={vm.timeZone}
-            calendars={vm.calendars}
+            timeZone={timeZone}
+            calendars={calendars}
             onClose={vm.closeEditor}
             onMoreOptions={(prefill) =>
               vm.moreOptions(quick.date, quick.time, prefill)
@@ -69,7 +75,7 @@ export function EventOverlays({ vm, calendars, members }: IEventOverlaysProps) {
         {form && (
           <EventEditor
             editor={form}
-            timeZone={vm.timeZone}
+            timeZone={timeZone}
             calendars={calendars}
             members={members}
             onClose={vm.closeEditor}

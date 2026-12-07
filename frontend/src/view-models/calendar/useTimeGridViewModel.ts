@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
 import {
   useCalendarEvents,
   useCalendarEventsStore,
 } from "../../contexts/calendar";
 import type { CalendarEventOccurrence, ICalendar } from "../../models";
-import { Temporal } from "../../utils/time";
+import { Temporal, useNow } from "../../utils/time";
 import { formatDay, formatTime, timeLabel } from "./calendarTime";
 import { groupByDay, type IDayEntry } from "./groupByDay";
 import { placeSlots } from "./placeSlots";
@@ -82,15 +81,7 @@ export function useTimeGridViewModel({
     calendars,
     hiddenCalendarIds,
   });
-  const [now, setNow] = useState(() => Temporal.Now.zonedDateTimeISO(timeZone));
-
-  useEffect(() => {
-    const timer = setInterval(
-      () => setNow(Temporal.Now.zonedDateTimeISO(timeZone)),
-      60_000,
-    );
-    return () => clearInterval(timer);
-  }, [timeZone]);
+  const now = useNow(timeZone);
 
   const today = now.toPlainDate();
   const gridDays: ITimeGridDay[] = Array.from({ length: days }, (_, i) => {

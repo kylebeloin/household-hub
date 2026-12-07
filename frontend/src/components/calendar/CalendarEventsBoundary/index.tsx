@@ -8,12 +8,17 @@ import {
 } from "../../errors/ResourceBoundary";
 
 /** Provides the range's occurrences to `useCalendarEvents` once they load, with a retry when they fail. */
-export function CalendarEventsBoundary({ fallback, children }: IBoundaryProps) {
+export function CalendarEventsBoundary({
+  fallback,
+  refreshEvery,
+  children,
+}: IBoundaryProps) {
   const store = useCalendarEventsStore();
   return (
     <ResourceBoundary
       store={store}
       fallback={fallback}
+      refreshEvery={refreshEvery}
       failure="Unable to load events."
       notification={{
         key: "events-unavailable",

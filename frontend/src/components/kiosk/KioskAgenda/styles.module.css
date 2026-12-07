@@ -1,0 +1,164 @@
+/* Inside the kiosk's events area, which is the size container. */
+.columns {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@container (min-width: 36rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.panel {
+  composes: panel from "../Kiosk/styles.module.css";
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.panel > .heading {
+  margin-bottom: var(--space-4);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.add {
+  composes: button from "../../calendar/CalendarBoundary/styles.module.css";
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding: 0;
+  font-size: var(--font-size-md);
+  line-height: 1;
+}
+
+.event,
+.compact {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  text-align: start;
+  color: var(--color-text);
+  background: var(--color-background);
+  border: var(--border-subtle);
+  border-inline-start: 0.375rem solid;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}
+
+.compact {
+  grid-template-columns: minmax(5.5rem, auto) 1fr;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--tap-target);
+}
+
+.compact .details {
+  grid-column: 2;
+}
+
+.event:focus-visible,
+.compact:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (hover: hover) {
+  .event:hover,
+  .compact:hover {
+    border-color: var(--color-border);
+  }
+}
+
+.event .title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.details {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.over {
+  opacity: var(--opacity-disabled);
+}
+
+.now {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.badge {
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-radius: var(--radius-control);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-caps);
+}
+
+.day + .day {
+  margin-top: var(--space-2);
+}
+
+.dayHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.dayLabel {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.empty,
+.free {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.free {
+  font-size: var(--font-size-xs);
+}

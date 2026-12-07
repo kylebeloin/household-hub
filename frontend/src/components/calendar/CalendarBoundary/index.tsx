@@ -9,12 +9,17 @@ import {
 } from "../../errors/ResourceBoundary";
 import { HouseholdScope } from "../../household/HouseholdScope";
 
-function CalendarLoadBoundary({ fallback, children }: IBoundaryProps) {
+function CalendarLoadBoundary({
+  fallback,
+  refreshEvery,
+  children,
+}: IBoundaryProps) {
   const store = useCalendarStore();
   return (
     <ResourceBoundary
       store={store}
       fallback={fallback}
+      refreshEvery={refreshEvery}
       failure="Unable to load calendars."
       notification={{
         key: "calendars-unavailable",
@@ -27,11 +32,15 @@ function CalendarLoadBoundary({ fallback, children }: IBoundaryProps) {
 }
 
 /** Loads the household, then its calendars, and provides both to `children`. */
-export function CalendarBoundary({ fallback, children }: IBoundaryProps) {
+export function CalendarBoundary({
+  fallback,
+  refreshEvery,
+  children,
+}: IBoundaryProps) {
   return (
     <HouseholdScope purpose="to share a calendar" fallback={fallback}>
       <CalendarProvider>
-        <CalendarLoadBoundary fallback={fallback}>
+        <CalendarLoadBoundary fallback={fallback} refreshEvery={refreshEvery}>
           {children}
         </CalendarLoadBoundary>
       </CalendarProvider>

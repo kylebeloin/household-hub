@@ -1,0 +1,42 @@
+.panel {
+  composes: panel from "../Kiosk/styles.module.css";
+}
+
+.heading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-md);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-background);
+  border: var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.assignee {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
