@@ -1,0 +1,61 @@
+.card {
+  composes: card from "../../todo/Todos/styles.module.css";
+}
+
+.back {
+  composes: link from "../../todo/Todos/styles.module.css";
+  display: inline-block;
+  margin-bottom: var(--space-3);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-md);
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  composes: tag from "../GroceryListSummary/styles.module.css";
+}
+
+.status {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.button {
+  composes: button from "../../todo/Todos/styles.module.css";
+}
+
+.primary {
+  composes: button;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.subheading {
+  composes: subheading from "../../todo/Todos/styles.module.css";
+}
+
+.list {
+  composes: list from "../../todo/Todos/styles.module.css";
+}
+
+.empty {
+  composes: empty from "../../todo/Todos/styles.module.css";
+}

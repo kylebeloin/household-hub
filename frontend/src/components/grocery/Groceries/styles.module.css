@@ -1,0 +1,56 @@
+.card {
+  composes: card from "../../todo/Todos/styles.module.css";
+}
+
+.heading {
+  composes: heading from "../../todo/Todos/styles.module.css";
+}
+
+.subheading {
+  composes: subheading from "../../todo/Todos/styles.module.css";
+}
+
+.toolbar {
+  composes: toolbar from "../../todo/Todos/styles.module.css";
+}
+
+.button {
+  composes: button from "../../todo/Todos/styles.module.css";
+}
+
+.list {
+  composes: list from "../../todo/Todos/styles.module.css";
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-subtle);
+}
+
+.empty {
+  composes: empty from "../../todo/Todos/styles.module.css";
+}
+
+.chips {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.search {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.pending {
+  opacity: var(--opacity-disabled);
+}

@@ -2,6 +2,7 @@ import type { RouteObject } from "react-router";
 import { EnvironmentService } from "../services/environment";
 import { routes as calendarRoutes } from "./calendar/routes";
 import { routes as devRoutes } from "./dev/routes";
+import { routes as groceryRoutes } from "./groceries/routes";
 import { HomePage } from "./HomePage";
 import { routes as householdRoutes } from "./household/routes";
 import { routes as kioskRoutes } from "./kiosk/routes";
@@ -20,6 +21,7 @@ export const routes: RouteObject = {
     calendarRoutes,
     settingsRoutes,
     todoRoutes,
+    groceryRoutes,
     kioskRoutes,
     ...(EnvironmentService.isProduction() ? [] : [devRoutes]),
     { path: "*", Component: NotFoundPage },

@@ -1,0 +1,162 @@
+import { useId } from "react";
+import {
+  useGroceryOverviewViewModel,
+  useGrocerySearchViewModel,
+} from "../../../view-models/grocery";
+import { useFormInput } from "../../../view-models/useFormInput";
+import { TextField } from "../../forms/TextField";
+import { useNotifyError } from "../../notifications";
+import { GroceryListSummary } from "../GroceryListSummary";
+import { GroceryOverviewBoundary } from "../GroceryOverviewBoundary";
+import { NewGroceryListForm } from "../NewGroceryListForm";
+import { GroceriesFallback } from "./Fallback";
+import type { IGrocerySearchFormInputs } from "./IGrocerySearchFormInputs";
+import styles from "./styles.module.css";
+
+type Search = ReturnType<typeof useGrocerySearchViewModel>;
+
+interface IGroceryWorkspaceProps {
+  search: Search;
+}
+
+function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
+  const vm = useGroceryOverviewViewModel();
+  const notifyError = useNotifyError();
+  const id = useId();
+  const { values, bind } = useFormInput<IGrocerySearchFormInputs>({
+    query: search.query,
+  });
+
+  async function act(run: () => Promise<string | null>) {
+    const error = await run();
+    if (error) notifyError("grocery-start", error);
+  }
+
+  return (
+    <>
+      <section aria-labelledby={`${id}-open`}>
+        <div className={styles.toolbar}>
+          <h2 className={styles.subheading} id={`${id}-open`}>
+            Open lists
+          </h2>
+          <button
+            className={styles.button}
+            type="button"
+            disabled={vm.isRefreshing}
+            onClick={vm.refresh}
+          >
+            Refresh
+          </button>
+        </div>
+        {vm.open.length ? (
+          <ul className={styles.list}>
+            {vm.open.map((list) => (
+              <li className={styles.item} key={list.id}>
+                <GroceryListSummary list={list} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>No open lists.</p>
+        )}
+      </section>
+
+      <section aria-labelledby={`${id}-new`}>
+        <h2 className={styles.subheading} id={`${id}-new`}>
+          Start a list
+        </h2>
+        {vm.tags.length > 0 && (
+          <div
+            className={styles.chips}
+            role="group"
+            aria-label="Start from the last trip with a tag"
+          >
+            {vm.tags.map((tag) => (
+              <button
+                className={styles.button}
+                type="button"
+                key={tag}
+                disabled={vm.disabled}
+                onClick={() => void act(() => vm.startFromTag(tag))}
+              >
+                Last {tag}
+              </button>
+            ))}
+          </div>
+        )}
+        <NewGroceryListForm tags={vm.tags} onCreate={vm.create} />
+      </section>
+
+      <section aria-labelledby={`${id}-past`}>
+        <h2 className={styles.subheading} id={`${id}-past`}>
+          Past trips
+        </h2>
+        <form
+          className={styles.search}
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            search.search(values.query);
+          }}
+        >
+          <TextField
+            label="Search by name or tag"
+            type="search"
+            maxLength={100}
+            {...bind("query")}
+          />
+          <button className={styles.button} type="submit">
+            Search
+          </button>
+        </form>
+        <div
+          className={search.isSearching ? styles.pending : undefined}
+          aria-busy={search.isSearching}
+        >
+          {vm.completed.length ? (
+            <ul className={styles.list}>
+              {vm.completed.map((list) => (
+                <li className={styles.item} key={list.id}>
+                  <GroceryListSummary list={list} />
+                  <button
+                    className={styles.button}
+                    type="button"
+                    disabled={vm.disabled}
+                    aria-label={`Shop again from ${list.name}`}
+                    onClick={() => void act(() => vm.copy(list))}
+                  >
+                    Shop again
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.empty}>
+              {search.query
+                ? `No past trips match “${search.query}”.`
+                : "No completed trips yet."}
+            </p>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function Groceries() {
+  const id = useId();
+  const search = useGrocerySearchViewModel();
+  return (
+    <section className={styles.card} aria-labelledby={id}>
+      <h1 className={styles.heading} id={id}>
+        Groceries
+      </h1>
+      <GroceryOverviewBoundary
+        query={search.query}
+        fallback={<GroceriesFallback />}
+      >
+        <GroceryWorkspace search={search} />
+      </GroceryOverviewBoundary>
+    </section>
+  );
+}

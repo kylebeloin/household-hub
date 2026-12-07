@@ -21,6 +21,18 @@ export {
   type ITimedOccurrenceInput,
   type OccurrenceInput,
 } from "./calendar";
+export {
+  groceryItemSchema,
+  groceryListDetailSchema,
+  groceryListSchema,
+  type IGroceryItem,
+  type IGroceryItemInput,
+  type IGroceryItemUpdate,
+  type IGroceryList,
+  type IGroceryListDetail,
+  type IGroceryListInput,
+  type IGroceryListUpdate,
+} from "./grocery";
 export { healthSchema, type IHealth } from "./health";
 export {
   householdMemberSchema,
