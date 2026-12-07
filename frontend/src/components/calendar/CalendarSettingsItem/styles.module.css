@@ -1,0 +1,33 @@
+.item {
+  padding: var(--space-4) 0;
+  border-top: var(--border-subtle);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.swatch {
+  composes: swatch from "../CalendarFilter/styles.module.css";
+}
+
+.name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.muted {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  composes: actions from "../EventForm/styles.module.css";
+}
+
+.danger {
+  composes: danger from "../EventForm/styles.module.css";
+}

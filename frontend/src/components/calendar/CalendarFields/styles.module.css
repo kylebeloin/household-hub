@@ -1,0 +1,39 @@
+.fields {
+  display: grid;
+  grid-template-columns: minmax(10rem, 2fr) auto minmax(8rem, 1fr);
+  align-items: end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 36rem) {
+  .fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field {
+  composes: field from "../EventForm/styles.module.css";
+}
+
+.label {
+  composes: label from "../EventForm/styles.module.css";
+}
+
+.select {
+  composes: control from "../EventForm/styles.module.css";
+}
+
+.color {
+  width: var(--space-12);
+  height: var(--space-10);
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.color:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

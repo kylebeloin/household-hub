@@ -25,7 +25,8 @@ export function useCalendarViewModel() {
   const calendarStore = useCalendarStore();
   const [params, setParams] = useSearchParams();
   const [editor, setEditor] = useState<EventEditorState>({ mode: "closed" });
-  const { isPending, submit } = useSubmission<void>();
+  const [isManaging, setIsManaging] = useState(false);
+  const { isPending, submit, reset } = useSubmission<void>();
   if (!user || !household) throw new Error("No household is loaded");
   const signedIn = user;
 
@@ -49,9 +50,12 @@ export function useCalendarViewModel() {
     );
     const error = result?.[1];
     if (!error) return null;
-    return error instanceof StaleContextError
-      ? "Your account changed, so this was not saved."
-      : "We couldn't save which calendars are shown. Please try again.";
+    // The user store reloads; later toggles must still run.
+    if (error instanceof StaleContextError) {
+      reset();
+      return "Your account changed, so this was not saved.";
+    }
+    return "We couldn't save which calendars are shown. Please try again.";
   }
 
   return {
@@ -82,5 +86,7 @@ export function useCalendarViewModel() {
     openEdit: (occurrence: CalendarEventOccurrence) =>
       setEditor({ mode: "edit", occurrence }),
     closeEditor: () => setEditor({ mode: "closed" }),
+    isManaging,
+    toggleManaging: () => setIsManaging((open) => !open),
   };
 }

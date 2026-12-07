@@ -9,6 +9,7 @@ import { AgendaView } from "../AgendaView";
 import { CalendarBoundary } from "../CalendarBoundary";
 import { CalendarEventsBoundary } from "../CalendarEventsBoundary";
 import { CalendarFilter } from "../CalendarFilter";
+import { CalendarManager } from "../CalendarManager";
 import { CalendarToolbar } from "../CalendarToolbar";
 import { EventEditor } from "../EventEditor";
 import styles from "./styles.module.css";
@@ -44,6 +45,15 @@ function CalendarWorkspace() {
         disabled={vm.isTogglingCalendar}
         onToggle={toggle}
       />
+      <button
+        className={styles.manage}
+        type="button"
+        aria-expanded={vm.isManaging}
+        onClick={vm.toggleManaging}
+      >
+        Manage calendars
+      </button>
+      {vm.isManaging && <CalendarManager onClose={vm.toggleManaging} />}
       <CalendarEventsProvider key={vm.rangeKey} range={vm.range}>
         {vm.editor.mode !== "closed" && (
           <EventEditor

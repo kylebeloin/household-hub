@@ -1,9 +1,10 @@
 import { useEffect, useEffectEvent } from "react";
-import type { ICalendar } from "../../models";
+import type { ICalendar, ICalendarInput, ICalendarUpdate } from "../../models";
 import { CalendarService } from "../../services/calendar";
 import { StaleContextError } from "../../services/errors";
 import type { IHouseholdData } from "../../services/household";
 import { useResource } from "../../utils/resource";
+import { tryCatch } from "../../utils/tryCatch";
 import { useHousehold, useHouseholdStore } from "../household";
 
 type CalendarLoader = (signal: AbortSignal) => Promise<ICalendar[]>;
@@ -20,7 +21,7 @@ function loaderFor(household: IHouseholdData): CalendarLoader {
   return load;
 }
 
-/** Owns the household's calendars resource. */
+/** Owns the household's calendars resource and the writes that change it. */
 export function useCalendarController() {
   const household = useHousehold();
   if (!household) throw new Error("CalendarProvider needs a loaded household");
@@ -35,7 +36,26 @@ export function useCalendarController() {
     promise.catch((error: unknown) => onLoadError(error));
   }, [promise]);
 
-  return { promise, refresh, isRefreshing };
+  async function write(work: () => Promise<unknown>): Promise<void> {
+    const [, error] = await tryCatch(work);
+    if (error instanceof StaleContextError) invalidateHousehold();
+    if (error) throw error;
+    refresh();
+  }
+
+  const id = household.id;
+  return {
+    promise,
+    refresh,
+    isRefreshing,
+    create: (input: ICalendarInput) =>
+      write(() => CalendarService.create(id, input)),
+    update: (calendarId: string, input: ICalendarUpdate) =>
+      write(() => CalendarService.update(id, calendarId, input)),
+    /** Also deletes the calendar's events; views drop them because their calendar is gone. */
+    remove: (calendarId: string) =>
+      write(() => CalendarService.remove(id, calendarId)),
+  };
 }
 
 export type CalendarStore = ReturnType<typeof useCalendarController>;

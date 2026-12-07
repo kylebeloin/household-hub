@@ -35,7 +35,7 @@ export function useEventFormViewModel({
   const [scope, setScope] = useState<EditScope>(
     isRecurring ? EditScope.This : EditScope.All,
   );
-  const { isPending, submit } = useSubmission<void>();
+  const { isPending, submit, reset } = useSubmission<void>();
   const writable = calendars.filter((calendar) => !calendar.readOnly);
   const [initial] = useState<IEventDraft>(() =>
     occurrence
@@ -91,9 +91,12 @@ export function useEventFormViewModel({
     );
     const error = result?.[1];
     if (!error) return null;
-    return error instanceof StaleContextError
-      ? "Your household changed, so this event was not deleted."
-      : "We couldn't delete this event. Please try again.";
+    // The store reloads the household; a retry must still run.
+    if (error instanceof StaleContextError) {
+      reset();
+      return "Your household changed, so this event was not deleted.";
+    }
+    return "We couldn't delete this event. Please try again.";
   }
 
   return {

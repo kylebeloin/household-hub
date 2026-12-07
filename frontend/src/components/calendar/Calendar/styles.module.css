@@ -11,3 +11,8 @@
   margin: 0 0 var(--space-4);
   font-size: var(--font-size-md);
 }
+
+.manage {
+  composes: button from "../CalendarBoundary/styles.module.css";
+  margin-bottom: var(--space-4);
+}

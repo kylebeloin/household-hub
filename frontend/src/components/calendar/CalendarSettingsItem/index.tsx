@@ -1,0 +1,100 @@
+import type {
+  ICalendar,
+  ICalendarInput,
+  IHouseholdMember,
+} from "../../../models";
+import { useFormInput } from "../../../view-models/useFormInput";
+import { Form, type IFormMessages } from "../../forms/Form";
+import { FormMessages } from "../../forms/FormMessages";
+import { SubmitButton } from "../../forms/SubmitButton";
+import { useNotifyError } from "../../notifications";
+import { CalendarFields, type ICalendarFormInputs } from "../CalendarFields";
+import styles from "./styles.module.css";
+
+interface ICalendarSettingsItemProps {
+  calendar: ICalendar;
+  ownerLabel: string;
+  members: IHouseholdMember[];
+  /** False for the last calendar: a household always has one. */
+  canDelete: boolean;
+  busy: boolean;
+  onSave: (input: ICalendarInput) => Promise<void>;
+  onDelete: () => Promise<string | null>;
+}
+
+export function CalendarSettingsItem({
+  calendar,
+  ownerLabel,
+  members,
+  canDelete,
+  busy,
+  onSave,
+  onDelete,
+}: ICalendarSettingsItemProps) {
+  const notifyError = useNotifyError();
+  const { values, set } = useFormInput<ICalendarFormInputs>({
+    name: calendar.name,
+    color: calendar.color,
+    ownerUserId: calendar.ownerUserId,
+  });
+  const messages: IFormMessages = {
+    success: "Calendar saved.",
+    failed: {
+      key: `calendar-save-${calendar.id}`,
+      message: "Unable to save this calendar. Please try again.",
+    },
+  };
+
+  async function remove() {
+    if (
+      !window.confirm(
+        `Delete “${calendar.name}” and all of its events? This cannot be undone.`,
+      )
+    )
+      return;
+    const message = await onDelete();
+    if (message) notifyError(`calendar-delete-${calendar.id}`, message);
+  }
+
+  return (
+    <li className={styles.item}>
+      <p className={styles.summary}>
+        <span
+          className={styles.swatch}
+          style={{ backgroundColor: calendar.color }}
+          aria-hidden="true"
+        />
+        <span className={styles.name}>{calendar.name}</span>
+        <span className={styles.muted}>
+          {ownerLabel}
+          {calendar.readOnly && " · read-only"}
+        </span>
+      </p>
+      <Form
+        action={() => onSave({ ...values, name: values.name.trim() })}
+        messages={messages}
+        validate={() => (values.name.trim() ? null : "Enter a name.")}
+        onStale={() => {}}
+        disabled={busy}
+      >
+        <CalendarFields values={values} set={set} members={members} />
+        <FormMessages />
+        <div className={styles.actions}>
+          <SubmitButton label="Save" pendingLabel="Saving…" />
+          <button
+            className={styles.danger}
+            type="button"
+            disabled={!canDelete}
+            title={
+              canDelete ? undefined : "A household needs at least one calendar."
+            }
+            aria-label={`Delete ${calendar.name}`}
+            onClick={remove}
+          >
+            Delete
+          </button>
+        </div>
+      </Form>
+    </li>
+  );
+}
