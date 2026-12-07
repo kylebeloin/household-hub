@@ -43,6 +43,7 @@ export function useEventFormViewModel({
       : newEventDraft(
           editor.mode === "create" ? editor.date : "",
           writable[0]?.id ?? "",
+          editor.mode === "create" ? editor.time : undefined,
         ),
   );
   const zone = occurrence?.timezone ?? timeZone;

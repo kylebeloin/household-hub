@@ -66,6 +66,7 @@
 
   /* Stacking */
   --z-skip-link: 1;
+  --z-calendar-header: 2;
   --z-toast: 10;
 
   color-scheme: light dark;

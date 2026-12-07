@@ -1,0 +1,230 @@
+.scroller {
+  --gutter: 3.25rem;
+  --hour-height: 3rem;
+  max-height: 36rem;
+  overflow-y: auto;
+  border: var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-calendar-header);
+  background: var(--color-surface);
+  border-bottom: var(--border-default);
+}
+
+.row,
+.body {
+  display: grid;
+  grid-template-columns: var(--gutter) repeat(var(--days), minmax(0, 1fr));
+}
+
+.row + .row {
+  border-top: var(--border-subtle);
+}
+
+.gutter,
+.gutterLabel {
+  border-right: var(--border-subtle);
+}
+
+.gutterLabel {
+  align-self: center;
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+
+.dayHead + .dayHead,
+.allDay + .allDay,
+.column + .column {
+  border-left: var(--border-subtle);
+}
+
+.dayButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: var(--space-1) 0;
+  font: inherit;
+  color: var(--color-text);
+  background: none;
+  border: 0;
+}
+
+button.dayButton {
+  cursor: pointer;
+}
+
+button.dayButton:hover {
+  background: var(--color-border-subtle);
+}
+
+.dayButton:focus-visible,
+.chip:focus-visible,
+.block:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.weekday {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.dayNumber {
+  min-width: var(--space-6);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  border-radius: var(--radius-control);
+}
+
+.today .dayNumber {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.allDay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+}
+
+.chip {
+  display: block;
+  width: 100%;
+  padding: 1px var(--space-1);
+  overflow: hidden;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-on-primary);
+  background: var(--chip-color);
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.body {
+  height: calc(24 * var(--hour-height));
+}
+
+.hours {
+  display: grid;
+  grid-template-rows: repeat(24, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-right: var(--border-subtle);
+}
+
+.hour {
+  padding-right: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: right;
+  transform: translateY(-0.6em);
+}
+
+.column {
+  position: relative;
+  min-width: 0;
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-border-subtle) 1px,
+    transparent 1px
+  );
+  background-size: 100% var(--hour-height);
+  cursor: cell;
+}
+
+.blocks {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  overflow: hidden;
+  padding: 2px var(--space-1);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  text-align: left;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--chip-color) 22%, var(--color-surface));
+  border: 1px solid var(--color-surface);
+  border-left: 3px solid var(--chip-color);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.blockTitle {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blockTime {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--color-focus);
+  pointer-events: none;
+}
+
+.placeholder {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  display: flex;
+}
+
+.now::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--space-1));
+  top: calc(-1 * var(--space-1) + 1px);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-focus);
+}
+
+@media (max-width: 36rem) {
+  .scroller {
+    --gutter: 2.5rem;
+  }
+
+  .blockTime {
+    display: none;
+  }
+}

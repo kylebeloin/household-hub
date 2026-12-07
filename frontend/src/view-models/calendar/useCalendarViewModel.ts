@@ -75,9 +75,9 @@ export function useCalendarViewModel() {
     timeZone,
     view,
     setView: (nextView: CalendarView) => show(nextView, anchor),
-    /** Opens the agenda at `date`, such as from a month cell's "+N more". */
+    /** Opens the day view at `date`, such as from a month cell's "+N more" or a week's day header. */
     showDay: (date: string) =>
-      show(CalendarView.Agenda, Temporal.PlainDate.from(date)),
+      show(CalendarView.Day, Temporal.PlainDate.from(date)),
     start: layout.start.toString(),
     days: layout.days,
     month: layout.month,
@@ -106,7 +106,8 @@ export function useCalendarViewModel() {
     editor,
     openCreate: () =>
       setEditor({ mode: "create", date: layout.newEventDate.toString() }),
-    openCreateOn: (date: string) => setEditor({ mode: "create", date }),
+    openCreateOn: (date: string, time?: string) =>
+      setEditor({ mode: "create", date, time }),
     openEdit: (occurrence: CalendarEventOccurrence) =>
       setEditor({ mode: "edit", occurrence }),
     closeEditor: () => setEditor({ mode: "closed" }),

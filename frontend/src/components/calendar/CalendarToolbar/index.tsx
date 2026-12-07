@@ -3,6 +3,8 @@ import styles from "./styles.module.css";
 
 const viewLabels: Record<CalendarView, string> = {
   [CalendarView.Agenda]: "Agenda",
+  [CalendarView.Day]: "Day",
+  [CalendarView.Week]: "Week",
   [CalendarView.Month]: "Month",
 };
 

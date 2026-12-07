@@ -36,17 +36,24 @@ function hhmm(time: Temporal.ZonedDateTime): string {
   return time.toPlainTime().toString({ smallestUnit: "minute" });
 }
 
-export function newEventDraft(date: string, calendarId: string): IEventDraft {
+/** A blank one-hour event on `date`, starting at `time` (`HH:MM`, 09:00 by default). */
+export function newEventDraft(
+  date: string,
+  calendarId: string,
+  time = "09:00",
+): IEventDraft {
+  const start = Temporal.PlainDate.from(date).toPlainDateTime(time);
+  const end = start.add({ hours: 1 });
   return {
-    ...emptyRecurrence(Temporal.PlainDate.from(date)),
+    ...emptyRecurrence(start.toPlainDate()),
     title: "",
     calendarId,
     location: "",
     allDay: false,
     startDate: date,
-    startTime: "09:00",
-    endDate: date,
-    endTime: "10:00",
+    startTime: time,
+    endDate: end.toPlainDate().toString(),
+    endTime: end.toPlainTime().toString({ smallestUnit: "minute" }),
     attendeeUserIds: [],
   };
 }

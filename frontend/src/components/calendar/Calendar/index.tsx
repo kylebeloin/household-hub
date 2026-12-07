@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { CalendarEventsProvider } from "../../../contexts/calendar";
 import {
+  CalendarView,
   useCalendarViewModel,
   type EventEditorState,
 } from "../../../view-models/calendar";
@@ -15,6 +16,8 @@ import { CalendarToolbar } from "../CalendarToolbar";
 import { EventEditor } from "../EventEditor";
 import { MonthView } from "../MonthView";
 import { MonthViewFallback } from "../MonthView/Fallback";
+import { TimeGrid } from "../TimeGrid";
+import { TimeGridFallback } from "../TimeGrid/Fallback";
 import { CalendarFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
@@ -91,6 +94,23 @@ function CalendarWorkspace() {
                 onSelect={vm.openEdit}
                 onCreate={vm.openCreateOn}
                 onShowDay={vm.showDay}
+              />
+            </CalendarEventsBoundary>
+          ) : vm.view === CalendarView.Week || vm.view === CalendarView.Day ? (
+            <CalendarEventsBoundary
+              fallback={<TimeGridFallback days={vm.days} />}
+            >
+              <TimeGrid
+                timeZone={vm.timeZone}
+                start={vm.start}
+                days={vm.days}
+                calendars={vm.calendars}
+                hiddenCalendarIds={vm.hiddenCalendarIds}
+                onSelect={vm.openEdit}
+                onCreate={vm.openCreateOn}
+                onShowDay={
+                  vm.view === CalendarView.Week ? vm.showDay : undefined
+                }
               />
             </CalendarEventsBoundary>
           ) : (

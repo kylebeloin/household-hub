@@ -1,8 +1,10 @@
 import { Temporal } from "../../utils/time";
-import { agendaDays, formatShortDate } from "./calendarTime";
+import { agendaDays, formatDay, formatShortDate } from "./calendarTime";
 
 export const CalendarView = {
   Agenda: "agenda",
+  Day: "day",
+  Week: "week",
   Month: "month",
 } as const;
 
@@ -15,8 +17,8 @@ export const weekStartsOn = 7;
 export const monthGridDays = 42;
 
 export function parseView(value: string | null): CalendarView {
-  return value === CalendarView.Month
-    ? CalendarView.Month
+  return (Object.values(CalendarView) as (string | null)[]).includes(value)
+    ? (value as CalendarView)
     : CalendarView.Agenda;
 }
 
@@ -63,6 +65,28 @@ export function layoutFor(
       containsToday,
       newEventDate: containsToday ? today : first,
       month: first.toString().slice(0, 7),
+    };
+  }
+  if (view === CalendarView.Week || view === CalendarView.Day) {
+    const isWeek = view === CalendarView.Week;
+    const start = isWeek ? startOfWeek(anchor) : anchor;
+    const days = isWeek ? 7 : 1;
+    const last = start.add({ days: days - 1 });
+    const containsToday =
+      Temporal.PlainDate.compare(start, today) <= 0 &&
+      Temporal.PlainDate.compare(today, last) <= 0;
+    return {
+      start,
+      days,
+      label: isWeek
+        ? `${formatShortDate(start)} – ${formatShortDate(last)}`
+        : `${formatDay(start)}, ${start.year}`,
+      stepLabel: isWeek ? "week" : "day",
+      previous: start.subtract({ days }),
+      next: start.add({ days }),
+      containsToday,
+      newEventDate: containsToday ? today : start,
+      month: null,
     };
   }
   const last = anchor.add({ days: agendaDays - 1 });

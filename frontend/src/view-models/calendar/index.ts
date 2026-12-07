@@ -27,3 +27,9 @@ export {
   type IMonthChip,
   type IMonthDay,
 } from "./useMonthViewModel";
+export {
+  useTimeGridViewModel,
+  type ITimeGridBlock,
+  type ITimeGridChip,
+  type ITimeGridDay,
+} from "./useTimeGridViewModel";
