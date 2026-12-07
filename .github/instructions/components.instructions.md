@@ -24,6 +24,18 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 - Use `NavLink` so `aria-current="page"` is set for you.
 - Icon-only buttons need an `aria-label`.
 
+## Overlays and touch (`components/overlays`)
+
+The main device is a phone or a tablet in kiosk mode. Design for touch first.
+
+- **Editing happens in an overlay, not inline.** Use `Modal` for a full form, `Popover` for a short panel tied to what was tapped (it becomes a bottom sheet on compact screens), and `ConfirmDialog` before a destructive action. Never use `window.confirm`, `alert` or `prompt` (lint enforces this).
+- Show an action's error inside the overlay that ran it; do not close the overlay on failure.
+- `Tooltip` only repeats something already available, such as an accessible name. Touch screens never show it, so it must not hold essential information. Do not use the `title` attribute for hints.
+- Place overlays with `utils/overlay` (`placeOverlay`, `useOverlayPlacement`). CSS anchor positioning is not supported on the target iPad. Pass `sides` as a module constant.
+- Overlays handle Escape themselves and stop propagation, so the innermost one closes alone. A `Popover` focuses its first field when it opens, so do not use `autoFocus` inside one.
+- Under `@media (pointer: coarse)`, give anything tappable at least `var(--tap-target)` (or 1.75rem for dense calendar chips). Keep `:hover` styles inside `@media (hover: hover)`.
+- Use `useMediaQuery(compactQuery)` from `utils/media` when a layout changes on small screens, such as collapsing a filter behind a button.
+
 ## Notifications (`components/notifications`)
 
 - Mount `NotificationProvider` once (in `main.tsx`). Queue with `const notify = useNotification()`; it returns the id.

@@ -125,6 +125,21 @@ export default tseslint.config(
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
     rules: {
+      "no-restricted-globals": [
+        "error",
+        ...["confirm", "alert", "prompt"].map((name) => ({
+          name,
+          message: "Use ConfirmDialog or Modal from components/overlays.",
+        })),
+      ],
+      "no-restricted-properties": [
+        "error",
+        ...["confirm", "alert", "prompt"].map((property) => ({
+          object: "window",
+          property,
+          message: "Use ConfirmDialog or Modal from components/overlays.",
+        })),
+      ],
       "no-restricted-syntax": [
         "error",
         noEnums,

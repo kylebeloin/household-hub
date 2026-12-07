@@ -1,0 +1,77 @@
+import type {
+  CalendarEventOccurrence,
+  ICalendar,
+  IHouseholdMember,
+} from "../../../models";
+import { eventSummary } from "../../../view-models/calendar";
+import styles from "./styles.module.css";
+
+interface IEventSummaryProps {
+  occurrence: CalendarEventOccurrence;
+  timeZone: string;
+  calendars: ICalendar[];
+  members: IHouseholdMember[];
+  onEdit: () => void;
+  onDelete: () => void;
+}
+
+/** What a tapped event is, with Edit and Delete; the popover's title is the event's. */
+export function EventSummary({
+  onEdit,
+  onDelete,
+  ...options
+}: IEventSummaryProps) {
+  const summary = eventSummary(options);
+  return (
+    <>
+      <dl className={styles.details}>
+        <dt className={styles.term}>When</dt>
+        <dd className={styles.value}>
+          {summary.when}
+          {summary.zoneNote && (
+            <span className={styles.muted}> · {summary.zoneNote}</span>
+          )}
+        </dd>
+        {summary.recurrence && (
+          <>
+            <dt className={styles.term}>Repeats</dt>
+            <dd className={styles.value}>{summary.recurrence}</dd>
+          </>
+        )}
+        <dt className={styles.term}>Calendar</dt>
+        <dd className={styles.value}>
+          <span
+            className={styles.swatch}
+            style={{ backgroundColor: summary.color }}
+            aria-hidden="true"
+          />
+          {summary.calendarName}
+        </dd>
+        {summary.location && (
+          <>
+            <dt className={styles.term}>Where</dt>
+            <dd className={styles.value}>{summary.location}</dd>
+          </>
+        )}
+        {summary.attendees.length > 0 && (
+          <>
+            <dt className={styles.term}>Who</dt>
+            <dd className={styles.value}>{summary.attendees.join(", ")}</dd>
+          </>
+        )}
+      </dl>
+      {summary.readOnly ? (
+        <p className={styles.muted}>This calendar is read-only.</p>
+      ) : (
+        <div className={styles.actions}>
+          <button className={styles.primary} type="button" onClick={onEdit}>
+            Edit
+          </button>
+          <button className={styles.danger} type="button" onClick={onDelete}>
+            Delete
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

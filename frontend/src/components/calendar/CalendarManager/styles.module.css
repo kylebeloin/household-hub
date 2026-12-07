@@ -1,20 +1,3 @@
-.manager {
-  composes: editor from "../EventEditor/styles.module.css";
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-}
-
-.heading {
-  margin: 0;
-  font-size: var(--font-size-sm);
-}
-
 .subheading {
   margin: var(--space-4) 0 var(--space-3);
   font-size: var(--font-size-sm);
@@ -24,8 +7,4 @@
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.button {
-  composes: button from "../CalendarBoundary/styles.module.css";
 }

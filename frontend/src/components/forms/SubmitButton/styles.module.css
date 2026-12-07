@@ -10,3 +10,8 @@
 .button:disabled {
   opacity: var(--opacity-disabled);
 }
+@media (pointer: coarse) {
+  .button {
+    min-height: var(--tap-target);
+  }
+}

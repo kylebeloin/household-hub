@@ -3,6 +3,7 @@
   --hour-height: 3rem;
   max-height: 36rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: var(--border-default);
   border-radius: var(--radius-control);
   background: var(--color-surface);
@@ -61,8 +62,35 @@ button.dayButton {
   cursor: pointer;
 }
 
-button.dayButton:hover {
-  background: var(--color-border-subtle);
+@media (hover: hover) {
+  button.dayButton:hover {
+    background: var(--color-border-subtle);
+  }
+}
+
+.chip,
+.block {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* Touch: taller hours, so short events and empty half hours are big enough to tap. */
+@media (pointer: coarse) {
+  .scroller {
+    --hour-height: 3.5rem;
+  }
+
+  button.dayButton {
+    min-height: var(--tap-target);
+  }
+
+  .chip {
+    min-height: 1.75rem;
+  }
+
+  .block {
+    min-height: 1.75rem;
+  }
 }
 
 .dayButton:focus-visible,

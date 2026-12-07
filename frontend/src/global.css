@@ -47,6 +47,17 @@
   --opacity-disabled: 0.6;
   --focus-ring: 3px solid var(--color-focus);
   --focus-ring-offset: 3px;
+  /* The smallest thing a finger should have to hit; applied under (pointer: coarse). */
+  --tap-target: 2.75rem;
+
+  /* Overlays: modals, sheets, popovers and tooltips */
+  --overlay-padding: var(--space-5);
+  --overlay-radius: var(--radius-card);
+  --overlay-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
+  --overlay-backdrop: rgb(0 0 0 / 0.4);
+  --overlay-width: 32rem;
+  --popover-width: 22rem;
+  --tooltip-width: 16rem;
 
   /* Type */
   --font-size-xs: 0.875rem;
@@ -108,6 +119,11 @@
 body {
   margin: 0;
   min-width: 280px;
+}
+
+/* A modal's page must not scroll behind it; iOS does not stop that by itself. */
+html:has(dialog[open]:modal) {
+  overflow: hidden;
 }
 
 button,

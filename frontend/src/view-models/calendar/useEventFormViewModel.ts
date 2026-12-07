@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useCalendarEventsStore } from "../../contexts/calendar";
 import type { ICalendar } from "../../models";
-import { StaleContextError } from "../../services/errors";
-import { useSubmission } from "../useSubmission";
 import { parseDate } from "./calendarTime";
 import { EditScope } from "./EditScope";
 import type { EventEditorState } from "./EventEditorState";
@@ -17,13 +15,13 @@ import {
 import { RepeatOption, repeatLabel } from "./recurrence";
 
 interface IEventFormOptions {
-  editor: Exclude<EventEditorState, { mode: "closed" }>;
+  editor: Extract<EventEditorState, { mode: "create" } | { mode: "edit" }>;
   /** The viewer's zone; new events are planned in it. */
   timeZone: string;
   calendars: ICalendar[];
 }
 
-/** State and commands for creating an event, or editing one occurrence, its following ones or its series. */
+/** State and commands for the full form: create an event, or edit one occurrence, its following ones or its series. */
 export function useEventFormViewModel({
   editor,
   timeZone,
@@ -35,17 +33,16 @@ export function useEventFormViewModel({
   const [scope, setScope] = useState<EditScope>(
     isRecurring ? EditScope.This : EditScope.All,
   );
-  const { isPending, submit, reset } = useSubmission<void>();
   const writable = calendars.filter((calendar) => !calendar.readOnly);
-  const [initial] = useState<IEventDraft>(() =>
-    occurrence
-      ? occurrenceDraft(occurrence)
-      : newEventDraft(
-          editor.mode === "create" ? editor.date : "",
-          writable[0]?.id ?? "",
-          editor.mode === "create" ? editor.time : undefined,
-        ),
-  );
+  const [initial] = useState<IEventDraft>(() => {
+    if (editor.mode === "edit") return occurrenceDraft(editor.occurrence);
+    const draft = newEventDraft(
+      editor.date,
+      writable[0]?.id ?? "",
+      editor.time,
+    );
+    return editor.prefill ? { ...draft, ...editor.prefill } : draft;
+  });
   const zone = occurrence?.timezone ?? timeZone;
   const readOnly =
     !!occurrence &&
@@ -79,27 +76,6 @@ export function useEventFormViewModel({
     return store.replaceFollowing(id, originalStart, input);
   }
 
-  /** Resolves to an error message, or `null` when it was deleted or did not run. */
-  async function remove(): Promise<string | null> {
-    if (!occurrence) return null;
-    const { id, originalStart } = occurrence;
-    const result = await submit(() =>
-      !isRecurring || scope === EditScope.All
-        ? store.remove(id)
-        : scope === EditScope.This
-          ? store.cancelOccurrence(id, originalStart)
-          : store.deleteFollowing(id, originalStart),
-    );
-    const error = result?.[1];
-    if (!error) return null;
-    // The store reloads the household; a retry must still run.
-    if (error instanceof StaleContextError) {
-      reset();
-      return "Your household changed, so this event was not deleted.";
-    }
-    return "We couldn't delete this event. Please try again.";
-  }
-
   return {
     initial,
     isNew: !occurrence,
@@ -111,7 +87,8 @@ export function useEventFormViewModel({
     seriesFieldsLocked: isRecurring && scope === EditScope.This,
     writableCalendars: writable,
     zoneNote: zone === timeZone ? null : `Times are in ${zone}.`,
-    isDeleting: isPending,
+    /** The occurrence being edited, for its Delete button. */
+    occurrence,
     /** The repeat choices, labelled against the draft's start date. */
     repeatChoices: (startDate: string) => {
       const start = parseDate(startDate);
@@ -126,6 +103,5 @@ export function useEventFormViewModel({
         }));
     },
     save,
-    remove,
   };
 }

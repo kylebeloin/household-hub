@@ -17,3 +17,10 @@
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
+
+@media (pointer: coarse) {
+  .button {
+    min-width: var(--tap-target);
+    min-height: var(--tap-target);
+  }
+}

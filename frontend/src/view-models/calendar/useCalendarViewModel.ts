@@ -5,11 +5,12 @@ import { useCurrentHousehold } from "../../contexts/household";
 import { useSignedInUser, useUserStore } from "../../contexts/user";
 import type { CalendarEventOccurrence } from "../../models";
 import { StaleContextError } from "../../services/errors";
+import type { OverlayAnchor } from "../../utils/overlay";
 import { Temporal } from "../../utils/time";
 import { useSubmission } from "../useSubmission";
 import { parseDate, queryRange, viewerTimeZone } from "./calendarTime";
 import { CalendarView, layoutFor, parseView } from "./calendarLayout";
-import type { EventEditorState } from "./EventEditorState";
+import type { EventEditorState, IEventPrefill } from "./EventEditorState";
 
 /** The calendar page: which view and days are shown, which calendars are visible, and the editor. */
 export function useCalendarViewModel() {
@@ -21,6 +22,7 @@ export function useCalendarViewModel() {
   const [params, setParams] = useSearchParams();
   const [editor, setEditor] = useState<EventEditorState>({ mode: "closed" });
   const [isManaging, setIsManaging] = useState(false);
+  const [isFiltering, setIsFiltering] = useState(false);
   // Unsaved visibility choices; `null` means the saved settings apply.
   const [hiddenDraft, setHiddenDraft] = useState<string[] | null>(null);
   const { isPending, submit, reset } = useSubmission<void>();
@@ -106,12 +108,26 @@ export function useCalendarViewModel() {
     editor,
     openCreate: () =>
       setEditor({ mode: "create", date: layout.newEventDate.toString() }),
-    openCreateOn: (date: string, time?: string) =>
-      setEditor({ mode: "create", date, time }),
+    /** Quick create beside a tapped slot (with a time) or day (all-day). */
+    openQuickCreate: (date: string, anchor: OverlayAnchor, time?: string) =>
+      setEditor({ mode: "quick", date, time, anchor }),
+    /** From quick create on to the full form, keeping what was typed. */
+    moreOptions: (
+      date: string,
+      time: string | undefined,
+      prefill: IEventPrefill,
+    ) => setEditor({ mode: "create", date, time, prefill }),
+    openSummary: (occurrence: CalendarEventOccurrence, anchor: OverlayAnchor) =>
+      setEditor({ mode: "summary", occurrence, anchor }),
     openEdit: (occurrence: CalendarEventOccurrence) =>
       setEditor({ mode: "edit", occurrence }),
+    openDelete: (occurrence: CalendarEventOccurrence) =>
+      setEditor({ mode: "delete", occurrence }),
     closeEditor: () => setEditor({ mode: "closed" }),
     isManaging,
     toggleManaging: () => setIsManaging((open) => !open),
+    /** The calendar filter's sheet on phones. */
+    isFiltering,
+    toggleFiltering: () => setIsFiltering((open) => !open),
   };
 }

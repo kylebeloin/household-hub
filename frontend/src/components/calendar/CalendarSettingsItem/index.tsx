@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type {
   ICalendar,
   ICalendarInput,
@@ -7,7 +8,7 @@ import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { useNotifyError } from "../../notifications";
+import { ConfirmDialog } from "../../overlays/ConfirmDialog";
 import { CalendarFields, type ICalendarFormInputs } from "../CalendarFields";
 import styles from "./styles.module.css";
 
@@ -31,7 +32,8 @@ export function CalendarSettingsItem({
   onSave,
   onDelete,
 }: ICalendarSettingsItemProps) {
-  const notifyError = useNotifyError();
+  const [confirming, setConfirming] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const { values, set } = useFormInput<ICalendarFormInputs>({
     name: calendar.name,
     color: calendar.color,
@@ -46,14 +48,10 @@ export function CalendarSettingsItem({
   };
 
   async function remove() {
-    if (
-      !window.confirm(
-        `Delete “${calendar.name}” and all of its events? This cannot be undone.`,
-      )
-    )
-      return;
+    setDeleteError("");
     const message = await onDelete();
-    if (message) notifyError(`calendar-delete-${calendar.id}`, message);
+    if (message) setDeleteError(message);
+    else setConfirming(false);
   }
 
   return (
@@ -85,16 +83,33 @@ export function CalendarSettingsItem({
             className={styles.danger}
             type="button"
             disabled={!canDelete}
-            title={
-              canDelete ? undefined : "A household needs at least one calendar."
-            }
             aria-label={`Delete ${calendar.name}`}
-            onClick={remove}
+            onClick={() => setConfirming(true)}
           >
             Delete
           </button>
         </div>
+        {!canDelete && (
+          <p className={styles.muted}>
+            A household needs at least one calendar, so this one can't be
+            deleted.
+          </p>
+        )}
       </Form>
+      <ConfirmDialog
+        open={confirming}
+        title={`Delete “${calendar.name}”?`}
+        message="All of its events are deleted too. This cannot be undone."
+        confirmLabel="Delete calendar"
+        destructive
+        pending={busy}
+        error={deleteError}
+        onConfirm={remove}
+        onCancel={() => {
+          setDeleteError("");
+          setConfirming(false);
+        }}
+      />
     </li>
   );
 }

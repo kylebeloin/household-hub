@@ -25,6 +25,17 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  .option {
+    min-height: var(--tap-target);
+  }
+
+  .save,
+  .reset {
+    min-height: var(--tap-target);
+  }
+}
+
 .checkbox:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);

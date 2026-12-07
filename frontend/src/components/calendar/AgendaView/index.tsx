@@ -8,7 +8,7 @@ interface IAgendaViewProps {
   days: number;
   calendars: ICalendar[];
   hiddenCalendarIds: string[];
-  onSelect: (occurrence: CalendarEventOccurrence) => void;
+  onSelect: (occurrence: CalendarEventOccurrence, anchor: Element) => void;
 }
 
 /** The range's occurrences as a list of days. Suspends until they load. */
@@ -30,7 +30,9 @@ export function AgendaView({ onSelect, ...options }: IAgendaViewProps) {
                 <button
                   className={styles.item}
                   type="button"
-                  onClick={() => onSelect(item.occurrence)}
+                  onClick={(event) =>
+                    onSelect(item.occurrence, event.currentTarget)
+                  }
                 >
                   <span
                     className={styles.swatch}

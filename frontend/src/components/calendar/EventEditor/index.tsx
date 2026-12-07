@@ -1,5 +1,8 @@
-import { useId } from "react";
-import type { ICalendar, IHouseholdMember } from "../../../models";
+import type {
+  CalendarEventOccurrence,
+  ICalendar,
+  IHouseholdMember,
+} from "../../../models";
 import {
   useEventFormViewModel,
   type EventEditorState,
@@ -8,45 +11,44 @@ import { EventForm } from "../EventForm";
 import styles from "./styles.module.css";
 
 interface IEventEditorProps {
-  editor: Exclude<EventEditorState, { mode: "closed" }>;
+  editor: Extract<EventEditorState, { mode: "create" } | { mode: "edit" }>;
   timeZone: string;
   calendars: ICalendar[];
   members: IHouseholdMember[];
   onClose: () => void;
+  onDelete: (occurrence: CalendarEventOccurrence) => void;
 }
 
-/** Creates an event or edits the selected occurrence. Mount keyed by what it edits. */
+/** The full event form, shown in a modal. Mount keyed by what it edits. */
 export function EventEditor({
   editor,
   timeZone,
   calendars,
   members,
   onClose,
+  onDelete,
 }: IEventEditorProps) {
-  const id = useId();
   const vm = useEventFormViewModel({ editor, timeZone, calendars });
+  const { occurrence } = vm;
+  if (vm.readOnly || !vm.writableCalendars.length)
+    return (
+      <>
+        <p>
+          {vm.readOnly
+            ? "This event is on a read-only calendar."
+            : "There is no calendar you can add events to."}
+        </p>
+        <button className={styles.button} type="button" onClick={onClose}>
+          Close
+        </button>
+      </>
+    );
   return (
-    <section className={styles.editor} aria-labelledby={id}>
-      <h2 className={styles.heading} id={id}>
-        {vm.isNew ? "New event" : "Edit event"}
-      </h2>
-      {vm.readOnly ? (
-        <>
-          <p>This event is on a read-only calendar.</p>
-          <button className={styles.button} type="button" onClick={onClose}>
-            Close
-          </button>
-        </>
-      ) : vm.writableCalendars.length ? (
-        <EventForm vm={vm} members={members} onClose={onClose} />
-      ) : (
-        <>
-          <p>There is no calendar you can add events to.</p>
-          <button className={styles.button} type="button" onClick={onClose}>
-            Close
-          </button>
-        </>
-      )}
-    </section>
+    <EventForm
+      vm={vm}
+      members={members}
+      onClose={onClose}
+      onDelete={occurrence ? () => onDelete(occurrence) : undefined}
+    />
   );
 }

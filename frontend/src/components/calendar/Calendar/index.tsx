@@ -1,11 +1,12 @@
 import { useId } from "react";
 import { CalendarEventsProvider } from "../../../contexts/calendar";
+import { compactQuery, useMediaQuery } from "../../../utils/media";
 import {
   CalendarView,
   useCalendarViewModel,
-  type EventEditorState,
 } from "../../../view-models/calendar";
 import { useNotifyError } from "../../notifications";
+import { Modal } from "../../overlays/Modal";
 import { AgendaView } from "../AgendaView";
 import { AgendaViewFallback } from "../AgendaView/Fallback";
 import { CalendarBoundary } from "../CalendarBoundary";
@@ -13,28 +14,35 @@ import { CalendarEventsBoundary } from "../CalendarEventsBoundary";
 import { CalendarFilter } from "../CalendarFilter";
 import { CalendarManager } from "../CalendarManager";
 import { CalendarToolbar } from "../CalendarToolbar";
-import { EventEditor } from "../EventEditor";
 import { MonthView } from "../MonthView";
 import { MonthViewFallback } from "../MonthView/Fallback";
 import { TimeGrid } from "../TimeGrid";
 import { TimeGridFallback } from "../TimeGrid/Fallback";
+import { EventOverlays } from "./EventOverlays";
 import { CalendarFallback } from "./Fallback";
 import styles from "./styles.module.css";
-
-function editorKey(editor: EventEditorState): string {
-  if (editor.mode === "edit")
-    return `${editor.occurrence.id}/${editor.occurrence.originalStart}`;
-  return editor.mode === "create" ? `new/${editor.date}` : "closed";
-}
 
 function CalendarWorkspace() {
   const vm = useCalendarViewModel();
   const notifyError = useNotifyError();
+  const compact = useMediaQuery(compactQuery);
 
   async function saveFilter() {
     const message = await vm.saveFilter();
     if (message) notifyError("calendar-visibility-failed", message);
   }
+
+  const filter = (
+    <CalendarFilter
+      calendars={vm.calendars}
+      changed={vm.isFilterChanged}
+      saving={vm.isSavingFilter}
+      onToggle={vm.toggleCalendar}
+      onSave={saveFilter}
+      onReset={vm.resetFilter}
+    />
+  );
+  const shownCount = vm.calendars.filter((calendar) => calendar.visible).length;
 
   return (
     <>
@@ -48,36 +56,49 @@ function CalendarWorkspace() {
         onNext={vm.next}
         onToday={vm.goToToday}
         onCreate={vm.openCreate}
-        createDisabled={vm.editor.mode !== "closed"}
       />
-      <CalendarFilter
-        calendars={vm.calendars}
-        changed={vm.isFilterChanged}
-        saving={vm.isSavingFilter}
-        onToggle={vm.toggleCalendar}
-        onSave={saveFilter}
-        onReset={vm.resetFilter}
-      />
-      <button
-        className={styles.manage}
-        type="button"
-        aria-expanded={vm.isManaging}
-        onClick={vm.toggleManaging}
-      >
-        Manage calendars
-      </button>
-      {vm.isManaging && <CalendarManager onClose={vm.toggleManaging} />}
-      <CalendarEventsProvider range={vm.range}>
-        {vm.editor.mode !== "closed" && (
-          <EventEditor
-            key={editorKey(vm.editor)}
-            editor={vm.editor}
-            timeZone={vm.timeZone}
-            calendars={vm.calendars}
-            members={vm.members}
-            onClose={vm.closeEditor}
-          />
+      <div className={styles.controls}>
+        {compact ? (
+          <button
+            className={styles.manage}
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={vm.isFiltering}
+            onClick={vm.toggleFiltering}
+          >
+            Calendars ({shownCount} of {vm.calendars.length})
+            {vm.isFilterChanged && " • unsaved"}
+          </button>
+        ) : (
+          filter
         )}
+        <button
+          className={styles.manage}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={vm.isManaging}
+          onClick={vm.toggleManaging}
+        >
+          Manage calendars
+        </button>
+      </div>
+      <Modal
+        open={compact && vm.isFiltering}
+        title="Calendars"
+        onClose={vm.toggleFiltering}
+      >
+        {filter}
+      </Modal>
+      <Modal
+        open={vm.isManaging}
+        title="Manage calendars"
+        size="wide"
+        onClose={vm.toggleManaging}
+      >
+        <CalendarManager />
+      </Modal>
+      <CalendarEventsProvider range={vm.range}>
+        <EventOverlays vm={vm} calendars={vm.calendars} members={vm.members} />
         <div
           className={vm.isChangingRange ? styles.pending : undefined}
           aria-busy={vm.isChangingRange}
@@ -91,8 +112,8 @@ function CalendarWorkspace() {
                 label={vm.rangeLabel}
                 calendars={vm.calendars}
                 hiddenCalendarIds={vm.hiddenCalendarIds}
-                onSelect={vm.openEdit}
-                onCreate={vm.openCreateOn}
+                onSelect={vm.openSummary}
+                onCreate={(date, anchor) => vm.openQuickCreate(date, anchor)}
                 onShowDay={vm.showDay}
               />
             </CalendarEventsBoundary>
@@ -106,8 +127,10 @@ function CalendarWorkspace() {
                 days={vm.days}
                 calendars={vm.calendars}
                 hiddenCalendarIds={vm.hiddenCalendarIds}
-                onSelect={vm.openEdit}
-                onCreate={vm.openCreateOn}
+                onSelect={vm.openSummary}
+                onCreate={(date, time, anchor) =>
+                  vm.openQuickCreate(date, anchor, time)
+                }
                 onShowDay={
                   vm.view === CalendarView.Week ? vm.showDay : undefined
                 }
@@ -121,7 +144,7 @@ function CalendarWorkspace() {
                 days={vm.days}
                 calendars={vm.calendars}
                 hiddenCalendarIds={vm.hiddenCalendarIds}
-                onSelect={vm.openEdit}
+                onSelect={vm.openSummary}
               />
             </CalendarEventsBoundary>
           )}

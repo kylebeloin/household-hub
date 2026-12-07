@@ -62,8 +62,8 @@
   cursor: pointer;
 }
 
-.dayNumber:hover {
-  background: var(--color-border-subtle);
+.dayNumber:focus-visible {
+  outline: var(--focus-ring);
 }
 
 .today .dayNumber {
@@ -95,6 +95,8 @@
   border: 0;
   border-radius: var(--radius-control);
   cursor: pointer;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .allDay {
@@ -114,10 +116,6 @@
   height: var(--space-2);
   border-radius: 50%;
   background: var(--chip-color);
-}
-
-.timed:hover {
-  background: var(--color-border-subtle);
 }
 
 .fromBefore {
@@ -168,31 +166,53 @@
   cursor: pointer;
 }
 
-.more:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .dayNumber:hover,
+  .timed:hover {
+    background: var(--color-border-subtle);
+  }
+
+  .more:hover {
+    text-decoration: underline;
+  }
 }
 
-@media (max-width: 36rem) {
+/* Tablets: everything that can be tapped is at least 28px tall. */
+@media (pointer: coarse) {
   .cell {
-    min-height: 4.5rem;
+    min-height: 8rem;
+  }
+
+  .dayNumber,
+  .more {
+    min-width: 1.75rem;
+    min-height: 1.75rem;
   }
 
   .chip {
+    align-items: center;
+    min-height: 1.75rem;
+  }
+}
+
+/* Phones (as `compactQuery`): the cell is the target and its events are colour bars. */
+@media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
+  .cell {
+    min-height: 4.5rem;
+    cursor: pointer;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  .dayNumber,
+  .more {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .bar {
     min-height: var(--space-1);
     padding: 0;
-  }
-
-  .chipTime,
-  .chipTitle,
-  .moreWord {
-    display: none;
-  }
-
-  .timed {
     background: var(--chip-color);
-  }
-
-  .timed::before {
-    display: none;
   }
 }

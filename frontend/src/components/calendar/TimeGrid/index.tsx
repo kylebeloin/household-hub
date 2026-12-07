@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import type { CalendarEventOccurrence, ICalendar } from "../../../models";
+import type { IOverlayRect } from "../../../utils/overlay";
 import { useTimeGridViewModel } from "../../../view-models/calendar";
 import styles from "./styles.module.css";
 
@@ -14,8 +15,9 @@ interface ITimeGridProps {
   days: number;
   calendars: ICalendar[];
   hiddenCalendarIds: string[];
-  onSelect: (occurrence: CalendarEventOccurrence) => void;
-  onCreate: (date: string, time: string) => void;
+  onSelect: (occurrence: CalendarEventOccurrence, anchor: Element) => void;
+  /** Adds an event at the tapped slot; `anchor` is the point tapped. */
+  onCreate: (date: string, time: string, anchor: IOverlayRect) => void;
   /** Makes each day heading open that day; omitted in the day view. */
   onShowDay?: (date: string) => void;
 }
@@ -107,7 +109,9 @@ export function TimeGrid({
                       style={{ "--chip-color": chip.color } as CSSProperties}
                       type="button"
                       aria-label={chip.label}
-                      onClick={() => onSelect(chip.occurrence)}
+                      onClick={(event) =>
+                        onSelect(chip.occurrence, event.currentTarget)
+                      }
                     >
                       {chip.title}
                     </button>
@@ -134,7 +138,12 @@ export function TimeGrid({
             aria-label={day.label}
             onClick={(event) => {
               if (event.target === event.currentTarget)
-                onCreate(day.date, slotAt(event));
+                onCreate(day.date, slotAt(event), {
+                  top: event.clientY,
+                  left: event.clientX,
+                  width: 0,
+                  height: 0,
+                });
             }}
           >
             {day.isToday && vm.nowTop !== null && (
@@ -160,7 +169,9 @@ export function TimeGrid({
                     }
                     type="button"
                     aria-label={block.label}
-                    onClick={() => onSelect(block.occurrence)}
+                    onClick={(event) =>
+                      onSelect(block.occurrence, event.currentTarget)
+                    }
                   >
                     <span className={styles.blockTitle}>{block.title}</span>
                     <span className={styles.blockTime}>{block.time}</span>

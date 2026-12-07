@@ -19,7 +19,6 @@ interface ICalendarToolbarProps {
   onNext: () => void;
   onToday: () => void;
   onCreate: () => void;
-  createDisabled: boolean;
 }
 
 export function CalendarToolbar({
@@ -32,7 +31,6 @@ export function CalendarToolbar({
   onNext,
   onToday,
   onCreate,
-  createDisabled,
 }: ICalendarToolbarProps) {
   return (
     <div className={styles.toolbar}>
@@ -78,12 +76,7 @@ export function CalendarToolbar({
           </button>
         ))}
       </div>
-      <button
-        className={styles.primary}
-        type="button"
-        onClick={onCreate}
-        disabled={createDisabled}
-      >
+      <button className={styles.primary} type="button" onClick={onCreate}>
         New event
       </button>
     </div>

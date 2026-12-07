@@ -1,6 +1,7 @@
 export { CalendarView } from "./calendarLayout";
 export { EditScope } from "./EditScope";
-export { type EventEditorState } from "./EventEditorState";
+export { type EventEditorState, type IEventPrefill } from "./EventEditorState";
+export { eventSummary } from "./eventSummary";
 export { type IEventDraft } from "./eventDraft";
 export {
   describeRecurrence,
@@ -21,6 +22,8 @@ export {
   useCalendarManagerViewModel,
 } from "./useCalendarManagerViewModel";
 export { useEventFormViewModel } from "./useEventFormViewModel";
+export { useDeleteEventViewModel } from "./useDeleteEventViewModel";
+export { useQuickCreateViewModel } from "./useQuickCreateViewModel";
 export {
   monthCellLimit,
   useMonthViewModel,

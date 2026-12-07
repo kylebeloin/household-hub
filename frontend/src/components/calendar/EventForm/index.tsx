@@ -10,7 +10,6 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
-import { useNotifyError } from "../../notifications";
 import { RecurrenceFields } from "../RecurrenceFields";
 import styles from "./styles.module.css";
 
@@ -31,30 +30,18 @@ const scopeLabels: Record<EditScope, string> = {
   [EditScope.All]: "All events",
 };
 
-const deletePrompts: Record<EditScope, string> = {
-  [EditScope.This]: "Delete this occurrence?",
-  [EditScope.Following]: "Delete this and all following occurrences?",
-  [EditScope.All]: "Delete this event?",
-};
-
 interface IEventFormProps {
   vm: ReturnType<typeof useEventFormViewModel>;
   members: IHouseholdMember[];
   onClose: () => void;
+  /** Asks to delete the occurrence being edited; absent for a new event. */
+  onDelete?: () => void;
 }
 
-export function EventForm({ vm, members, onClose }: IEventFormProps) {
+export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
   const id = useId();
-  const notifyError = useNotifyError();
   const { values, bind, set } = useFormInput<IEventDraft>(vm.initial);
   const locked = vm.seriesFieldsLocked;
-
-  async function remove() {
-    if (!window.confirm(deletePrompts[vm.scope])) return;
-    const message = await vm.remove();
-    if (message) notifyError("event-delete-failed", message);
-    else onClose();
-  }
 
   return (
     <Form
@@ -63,7 +50,6 @@ export function EventForm({ vm, members, onClose }: IEventFormProps) {
       onSuccess={onClose}
       // The store reloads the household, so the form can be used again straight away.
       onStale={() => {}}
-      disabled={vm.isDeleting}
     >
       {vm.isRecurring && (
         <fieldset className={styles.group}>
@@ -190,13 +176,8 @@ export function EventForm({ vm, members, onClose }: IEventFormProps) {
         <button className={styles.secondary} type="button" onClick={onClose}>
           Cancel
         </button>
-        {!vm.isNew && (
-          <button
-            className={styles.danger}
-            type="button"
-            disabled={vm.isDeleting}
-            onClick={remove}
-          >
+        {onDelete && (
+          <button className={styles.danger} type="button" onClick={onDelete}>
             Delete
           </button>
         )}

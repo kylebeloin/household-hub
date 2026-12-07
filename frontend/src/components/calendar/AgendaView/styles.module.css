@@ -44,8 +44,20 @@
   margin-top: var(--space-2);
 }
 
-.item:hover {
-  border-color: var(--color-border);
+@media (hover: hover) {
+  .item:hover {
+    border-color: var(--color-border);
+  }
+}
+
+.item {
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  .item {
+    min-height: var(--tap-target);
+  }
 }
 
 .item:focus-visible {

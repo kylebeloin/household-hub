@@ -1,27 +1,13 @@
-import { useId } from "react";
 import { useCalendarManagerViewModel } from "../../../view-models/calendar";
 import { AddCalendarForm } from "../AddCalendarForm";
 import { CalendarSettingsItem } from "../CalendarSettingsItem";
 import styles from "./styles.module.css";
 
-interface ICalendarManagerProps {
-  onClose: () => void;
-}
-
-/** Add, rename, recolour, reassign and delete the household's calendars. */
-export function CalendarManager({ onClose }: ICalendarManagerProps) {
-  const id = useId();
+/** Add, rename, recolour, reassign and delete the household's calendars; shown in a modal. */
+export function CalendarManager() {
   const vm = useCalendarManagerViewModel();
   return (
-    <section className={styles.manager} aria-labelledby={id}>
-      <div className={styles.header}>
-        <h2 className={styles.heading} id={id}>
-          Manage calendars
-        </h2>
-        <button className={styles.button} type="button" onClick={onClose}>
-          Done
-        </button>
-      </div>
+    <>
       <ul className={styles.list}>
         {vm.calendars.map(({ calendar, ownerLabel }) => (
           <CalendarSettingsItem
@@ -43,6 +29,6 @@ export function CalendarManager({ onClose }: ICalendarManagerProps) {
         color={vm.nextColor}
         onAdd={vm.create}
       />
-    </section>
+    </>
   );
 }
