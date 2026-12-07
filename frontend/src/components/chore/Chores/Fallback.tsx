@@ -20,11 +20,8 @@ export function ChoresFallback() {
           </li>
         ))}
       </ul>
-      <div className={styles.toolbar}>
-        <div className={styles.subheading}>
-          <Skeleton width="6rem" />
-        </div>
-        <Skeleton shape="control" width="6.5rem" />
+      <div className={styles.subheading}>
+        <Skeleton width="6rem" />
       </div>
       <ul className={styles.list}>
         {["50%", "40%", "55%"].map((width) => (

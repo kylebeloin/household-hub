@@ -1,11 +1,13 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
   useGroceryOverviewViewModel,
   useGrocerySearchViewModel,
 } from "../../../view-models/grocery";
 import { useFormInput } from "../../../view-models/useFormInput";
+import { AddButton } from "../../actions/AddButton";
 import { TextField } from "../../forms/TextField";
 import { useNotifyError } from "../../notifications";
+import { Modal } from "../../overlays";
 import { GroceryListSummary } from "../GroceryListSummary";
 import { GroceryOverviewBoundary } from "../GroceryOverviewBoundary";
 import { NewGroceryListForm } from "../NewGroceryListForm";
@@ -24,6 +26,7 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
   const vm = useGroceryOverviewViewModel();
   const notifyError = useNotifyError();
   const id = useId();
+  const [adding, setAdding] = useState(false);
   const { values, bind } = useFormInput<IGrocerySearchFormInputs>({
     query: search.query,
   });
@@ -62,10 +65,12 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
         )}
       </section>
 
-      <section aria-labelledby={`${id}-new`}>
-        <h2 className={styles.subheading} id={`${id}-new`}>
-          Start a list
-        </h2>
+      <AddButton label="Start a list" onClick={() => setAdding(true)} />
+      <Modal
+        open={adding}
+        title="Start a list"
+        onClose={() => setAdding(false)}
+      >
         {vm.tags.length > 0 && (
           <div
             className={styles.chips}
@@ -86,7 +91,7 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
           </div>
         )}
         <NewGroceryListForm tags={vm.tags} onCreate={vm.create} />
-      </section>
+      </Modal>
 
       <section aria-labelledby={`${id}-past`}>
         <h2 className={styles.subheading} id={`${id}-past`}>

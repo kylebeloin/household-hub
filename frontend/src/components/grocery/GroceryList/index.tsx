@@ -2,8 +2,9 @@ import { useId, useState } from "react";
 import { Link } from "react-router";
 import type { IGroceryItem } from "../../../models";
 import { useGroceryListViewModel } from "../../../view-models/grocery";
+import { AddButton } from "../../actions/AddButton";
 import { useNotifyError } from "../../notifications";
-import { ConfirmDialog } from "../../overlays";
+import { ConfirmDialog, Modal } from "../../overlays";
 import { AddGroceryItemForm } from "../AddGroceryItemForm";
 import { EditGroceryListDialog } from "../EditGroceryListDialog";
 import { GroceryItem } from "../GroceryItem";
@@ -59,6 +60,7 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
   const vm = useGroceryListViewModel();
   const notifyError = useNotifyError();
   const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [dialogError, setDialogError] = useState("");
   const { list } = vm;
@@ -158,11 +160,16 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
       )}
 
       {!vm.isCompleted && (
-        <>
-          <h2 className={styles.subheading}>Add an item</h2>
-          <AddGroceryItemForm categories={vm.categories} onAdd={vm.addItem} />
-        </>
+        <AddButton label="Add an item" onClick={() => setAdding(true)} />
       )}
+      {/* Stays open so items can be added one after another. */}
+      <Modal
+        open={adding && !vm.isCompleted}
+        title="Add an item"
+        onClose={() => setAdding(false)}
+      >
+        <AddGroceryItemForm categories={vm.categories} onAdd={vm.addItem} />
+      </Modal>
 
       <EditGroceryListDialog
         open={editing}

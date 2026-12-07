@@ -1,0 +1,27 @@
+.button {
+  position: fixed;
+  right: max(var(--space-5), env(safe-area-inset-right));
+  bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  z-index: var(--z-add-button);
+  display: flex;
+  width: var(--add-button-size);
+  height: var(--add-button-size);
+  padding: var(--space-4);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: var(--opacity-disabled);
+}
+/* compactQuery (utils/media): sit above the bottom tab bar. */
+@media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
+  .button {
+    bottom: calc(
+      var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-4)
+    );
+  }
+}

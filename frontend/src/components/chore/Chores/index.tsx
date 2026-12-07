@@ -4,6 +4,7 @@ import {
   useChoresViewModel,
   type IChoreDraft,
 } from "../../../view-models/chore";
+import { AddButton } from "../../actions/AddButton";
 import { useNotifyError } from "../../notifications";
 import { ConfirmDialog } from "../../overlays";
 import { ChoreBoundary } from "../ChoreBoundary";
@@ -51,18 +52,9 @@ function ChoreWorkspace() {
       </section>
 
       <section aria-labelledby={`${id}-all`}>
-        <div className={styles.toolbar}>
-          <h2 className={styles.subheading} id={`${id}-all`}>
-            All chores
-          </h2>
-          <button
-            className={styles.primary}
-            type="button"
-            onClick={() => setEditing({ chore: null, draft: vm.newDraft() })}
-          >
-            Add chore
-          </button>
-        </div>
+        <h2 className={styles.subheading} id={`${id}-all`}>
+          All chores
+        </h2>
         {vm.chores.length ? (
           <ul className={styles.list}>
             {vm.chores.map((row) => (
@@ -110,6 +102,10 @@ function ChoreWorkspace() {
         )}
       </section>
 
+      <AddButton
+        label="Add a chore"
+        onClick={() => setEditing({ chore: null, draft: vm.newDraft() })}
+      />
       <ChoreDialog
         key={editing?.chore?.id ?? "new"}
         open={editing !== null}

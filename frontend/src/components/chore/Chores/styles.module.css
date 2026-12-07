@@ -14,12 +14,6 @@
   composes: button from "../../todo/Todos/styles.module.css";
 }
 
-.primary {
-  composes: button;
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-}
-
 .list {
   composes: list from "../../todo/Todos/styles.module.css";
 }

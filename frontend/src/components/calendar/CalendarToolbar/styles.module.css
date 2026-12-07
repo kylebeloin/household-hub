@@ -46,7 +46,3 @@
   color: var(--color-on-primary);
   background: var(--color-primary);
 }
-
-.primary {
-  composes: button from "../../forms/SubmitButton/styles.module.css";
-}

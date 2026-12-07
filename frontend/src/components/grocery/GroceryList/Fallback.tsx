@@ -1,5 +1,3 @@
-import { FormFallback } from "../../forms/Form/Fallback";
-import { TextFieldFallback } from "../../forms/TextField/Fallback";
 import { LoadingRegion, Skeleton } from "../../loading";
 import itemStyles from "../GroceryItem/styles.module.css";
 import styles from "./styles.module.css";
@@ -27,12 +25,6 @@ export function GroceryListFallback() {
           </li>
         ))}
       </ul>
-      <div className={styles.subheading}>
-        <Skeleton width="6rem" />
-      </div>
-      <FormFallback submitWidth="6rem">
-        <TextFieldFallback />
-      </FormFallback>
     </LoadingRegion>
   );
 }

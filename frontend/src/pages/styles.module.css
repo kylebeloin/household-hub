@@ -26,7 +26,8 @@
       env(safe-area-inset-right),
       (100% - var(--layout-max-width)) / 2
     )
-    var(--space-6)
+    /* Room to scroll the last row clear of the add button. */
+    calc(var(--add-button-size) + var(--space-10))
     max(
       var(--page-gutter),
       env(safe-area-inset-left),

@@ -23,12 +23,15 @@ interface IAddTodoFormProps {
   members: IHouseholdMember[];
   defaultAssigneeId: string | null;
   onAdd: (input: ITodoInput) => Promise<void>;
+  /** Called after a successful add. */
+  onAdded?: () => void;
 }
 
 export function AddTodoForm({
   members,
   defaultAssigneeId,
   onAdd,
+  onAdded,
 }: IAddTodoFormProps) {
   const { values, bind, set, reset } = useFormInput<IAddTodoFormInputs>({
     title: "",
@@ -45,7 +48,10 @@ export function AddTodoForm({
       }
       messages={messages}
       validate={() => (values.title.trim() ? null : "Enter a title.")}
-      onSuccess={() => reset()}
+      onSuccess={() => {
+        reset();
+        onAdded?.();
+      }}
       // The store reloads the household, so the form can be used again straight away.
       onStale={() => {}}
     >

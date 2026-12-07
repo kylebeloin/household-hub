@@ -1,5 +1,7 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { TodoStatus, useTodoViewModel } from "../../../view-models/todo";
+import { AddButton } from "../../actions/AddButton";
+import { Modal } from "../../overlays";
 import { AddTodoForm } from "../AddTodoForm";
 import { TodoBoundary } from "../TodoBoundary";
 import { TodoItem } from "../TodoItem";
@@ -12,6 +14,7 @@ function TodoWorkspace() {
   const vm = useTodoViewModel();
   const id = useId();
   const panelId = `${id}-panel`;
+  const [adding, setAdding] = useState(false);
 
   return (
     <>
@@ -64,13 +67,15 @@ function TodoWorkspace() {
           <p className={styles.empty}>{vm.emptyMessage}</p>
         )}
       </div>
-      <h2 className={styles.subheading}>Add a to-do</h2>
-      <AddTodoForm
-        key={vm.tab}
-        members={vm.members}
-        defaultAssigneeId={vm.defaultAssigneeId}
-        onAdd={vm.add}
-      />
+      <AddButton label="Add a to-do" onClick={() => setAdding(true)} />
+      <Modal open={adding} title="Add a to-do" onClose={() => setAdding(false)}>
+        <AddTodoForm
+          members={vm.members}
+          defaultAssigneeId={vm.defaultAssigneeId}
+          onAdd={vm.add}
+          onAdded={() => setAdding(false)}
+        />
+      </Modal>
     </>
   );
 }

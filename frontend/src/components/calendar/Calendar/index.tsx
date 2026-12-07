@@ -5,6 +5,7 @@ import {
   CalendarView,
   useCalendarViewModel,
 } from "../../../view-models/calendar";
+import { AddButton } from "../../actions/AddButton";
 import { useNotifyError } from "../../notifications";
 import { Modal } from "../../overlays/Modal";
 import { AgendaView } from "../AgendaView";
@@ -56,8 +57,8 @@ function CalendarWorkspace() {
         onPrevious={vm.previous}
         onNext={vm.next}
         onToday={vm.goToToday}
-        onCreate={vm.openCreate}
       />
+      <AddButton label="New event" onClick={vm.openCreate} />
       <div className={styles.controls}>
         {compact ? (
           <button

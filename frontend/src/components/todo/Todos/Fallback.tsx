@@ -1,5 +1,3 @@
-import { FormFallback } from "../../forms/Form/Fallback";
-import { TextFieldFallback } from "../../forms/TextField/Fallback";
 import { LoadingRegion, Skeleton } from "../../loading";
 import { AssigneeSelectFallback } from "../AssigneeSelect/Fallback";
 import itemStyles from "../TodoItem/styles.module.css";
@@ -35,13 +33,6 @@ export function TodosFallback() {
           </li>
         ))}
       </ul>
-      <div className={styles.subheading}>
-        <Skeleton width="7rem" />
-      </div>
-      <FormFallback submitWidth="6.5rem">
-        <TextFieldFallback />
-        <AssigneeSelectFallback />
-      </FormFallback>
     </LoadingRegion>
   );
 }

@@ -30,6 +30,7 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 The main device is a phone or a tablet in kiosk mode. Design for touch first.
 
 - **Editing happens in an overlay, not inline.** Use `Modal` for a full form, `Popover` for a short panel tied to what was tapped (it becomes a bottom sheet on compact screens), and `ConfirmDialog` before a destructive action. Never use `window.confirm`, `alert` or `prompt` (lint enforces this).
+- **A page's create action is one `AddButton`** (`actions/AddButton`, floating bottom right) that opens a `Modal` with the add form. No inline add forms or separate "Add"/"New" buttons on the page.
 - Show an action's error inside the overlay that ran it; do not close the overlay on failure.
 - `Tooltip` only repeats something already available, such as an accessible name. Touch screens never show it, so it must not hold essential information. Do not use the `title` attribute for hints.
 - Place overlays with `utils/overlay` (`placeOverlay`, `useOverlayPlacement`). CSS anchor positioning is not supported on the target iPad. Pass `sides` as a module constant.

@@ -33,6 +33,7 @@
   --app-bar-height: 3.5rem;
   --tab-bar-height: 3.75rem;
   --rail-width: 5rem;
+  --add-button-size: 3.5rem;
 
   /* Surfaces */
   --card-padding: var(--space-6);
@@ -84,6 +85,7 @@
   /* Stacking */
   --z-skip-link: 1;
   --z-calendar-header: 2;
+  --z-add-button: 3;
   --z-toast: 10;
 
   color-scheme: light dark;
