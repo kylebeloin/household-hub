@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useHousehold, useHouseholdStore } from "../contexts/household";
-import { useUser, useUserStore } from "../contexts/user";
+import { useSignedInUser, useUserStore } from "../contexts/user";
 import type { IHouseholdInput, IHouseholdMemberInput } from "../models";
 import { tryCatch } from "../utils/tryCatch";
 
 /** Presentation state and commands for the household page. */
 export function useHouseholdViewModel() {
-  const user = useUser();
+  const user = useSignedInUser();
   const household = useHousehold();
   const store = useHouseholdStore();
   const { isRefreshing: isUserRefreshing } = useUserStore();

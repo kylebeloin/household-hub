@@ -1,5 +1,5 @@
 import type { IUser, IUserSettingsInput } from "../../../models";
-import { useUser, useUserStore } from "../../../contexts/user";
+import { useSignedInUser, useUserStore } from "../../../contexts/user";
 import {
   INVALID_TIME_ZONE_MESSAGE,
   isValidTimeZone,
@@ -91,6 +91,6 @@ function SettingsContent({ user }: ISettingsContentProps) {
 }
 
 export function UserSettings() {
-  const user = useUser();
-  return user ? <SettingsContent key={user.id} user={user} /> : null;
+  const user = useSignedInUser();
+  return <SettingsContent key={user.id} user={user} />;
 }

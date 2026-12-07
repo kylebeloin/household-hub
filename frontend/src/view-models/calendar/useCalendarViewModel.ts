@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { useCalendars, useCalendarStore } from "../../contexts/calendar";
-import { useHousehold } from "../../contexts/household";
-import { useUser, useUserStore } from "../../contexts/user";
+import { useCurrentHousehold } from "../../contexts/household";
+import { useSignedInUser, useUserStore } from "../../contexts/user";
 import type { CalendarEventOccurrence } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { Temporal } from "../../utils/time";
@@ -18,8 +18,8 @@ import type { EventEditorState } from "./EventEditorState";
 
 /** The calendar page: which days are shown, which calendars are visible, and the editor. */
 export function useCalendarViewModel() {
-  const user = useUser();
-  const household = useHousehold();
+  const user = useSignedInUser();
+  const household = useCurrentHousehold();
   const calendars = useCalendars();
   const userStore = useUserStore();
   const calendarStore = useCalendarStore();
@@ -27,8 +27,6 @@ export function useCalendarViewModel() {
   const [editor, setEditor] = useState<EventEditorState>({ mode: "closed" });
   const [isManaging, setIsManaging] = useState(false);
   const { isPending, submit, reset } = useSubmission<void>();
-  if (!user || !household) throw new Error("No household is loaded");
-  const signedIn = user;
 
   const timeZone = viewerTimeZone(user.settings.timezone, household.timezone);
   const today = Temporal.Now.plainDateISO(timeZone);
@@ -46,7 +44,7 @@ export function useCalendarViewModel() {
     const next = new Set(hidden);
     if (!next.delete(calendarId)) next.add(calendarId);
     const result = await submit(() =>
-      userStore.updateSettings(signedIn, { hiddenCalendarIds: [...next] }),
+      userStore.updateSettings(user, { hiddenCalendarIds: [...next] }),
     );
     const error = result?.[1];
     if (!error) return null;

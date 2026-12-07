@@ -1,39 +1,24 @@
-import { Suspense, type PropsWithChildren } from "react";
-import { useCalendarEventsStore } from "../../../contexts/calendar";
-import { ErrorBoundary } from "../../errors/ErrorBoundary";
-import { useNotifyError } from "../../notifications";
-import styles from "./styles.module.css";
+import type { PropsWithChildren } from "react";
+import {
+  ResolveCalendarEvents,
+  useCalendarEventsStore,
+} from "../../../contexts/calendar";
+import { ResourceBoundary } from "../../errors/ResourceBoundary";
 
-/** Shows the range's occurrences once they load, with a retry when they fail. */
+/** Provides the range's occurrences to `useCalendarEvents` once they load, with a retry when they fail. */
 export function CalendarEventsBoundary({ children }: PropsWithChildren) {
-  const { promise, refresh, isRefreshing } = useCalendarEventsStore();
-  const notifyError = useNotifyError();
+  const store = useCalendarEventsStore();
   return (
-    <ErrorBoundary
-      resetKeys={[promise]}
-      onError={() =>
-        notifyError(
-          "events-unavailable",
-          "We couldn't load your events. Please try again.",
-        )
-      }
-      fallback={
-        <div>
-          <p>Unable to load events.</p>
-          <button
-            className={styles.button}
-            type="button"
-            onClick={refresh}
-            disabled={isRefreshing}
-          >
-            Try again
-          </button>
-        </div>
-      }
+    <ResourceBoundary
+      store={store}
+      loading="Loading events…"
+      failure="Unable to load events."
+      notification={{
+        key: "events-unavailable",
+        message: "We couldn't load your events. Please try again.",
+      }}
     >
-      <Suspense fallback={<p role="status">Loading events…</p>}>
-        {children}
-      </Suspense>
-    </ErrorBoundary>
+      <ResolveCalendarEvents>{children}</ResolveCalendarEvents>
+    </ResourceBoundary>
   );
 }

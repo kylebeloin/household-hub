@@ -1,5 +1,7 @@
 export { CalendarEventsProvider } from "./CalendarEventsProvider";
 export { CalendarProvider } from "./CalendarProvider";
+export { ResolveCalendarEvents } from "./ResolveCalendarEvents";
+export { ResolveCalendars } from "./ResolveCalendars";
 export { type CalendarStore } from "./useCalendarController";
 export { type CalendarEventsStore } from "./useCalendarEventsController";
 export { useCalendarEvents } from "./useCalendarEvents";

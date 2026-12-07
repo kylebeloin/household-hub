@@ -8,18 +8,6 @@
   border: var(--border-default);
   border-radius: var(--radius-card);
 }
-.button {
-  justify-self: start;
-  padding: var(--control-padding);
-  color: var(--color-on-primary);
-  background: var(--color-primary);
-  border: var(--border-control);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-.button:disabled {
-  opacity: var(--opacity-disabled);
-}
 .details {
   display: grid;
   grid-template-columns: auto 1fr;

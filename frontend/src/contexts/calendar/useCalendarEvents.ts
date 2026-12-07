@@ -1,8 +1,12 @@
-import { use } from "react";
 import type { CalendarEventOccurrence } from "../../models";
-import { useCalendarEventsStore } from "./useCalendarEventsStore";
+import { useRequiredContext } from "../../utils/resource";
+import { CalendarEventsContext } from "./CalendarEventsContext";
 
-/** Occurrences in the provider's range. Suspends while they load, so call it under a boundary. */
+/** Occurrences in the provider's range. Use below `ResolveCalendarEvents`. */
 export function useCalendarEvents(): CalendarEventOccurrence[] {
-  return use(useCalendarEventsStore().promise);
+  return useRequiredContext(
+    CalendarEventsContext,
+    "useCalendarEvents",
+    "ResolveCalendarEvents",
+  ).value;
 }

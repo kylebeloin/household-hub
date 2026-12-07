@@ -1,9 +1,9 @@
 import type { PropsWithChildren } from "react";
-import { TodoContext } from "./TodoContext";
+import { TodoStoreContext } from "./TodoContext";
 import { useTodoController } from "./useTodoController";
 
-/** Mount under a loaded household, keyed by household id. */
+/** Mount under `HouseholdScope`. */
 export function TodoProvider({ children }: PropsWithChildren) {
   const store = useTodoController();
-  return <TodoContext value={store}>{children}</TodoContext>;
+  return <TodoStoreContext value={store}>{children}</TodoStoreContext>;
 }

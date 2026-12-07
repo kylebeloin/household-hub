@@ -1,20 +1,19 @@
 import { useState } from "react";
-import { useHousehold } from "../../contexts/household";
+import { useCurrentHousehold } from "../../contexts/household";
 import { useTodos, useTodoStore } from "../../contexts/todo";
-import { useUser } from "../../contexts/user";
+import { useSignedInUser } from "../../contexts/user";
 import type { ITodoInput } from "../../models";
 import { TodoStatus } from "./TodoStatus";
 import { TodoTab } from "./TodoTab";
 
 /** Presentation state for the to-do page: which slice of the household's list is shown. */
 export function useTodoViewModel() {
-  const user = useUser();
-  const household = useHousehold();
+  const user = useSignedInUser();
+  const household = useCurrentHousehold();
   const todos = useTodos();
   const store = useTodoStore();
   const [tab, setTab] = useState<TodoTab>(TodoTab.Mine);
   const [status, setStatus] = useState<TodoStatus>(TodoStatus.Open);
-  if (!user || !household) throw new Error("No household is loaded");
 
   const showDone = status === TodoStatus.Done;
   const items = todos.filter(

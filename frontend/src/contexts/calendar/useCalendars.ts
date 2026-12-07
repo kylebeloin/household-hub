@@ -1,8 +1,12 @@
-import { use } from "react";
 import type { ICalendar } from "../../models";
-import { useCalendarStore } from "./useCalendarStore";
+import { useRequiredContext } from "../../utils/resource";
+import { CalendarsContext } from "./CalendarContext";
 
-/** The household's calendars. Suspends while they load, so call it under a boundary. */
+/** The household's calendars. Use below `ResolveCalendars`. */
 export function useCalendars(): ICalendar[] {
-  return use(useCalendarStore().promise);
+  return useRequiredContext(
+    CalendarsContext,
+    "useCalendars",
+    "ResolveCalendars",
+  ).value;
 }

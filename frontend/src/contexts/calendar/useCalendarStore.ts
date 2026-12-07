@@ -1,11 +1,12 @@
-import { use } from "react";
-import { CalendarContext } from "./CalendarContext";
+import { useRequiredContext } from "../../utils/resource";
+import { CalendarStoreContext } from "./CalendarContext";
 import type { CalendarStore } from "./useCalendarController";
 
-/** The calendars resource, without resolving it. */
+/** The calendars resource and its commands, without resolving it. */
 export function useCalendarStore(): CalendarStore {
-  const store = use(CalendarContext);
-  if (!store)
-    throw new Error("useCalendarStore called outside CalendarProvider");
-  return store;
+  return useRequiredContext(
+    CalendarStoreContext,
+    "useCalendarStore",
+    "CalendarProvider",
+  );
 }

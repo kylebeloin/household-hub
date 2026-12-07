@@ -1,8 +1,8 @@
-import { use } from "react";
 import type { ITodoItem } from "../../models";
-import { useTodoStore } from "./useTodoStore";
+import { useRequiredContext } from "../../utils/resource";
+import { TodosContext } from "./TodoContext";
 
-/** The household's open and recently completed to-dos. Suspends while they load, so call it under a boundary. */
+/** The household's open and recently completed to-dos. Use below `ResolveTodos`. */
 export function useTodos(): ITodoItem[] {
-  return use(useTodoStore().promise);
+  return useRequiredContext(TodosContext, "useTodos", "ResolveTodos").value;
 }

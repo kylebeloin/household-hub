@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from "react";
 import { matchPath, Navigate, useLocation } from "react-router";
 import { HouseholdProvider } from "../../../contexts/household";
-import { useUser } from "../../../contexts/user";
+import { SignedInUserContext, useUser } from "../../../contexts/user";
 import { AuthBoundary } from "../AuthBoundary";
 
 function AuthenticatedContent({ children }: PropsWithChildren) {
@@ -12,7 +12,11 @@ function AuthenticatedContent({ children }: PropsWithChildren) {
     const from = `${location.pathname}${location.search}${location.hash}`;
     return <Navigate to="/login" replace state={{ from }} />;
   }
-  return <HouseholdProvider key={user.id}>{children}</HouseholdProvider>;
+  return (
+    <SignedInUserContext value={user}>
+      <HouseholdProvider key={user.id}>{children}</HouseholdProvider>
+    </SignedInUserContext>
+  );
 }
 
 export function RequireUser({ children }: PropsWithChildren) {

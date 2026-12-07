@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import { useHouseholdStore } from "../../../contexts/household";
 import type { IHousehold, IHouseholdInput } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
@@ -8,12 +8,11 @@ import {
   INVALID_TIME_ZONE_MESSAGE,
   isValidTimeZone,
 } from "../../../utils/timezone";
-import { ErrorBoundary } from "../../errors/ErrorBoundary";
+import { ResourceBoundary } from "../../errors/ResourceBoundary";
 import { Form } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
-import { useNotifyError } from "../../notifications";
 import { AddMemberForm } from "../AddMemberForm";
 import {
   householdFormMessages,
@@ -201,35 +200,18 @@ function HouseholdContent() {
 }
 
 export function Household() {
-  const { promise, refresh, isRefreshing } = useHouseholdStore();
-  const notifyError = useNotifyError();
-
+  const store = useHouseholdStore();
   return (
-    <ErrorBoundary
-      resetKeys={[promise]}
-      onError={() =>
-        notifyError(
-          "household-unavailable",
-          "We couldn't load your household. Please try again.",
-        )
-      }
-      fallback={
-        <div>
-          <p>Unable to load household.</p>
-          <button
-            className={styles.button}
-            type="button"
-            onClick={refresh}
-            disabled={isRefreshing}
-          >
-            Try again
-          </button>
-        </div>
-      }
+    <ResourceBoundary
+      store={store}
+      loading="Loading household…"
+      failure="Unable to load household."
+      notification={{
+        key: "household-unavailable",
+        message: "We couldn't load your household. Please try again.",
+      }}
     >
-      <Suspense fallback={<p role="status">Loading household…</p>}>
-        <HouseholdContent />
-      </Suspense>
-    </ErrorBoundary>
+      <HouseholdContent />
+    </ResourceBoundary>
   );
 }
