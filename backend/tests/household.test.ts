@@ -180,7 +180,12 @@ test(
           email: "member@example.com",
           displayName: "Member",
           role: "member",
-          settings: { color: null, avatarUrl: null, timezone: null },
+          settings: {
+            color: null,
+            avatarUrl: null,
+            timezone: null,
+            hiddenCalendarIds: [],
+          },
         });
         assert(await auth.login(member.email, password));
         const duplicate = await request("/members", "POST", {

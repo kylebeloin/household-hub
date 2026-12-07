@@ -1,9 +1,15 @@
 import type { AppConfig } from "../config";
 import type {
+  ICalendarEventService,
+  ICalendarService,
   IHouseholdService,
   ITodoService,
   IUserSettingsService,
 } from "../controllers";
+import type {
+  ICalendarEventRepository,
+  ICalendarRepository,
+} from "../repositories/calendar";
 import type { ITodoRepository } from "../repositories/todo";
 import type { IHealthRepository } from "../repositories/health";
 import type { IHouseholdRepository } from "../repositories/household";
@@ -26,6 +32,12 @@ export const Tokens = {
   households: new Token<IHouseholdService>("IHouseholdService"),
   todoRepository: new Token<ITodoRepository>("ITodoRepository"),
   todos: new Token<ITodoService>("ITodoService"),
+  calendarRepository: new Token<ICalendarRepository>("ICalendarRepository"),
+  calendars: new Token<ICalendarService>("ICalendarService"),
+  calendarEventRepository: new Token<ICalendarEventRepository>(
+    "ICalendarEventRepository",
+  ),
+  calendarEvents: new Token<ICalendarEventService>("ICalendarEventService"),
   userSettings: new Token<IUserSettingsService>("IUserSettingsService"),
   controllers: new Token<object[]>("Controllers"),
 } as const;

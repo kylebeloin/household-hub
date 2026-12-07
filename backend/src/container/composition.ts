@@ -1,17 +1,24 @@
 import { readConfig, type AppConfig } from "../config";
 import {
   AuthController,
+  CalendarController,
+  CalendarEventController,
   HealthController,
   HouseholdController,
   TodoController,
   UserSettingsController,
 } from "../controllers";
+import {
+  PostgresCalendarEventRepository,
+  PostgresCalendarRepository,
+} from "../repositories/calendar";
 import { HealthRepository } from "../repositories/health";
 import { PostgresHouseholdRepository } from "../repositories/household";
 import { PostgresTodoRepository } from "../repositories/todo";
 import { PostgresUserRepository } from "../repositories/user";
 import { PostgresUserSettingsRepository } from "../repositories/user-settings";
 import { AuthService } from "../services/auth";
+import { CalendarEventService, CalendarService } from "../services/calendar";
 import { HealthService } from "../services/health";
 import { HouseholdService } from "../services/household";
 import { TodoService } from "../services/todo";
@@ -29,6 +36,23 @@ export function createContainer(config: AppConfig = readConfig()): Container {
     .singleton(
       Tokens.todos,
       (c) => new TodoService(c.resolve(Tokens.todoRepository)),
+    )
+    .singleton(
+      Tokens.calendarRepository,
+      () => new PostgresCalendarRepository(),
+    )
+    .singleton(
+      Tokens.calendars,
+      (c) => new CalendarService(c.resolve(Tokens.calendarRepository)),
+    )
+    .singleton(
+      Tokens.calendarEventRepository,
+      () => new PostgresCalendarEventRepository(),
+    )
+    .singleton(
+      Tokens.calendarEvents,
+      (c) =>
+        new CalendarEventService(c.resolve(Tokens.calendarEventRepository)),
     )
     .singleton(
       Tokens.userSettingsRepository,
@@ -67,6 +91,8 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       ),
       new HouseholdController(c.resolve(Tokens.households)),
       new TodoController(c.resolve(Tokens.todos)),
+      new CalendarController(c.resolve(Tokens.calendars)),
+      new CalendarEventController(c.resolve(Tokens.calendarEvents)),
       new UserSettingsController(c.resolve(Tokens.userSettings)),
     ]);
 }

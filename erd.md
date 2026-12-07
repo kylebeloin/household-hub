@@ -1,14 +1,16 @@
 # Target domain model
 
 This ERD describes the planned product, not the current database schema. The
-current schema includes households, users, user settings, and to-do lists and
-items; the remaining entities and relationships are future work. Messaging and
+current schema includes households, users, user settings, to-do lists and
+items, calendars, events (without recurrence yet), event attendees and per-user
+calendar preferences; the remaining entities and relationships are future work. Messaging and
 devices are included for context, not implementation in this POC.
 
 Identifiers are UUIDs. Data belongs to a household either directly or through
 its parent; future queries and constraints must enforce household isolation.
 Event instants are stored in UTC (`timestamptz`) alongside an IANA timezone for
-recurrence and display. Points ledger entries are append-only: corrections
+recurrence and display; all-day events store dates (`date`, exclusive end)
+instead, read in the event's timezone. Points ledger entries are append-only: corrections
 are new entries, never updates or deletes.
 
 External calendars are initially read-only. A future integrations layer will
@@ -35,6 +37,8 @@ erDiagram
   USER ||--o{ PUSH_SUBSCRIPTION : registers
   USER ||--o{ NOTIFICATION_PREFERENCE : sets
   USER ||--o{ CALENDAR : "owns (optional)"
+  USER ||--o{ USER_CALENDAR_PREFERENCE : sets
+  CALENDAR ||--o{ USER_CALENDAR_PREFERENCE : "configured by"
   CALENDAR ||--o{ EVENT : contains
   EVENT ||--o{ EVENT_EXCEPTION : overrides
   EVENT ||--o{ EVENT_ATTENDEE : includes
@@ -99,13 +103,19 @@ erDiagram
   EVENT { uuid id PK
     uuid calendar_id FK
     string title
-    string location
-    timestamptz starts_at
-    timestamptz ends_at
+    string location "nullable"
     bool all_day
-    string tz
+    timestamptz starts_at "timed only"
+    timestamptz ends_at "timed only"
+    date start_date "all-day only"
+    date end_date "all-day only, exclusive"
+    string timezone
+    uuid created_by FK "nullable"
     string rrule "nullable"
     timestamptz recurrence_until "nullable" }
+  USER_CALENDAR_PREFERENCE { uuid user_id PK, FK
+    uuid calendar_id PK, FK
+    bool hidden }
   EVENT_EXCEPTION { uuid id PK
     uuid event_id FK
     timestamptz original_start

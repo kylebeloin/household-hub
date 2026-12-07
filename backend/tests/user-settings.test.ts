@@ -35,6 +35,8 @@ test("settings validation accepts nullable preferences and validates formats", (
     { timezone: "a".repeat(256) },
     { avatarUrl: null },
     { userId: randomUUID() },
+    { hiddenCalendarIds: "x" },
+    { hiddenCalendarIds: ["not-uuid"] },
   ]) {
     assert(!userSettingsUpdateSchema.safeParse(body).success);
   }
@@ -91,6 +93,7 @@ test(
           color: null,
           avatarUrl: null,
           timezone: null,
+          hiddenCalendarIds: [],
         };
         const readSettings = async (token: string) =>
           (

@@ -67,7 +67,12 @@ async function exerciseEndpoints(
     displayName: "Owner",
     role: "member" as const,
     createdAt: new Date().toISOString(),
-    settings: { color: null, avatarUrl: null, timezone: null },
+    settings: {
+      color: null,
+      avatarUrl: null,
+      timezone: null,
+      hiddenCalendarIds: [],
+    },
   };
   const auth = new MockAuthService({
     login: async () => null,

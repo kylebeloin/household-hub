@@ -24,10 +24,15 @@ test(
       assert.deepEqual(
         tables.rows.map((row) => row.table_name),
         [
+          "calendars",
+          "event_attendees",
+          "event_exceptions",
+          "events",
           "households",
           "schema_migrations",
           "todo_items",
           "todo_lists",
+          "user_calendar_preferences",
           "user_settings",
           "users",
         ],
@@ -41,6 +46,8 @@ test(
         { version: 3, name: "household-owner" },
         { version: 5, name: "user-settings" },
         { version: 6, name: "todo" },
+        { version: 7, name: "calendar" },
+        { version: 8, name: "calendar-recurrence" },
       ]);
 
       const id = randomUUID();
