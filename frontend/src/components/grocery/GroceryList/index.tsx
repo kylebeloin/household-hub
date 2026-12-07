@@ -9,6 +9,7 @@ import { EditGroceryListDialog } from "../EditGroceryListDialog";
 import { GroceryItem } from "../GroceryItem";
 import { GroceryListBoundary } from "../GroceryListBoundary";
 import { GroceryListFallback } from "./Fallback";
+import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
 
 const Confirm = { Complete: "complete", Delete: "delete" } as const;
@@ -81,9 +82,7 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
   return (
     <>
       <div className={styles.header}>
-        <h1 className={styles.heading} id={headingId}>
-          {list.name}
-        </h1>
+        <PageTitle id={headingId}>{list.name}</PageTitle>
         {list.tag && <span className={styles.tag}>{list.tag}</span>}
       </div>
       <p className={styles.status} aria-live="polite">

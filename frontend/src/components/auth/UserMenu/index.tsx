@@ -1,18 +1,28 @@
 import { useState } from "react";
 import { NavLink } from "react-router";
 import { useUser, useUserStore } from "../../../contexts/user";
+import { EnvironmentService } from "../../../services/environment";
 import { tryCatch } from "../../../utils/tryCatch";
 import { useNotifyError } from "../../notifications";
+import { Popover } from "../../overlays";
 import { Avatar } from "../../user/Avatar";
 import { AuthBoundary } from "../AuthBoundary";
 import { UserMenuFallback } from "./Fallback";
 import styles from "./styles.module.css";
+
+const links = [
+  { to: "/household", label: "Household" },
+  { to: "/settings", label: "Settings" },
+  { to: "/kiosk", label: "Kiosk mode" },
+  ...(EnvironmentService.isProduction() ? [] : [{ to: "/dev", label: "Dev" }]),
+];
 
 function UserMenuContent() {
   const user = useUser();
   const { logout } = useUserStore();
   const notifyError = useNotifyError();
   const [pending, setPending] = useState(false);
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
 
   async function signOut() {
     if (pending) return;
@@ -30,24 +40,51 @@ function UserMenuContent() {
       </NavLink>
     );
   }
+  const close = () => setAnchor(null);
   return (
-    <div className={styles.menu}>
-      <Avatar
-        userId={user.id}
-        name={user.displayName}
-        color={user.settings.color}
-        avatarUrl={user.settings.avatarUrl}
-      />
-      <span>{user.displayName}</span>
+    <>
       <button
-        className={styles.button}
+        className={styles.trigger}
         type="button"
-        onClick={signOut}
-        disabled={pending}
+        aria-label={`Account menu for ${user.displayName}`}
+        aria-haspopup="dialog"
+        aria-expanded={anchor !== null}
+        onClick={(event) => setAnchor(event.currentTarget)}
       >
-        {pending ? "Signing out…" : "Sign out"}
+        <Avatar
+          userId={user.id}
+          name={user.displayName}
+          color={user.settings.color}
+          avatarUrl={user.settings.avatarUrl}
+        />
       </button>
-    </div>
+      <Popover
+        open={anchor !== null}
+        anchor={anchor}
+        onClose={close}
+        title={user.displayName}
+      >
+        <nav aria-label="Account">
+          <ul className={styles.items}>
+            {links.map(({ to, label }) => (
+              <li key={to}>
+                <NavLink className={styles.item} to={to} onClick={close}>
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <button
+          className={styles.signOut}
+          type="button"
+          onClick={signOut}
+          disabled={pending}
+        >
+          {pending ? "Signing out…" : "Sign out"}
+        </button>
+      </Popover>
+    </>
   );
 }
 

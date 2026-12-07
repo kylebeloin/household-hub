@@ -8,6 +8,14 @@
   gap: var(--space-2);
   width: min(var(--toast-width), calc(100vw - 2 * var(--space-4)));
 }
+/* Clear the bottom tab bar on phones. */
+@media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
+  .region {
+    bottom: calc(
+      var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-4)
+    );
+  }
+}
 .toast {
   display: flex;
   align-items: flex-start;

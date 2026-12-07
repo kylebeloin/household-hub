@@ -7,11 +7,6 @@
   margin-bottom: var(--space-6);
 }
 
-.heading {
-  margin: 0 0 var(--space-4);
-  font-size: var(--font-size-md);
-}
-
 .controls {
   display: grid;
   justify-items: start;

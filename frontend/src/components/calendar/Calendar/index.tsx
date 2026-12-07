@@ -20,6 +20,7 @@ import { MonthViewFallback } from "../MonthView/Fallback";
 import { TimeGrid } from "../TimeGrid";
 import { TimeGridFallback } from "../TimeGrid/Fallback";
 import { CalendarFallback } from "./Fallback";
+import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
 
 function CalendarWorkspace() {
@@ -163,9 +164,7 @@ export function Calendar() {
   const id = useId();
   return (
     <section className={styles.card} aria-labelledby={id}>
-      <h1 className={styles.heading} id={id}>
-        Calendar
-      </h1>
+      <PageTitle id={id}>Calendar</PageTitle>
       <CalendarBoundary fallback={<CalendarFallback />}>
         <CalendarWorkspace />
       </CalendarBoundary>

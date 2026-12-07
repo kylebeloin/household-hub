@@ -1,0 +1,16 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: calc(var(--app-bar-height) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top)
+    max(var(--page-gutter), env(safe-area-inset-right)) 0
+    max(var(--page-gutter), env(safe-area-inset-left));
+  background: var(--color-surface);
+  border-bottom: var(--border-default);
+}
+.title {
+  flex: 1;
+  min-width: 0;
+}

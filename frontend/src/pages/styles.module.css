@@ -1,12 +1,56 @@
+/* Only the content scrolls; the bars stay put. */
 .layout {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template:
+    "bar" auto
+    "alerts" auto
+    "main" minmax(0, 1fr)
+    "tabs" auto
+    / minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+.bar {
+  grid-area: bar;
+}
+.alerts {
+  grid-area: alerts;
 }
 .main {
-  width: 100%;
-  max-width: var(--layout-max-width);
-  margin: 0 auto;
-  padding: var(--space-12) var(--page-gutter);
-  flex: 1;
+  grid-area: main;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6)
+    max(
+      var(--page-gutter),
+      env(safe-area-inset-right),
+      (100% - var(--layout-max-width)) / 2
+    )
+    var(--space-6)
+    max(
+      var(--page-gutter),
+      env(safe-area-inset-left),
+      (100% - var(--layout-max-width)) / 2
+    );
+}
+.tabs {
+  grid-area: tabs;
+}
+
+/* The wide side of compactQuery (utils/media): the tabs become a side rail. */
+@media (min-width: 48.0625rem),
+  (min-width: 40.0625rem) and (pointer: fine),
+  (min-width: 40.0625rem) and (pointer: none) {
+  .layout {
+    grid-template:
+      "tabs bar" auto
+      "tabs alerts" auto
+      "tabs main" minmax(0, 1fr)
+      / auto minmax(0, 1fr);
+  }
+}
+
+.bare {
+  min-height: 100dvh;
+  padding: max(var(--space-6), env(safe-area-inset-top)) var(--page-gutter);
 }

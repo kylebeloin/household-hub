@@ -1,0 +1,70 @@
+.tabs {
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: var(--color-surface);
+  border-top: var(--border-default);
+}
+.list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--tab-bar-height);
+  padding: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-2xs);
+  text-decoration: none;
+}
+.tab[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+}
+.tab:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-offset));
+}
+.icon {
+  display: flex;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--color-text);
+  }
+}
+
+/* The wide side of compactQuery (utils/media); keep the two in step. */
+@media (min-width: 48.0625rem),
+  (min-width: 40.0625rem) and (pointer: fine),
+  (min-width: 40.0625rem) and (pointer: none) {
+  .tabs {
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    border-top: 0;
+    border-right: var(--border-default);
+  }
+  .list {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+  }
+  .tab {
+    width: var(--rail-width);
+  }
+}

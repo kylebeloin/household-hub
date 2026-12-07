@@ -19,10 +19,12 @@ export { HealthCard } from "./health/HealthCard";
 export { Household } from "./household/Household";
 export { Kiosk } from "./kiosk";
 export { PageFallback } from "./loading";
-export { Footer } from "./navigation/Footer";
-export { Header } from "./navigation/Header";
+export { AppBar } from "./navigation/AppBar";
+export { PageTitle } from "./navigation/PageTitle";
+export { PageTitleSlot } from "./navigation/PageTitle/PageTitleSlot";
 export { RouteList, type IRouteListItem } from "./navigation/RouteList";
 export { SkipLink } from "./navigation/SkipLink";
+export { TabBar } from "./navigation/TabBar";
 export { UserSettings } from "./settings/UserSettings";
 export { MyTodosCard, Todos } from "./todo";
 export {

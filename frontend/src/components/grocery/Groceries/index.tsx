@@ -11,6 +11,7 @@ import { GroceryOverviewBoundary } from "../GroceryOverviewBoundary";
 import { NewGroceryListForm } from "../NewGroceryListForm";
 import { GroceriesFallback } from "./Fallback";
 import type { IGrocerySearchFormInputs } from "./IGrocerySearchFormInputs";
+import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
 
 type Search = ReturnType<typeof useGrocerySearchViewModel>;
@@ -148,9 +149,7 @@ export function Groceries() {
   const search = useGrocerySearchViewModel();
   return (
     <section className={styles.card} aria-labelledby={id}>
-      <h1 className={styles.heading} id={id}>
-        Groceries
-      </h1>
+      <PageTitle id={id}>Groceries</PageTitle>
       <GroceryOverviewBoundary
         query={search.query}
         fallback={<GroceriesFallback />}

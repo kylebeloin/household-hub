@@ -21,6 +21,7 @@ import {
 import { MemberList } from "../MemberList";
 import { HouseholdFallback } from "./Fallback";
 import type { IHouseholdFormInputs } from "./IHouseholdFormInputs";
+import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
 
 interface IHouseholdFormProps {
@@ -203,7 +204,7 @@ export function Household() {
   const store = useHouseholdStore();
   return (
     <div className={styles.container}>
-      <h1>Household</h1>
+      <PageTitle>Household</PageTitle>
       <ResourceBoundary
         store={store}
         fallback={<HouseholdFallback />}

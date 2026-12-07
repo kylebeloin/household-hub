@@ -1,3 +1,4 @@
+import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
 
 interface IPageIntroProps {
@@ -8,8 +9,7 @@ interface IPageIntroProps {
 export function PageIntro({ title, description }: IPageIntroProps) {
   return (
     <>
-      <p className={styles.eyebrow}>Household Hub</p>
-      <h1 className={styles.title}>{title}</h1>
+      <PageTitle>{title}</PageTitle>
       <p className={styles.description}>{description}</p>
     </>
   );

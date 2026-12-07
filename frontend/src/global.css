@@ -30,6 +30,9 @@
   --measure-prose: 42rem;
   --toast-width: 24rem;
   --page-gutter: var(--space-6);
+  --app-bar-height: 3.5rem;
+  --tab-bar-height: 3.75rem;
+  --rail-width: 5rem;
 
   /* Surfaces */
   --card-padding: var(--space-6);
@@ -60,6 +63,7 @@
   --tooltip-width: 16rem;
 
   /* Type */
+  --font-size-2xs: 0.75rem;
   --font-size-xs: 0.875rem;
   --font-size-sm: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
   --font-size-md: clamp(1.1rem, 1.05rem + 0.25vw, 1.25rem);

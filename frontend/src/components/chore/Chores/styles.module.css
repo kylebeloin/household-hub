@@ -2,10 +2,6 @@
   composes: card from "../../todo/Todos/styles.module.css";
 }
 
-.heading {
-  composes: heading from "../../todo/Todos/styles.module.css";
-}
-
 .subheading {
   composes: subheading from "../../todo/Todos/styles.module.css";
 }

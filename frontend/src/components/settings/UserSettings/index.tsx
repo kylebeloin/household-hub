@@ -12,6 +12,7 @@ import { TextField } from "../../forms/TextField";
 import { Avatar, fallbackColor } from "../../user/Avatar";
 import { ColorPicker } from "../ColorPicker";
 import type { IUserSettingsFormInputs } from "./IUserSettingsFormInputs";
+import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
 
 const messages: IFormMessages = {
@@ -59,7 +60,7 @@ function SettingsContent({ user }: ISettingsContentProps) {
 
   return (
     <div className={styles.container}>
-      <h1>Settings</h1>
+      <PageTitle>Settings</PageTitle>
       <section className={styles.card} aria-labelledby="preferences-heading">
         <h2 id="preferences-heading">Personal preferences</h2>
         <div className={styles.preview}>

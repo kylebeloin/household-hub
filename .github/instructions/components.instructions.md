@@ -18,7 +18,8 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 
 ## Accessibility (required)
 
-- A skip link and real landmarks: `header`, `nav` with `aria-label`, `main`, `footer`.
+- A skip link and real landmarks: `header` (the `AppBar`), `nav` with `aria-label`, `main`. There is no footer.
+- **The page `h1` is `PageTitle`**, which renders into the app bar so it stays visible while content scrolls. One per page; pass `id` when a section is `aria-labelledby` it.
 - Section headings are linked with `aria-labelledby`.
 - **Live regions stay mounted**: render the container always and change its content, or screen readers will not announce it. Use `role="alert"` for errors and `aria-live="polite"` for status.
 - Use `NavLink` so `aria-current="page"` is set for you.
@@ -35,6 +36,7 @@ The main device is a phone or a tablet in kiosk mode. Design for touch first.
 - Overlays handle Escape themselves and stop propagation, so the innermost one closes alone. A `Popover` focuses its first field when it opens, so do not use `autoFocus` inside one.
 - Under `@media (pointer: coarse)`, give anything tappable at least `var(--tap-target)` (or 1.75rem for dense calendar chips). Keep `:hover` styles inside `@media (hover: hover)`.
 - Use `useMediaQuery(compactQuery)` from `utils/media` when a layout changes on small screens, such as collapsing a filter behind a button.
+- **The document never scrolls.** `pages/Layout.tsx` is a `100dvh` grid: `AppBar` on top, `main` (the only scroller) and `TabBar` at the bottom, which becomes a side rail on wide screens. Do not rely on window scroll; pad fixed chrome with `env(safe-area-inset-*)`.
 
 ## Notifications (`components/notifications`)
 

@@ -1,7 +1,0 @@
-.footer {
-  padding: var(--space-5) var(--page-gutter);
-  border-top: var(--border-default);
-  color: var(--color-text-muted);
-  text-align: center;
-  font-size: var(--font-size-xs);
-}

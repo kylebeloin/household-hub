@@ -1,0 +1,44 @@
+import { NavLink } from "react-router";
+import {
+  CalendarIcon,
+  ChoreIcon,
+  GroceryIcon,
+  HomeIcon,
+  TodoIcon,
+} from "./icons";
+import styles from "./styles.module.css";
+
+const tabs = [
+  { to: "/", label: "Home", Icon: HomeIcon },
+  { to: "/calendar", label: "Calendar", Icon: CalendarIcon },
+  { to: "/todos", label: "To-dos", Icon: TodoIcon },
+  { to: "/chores", label: "Chores", Icon: ChoreIcon },
+  { to: "/groceries", label: "Groceries", Icon: GroceryIcon },
+];
+
+interface ITabBarProps {
+  className?: string;
+}
+
+/** The main sections: a bottom bar on phones, a side rail on wider screens. */
+export function TabBar({ className }: ITabBarProps) {
+  return (
+    <nav
+      className={`${styles.tabs} ${className ?? ""}`}
+      aria-label="Main navigation"
+    >
+      <ul className={styles.list}>
+        {tabs.map(({ to, label, Icon }) => (
+          <li key={to}>
+            <NavLink className={styles.tab} to={to} end={to === "/"}>
+              <span className={styles.icon}>
+                <Icon />
+              </span>
+              <span className={styles.label}>{label}</span>
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
