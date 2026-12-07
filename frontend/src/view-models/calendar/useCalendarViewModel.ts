@@ -26,29 +26,43 @@ export function useCalendarViewModel() {
   const [params, setParams] = useSearchParams();
   const [editor, setEditor] = useState<EventEditorState>({ mode: "closed" });
   const [isManaging, setIsManaging] = useState(false);
+  // Unsaved visibility choices; `null` means the saved settings apply.
+  const [hiddenDraft, setHiddenDraft] = useState<string[] | null>(null);
   const { isPending, submit, reset } = useSubmission<void>();
 
   const timeZone = viewerTimeZone(user.settings.timezone, household.timezone);
   const today = Temporal.Now.plainDateISO(timeZone);
   const start = parseDate(params.get("date")) ?? today;
   const range = queryRange(start, agendaDays, timeZone);
-  const hidden = new Set(user.settings.hiddenCalendarIds);
+  const savedHidden = user.settings.hiddenCalendarIds;
+  const hiddenCalendarIds = hiddenDraft ?? savedHidden;
+  const hidden = new Set(hiddenCalendarIds);
+  const isFilterChanged =
+    hidden.size !== savedHidden.length ||
+    savedHidden.some((id) => !hidden.has(id));
 
   function goTo(date: Temporal.PlainDate) {
     setEditor({ mode: "closed" });
     setParams(date.equals(today) ? {} : { date: date.toString() });
   }
 
-  /** Resolves to an error message, or `null` when it was saved or did not run. */
-  async function toggleCalendar(calendarId: string): Promise<string | null> {
+  function toggleCalendar(calendarId: string) {
     const next = new Set(hidden);
     if (!next.delete(calendarId)) next.add(calendarId);
+    setHiddenDraft([...next]);
+  }
+
+  /** Saves the shown calendars to user settings. Resolves to an error message, or `null` when saved or not run. */
+  async function saveFilter(): Promise<string | null> {
     const result = await submit(() =>
-      userStore.updateSettings(user, { hiddenCalendarIds: [...next] }),
+      userStore.updateSettings(user, { hiddenCalendarIds }),
     );
     const error = result?.[1];
-    if (!error) return null;
-    // The user store reloads; later toggles must still run.
+    if (!error) {
+      if (result) setHiddenDraft(null);
+      return null;
+    }
+    // The user store reloads; a later save must still run.
     if (error instanceof StaleContextError) {
       reset();
       return "Your account changed, so this was not saved.";
@@ -74,9 +88,13 @@ export function useCalendarViewModel() {
       ...calendar,
       visible: !hidden.has(calendar.id),
     })),
-    hiddenCalendarIds: user.settings.hiddenCalendarIds,
+    hiddenCalendarIds,
     toggleCalendar,
-    isTogglingCalendar: isPending || userStore.isRefreshing,
+    /** True when the shown calendars differ from the saved settings. */
+    isFilterChanged,
+    saveFilter,
+    resetFilter: () => setHiddenDraft(null),
+    isSavingFilter: isPending || userStore.isRefreshing,
     isRefreshing: calendarStore.isRefreshing,
     members: household.members,
     editor,

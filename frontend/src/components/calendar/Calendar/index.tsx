@@ -24,8 +24,8 @@ function CalendarWorkspace() {
   const vm = useCalendarViewModel();
   const notifyError = useNotifyError();
 
-  async function toggle(calendarId: string) {
-    const message = await vm.toggleCalendar(calendarId);
+  async function saveFilter() {
+    const message = await vm.saveFilter();
     if (message) notifyError("calendar-visibility-failed", message);
   }
 
@@ -42,8 +42,11 @@ function CalendarWorkspace() {
       />
       <CalendarFilter
         calendars={vm.calendars}
-        disabled={vm.isTogglingCalendar}
-        onToggle={toggle}
+        changed={vm.isFilterChanged}
+        saving={vm.isSavingFilter}
+        onToggle={vm.toggleCalendar}
+        onSave={saveFilter}
+        onReset={vm.resetFilter}
       />
       <button
         className={styles.manage}
