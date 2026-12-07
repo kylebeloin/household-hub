@@ -190,6 +190,33 @@ test(
         );
         assert(checked.checkedAt);
         assert.equal(checked.checkedBy, actor.id);
+        const breadPath = `/${first.id}/items/${items[2].id}`;
+        const edited = await json<IGroceryItem>(
+          await request(breadPath, "PATCH", {
+            name: " Sourdough ",
+            quantity: "1 loaf",
+            category: "Bakery",
+          }),
+        );
+        assert.deepEqual(
+          [edited.name, edited.quantity, edited.category, edited.checkedAt],
+          ["Sourdough", "1 loaf", "Bakery", null],
+        );
+        const cleared = await json<IGroceryItem>(
+          await request(breadPath, "PATCH", {
+            name: "Bread",
+            quantity: "",
+            category: null,
+          }),
+        );
+        assert.deepEqual(
+          [cleared.name, cleared.quantity, cleared.category],
+          ["Bread", null, null],
+        );
+        assert.equal(
+          (await request(breadPath, "PATCH", { name: " " })).status,
+          400,
+        );
         assert.equal(
           (await request(`/${first.id}/items/${items[1].id}`, "DELETE")).status,
           204,

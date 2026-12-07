@@ -10,6 +10,7 @@ import { CalendarEventsBoundary } from "../../calendar/CalendarEventsBoundary";
 import { EventOverlays } from "../../calendar/EventOverlays";
 import { KioskAgenda } from "../KioskAgenda";
 import { KioskAgendaFallback } from "../KioskAgenda/Fallback";
+import { KioskGroceries } from "../KioskGroceries";
 import { KioskTodos } from "../KioskTodos";
 import { KioskFallback } from "./Fallback";
 import styles from "./styles.module.css";
@@ -48,13 +49,16 @@ function KioskWorkspace() {
             </CalendarEventsBoundary>
           </div>
         </CalendarEventsProvider>
-        <KioskTodos refreshEvery={kioskRefreshMs} />
+        <div className={styles.side}>
+          <KioskTodos refreshEvery={kioskRefreshMs} />
+          <KioskGroceries refreshEvery={kioskRefreshMs} />
+        </div>
       </div>
     </>
   );
 }
 
-/** A full-screen household display: the time, today and the week ahead, and open to-dos. */
+/** A full-screen household display: the time, today and the week ahead, open to-dos and groceries. */
 export function Kiosk() {
   const fullscreen = useFullscreen();
   return (

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { IGroceryItemInput } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
@@ -19,13 +20,23 @@ const messages: IFormMessages = {
 };
 
 interface IAddGroceryItemFormProps {
+  /** Suggested for the category field. */
+  categories: string[];
   onAdd: (input: IGroceryItemInput) => Promise<void>;
+  /** Called after each successful add. */
+  onAdded?: () => void;
 }
 
-export function AddGroceryItemForm({ onAdd }: IAddGroceryItemFormProps) {
-  const { values, bind, reset } = useFormInput<IAddGroceryItemFormInputs>({
+export function AddGroceryItemForm({
+  categories,
+  onAdd,
+  onAdded,
+}: IAddGroceryItemFormProps) {
+  const categoryListId = useId();
+  const { values, bind, patch } = useFormInput<IAddGroceryItemFormInputs>({
     name: "",
     quantity: "",
+    category: "",
   });
 
   return (
@@ -34,11 +45,16 @@ export function AddGroceryItemForm({ onAdd }: IAddGroceryItemFormProps) {
         onAdd({
           name: values.name.trim(),
           quantity: values.quantity.trim() || null,
+          category: values.category.trim() || null,
         })
       }
       messages={messages}
       validate={() => (values.name.trim() ? null : "Enter an item.")}
-      onSuccess={() => reset()}
+      // Keeps the category, since items are often added aisle by aisle.
+      onSuccess={() => {
+        patch({ name: "", quantity: "" });
+        onAdded?.();
+      }}
       // The store reloads the household, so the form can be used again straight away.
       onStale={() => {}}
     >
@@ -48,6 +64,19 @@ export function AddGroceryItemForm({ onAdd }: IAddGroceryItemFormProps) {
         </div>
         <div className={styles.quantity}>
           <TextField label="Quantity" maxLength={40} {...bind("quantity")} />
+        </div>
+        <div className={styles.category}>
+          <TextField
+            label="Category"
+            maxLength={40}
+            list={categoryListId}
+            {...bind("category")}
+          />
+          <datalist id={categoryListId}>
+            {categories.map((category) => (
+              <option key={category} value={category} />
+            ))}
+          </datalist>
         </div>
       </div>
       <FormMessages />

@@ -56,6 +56,15 @@
   composes: list from "../../todo/Todos/styles.module.css";
 }
 
+.groupHeading {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
 .empty {
   composes: empty from "../../todo/Todos/styles.module.css";
 }

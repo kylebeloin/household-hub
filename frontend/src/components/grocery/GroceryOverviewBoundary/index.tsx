@@ -14,12 +14,17 @@ interface IGroceryOverviewBoundaryProps extends IBoundaryProps {
   query: string;
 }
 
-function GroceryOverviewLoadBoundary({ fallback, children }: IBoundaryProps) {
+function GroceryOverviewLoadBoundary({
+  fallback,
+  refreshEvery,
+  children,
+}: IBoundaryProps) {
   const store = useGroceryOverviewStore();
   return (
     <ResourceBoundary
       store={store}
       fallback={fallback}
+      refreshEvery={refreshEvery}
       failure="Unable to load grocery lists."
       notification={{
         key: "groceries-unavailable",
@@ -35,12 +40,16 @@ function GroceryOverviewLoadBoundary({ fallback, children }: IBoundaryProps) {
 export function GroceryOverviewBoundary({
   query,
   fallback,
+  refreshEvery,
   children,
 }: IGroceryOverviewBoundaryProps) {
   return (
     <HouseholdScope purpose="to share grocery lists" fallback={fallback}>
       <GroceryOverviewProvider query={query}>
-        <GroceryOverviewLoadBoundary fallback={fallback}>
+        <GroceryOverviewLoadBoundary
+          fallback={fallback}
+          refreshEvery={refreshEvery}
+        >
           {children}
         </GroceryOverviewLoadBoundary>
       </GroceryOverviewProvider>

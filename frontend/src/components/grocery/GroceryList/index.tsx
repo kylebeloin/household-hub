@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { Link } from "react-router";
+import type { IGroceryItem } from "../../../models";
 import { useGroceryListViewModel } from "../../../view-models/grocery";
 import { useNotifyError } from "../../notifications";
 import { ConfirmDialog } from "../../overlays";
@@ -12,6 +13,42 @@ import styles from "./styles.module.css";
 
 const Confirm = { Complete: "complete", Delete: "delete" } as const;
 type Confirm = (typeof Confirm)[keyof typeof Confirm];
+
+interface IGroceryItemGroupProps {
+  /** `null` shows the items without a heading. */
+  title: string | null;
+  items: IGroceryItem[];
+  readOnly: boolean;
+  categories: string[];
+}
+
+function GroceryItemGroup({
+  title,
+  items,
+  readOnly,
+  categories,
+}: IGroceryItemGroupProps) {
+  const id = useId();
+  return (
+    <section aria-labelledby={title ? id : undefined}>
+      {title && (
+        <h2 className={styles.groupHeading} id={id}>
+          {title}
+        </h2>
+      )}
+      <ul className={styles.list}>
+        {items.map((item) => (
+          <GroceryItem
+            key={item.id}
+            item={item}
+            readOnly={readOnly}
+            categories={categories}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 interface IGroceryListWorkspaceProps {
   headingId: string;
@@ -102,20 +139,29 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
         </button>
       </div>
 
-      {vm.items.length ? (
-        <ul className={styles.list}>
-          {vm.items.map((item) => (
-            <GroceryItem key={item.id} item={item} readOnly={vm.isCompleted} />
-          ))}
-        </ul>
-      ) : (
-        <p className={styles.empty}>This list is empty.</p>
+      {vm.isEmpty && <p className={styles.empty}>This list is empty.</p>}
+      {vm.groups.map((group) => (
+        <GroceryItemGroup
+          key={group.category ?? ""}
+          title={vm.groups.length > 1 ? (group.category ?? "Other") : null}
+          items={group.items}
+          readOnly={vm.isCompleted}
+          categories={vm.categories}
+        />
+      ))}
+      {vm.checked.length > 0 && (
+        <GroceryItemGroup
+          title="Checked"
+          items={vm.checked}
+          readOnly={vm.isCompleted}
+          categories={vm.categories}
+        />
       )}
 
       {!vm.isCompleted && (
         <>
           <h2 className={styles.subheading}>Add an item</h2>
-          <AddGroceryItemForm onAdd={vm.addItem} />
+          <AddGroceryItemForm categories={vm.categories} onAdd={vm.addItem} />
         </>
       )}
 

@@ -55,7 +55,7 @@
   color: var(--color-text-muted);
 }
 
-/* Landscape: today, the week and to-dos side by side. Portrait: events above to-dos. */
+/* Landscape: today, the week, then to-dos and groceries side by side. Portrait: events above them. */
 .panels {
   display: grid;
   gap: var(--space-5);
@@ -66,6 +66,12 @@
 .events {
   grid-column: span 2;
   container-type: inline-size;
+}
+
+.side {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
 }
 
 @media (orientation: portrait), (max-width: 48rem) {

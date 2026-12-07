@@ -11,3 +11,7 @@
 .quantity {
   flex: 1 1 6rem;
 }
+
+.category {
+  flex: 2 1 9rem;
+}

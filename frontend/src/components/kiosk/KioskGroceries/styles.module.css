@@ -1,0 +1,97 @@
+.panel {
+  composes: panel from "../Kiosk/styles.module.css";
+}
+
+.heading {
+  composes: heading from "../KioskTodos/styles.module.css";
+}
+
+.summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.listName {
+  color: var(--color-primary);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.remaining {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.group {
+  margin-bottom: var(--space-3);
+}
+
+.category {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-background);
+  border: var(--border-subtle);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+
+.quantity {
+  color: var(--color-text-muted);
+}
+
+.add {
+  width: 100%;
+  min-height: var(--tap-target);
+  margin-top: var(--space-4);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.add:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.add:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.addFallback {
+  display: block;
+  margin-top: var(--space-4);
+}
+
+.empty {
+  composes: empty from "../KioskTodos/styles.module.css";
+}
+
+.link {
+  color: var(--color-primary);
+}
