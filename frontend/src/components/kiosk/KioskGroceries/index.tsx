@@ -7,7 +7,7 @@ import {
 } from "../../../view-models/grocery";
 import { AddGroceryItemForm } from "../../grocery/AddGroceryItemForm";
 import { GroceryListBoundary } from "../../grocery/GroceryListBoundary";
-import { GroceryOverviewBoundary } from "../../grocery/GroceryOverviewBoundary";
+import { OpenGroceryListsBoundary } from "../../grocery/OpenGroceryListsBoundary";
 import { Modal } from "../../overlays";
 import { KioskGroceriesFallback } from "./Fallback";
 import styles from "./styles.module.css";
@@ -114,13 +114,12 @@ export function KioskGroceries({ refreshEvery }: IKioskGroceriesProps) {
       <h2 className={styles.heading} id={id}>
         Groceries
       </h2>
-      <GroceryOverviewBoundary
-        query=""
+      <OpenGroceryListsBoundary
         fallback={<KioskGroceriesFallback />}
         refreshEvery={refreshEvery}
       >
         <KioskGroceryOverview refreshEvery={refreshEvery} />
-      </GroceryOverviewBoundary>
+      </OpenGroceryListsBoundary>
     </section>
   );
 }
