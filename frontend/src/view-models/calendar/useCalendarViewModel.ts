@@ -7,16 +7,11 @@ import type { CalendarEventOccurrence } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { Temporal } from "../../utils/time";
 import { useSubmission } from "../useSubmission";
-import {
-  agendaDays,
-  formatShortDate,
-  parseDate,
-  queryRange,
-  viewerTimeZone,
-} from "./calendarTime";
+import { parseDate, queryRange, viewerTimeZone } from "./calendarTime";
+import { CalendarView, layoutFor, parseView } from "./calendarLayout";
 import type { EventEditorState } from "./EventEditorState";
 
-/** The calendar page: which days are shown, which calendars are visible, and the editor. */
+/** The calendar page: which view and days are shown, which calendars are visible, and the editor. */
 export function useCalendarViewModel() {
   const user = useSignedInUser();
   const household = useCurrentHousehold();
@@ -33,8 +28,10 @@ export function useCalendarViewModel() {
 
   const timeZone = viewerTimeZone(user.settings.timezone, household.timezone);
   const today = Temporal.Now.plainDateISO(timeZone);
-  const start = parseDate(params.get("date")) ?? today;
-  const range = queryRange(start, agendaDays, timeZone);
+  const view = parseView(params.get("view"));
+  const anchor = parseDate(params.get("date")) ?? today;
+  const layout = layoutFor(view, anchor, today);
+  const range = queryRange(layout.start, layout.days, timeZone);
   const savedHidden = user.settings.hiddenCalendarIds;
   const hiddenCalendarIds = hiddenDraft ?? savedHidden;
   const hidden = new Set(hiddenCalendarIds);
@@ -42,11 +39,12 @@ export function useCalendarViewModel() {
     hidden.size !== savedHidden.length ||
     savedHidden.some((id) => !hidden.has(id));
 
-  function goTo(date: Temporal.PlainDate) {
+  function show(nextView: CalendarView, date: Temporal.PlainDate) {
+    const next: Record<string, string> = {};
+    if (nextView !== CalendarView.Agenda) next.view = nextView;
+    if (!date.equals(today)) next.date = date.toString();
     setEditor({ mode: "closed" });
-    startRangeChange(() =>
-      setParams(date.equals(today) ? {} : { date: date.toString() }),
-    );
+    startRangeChange(() => setParams(next));
   }
 
   function toggleCalendar(calendarId: string) {
@@ -75,18 +73,23 @@ export function useCalendarViewModel() {
 
   return {
     timeZone,
-    start: start.toString(),
-    days: agendaDays,
+    view,
+    setView: (nextView: CalendarView) => show(nextView, anchor),
+    /** Opens the agenda at `date`, such as from a month cell's "+N more". */
+    showDay: (date: string) =>
+      show(CalendarView.Agenda, Temporal.PlainDate.from(date)),
+    start: layout.start.toString(),
+    days: layout.days,
+    month: layout.month,
     range,
     /** The previous range stays on screen while the next one loads. */
     isChangingRange,
-    rangeLabel: `${formatShortDate(start)} – ${formatShortDate(
-      start.add({ days: agendaDays - 1 }),
-    )}`,
-    isToday: start.equals(today),
-    previous: () => goTo(start.subtract({ days: agendaDays })),
-    next: () => goTo(start.add({ days: agendaDays })),
-    goToToday: () => goTo(today),
+    rangeLabel: layout.label,
+    stepLabel: layout.stepLabel,
+    isToday: layout.containsToday,
+    previous: () => show(view, layout.previous),
+    next: () => show(view, layout.next),
+    goToToday: () => show(view, today),
     calendars: calendars.map((calendar) => ({
       ...calendar,
       visible: !hidden.has(calendar.id),
@@ -101,7 +104,9 @@ export function useCalendarViewModel() {
     isRefreshing: calendarStore.isRefreshing,
     members: household.members,
     editor,
-    openCreate: () => setEditor({ mode: "create", date: start.toString() }),
+    openCreate: () =>
+      setEditor({ mode: "create", date: layout.newEventDate.toString() }),
+    openCreateOn: (date: string) => setEditor({ mode: "create", date }),
     openEdit: (occurrence: CalendarEventOccurrence) =>
       setEditor({ mode: "edit", occurrence }),
     closeEditor: () => setEditor({ mode: "closed" }),

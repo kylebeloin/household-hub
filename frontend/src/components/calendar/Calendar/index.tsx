@@ -13,6 +13,8 @@ import { CalendarFilter } from "../CalendarFilter";
 import { CalendarManager } from "../CalendarManager";
 import { CalendarToolbar } from "../CalendarToolbar";
 import { EventEditor } from "../EventEditor";
+import { MonthView } from "../MonthView";
+import { MonthViewFallback } from "../MonthView/Fallback";
 import { CalendarFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
@@ -35,7 +37,10 @@ function CalendarWorkspace() {
     <>
       <CalendarToolbar
         label={vm.rangeLabel}
+        stepLabel={vm.stepLabel}
         isToday={vm.isToday}
+        view={vm.view}
+        onViewChange={vm.setView}
         onPrevious={vm.previous}
         onNext={vm.next}
         onToday={vm.goToToday}
@@ -74,16 +79,32 @@ function CalendarWorkspace() {
           className={vm.isChangingRange ? styles.pending : undefined}
           aria-busy={vm.isChangingRange}
         >
-          <CalendarEventsBoundary fallback={<AgendaViewFallback />}>
-            <AgendaView
-              timeZone={vm.timeZone}
-              start={vm.start}
-              days={vm.days}
-              calendars={vm.calendars}
-              hiddenCalendarIds={vm.hiddenCalendarIds}
-              onSelect={vm.openEdit}
-            />
-          </CalendarEventsBoundary>
+          {vm.month ? (
+            <CalendarEventsBoundary fallback={<MonthViewFallback />}>
+              <MonthView
+                timeZone={vm.timeZone}
+                start={vm.start}
+                month={vm.month}
+                label={vm.rangeLabel}
+                calendars={vm.calendars}
+                hiddenCalendarIds={vm.hiddenCalendarIds}
+                onSelect={vm.openEdit}
+                onCreate={vm.openCreateOn}
+                onShowDay={vm.showDay}
+              />
+            </CalendarEventsBoundary>
+          ) : (
+            <CalendarEventsBoundary fallback={<AgendaViewFallback />}>
+              <AgendaView
+                timeZone={vm.timeZone}
+                start={vm.start}
+                days={vm.days}
+                calendars={vm.calendars}
+                hiddenCalendarIds={vm.hiddenCalendarIds}
+                onSelect={vm.openEdit}
+              />
+            </CalendarEventsBoundary>
+          )}
         </div>
       </CalendarEventsProvider>
     </>

@@ -16,6 +16,7 @@ export function CalendarFallback() {
         <span className={toolbarStyles.label}>
           <Skeleton width="100%" />
         </span>
+        <Skeleton shape="control" width="8.5rem" />
         <Skeleton shape="control" width="6.5rem" />
       </div>
       <fieldset className={filterStyles.filter}>

@@ -1,8 +1,18 @@
+import { CalendarView } from "../../../view-models/calendar";
 import styles from "./styles.module.css";
+
+const viewLabels: Record<CalendarView, string> = {
+  [CalendarView.Agenda]: "Agenda",
+  [CalendarView.Month]: "Month",
+};
 
 interface ICalendarToolbarProps {
   label: string;
+  /** One step of the previous and next buttons, such as "month". */
+  stepLabel: string;
   isToday: boolean;
+  view: CalendarView;
+  onViewChange: (view: CalendarView) => void;
   onPrevious: () => void;
   onNext: () => void;
   onToday: () => void;
@@ -12,7 +22,10 @@ interface ICalendarToolbarProps {
 
 export function CalendarToolbar({
   label,
+  stepLabel,
   isToday,
+  view,
+  onViewChange,
   onPrevious,
   onNext,
   onToday,
@@ -26,7 +39,7 @@ export function CalendarToolbar({
           className={styles.button}
           type="button"
           onClick={onPrevious}
-          aria-label="Previous two weeks"
+          aria-label={`Previous ${stepLabel}`}
         >
           ‹
         </button>
@@ -42,7 +55,7 @@ export function CalendarToolbar({
           className={styles.button}
           type="button"
           onClick={onNext}
-          aria-label="Next two weeks"
+          aria-label={`Next ${stepLabel}`}
         >
           ›
         </button>
@@ -50,6 +63,19 @@ export function CalendarToolbar({
       <p className={styles.label} aria-live="polite">
         {label}
       </p>
+      <div className={styles.views} role="group" aria-label="View">
+        {Object.values(CalendarView).map((option) => (
+          <button
+            className={styles.view}
+            type="button"
+            key={option}
+            aria-pressed={view === option}
+            onClick={() => onViewChange(option)}
+          >
+            {viewLabels[option]}
+          </button>
+        ))}
+      </div>
       <button
         className={styles.primary}
         type="button"

@@ -1,3 +1,4 @@
+export { CalendarView } from "./calendarLayout";
 export { EditScope } from "./EditScope";
 export { type EventEditorState } from "./EventEditorState";
 export { type IEventDraft } from "./eventDraft";
@@ -20,3 +21,9 @@ export {
   useCalendarManagerViewModel,
 } from "./useCalendarManagerViewModel";
 export { useEventFormViewModel } from "./useEventFormViewModel";
+export {
+  monthCellLimit,
+  useMonthViewModel,
+  type IMonthChip,
+  type IMonthDay,
+} from "./useMonthViewModel";
