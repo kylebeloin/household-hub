@@ -1,0 +1,13 @@
+.card {
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-card);
+  padding: var(--card-padding);
+  max-width: var(--measure-prose);
+  margin-bottom: var(--space-6);
+}
+
+.heading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-md);
+}

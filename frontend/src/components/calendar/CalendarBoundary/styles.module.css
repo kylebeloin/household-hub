@@ -1,0 +1,23 @@
+.button {
+  font: inherit;
+  padding: var(--control-padding);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: var(--border-control);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.link {
+  color: var(--color-primary);
+}

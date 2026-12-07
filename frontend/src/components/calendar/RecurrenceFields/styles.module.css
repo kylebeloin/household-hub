@@ -1,0 +1,35 @@
+.group {
+  composes: group from "../EventForm/styles.module.css";
+}
+
+.legend {
+  composes: legend from "../EventForm/styles.module.css";
+}
+
+.field {
+  composes: field from "../EventForm/styles.module.css";
+}
+
+.label {
+  composes: label from "../EventForm/styles.module.css";
+}
+
+.control {
+  composes: control from "../EventForm/styles.module.css";
+}
+
+.row {
+  composes: row from "../EventForm/styles.module.css";
+}
+
+.choices {
+  composes: choices from "../EventForm/styles.module.css";
+}
+
+.choice {
+  composes: choice from "../EventForm/styles.module.css";
+}
+
+.note {
+  composes: note from "../EventForm/styles.module.css";
+}

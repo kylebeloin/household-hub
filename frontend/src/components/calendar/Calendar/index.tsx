@@ -1,0 +1,85 @@
+import { useId } from "react";
+import { CalendarEventsProvider } from "../../../contexts/calendar";
+import {
+  useCalendarViewModel,
+  type EventEditorState,
+} from "../../../view-models/calendar";
+import { useNotifyError } from "../../notifications";
+import { AgendaView } from "../AgendaView";
+import { CalendarBoundary } from "../CalendarBoundary";
+import { CalendarEventsBoundary } from "../CalendarEventsBoundary";
+import { CalendarFilter } from "../CalendarFilter";
+import { CalendarToolbar } from "../CalendarToolbar";
+import { EventEditor } from "../EventEditor";
+import styles from "./styles.module.css";
+
+function editorKey(editor: EventEditorState): string {
+  if (editor.mode === "edit")
+    return `${editor.occurrence.id}/${editor.occurrence.originalStart}`;
+  return editor.mode === "create" ? `new/${editor.date}` : "closed";
+}
+
+function CalendarWorkspace() {
+  const vm = useCalendarViewModel();
+  const notifyError = useNotifyError();
+
+  async function toggle(calendarId: string) {
+    const message = await vm.toggleCalendar(calendarId);
+    if (message) notifyError("calendar-visibility-failed", message);
+  }
+
+  return (
+    <>
+      <CalendarToolbar
+        label={vm.rangeLabel}
+        isToday={vm.isToday}
+        onPrevious={vm.previous}
+        onNext={vm.next}
+        onToday={vm.goToToday}
+        onCreate={vm.openCreate}
+        createDisabled={vm.editor.mode !== "closed"}
+      />
+      <CalendarFilter
+        calendars={vm.calendars}
+        disabled={vm.isTogglingCalendar}
+        onToggle={toggle}
+      />
+      <CalendarEventsProvider key={vm.rangeKey} range={vm.range}>
+        {vm.editor.mode !== "closed" && (
+          <EventEditor
+            key={editorKey(vm.editor)}
+            editor={vm.editor}
+            timeZone={vm.timeZone}
+            calendars={vm.calendars}
+            members={vm.members}
+            onClose={vm.closeEditor}
+          />
+        )}
+        <CalendarEventsBoundary>
+          <AgendaView
+            timeZone={vm.timeZone}
+            start={vm.start}
+            days={vm.days}
+            calendars={vm.calendars}
+            hiddenCalendarIds={vm.hiddenCalendarIds}
+            onSelect={vm.openEdit}
+          />
+        </CalendarEventsBoundary>
+      </CalendarEventsProvider>
+    </>
+  );
+}
+
+export function Calendar() {
+  const id = useId();
+  return (
+    <section className={styles.card} aria-labelledby={id}>
+      <h1 className={styles.heading} id={id}>
+        Calendar
+      </h1>
+      <CalendarBoundary>
+        <CalendarWorkspace />
+      </CalendarBoundary>
+    </section>
+  );
+}

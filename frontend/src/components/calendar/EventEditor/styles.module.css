@@ -1,0 +1,16 @@
+.editor {
+  margin-bottom: var(--space-6);
+  padding: var(--space-4);
+  border: var(--border-default);
+  border-radius: var(--radius-card);
+  background: var(--color-background);
+}
+
+.heading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.button {
+  composes: button from "../CalendarBoundary/styles.module.css";
+}

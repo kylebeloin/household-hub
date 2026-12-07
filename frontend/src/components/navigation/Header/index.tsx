@@ -17,6 +17,9 @@ export function Header() {
           <NavLink className={styles.navLink} to="/household">
             Household
           </NavLink>
+          <NavLink className={styles.navLink} to="/calendar">
+            Calendar
+          </NavLink>
           <NavLink className={styles.navLink} to="/todos">
             To-dos
           </NavLink>
