@@ -28,6 +28,8 @@ test(
           "event_attendees",
           "event_exceptions",
           "events",
+          "grocery_items",
+          "grocery_lists",
           "households",
           "schema_migrations",
           "todo_items",
@@ -48,6 +50,7 @@ test(
         { version: 6, name: "todo" },
         { version: 7, name: "calendar" },
         { version: 8, name: "calendar-recurrence" },
+        { version: 9, name: "grocery" },
       ]);
 
       const id = randomUUID();

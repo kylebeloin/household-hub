@@ -5,6 +5,7 @@ export {
   type ICalendarEventService,
   type ICalendarService,
 } from "./calendar";
+export { GroceryController, type IGroceryService } from "./grocery";
 export { HealthController } from "./health";
 export { HouseholdController, type IHouseholdService } from "./household";
 export { TodoController, type ITodoService } from "./todo";

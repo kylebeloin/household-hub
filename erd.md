@@ -2,8 +2,8 @@
 
 This ERD describes the planned product, not the current database schema. The
 current schema includes households, users, user settings, to-do lists and
-items, calendars, events (without recurrence yet), event attendees and per-user
-calendar preferences; the remaining entities and relationships are future work. Messaging and
+items, calendars, recurring events with exceptions, event attendees, per-user
+calendar preferences, and grocery lists and items; the remaining entities and relationships are future work. Messaging and
 devices are included for context, not implementation in this POC.
 
 Identifiers are UUIDs. Data belongs to a household either directly or through
@@ -17,6 +17,18 @@ External calendars are initially read-only. A future integrations layer will
 implement an explicit calendar-import port using provider-neutral calendar and
 event data; the calendar domain will not depend on Google or Apple SDKs or
 models. Provider credentials and sync details remain in the integrations layer.
+
+To-dos, chores and grocery lists are independent: none references another, and
+each owns its completion state. A combined "what needs doing" view is composed
+by the frontend from the three, and completes each through its own service.
+
+A grocery list is a one-off trip: completing it makes it read-only, and a new
+list can be copied from an earlier one (items copied unchecked). An optional,
+lower-cased tag groups trips of the same kind for search and "start from last".
+
+A chore keeps at most one open occurrence. Completing or skipping it generates
+the next one (from the RRULE for `fixed`, from the completion date for
+`after_completion`), so missed days roll into one overdue occurrence.
 
 ```mermaid
 erDiagram
@@ -47,13 +59,17 @@ erDiagram
   CHORE ||--o{ REMINDER : triggers
   REMINDER ||--o{ NOTIFICATION_OUTBOX : emits
   CHORE ||--o{ CHORE_OCCURRENCE : generates
-  USER ||--o{ CHORE_OCCURRENCE : "assigned to"
+  USER |o--o{ CHORE_OCCURRENCE : "assigned to"
+  USER |o--o{ CHORE_OCCURRENCE : completes
   CHORE_OCCURRENCE ||--o| POINTS_LEDGER : awards
   USER ||--o{ POINTS_LEDGER : earns
   REWARD ||--o{ REWARD_REDEMPTION : redeemed
   USER ||--o{ REWARD_REDEMPTION : redeems
   REWARD_REDEMPTION ||--o| POINTS_LEDGER : spends
   GROCERY_LIST ||--o{ GROCERY_ITEM : contains
+  USER ||--o{ GROCERY_LIST : creates
+  USER |o--o{ GROCERY_LIST : completes
+  USER |o--o{ GROCERY_ITEM : checks
   USER ||--o{ MESSAGE : sends
   USER ||--o{ EXTERNAL_ACCOUNT : links
   EXTERNAL_ACCOUNT ||--o{ EXTERNAL_CALENDAR_LINK : syncs
@@ -146,17 +162,23 @@ erDiagram
     string title
     int points
     string schedule_kind "fixed|after_completion|once"
-    string rrule "nullable"
-    int interval_days "nullable"
+    string rrule "fixed only"
+    int interval_days "after_completion only"
+    date starts_on "in the household timezone"
     uuid default_assignee_id FK "nullable"
-    string assignment_mode "fixed|rotate" }
+    string assignment_mode "fixed|rotate"
+    timestamptz archived_at "nullable"
+    timestamptz created_at
+    timestamptz updated_at }
   CHORE_OCCURRENCE { uuid id PK
     uuid chore_id FK
-    uuid assignee_id FK
+    uuid assignee_id FK "nullable"
     date due_date
     string status "open|done|skipped"
-    timestamptz completed_at
-    uuid completed_by FK }
+    timestamptz completed_at "nullable, paired with completed_by"
+    uuid completed_by FK "nullable"
+    timestamptz created_at
+    timestamptz updated_at }
   POINTS_LEDGER { uuid id PK
     uuid user_id FK
     int delta
@@ -176,15 +198,23 @@ erDiagram
     timestamptz decided_at }
   GROCERY_LIST { uuid id PK
     uuid household_id FK
-    string name }
+    string name "trimmed, 1-100 characters"
+    string tag "nullable, lower-cased, 1-40 characters"
+    uuid created_by FK
+    timestamptz completed_at "nullable, paired with completed_by"
+    uuid completed_by FK "nullable"
+    timestamptz created_at
+    timestamptz updated_at }
   GROCERY_ITEM { uuid id PK
     uuid list_id FK
-    string name
-    string quantity
-    string category
-    bool checked
+    string name "trimmed, 1-100 characters"
+    string quantity "nullable"
+    string category "nullable"
     uuid added_by FK
-    timestamptz checked_at }
+    timestamptz checked_at "nullable, paired with checked_by"
+    uuid checked_by FK "nullable"
+    timestamptz created_at
+    timestamptz updated_at }
   PHOTO { uuid id PK
     uuid household_id FK
     string blob_key
