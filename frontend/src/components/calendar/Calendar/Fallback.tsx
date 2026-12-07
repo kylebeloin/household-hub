@@ -10,13 +10,15 @@ export function CalendarFallback() {
       <div className={toolbarStyles.toolbar}>
         <div className={toolbarStyles.nav}>
           <Skeleton shape="control" width="2.25rem" />
-          <Skeleton shape="control" width="4.25rem" />
+          <span className={toolbarStyles.label}>
+            <Skeleton width="9rem" />
+          </span>
           <Skeleton shape="control" width="2.25rem" />
         </div>
-        <span className={toolbarStyles.label}>
-          <Skeleton width="100%" />
-        </span>
-        <Skeleton shape="control" width="8.5rem" />
+        <div className={toolbarStyles.actions}>
+          <Skeleton shape="control" width="4.25rem" />
+          <Skeleton shape="control" width="8.5rem" />
+        </div>
       </div>
       <fieldset className={filterStyles.filter}>
         <legend className={filterStyles.legend}>

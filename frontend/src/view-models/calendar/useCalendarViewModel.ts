@@ -4,6 +4,7 @@ import { useCalendars, useCalendarStore } from "../../contexts/calendar";
 import { useCurrentHousehold } from "../../contexts/household";
 import { useSignedInUser, useUserStore } from "../../contexts/user";
 import { StaleContextError } from "../../services/errors";
+import { compactQuery, useMediaQuery } from "../../utils/media";
 import { Temporal } from "../../utils/time";
 import { useSubmission } from "../useSubmission";
 import { parseDate, queryRange, viewerTimeZone } from "./calendarTime";
@@ -30,7 +31,8 @@ export function useCalendarViewModel() {
   const today = Temporal.Now.plainDateISO(timeZone);
   const view = parseView(params.get("view"));
   const anchor = parseDate(params.get("date")) ?? today;
-  const layout = layoutFor(view, anchor, today);
+  const compact = useMediaQuery(compactQuery);
+  const layout = layoutFor(view, anchor, today, compact);
   const range = queryRange(layout.start, layout.days, timeZone);
   const savedHidden = user.settings.hiddenCalendarIds;
   const hiddenCalendarIds = hiddenDraft ?? savedHidden;
@@ -73,6 +75,8 @@ export function useCalendarViewModel() {
 
   return {
     timeZone,
+    /** Phones: the week view shows fewer days and the toolbar is condensed. */
+    compact,
     view,
     setView: (nextView: CalendarView) => show(nextView, anchor),
     /** Opens the day view at `date`, such as from a month cell's "+N more" or a week's day header. */

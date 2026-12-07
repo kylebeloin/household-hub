@@ -1,5 +1,5 @@
 import { Temporal } from "../../utils/time";
-import { agendaDays, formatDay, formatShortDate } from "./calendarTime";
+import { agendaDays, formatDateRange, formatDay } from "./calendarTime";
 
 export const CalendarView = {
   Agenda: "agenda",
@@ -15,6 +15,9 @@ export const weekStartsOn = 7;
 
 /** A month grid always shows six weeks, so its height does not jump between months. */
 export const monthGridDays = 42;
+
+/** Phones show this many days in the week view, starting on the chosen day; seven columns are too narrow to read. */
+export const compactWeekDays = 3;
 
 export function parseView(value: string | null): CalendarView {
   return (Object.values(CalendarView) as (string | null)[]).includes(value)
@@ -47,6 +50,7 @@ export function layoutFor(
   view: CalendarView,
   anchor: Temporal.PlainDate,
   today: Temporal.PlainDate,
+  compact = false,
 ): ICalendarLayout {
   if (view === CalendarView.Month) {
     const first = anchor.with({ day: 1 });
@@ -69,8 +73,8 @@ export function layoutFor(
   }
   if (view === CalendarView.Week || view === CalendarView.Day) {
     const isWeek = view === CalendarView.Week;
-    const start = isWeek ? startOfWeek(anchor) : anchor;
-    const days = isWeek ? 7 : 1;
+    const days = !isWeek ? 1 : compact ? compactWeekDays : 7;
+    const start = isWeek && !compact ? startOfWeek(anchor) : anchor;
     const last = start.add({ days: days - 1 });
     const containsToday =
       Temporal.PlainDate.compare(start, today) <= 0 &&
@@ -79,9 +83,16 @@ export function layoutFor(
       start,
       days,
       label: isWeek
-        ? `${formatShortDate(start)} – ${formatShortDate(last)}`
-        : `${formatDay(start)}, ${start.year}`,
-      stepLabel: isWeek ? "week" : "day",
+        ? formatDateRange(start, last)
+        : compact
+          ? start.toLocaleString(undefined, {
+              weekday: "short",
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : `${formatDay(start)}, ${start.year}`,
+      stepLabel: !isWeek ? "day" : compact ? `${days} days` : "week",
       previous: start.subtract({ days }),
       next: start.add({ days }),
       containsToday,
@@ -93,7 +104,7 @@ export function layoutFor(
   return {
     start: anchor,
     days: agendaDays,
-    label: `${formatShortDate(anchor)} – ${formatShortDate(last)}`,
+    label: formatDateRange(anchor, last),
     stepLabel: "two weeks",
     previous: anchor.subtract({ days: agendaDays }),
     next: anchor.add({ days: agendaDays }),

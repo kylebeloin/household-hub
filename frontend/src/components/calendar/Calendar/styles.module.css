@@ -26,3 +26,17 @@
   opacity: var(--opacity-disabled);
   transition: opacity 0.2s;
 }
+
+/* compactQuery (utils/media): the calendar uses the whole width instead of sitting in a card. */
+@media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
+  .card {
+    padding: 0;
+    margin: 0;
+    background: none;
+    border: 0;
+  }
+
+  .manage {
+    margin-top: var(--space-2);
+  }
+}

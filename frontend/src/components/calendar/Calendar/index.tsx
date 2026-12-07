@@ -1,6 +1,5 @@
 import { useId } from "react";
 import { CalendarEventsProvider } from "../../../contexts/calendar";
-import { compactQuery, useMediaQuery } from "../../../utils/media";
 import {
   CalendarView,
   useCalendarViewModel,
@@ -27,7 +26,6 @@ import styles from "./styles.module.css";
 function CalendarWorkspace() {
   const vm = useCalendarViewModel();
   const notifyError = useNotifyError();
-  const compact = useMediaQuery(compactQuery);
 
   async function saveFilter() {
     const message = await vm.saveFilter();
@@ -45,6 +43,20 @@ function CalendarWorkspace() {
     />
   );
   const shownCount = vm.calendars.filter((calendar) => calendar.visible).length;
+  const manageButton = (
+    <button
+      className={styles.manage}
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded={vm.isManaging}
+      onClick={() => {
+        if (vm.isFiltering) vm.toggleFiltering();
+        vm.toggleManaging();
+      }}
+    >
+      Manage calendars
+    </button>
+  );
 
   return (
     <>
@@ -53,43 +65,40 @@ function CalendarWorkspace() {
         stepLabel={vm.stepLabel}
         isToday={vm.isToday}
         view={vm.view}
+        compact={vm.compact}
         onViewChange={vm.setView}
         onPrevious={vm.previous}
         onNext={vm.next}
         onToday={vm.goToToday}
-      />
-      <AddButton label="New event" onClick={vm.openCreate} />
-      <div className={styles.controls}>
-        {compact ? (
+      >
+        {vm.compact && (
           <button
             className={styles.manage}
             type="button"
             aria-haspopup="dialog"
             aria-expanded={vm.isFiltering}
+            aria-label={`Calendars, ${shownCount} of ${vm.calendars.length} shown${vm.isFilterChanged ? ", unsaved" : ""}`}
             onClick={vm.toggleFiltering}
           >
-            Calendars ({shownCount} of {vm.calendars.length})
-            {vm.isFilterChanged && " • unsaved"}
+            Calendars
+            {vm.isFilterChanged && " •"}
           </button>
-        ) : (
-          filter
         )}
-        <button
-          className={styles.manage}
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={vm.isManaging}
-          onClick={vm.toggleManaging}
-        >
-          Manage calendars
-        </button>
-      </div>
+      </CalendarToolbar>
+      <AddButton label="New event" onClick={vm.openCreate} />
+      {!vm.compact && (
+        <div className={styles.controls}>
+          {filter}
+          {manageButton}
+        </div>
+      )}
       <Modal
-        open={compact && vm.isFiltering}
+        open={vm.compact && vm.isFiltering}
         title="Calendars"
         onClose={vm.toggleFiltering}
       >
         {filter}
+        {manageButton}
       </Modal>
       <Modal
         open={vm.isManaging}

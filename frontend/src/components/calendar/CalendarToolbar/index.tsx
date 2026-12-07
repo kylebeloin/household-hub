@@ -1,4 +1,9 @@
-import { CalendarView } from "../../../view-models/calendar";
+import type { ReactNode } from "react";
+import {
+  CalendarView,
+  compactWeekDays,
+  parseView,
+} from "../../../view-models/calendar";
 import styles from "./styles.module.css";
 
 const viewLabels: Record<CalendarView, string> = {
@@ -14,10 +19,14 @@ interface ICalendarToolbarProps {
   stepLabel: string;
   isToday: boolean;
   view: CalendarView;
+  /** Phones: a view menu instead of buttons, on a second row. */
+  compact: boolean;
   onViewChange: (view: CalendarView) => void;
   onPrevious: () => void;
   onNext: () => void;
   onToday: () => void;
+  /** Extra controls at the end of the toolbar. */
+  children?: ReactNode;
 }
 
 export function CalendarToolbar({
@@ -25,10 +34,12 @@ export function CalendarToolbar({
   stepLabel,
   isToday,
   view,
+  compact,
   onViewChange,
   onPrevious,
   onNext,
   onToday,
+  children,
 }: ICalendarToolbarProps) {
   return (
     <div className={styles.toolbar}>
@@ -41,14 +52,9 @@ export function CalendarToolbar({
         >
           ‹
         </button>
-        <button
-          className={styles.button}
-          type="button"
-          onClick={onToday}
-          disabled={isToday}
-        >
-          Today
-        </button>
+        <p className={styles.label} aria-live="polite">
+          {label}
+        </p>
         <button
           className={styles.button}
           type="button"
@@ -58,21 +64,46 @@ export function CalendarToolbar({
           ›
         </button>
       </nav>
-      <p className={styles.label} aria-live="polite">
-        {label}
-      </p>
-      <div className={styles.views} role="group" aria-label="View">
-        {Object.values(CalendarView).map((option) => (
-          <button
-            className={styles.view}
-            type="button"
-            key={option}
-            aria-pressed={view === option}
-            onClick={() => onViewChange(option)}
+      <div className={styles.actions}>
+        <button
+          className={styles.button}
+          type="button"
+          onClick={onToday}
+          disabled={isToday}
+        >
+          Today
+        </button>
+        {compact ? (
+          <select
+            className={styles.select}
+            aria-label="View"
+            value={view}
+            onChange={(event) => onViewChange(parseView(event.target.value))}
           >
-            {viewLabels[option]}
-          </button>
-        ))}
+            {Object.values(CalendarView).map((option) => (
+              <option key={option} value={option}>
+                {option === CalendarView.Week
+                  ? `${compactWeekDays} days`
+                  : viewLabels[option]}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <div className={styles.views} role="group" aria-label="View">
+            {Object.values(CalendarView).map((option) => (
+              <button
+                className={styles.view}
+                type="button"
+                key={option}
+                aria-pressed={view === option}
+                onClick={() => onViewChange(option)}
+              >
+                {viewLabels[option]}
+              </button>
+            ))}
+          </div>
+        )}
+        {children}
       </div>
     </div>
   );

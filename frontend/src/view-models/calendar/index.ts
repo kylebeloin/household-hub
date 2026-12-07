@@ -1,4 +1,4 @@
-export { CalendarView } from "./calendarLayout";
+export { CalendarView, compactWeekDays, parseView } from "./calendarLayout";
 export { EditScope } from "./EditScope";
 export { type EventEditorState, type IEventPrefill } from "./EventEditorState";
 export { eventSummary } from "./eventSummary";

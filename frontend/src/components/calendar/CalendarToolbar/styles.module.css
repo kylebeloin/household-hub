@@ -2,23 +2,53 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
 }
 
 .nav {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
 }
 
 .label {
-  flex: 1;
+  min-width: 0;
   margin: 0;
   font-weight: var(--font-weight-semibold);
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .button {
   composes: button from "../CalendarBoundary/styles.module.css";
+}
+
+.select {
+  composes: button from "../CalendarBoundary/styles.module.css";
+}
+
+/* compactQuery (utils/media): dates across the top, actions beneath. */
+@media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
+  .toolbar {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .label {
+    flex: 1;
+    text-align: center;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
 }
 
 .views {

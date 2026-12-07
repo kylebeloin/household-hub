@@ -98,6 +98,20 @@ export function formatShortDate(date: Temporal.PlainDate): string {
   });
 }
 
+/** A date range without repeated parts, such as "Dec 7 – 20, 2026". */
+export function formatDateRange(
+  start: Temporal.PlainDate,
+  last: Temporal.PlainDate,
+): string {
+  const toDate = (date: Temporal.PlainDate) =>
+    new Date(date.year, date.month - 1, date.day);
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).formatRange(toDate(start), toDate(last));
+}
+
 /** How an occurrence reads on `day`, one of the days it covers. */
 export function timeLabel(span: IOccurrenceSpan, day: Temporal.PlainDate) {
   const { start, end } = span;

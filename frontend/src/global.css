@@ -124,6 +124,13 @@
   box-sizing: border-box;
 }
 
+/* compactQuery (utils/media): phones need the width more than the margin. */
+@media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
+  :root {
+    --page-gutter: var(--space-4);
+  }
+}
+
 body {
   margin: 0;
   min-width: 280px;
