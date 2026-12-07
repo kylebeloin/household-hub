@@ -1,0 +1,7 @@
+.panel {
+  composes: panel from "../Kiosk/styles.module.css";
+}
+
+.heading {
+  composes: heading from "../KioskTodos/styles.module.css";
+}

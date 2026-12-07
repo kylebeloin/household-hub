@@ -4,13 +4,20 @@ export { type EventEditorState, type IEventPrefill } from "./EventEditorState";
 export { eventSummary } from "./eventSummary";
 export { type IEventDraft } from "./eventDraft";
 export {
+  buildRecurrence,
   describeRecurrence,
+  emptyRecurrence,
+  recurrenceDraftOf,
   RepeatEnd,
+  repeatLabel,
   RepeatOption,
   weekdayCodes,
   weekdayNames,
+  weekdayOf,
+  type IRecurrenceDraft,
   type WeekdayCode,
 } from "./recurrence";
+export { formatShortDate, parseDate } from "./calendarTime";
 export {
   useAgendaViewModel,
   type IAgendaDay,

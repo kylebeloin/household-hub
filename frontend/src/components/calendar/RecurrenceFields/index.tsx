@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { IEventDraft } from "../../../view-models/calendar";
+import type { IRecurrenceDraft } from "../../../view-models/calendar";
 import {
   describeRecurrence,
   RepeatEnd,
@@ -18,8 +18,9 @@ const intervalUnits: Partial<Record<RepeatOption, string>> = {
 };
 
 interface IRecurrenceFieldsProps {
-  values: IEventDraft;
-  set: <K extends keyof IEventDraft>(name: K, value: IEventDraft[K]) => void;
+  values: IRecurrenceDraft;
+  /** Merges changed fields into the form; `useFormInput`'s `patch` fits. */
+  patch: (values: Partial<IRecurrenceDraft>) => void;
   choices: { value: RepeatOption; label: string }[];
   disabled: boolean;
 }
@@ -35,7 +36,7 @@ function isRepeatEnd(value: string): value is RepeatEnd {
 /** Repeat frequency, interval, weekdays and end; the presets compile to an RRULE in the view-model. */
 export function RecurrenceFields({
   values,
-  set,
+  patch,
   choices,
   disabled,
 }: IRecurrenceFieldsProps) {
@@ -53,7 +54,7 @@ export function RecurrenceFields({
         value={values.repeat}
         onChange={(event) => {
           if (isRepeatOption(event.target.value))
-            set("repeat", event.target.value);
+            patch({ repeat: event.target.value });
         }}
       >
         {choices.map((choice) => (
@@ -82,7 +83,7 @@ export function RecurrenceFields({
               max={999}
               inputMode="numeric"
               value={values.interval}
-              onChange={(event) => set("interval", event.target.value)}
+              onChange={(event) => patch({ interval: event.target.value })}
             />
             {unit}
           </span>
@@ -98,12 +99,11 @@ export function RecurrenceFields({
                   type="checkbox"
                   checked={values.weekdays.includes(code)}
                   onChange={(event) =>
-                    set(
-                      "weekdays",
-                      event.target.checked
+                    patch({
+                      weekdays: event.target.checked
                         ? [...values.weekdays, code]
                         : values.weekdays.filter((day) => day !== code),
-                    )
+                    })
                   }
                 />
                 {weekdayNames[code]}
@@ -124,7 +124,7 @@ export function RecurrenceFields({
               value={values.ends}
               onChange={(event) => {
                 if (isRepeatEnd(event.target.value))
-                  set("ends", event.target.value);
+                  patch({ ends: event.target.value });
               }}
             >
               <option value={RepeatEnd.Never}>Never</option>
@@ -145,7 +145,7 @@ export function RecurrenceFields({
                 type="date"
                 required
                 value={values.until}
-                onChange={(event) => set("until", event.target.value)}
+                onChange={(event) => patch({ until: event.target.value })}
               />
             </div>
           )}
@@ -163,7 +163,7 @@ export function RecurrenceFields({
                 inputMode="numeric"
                 required
                 value={values.count}
-                onChange={(event) => set("count", event.target.value)}
+                onChange={(event) => patch({ count: event.target.value })}
               />
             </div>
           )}

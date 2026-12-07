@@ -40,7 +40,7 @@ interface IEventFormProps {
 
 export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
   const id = useId();
-  const { values, bind, set } = useFormInput<IEventDraft>(vm.initial);
+  const { values, bind, set, patch } = useFormInput<IEventDraft>(vm.initial);
   const locked = vm.seriesFieldsLocked;
 
   return (
@@ -127,7 +127,7 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
       <TextField label="Location" maxLength={500} {...bind("location")} />
       <RecurrenceFields
         values={values}
-        set={set}
+        patch={patch}
         choices={vm.repeatChoices(values.startDate)}
         disabled={locked}
       />

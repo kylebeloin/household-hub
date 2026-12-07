@@ -1,0 +1,23 @@
+.group {
+  composes: group from "../../calendar/EventForm/styles.module.css";
+}
+
+.legend {
+  composes: legend from "../../calendar/EventForm/styles.module.css";
+}
+
+.choices {
+  composes: choices from "../../calendar/EventForm/styles.module.css";
+}
+
+.choice {
+  composes: choice from "../../calendar/EventForm/styles.module.css";
+}
+
+.control {
+  composes: control from "../../calendar/EventForm/styles.module.css";
+}
+
+.note {
+  composes: note from "../../calendar/EventForm/styles.module.css";
+}

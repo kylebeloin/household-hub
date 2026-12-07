@@ -1,6 +1,7 @@
 export { RequireUser } from "./auth/AuthenticatedRoute";
 export { Login } from "./auth/Login";
 export { Calendar } from "./calendar";
+export { Chores } from "./chore";
 export { PageIntro } from "./content/PageIntro";
 export { ErrorBoundary } from "./errors/ErrorBoundary";
 export {

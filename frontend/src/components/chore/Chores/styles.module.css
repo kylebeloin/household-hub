@@ -1,0 +1,64 @@
+.card {
+  composes: card from "../../todo/Todos/styles.module.css";
+}
+
+.heading {
+  composes: heading from "../../todo/Todos/styles.module.css";
+}
+
+.subheading {
+  composes: subheading from "../../todo/Todos/styles.module.css";
+}
+
+.toolbar {
+  composes: toolbar from "../../todo/Todos/styles.module.css";
+}
+
+.button {
+  composes: button from "../../todo/Todos/styles.module.css";
+}
+
+.primary {
+  composes: button;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}
+
+.list {
+  composes: list from "../../todo/Todos/styles.module.css";
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-subtle);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.empty {
+  composes: empty from "../../todo/Todos/styles.module.css";
+}

@@ -10,6 +10,7 @@ import { CalendarEventsBoundary } from "../../calendar/CalendarEventsBoundary";
 import { EventOverlays } from "../../calendar/EventOverlays";
 import { KioskAgenda } from "../KioskAgenda";
 import { KioskAgendaFallback } from "../KioskAgenda/Fallback";
+import { KioskChores } from "../KioskChores";
 import { KioskGroceries } from "../KioskGroceries";
 import { KioskTodos } from "../KioskTodos";
 import { KioskFallback } from "./Fallback";
@@ -51,6 +52,7 @@ function KioskWorkspace() {
         </CalendarEventsProvider>
         <div className={styles.side}>
           <KioskTodos refreshEvery={kioskRefreshMs} />
+          <KioskChores refreshEvery={kioskRefreshMs} />
           <KioskGroceries refreshEvery={kioskRefreshMs} />
         </div>
       </div>

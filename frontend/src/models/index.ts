@@ -22,6 +22,18 @@ export {
   type OccurrenceInput,
 } from "./calendar";
 export {
+  ChoreAssignment,
+  ChoreOccurrenceStatus,
+  choreOccurrenceSchema,
+  choreSchema,
+  ChoreSchedule,
+  dueChoreSchema,
+  type IChore,
+  type IChoreInput,
+  type IChoreOccurrence,
+  type IDueChore,
+} from "./chore";
+export {
   groceryItemSchema,
   groceryListDetailSchema,
   groceryListSchema,
