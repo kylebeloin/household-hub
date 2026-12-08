@@ -67,6 +67,7 @@ function CalendarWorkspace() {
         label={vm.rangeLabel}
         stepLabel={vm.stepLabel}
         isToday={vm.isToday}
+        todayDay={vm.todayDay}
         view={vm.view}
         compact={vm.compact}
         onViewChange={vm.setView}
@@ -101,6 +102,7 @@ function CalendarWorkspace() {
         <CalendarViewPicker
           view={vm.view}
           compact
+          todayDay={vm.todayDay}
           onChange={(view) => {
             vm.setView(view);
             vm.toggleFiltering();

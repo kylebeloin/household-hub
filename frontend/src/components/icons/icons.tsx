@@ -156,3 +156,80 @@ export function UsersIcon() {
     </Icon>
   );
 }
+
+/** A bound calendar page with a solid header; `children` draw on the page below it. */
+function CalendarPage({ children }: { children: ReactNode }) {
+  return (
+    <Icon>
+      <rect x="3" y="4" width="18" height="17" rx="2" />
+      <path d="M3 9V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3Z" fill="currentColor" />
+      <path d="M8 2v4M16 2v4" />
+      {children}
+    </Icon>
+  );
+}
+
+export function MonthViewIcon() {
+  return (
+    <CalendarPage>
+      <g fill="currentColor" stroke="none">
+        {[12.5, 15.5, 18.5].flatMap((cy) =>
+          [7, 10.33, 13.67, 17].map((cx) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1" />
+          )),
+        )}
+      </g>
+    </CalendarPage>
+  );
+}
+
+export function WeekViewIcon() {
+  return (
+    <CalendarPage>
+      <path
+        d="M6.5 12v6M8.33 12v6M10.17 12v6M12 12v6M13.83 12v6M15.67 12v6M17.5 12v6"
+        strokeWidth="1.25"
+      />
+    </CalendarPage>
+  );
+}
+
+export function ThreeDayViewIcon() {
+  return (
+    <CalendarPage>
+      <path d="M7 12v6M12 12v6M17 12v6" strokeWidth="2.5" />
+    </CalendarPage>
+  );
+}
+
+/** The day view, showing today's date like a desk calendar. */
+export function DayViewIcon({ day }: { day: number }) {
+  return (
+    <CalendarPage>
+      <text
+        x="12"
+        y="18.5"
+        fill="currentColor"
+        stroke="none"
+        fontSize="9"
+        fontWeight="700"
+        textAnchor="middle"
+      >
+        {day}
+      </text>
+    </CalendarPage>
+  );
+}
+
+export function AgendaViewIcon() {
+  return (
+    <CalendarPage>
+      <path d="M10 12.5h7M10 15.5h7M10 18.5h7" strokeWidth="1.5" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="7" cy="12.5" r="1" />
+        <circle cx="7" cy="15.5" r="1" />
+        <circle cx="7" cy="18.5" r="1" />
+      </g>
+    </CalendarPage>
+  );
+}

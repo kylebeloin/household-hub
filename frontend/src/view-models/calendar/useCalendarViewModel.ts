@@ -91,6 +91,8 @@ export function useCalendarViewModel() {
     rangeLabel: layout.label,
     stepLabel: layout.stepLabel,
     isToday: layout.containsToday,
+    /** Today's day of the month, shown on the day view's icon. */
+    todayDay: today.day,
     previous: () => show(view, layout.previous),
     next: () => show(view, layout.next),
     goToToday: () => show(view, today),

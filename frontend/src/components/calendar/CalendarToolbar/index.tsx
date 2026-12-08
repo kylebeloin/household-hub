@@ -11,6 +11,8 @@ interface ICalendarToolbarProps {
   /** One step of the previous and next buttons, such as "month". */
   stepLabel: string;
   isToday: boolean;
+  /** Today's day of the month, for the day view's icon. */
+  todayDay: number;
   view: CalendarView;
   /** Phones: no view buttons; `children` opens a sheet with them. */
   compact: boolean;
@@ -26,6 +28,7 @@ export function CalendarToolbar({
   label,
   stepLabel,
   isToday,
+  todayDay,
   view,
   compact,
   onViewChange,
@@ -70,6 +73,7 @@ export function CalendarToolbar({
           <CalendarViewPicker
             view={view}
             compact={compact}
+            todayDay={todayDay}
             onChange={onViewChange}
           />
         )}

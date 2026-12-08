@@ -4,18 +4,32 @@
 
 .view {
   composes: button from "../CalendarBoundary/styles.module.css";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1) var(--space-2);
+}
+
+.icon {
+  display: flex;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* `-of-type`: each button's tooltip is a sibling `div`, so `+` and `:first-child` miss. */
+.views .view {
   border-radius: 0;
 }
 
-.view + .view {
+.views .view:not(:first-of-type) {
   border-left: 0;
 }
 
-.view:first-child {
+.views .view:first-of-type {
   border-radius: var(--radius-control) 0 0 var(--radius-control);
 }
 
-.view:last-child {
+.views .view:last-of-type {
   border-radius: 0 var(--radius-control) var(--radius-control) 0;
 }
 
