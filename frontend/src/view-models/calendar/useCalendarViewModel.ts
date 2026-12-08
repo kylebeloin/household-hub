@@ -1,7 +1,11 @@
 import { useState, useTransition } from "react";
 import { useSearchParams } from "react-router";
-import { useCalendars, useCalendarStore } from "../../contexts/calendar";
-import { useCurrentHousehold } from "../../contexts/household";
+import { calendars as calendarResource } from "../../contexts/calendar";
+import {
+  useCurrentHousehold,
+  useResourceStore,
+  useResourceValue,
+} from "../../contexts/household";
 import { useSignedInUser, useUserStore } from "../../contexts/user";
 import { StaleContextError } from "../../services/errors";
 import { compactQuery, useMediaQuery } from "../../utils/media";
@@ -15,9 +19,9 @@ import { useEventEditor } from "./useEventEditor";
 export function useCalendarViewModel() {
   const user = useSignedInUser();
   const household = useCurrentHousehold();
-  const calendars = useCalendars();
+  const calendars = useResourceValue(calendarResource);
   const userStore = useUserStore();
-  const calendarStore = useCalendarStore();
+  const calendarStore = useResourceStore(calendarResource);
   const [params, setParams] = useSearchParams();
   const events = useEventEditor();
   const [isManaging, setIsManaging] = useState(false);

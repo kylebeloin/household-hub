@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useCalendarEventsStore } from "../../contexts/calendar";
+import { calendarEvents } from "../../contexts/calendar";
+import { useResourceStore } from "../../contexts/household";
 import type { CalendarEventOccurrence } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { useSubmission } from "../useSubmission";
@@ -13,7 +14,7 @@ const prompts: Record<EditScope, string> = {
 
 /** Deleting an occurrence, the ones after it, or the whole series. */
 export function useDeleteEventViewModel(occurrence: CalendarEventOccurrence) {
-  const store = useCalendarEventsStore();
+  const store = useResourceStore(calendarEvents);
   const isRecurring = !!occurrence.rrule;
   const [scope, setScope] = useState<EditScope>(
     isRecurring ? EditScope.This : EditScope.All,

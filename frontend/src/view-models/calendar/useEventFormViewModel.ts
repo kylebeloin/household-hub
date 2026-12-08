@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useCalendarEventsStore } from "../../contexts/calendar";
+import { calendarEvents } from "../../contexts/calendar";
+import { useResourceStore } from "../../contexts/household";
 import type { ICalendar } from "../../models";
 import { parseDate } from "./calendarTime";
 import { EditScope } from "./EditScope";
@@ -27,7 +28,7 @@ export function useEventFormViewModel({
   timeZone,
   calendars,
 }: IEventFormOptions) {
-  const store = useCalendarEventsStore();
+  const store = useResourceStore(calendarEvents);
   const occurrence = editor.mode === "edit" ? editor.occurrence : null;
   const isRecurring = !!occurrence?.rrule;
   const [scope, setScope] = useState<EditScope>(

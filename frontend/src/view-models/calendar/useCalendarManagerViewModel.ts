@@ -1,5 +1,9 @@
-import { useCalendars, useCalendarStore } from "../../contexts/calendar";
-import { useCurrentHousehold } from "../../contexts/household";
+import { calendars as calendarResource } from "../../contexts/calendar";
+import {
+  useCurrentHousehold,
+  useResourceStore,
+  useResourceValue,
+} from "../../contexts/household";
 import type { ICalendar, ICalendarInput } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { useSubmission } from "../useSubmission";
@@ -19,8 +23,8 @@ export const calendarPalette = [
 /** Creating, renaming, recolouring, reassigning and deleting the household's calendars. */
 export function useCalendarManagerViewModel() {
   const household = useCurrentHousehold();
-  const calendars = useCalendars();
-  const store = useCalendarStore();
+  const calendars = useResourceValue(calendarResource);
+  const store = useResourceStore(calendarResource);
   const { isPending, submit, reset } = useSubmission<void>();
 
   const used = new Set(calendars.map((calendar) => calendar.color));

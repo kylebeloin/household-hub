@@ -1,7 +1,5 @@
-import {
-  useCalendarEvents,
-  useCalendarEventsStore,
-} from "../../contexts/calendar";
+import { calendarEvents } from "../../contexts/calendar";
+import { useResourceStore, useResourceValue } from "../../contexts/household";
 import type { CalendarEventOccurrence, ICalendar } from "../../models";
 import { Temporal, useNow } from "../../utils/time";
 import { formatDay, formatTime, timeLabel } from "./calendarTime";
@@ -71,8 +69,8 @@ export function useTimeGridViewModel({
   calendars,
   hiddenCalendarIds,
 }: ITimeGridOptions) {
-  const occurrences = useCalendarEvents();
-  const store = useCalendarEventsStore();
+  const occurrences = useResourceValue(calendarEvents);
+  const store = useResourceStore(calendarEvents);
   const first = Temporal.PlainDate.from(start);
   const byDay = groupByDay(occurrences, {
     timeZone,

@@ -1,6 +1,9 @@
 import { useSearchParams } from "react-router";
-import { useCalendars } from "../../contexts/calendar";
-import { useCurrentHousehold } from "../../contexts/household";
+import { calendars as calendarResource } from "../../contexts/calendar";
+import {
+  useCurrentHousehold,
+  useResourceValue,
+} from "../../contexts/household";
 import { useSignedInUser } from "../../contexts/user";
 import type { OverlayAnchor } from "../../utils/overlay";
 import { Temporal, useNow } from "../../utils/time";
@@ -22,7 +25,7 @@ export const kioskRefreshMs = 60_000;
 export function useKioskViewModel() {
   const user = useSignedInUser();
   const household = useCurrentHousehold();
-  const calendars = useCalendars();
+  const calendars = useResourceValue(calendarResource);
   const events = useEventEditor();
   const timeZone = viewerTimeZone(user.settings.timezone, household.timezone);
   const now = useNow(timeZone);

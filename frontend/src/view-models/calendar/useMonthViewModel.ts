@@ -1,8 +1,6 @@
 import { useState } from "react";
-import {
-  useCalendarEvents,
-  useCalendarEventsStore,
-} from "../../contexts/calendar";
+import { calendarEvents } from "../../contexts/calendar";
+import { useResourceStore, useResourceValue } from "../../contexts/household";
 import type { CalendarEventOccurrence, ICalendar } from "../../models";
 import { Temporal } from "../../utils/time";
 import { formatDay, formatTime, timeLabel } from "./calendarTime";
@@ -60,8 +58,8 @@ export function useMonthViewModel({
   calendars,
   hiddenCalendarIds,
 }: IMonthOptions) {
-  const occurrences = useCalendarEvents();
-  const store = useCalendarEventsStore();
+  const occurrences = useResourceValue(calendarEvents);
+  const store = useResourceStore(calendarEvents);
   const first = Temporal.PlainDate.from(start);
   const last = first.add({ days: monthGridDays - 1 });
   const today = Temporal.Now.plainDateISO(timeZone);

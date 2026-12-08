@@ -1,7 +1,5 @@
-import {
-  useCalendarEvents,
-  useCalendarEventsStore,
-} from "../../contexts/calendar";
+import { calendarEvents } from "../../contexts/calendar";
+import { useResourceStore, useResourceValue } from "../../contexts/household";
 import type { CalendarEventOccurrence, ICalendar } from "../../models";
 import { Temporal } from "../../utils/time";
 import { formatDay, timeLabel } from "./calendarTime";
@@ -62,8 +60,8 @@ export function useAgendaViewModel({
   calendars,
   hiddenCalendarIds,
 }: IAgendaOptions) {
-  const occurrences = useCalendarEvents();
-  const store = useCalendarEventsStore();
+  const occurrences = useResourceValue(calendarEvents);
+  const store = useResourceStore(calendarEvents);
   const first = Temporal.PlainDate.from(start);
   const today = Temporal.Now.plainDateISO(timeZone);
   const byDay = groupByDay(occurrences, {

@@ -28,7 +28,7 @@ HealthCard            owns the promise (useHealthViewModel -> useResource)
 - **No refs read or written during render.** Keep the controller in state beside its promise. Enforced: `react-hooks/refs`.
 - **Attach a no-op `.catch` to a side branch** of every loader promise so an aborted, unread request does not log an unhandled rejection.
 - **`ErrorBoundary` is our own class component** (`components/errors/ErrorBoundary`): `fallback` (node or function), `resetKeys`, `onError`. Do not add a boundary library.
-- **Use `ResourceBoundary` for a context resource** (`components/errors/ResourceBoundary`): given the store, a `fallback`, failure text and a notification, it renders the `ErrorBoundary` (reset by the promise), the retry and `Suspense`. Put the resource's `ResolveX` inside it.
+- **Use `ResourceBoundary` for a context resource** (`components/errors/ResourceBoundary`): given the store, a `fallback`, failure text and a notification, it renders the `ErrorBoundary` (reset by the promise), the retry and `Suspense`. For a household resource, use the wrappers in `components/household` instead: `HouseholdResourceBoundary` (household scope, provider, load boundary and resolver in one; `TodoBoundary` is just this) or, when the provider is mounted higher because something outside the boundary writes to it, `HouseholdResourceLoadBoundary` (`CalendarEventsBoundary`).
 - **Reset by key.** Pass the promise in `resetKeys` so a refresh clears a previous error.
 - **Report to the user, not only inline.** Use the boundary's `onError` to queue an error notification with a stable `key`, so repeated failures show one banner.
 

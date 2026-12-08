@@ -1,4 +1,5 @@
-import { useCalendarEvents } from "../../contexts/calendar";
+import { calendarEvents } from "../../contexts/calendar";
+import { useResourceValue } from "../../contexts/household";
 import type {
   CalendarEventOccurrence,
   ICalendar,
@@ -88,7 +89,7 @@ export function useKioskAgendaViewModel({
   members,
   personId,
 }: IKioskAgendaOptions) {
-  const occurrences = useCalendarEvents();
+  const occurrences = useResourceValue(calendarEvents);
   const today = now.toPlainDate();
   const forPerson = (occurrence: CalendarEventOccurrence) =>
     !personId ||

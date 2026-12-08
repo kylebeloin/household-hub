@@ -1,4 +1,5 @@
-import { CalendarEventsProvider } from "../../../contexts/calendar";
+import { calendarEvents } from "../../../contexts/calendar";
+import { HouseholdResourceProvider } from "../../../contexts/household";
 import {
   kioskRefreshMs,
   useKioskViewModel,
@@ -35,7 +36,7 @@ function KioskWorkspace() {
         <KioskActions />
       </div>
       <div className={styles.panels}>
-        <CalendarEventsProvider range={vm.range}>
+        <HouseholdResourceProvider resource={calendarEvents} args={vm.range}>
           <EventOverlays
             vm={vm}
             timeZone={vm.timeZone}
@@ -59,7 +60,7 @@ function KioskWorkspace() {
               />
             </CalendarEventsBoundary>
           </div>
-        </CalendarEventsProvider>
+        </HouseholdResourceProvider>
         <div className={styles.side}>
           <KioskChores refreshEvery={kioskRefreshMs} personId={vm.personId} />
           <KioskTodos refreshEvery={kioskRefreshMs} personId={vm.personId} />

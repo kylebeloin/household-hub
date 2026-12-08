@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useCalendarEventsStore } from "../../contexts/calendar";
+import { calendarEvents } from "../../contexts/calendar";
+import { useResourceStore } from "../../contexts/household";
 import type { ICalendar } from "../../models";
 import { Temporal } from "../../utils/time";
 import { formatDay } from "./calendarTime";
@@ -22,7 +23,7 @@ export function useQuickCreateViewModel({
   timeZone,
   calendars,
 }: IQuickCreateOptions) {
-  const store = useCalendarEventsStore();
+  const store = useResourceStore(calendarEvents);
   const writable = calendars.filter((calendar) => !calendar.readOnly);
   const [initial] = useState<IEventPrefill>(() => ({
     title: "",

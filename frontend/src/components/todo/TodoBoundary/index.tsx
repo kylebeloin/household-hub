@@ -1,49 +1,19 @@
-import {
-  ResolveTodos,
-  TodoProvider,
-  useTodoStore,
-} from "../../../contexts/todo";
-import {
-  ResourceBoundary,
-  type IBoundaryProps,
-} from "../../errors/ResourceBoundary";
-import { HouseholdScope } from "../../household/HouseholdScope";
+import { todos } from "../../../contexts/todo";
+import type { IBoundaryProps } from "../../errors/ResourceBoundary";
+import { HouseholdResourceBoundary } from "../../household/HouseholdResourceBoundary";
 
-function TodoLoadBoundary({
-  fallback,
-  refreshEvery,
-  children,
-}: IBoundaryProps) {
-  const store = useTodoStore();
+/** Loads the household, then its to-dos, and provides both to `children`. */
+export function TodoBoundary(props: IBoundaryProps) {
   return (
-    <ResourceBoundary
-      store={store}
-      fallback={fallback}
-      refreshEvery={refreshEvery}
+    <HouseholdResourceBoundary
+      {...props}
+      resource={todos}
+      purpose="to share to-dos"
       failure="Unable to load to-dos."
       notification={{
         key: "todos-unavailable",
         message: "We couldn't load your to-dos. Please try again.",
       }}
-    >
-      <ResolveTodos>{children}</ResolveTodos>
-    </ResourceBoundary>
-  );
-}
-
-/** Loads the household, then its to-dos, and provides both to `children`. */
-export function TodoBoundary({
-  fallback,
-  refreshEvery,
-  children,
-}: IBoundaryProps) {
-  return (
-    <HouseholdScope purpose="to share to-dos" fallback={fallback}>
-      <TodoProvider>
-        <TodoLoadBoundary fallback={fallback} refreshEvery={refreshEvery}>
-          {children}
-        </TodoLoadBoundary>
-      </TodoProvider>
-    </HouseholdScope>
+    />
   );
 }

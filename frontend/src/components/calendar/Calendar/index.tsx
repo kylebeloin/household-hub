@@ -1,5 +1,6 @@
 import { useId } from "react";
-import { CalendarEventsProvider } from "../../../contexts/calendar";
+import { calendarEvents } from "../../../contexts/calendar";
+import { HouseholdResourceProvider } from "../../../contexts/household";
 import {
   CalendarView,
   useCalendarViewModel,
@@ -119,7 +120,7 @@ function CalendarWorkspace() {
       >
         <CalendarManager />
       </Modal>
-      <CalendarEventsProvider range={vm.range}>
+      <HouseholdResourceProvider resource={calendarEvents} args={vm.range}>
         <EventOverlays
           vm={vm}
           timeZone={vm.timeZone}
@@ -176,7 +177,7 @@ function CalendarWorkspace() {
             </CalendarEventsBoundary>
           )}
         </div>
-      </CalendarEventsProvider>
+      </HouseholdResourceProvider>
     </>
   );
 }
