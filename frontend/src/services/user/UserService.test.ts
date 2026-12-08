@@ -1,0 +1,151 @@
+/**
+ * @jest-environment node
+ */
+import { describe, expect, it, jest } from "@jest/globals";
+import { ZodError } from "zod";
+import { UserService } from "./UserService";
+
+const user = {
+  id: "00000000-0000-4000-8000-000000000002",
+  householdId: "00000000-0000-4000-8000-000000000001",
+  email: "alex@household.test",
+  displayName: "Alex",
+  role: "member",
+  createdAt: "2026-01-05T10:00:00.000Z",
+  settings: {
+    color: "#ff0000",
+    avatarUrl: null,
+    timezone: "Europe/London",
+    hiddenCalendarIds: [],
+  },
+};
+
+function respond(status: number, body?: unknown): Response {
+  return new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+  });
+}
+
+function stubFetch(response: Response) {
+  return jest.spyOn(globalThis, "fetch").mockResolvedValue(response);
+}
+
+function basicCredentials(init: RequestInit | undefined): string {
+  const headers = init?.headers as Record<string, string>;
+  const [scheme, encoded] = headers.Authorization.split(" ");
+  expect(scheme).toBe("Basic");
+  const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+describe("UserService.getCurrentUser", () => {
+  it("returns the signed-in user", async () => {
+    const fetchSpy = stubFetch(respond(200, user));
+    const { signal } = new AbortController();
+
+    await expect(UserService.getCurrentUser(signal)).resolves.toEqual(user);
+    expect(fetchSpy).toHaveBeenCalledWith("/api/auth/me", {
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+  });
+
+  it("returns null when nobody is signed in", async () => {
+    stubFetch(respond(401));
+
+    await expect(UserService.getCurrentUser()).resolves.toBeNull();
+  });
+
+  it("rejects other failures", async () => {
+    stubFetch(respond(500));
+
+    await expect(UserService.getCurrentUser()).rejects.toThrow(
+      "Session request failed",
+    );
+  });
+
+  it("rejects a user that does not match the schema", async () => {
+    stubFetch(respond(200, { ...user, role: "owner" }));
+
+    await expect(UserService.getCurrentUser()).rejects.toThrow(ZodError);
+  });
+});
+
+describe("UserService.login", () => {
+  it("posts basic credentials and returns the user", async () => {
+    const fetchSpy = stubFetch(respond(200, user));
+    const { signal } = new AbortController();
+
+    await expect(
+      UserService.login("alex@household.test", "pass:word", signal),
+    ).resolves.toEqual(user);
+
+    const [url, init] = fetchSpy.mock.calls[0] ?? [];
+    expect(url).toBe("/api/auth/login");
+    expect(init).toMatchObject({
+      method: "POST",
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+    expect(basicCredentials(init)).toBe("alex@household.test:pass:word");
+  });
+
+  it("encodes non-Latin-1 credentials as UTF-8", async () => {
+    const fetchSpy = stubFetch(respond(200, user));
+
+    await UserService.login("zoë@household.test", "пароль✓");
+
+    expect(basicCredentials(fetchSpy.mock.calls[0]?.[1])).toBe(
+      "zoë@household.test:пароль✓",
+    );
+  });
+
+  it("returns null for wrong credentials", async () => {
+    stubFetch(respond(401));
+
+    await expect(UserService.login("a@b.test", "nope")).resolves.toBeNull();
+  });
+
+  it("rejects other failures", async () => {
+    stubFetch(respond(503));
+
+    await expect(UserService.login("a@b.test", "pw")).rejects.toThrow(
+      "Login request failed",
+    );
+  });
+
+  it("rejects a user that does not match the schema", async () => {
+    stubFetch(respond(200, { id: user.id }));
+
+    await expect(UserService.login("a@b.test", "pw")).rejects.toThrow(ZodError);
+  });
+});
+
+describe("UserService.logout", () => {
+  it("posts to the logout endpoint", async () => {
+    const fetchSpy = stubFetch(respond(204));
+    const { signal } = new AbortController();
+
+    await expect(UserService.logout(signal)).resolves.toBeUndefined();
+    expect(fetchSpy).toHaveBeenCalledWith("/api/auth/logout", {
+      method: "POST",
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+  });
+
+  it("accepts any successful status", async () => {
+    stubFetch(respond(200, {}));
+
+    await expect(UserService.logout()).resolves.toBeUndefined();
+  });
+
+  it("rejects a failed logout", async () => {
+    stubFetch(respond(500));
+
+    await expect(UserService.logout()).rejects.toThrow("Logout request failed");
+  });
+});

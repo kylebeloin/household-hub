@@ -109,6 +109,8 @@ The API and frontend are separate Node projects. From each directory, use
 also runs the API tests; the PostgreSQL smoke test is skipped unless
 `DATABASE_URL` is set. It creates and removes an isolated temporary schema, so
 the database user must have permission to create schemas.
+In `frontend`, `npm test` runs the Jest unit tests (no database or container
+needed); `docker compose exec frontend npm test` runs them in the container.
 For local development outside Compose, use Node.js 22.12 or later, set
 `DATABASE_URL` and `SESSION_SECRET` in the backend, and run `npm run migrate`
 and `npm run dev`.
