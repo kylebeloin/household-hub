@@ -128,6 +128,7 @@
 @media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
   :root {
     --page-gutter: var(--space-4);
+    --card-padding: var(--space-4);
   }
 }
 

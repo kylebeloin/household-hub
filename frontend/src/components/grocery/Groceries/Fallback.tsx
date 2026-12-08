@@ -1,15 +1,11 @@
-import { TextFieldFallback } from "../../forms/TextField/Fallback";
 import { LoadingRegion, Skeleton } from "../../loading";
 import styles from "./styles.module.css";
 
 export function GroceriesFallback() {
   return (
     <LoadingRegion label="Loading grocery lists">
-      <div className={styles.toolbar}>
-        <div className={styles.subheading}>
-          <Skeleton width="6rem" />
-        </div>
-        <Skeleton shape="control" width="5.25rem" />
+      <div className={styles.firstSubheading}>
+        <Skeleton width="6rem" />
       </div>
       <ul className={styles.list}>
         {["50%", "35%"].map((width) => (
@@ -22,8 +18,8 @@ export function GroceriesFallback() {
         <Skeleton width="6rem" />
       </div>
       <div className={styles.search}>
-        <TextFieldFallback />
-        <Skeleton shape="control" width="5rem" />
+        <Skeleton shape="control" width="100%" />
+        <Skeleton shape="control" width="2.25rem" />
       </div>
     </LoadingRegion>
   );

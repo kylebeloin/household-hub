@@ -8,6 +8,7 @@ export {
   HttpMethodNotAllowed,
   HttpNotFound,
   HttpPayloadTooLarge,
+  HttpTooManyRequests,
   HttpUnauthorized,
   HttpUnprocessableEntity,
   HttpStatus,

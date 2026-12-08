@@ -61,32 +61,31 @@ function SettingsContent({ user }: ISettingsContentProps) {
   return (
     <div className={styles.container}>
       <PageTitle>Settings</PageTitle>
-      <section className={styles.card} aria-labelledby="preferences-heading">
-        <h2 id="preferences-heading">Personal preferences</h2>
-        <div className={styles.preview}>
-          <Avatar
-            userId={user.id}
-            name={user.displayName}
-            color={values.color}
-            avatarUrl={settings.avatarUrl}
-          />
-          <span>{user.displayName}</span>
-        </div>
+      <div className={styles.card}>
         <Form action={save} messages={messages} validate={validate}>
           <ColorPicker
             color={values.color}
             defaultColor={fallbackColor(user.id)}
             onChange={(color) => set("color", color)}
+            preview={
+              <Avatar
+                userId={user.id}
+                name={user.displayName}
+                color={values.color}
+                avatarUrl={settings.avatarUrl}
+              />
+            }
           />
           <TextField
             label="Personal time zone"
-            help="Optional IANA time zone, for example Europe/London or UTC. Leave blank to use the default."
+            placeholder="e.g. Europe/London"
+            help="Leave blank to use the household's."
             {...bind("timezone")}
           />
           <FormMessages />
           <SubmitButton label="Save settings" pendingLabel="Saving…" />
         </Form>
-      </section>
+      </div>
     </div>
   );
 }

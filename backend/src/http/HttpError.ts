@@ -78,6 +78,14 @@ export class HttpUnprocessableEntity extends HttpError {
   }
 }
 
+export class HttpTooManyRequests extends HttpError {
+  constructor(retryAfterSeconds: number) {
+    super(429, "Too many requests", {
+      headers: { "retry-after": String(retryAfterSeconds) },
+    });
+  }
+}
+
 export class HttpInternalServerError extends HttpError {
   constructor(message = "Internal server error") {
     super(500, message);

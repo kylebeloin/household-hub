@@ -6,11 +6,8 @@ import styles from "./styles.module.css";
 export function ChoresFallback() {
   return (
     <LoadingRegion label="Loading chores">
-      <div className={styles.toolbar}>
-        <div className={styles.subheading}>
-          <Skeleton width="5rem" />
-        </div>
-        <Skeleton shape="control" width="5.25rem" />
+      <div className={styles.firstSubheading}>
+        <Skeleton width="5rem" />
       </div>
       <ul className={listStyles.list}>
         {["45%", "60%"].map((width) => (
@@ -26,8 +23,10 @@ export function ChoresFallback() {
       <ul className={styles.list}>
         {["50%", "40%", "55%"].map((width) => (
           <li className={styles.item} key={width}>
-            <Skeleton width={width} />
-            <Skeleton shape="control" width="8rem" />
+            <span className={styles.text}>
+              <Skeleton width={width} />
+            </span>
+            <Skeleton shape="control" width="5rem" />
           </li>
         ))}
       </ul>

@@ -1,5 +1,8 @@
 import { useEffect, useEffectEvent } from "react";
 
+/** How often a page reloads shared data, which keeps it current without a refresh button. */
+export const pageRefreshMs = 60_000;
+
 /**
  * Calls `refresh` every `intervalMs` while the page is visible, and at once
  * when it becomes visible again, such as when a tablet wakes. Does nothing

@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import type { IGroceryItem } from "../../../models";
 import { useGroceryListViewModel } from "../../../view-models/grocery";
 import { AddButton } from "../../actions/AddButton";
+import { IconButton } from "../../actions/IconButton";
+import { EditIcon, TrashIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { ConfirmDialog, Modal } from "../../overlays";
 import { AddGroceryItemForm } from "../AddGroceryItemForm";
@@ -86,10 +88,10 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
       <div className={styles.header}>
         <PageTitle id={headingId}>{list.name}</PageTitle>
         {list.tag && <span className={styles.tag}>{list.tag}</span>}
+        <p className={styles.status} aria-live="polite">
+          {vm.status}
+        </p>
       </div>
-      <p className={styles.status} aria-live="polite">
-        {vm.status}
-      </p>
       <div className={styles.actions}>
         {vm.isCompleted ? (
           <>
@@ -122,22 +124,23 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
             Complete trip
           </button>
         )}
-        <button
-          className={styles.button}
-          type="button"
-          disabled={vm.disabled}
-          onClick={() => setEditing(true)}
-        >
-          Edit
-        </button>
-        <button
-          className={styles.button}
-          type="button"
-          disabled={vm.disabled}
-          onClick={() => ask(Confirm.Delete)}
-        >
-          Delete
-        </button>
+        <span className={styles.end}>
+          <IconButton
+            label="Edit list"
+            disabled={vm.disabled}
+            onClick={() => setEditing(true)}
+          >
+            <EditIcon />
+          </IconButton>
+          <IconButton
+            label="Delete list"
+            danger
+            disabled={vm.disabled}
+            onClick={() => ask(Confirm.Delete)}
+          >
+            <TrashIcon />
+          </IconButton>
+        </span>
       </div>
 
       {vm.isEmpty && <p className={styles.empty}>This list is empty.</p>}

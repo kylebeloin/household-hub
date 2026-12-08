@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Link } from "react-router";
+import { pageRefreshMs } from "../../../utils/resource";
 import { useMyTodosViewModel } from "../../../view-models/todo";
 import { TodoBoundary } from "../TodoBoundary";
 import { MyTodosCardFallback } from "./Fallback";
@@ -18,21 +19,11 @@ function MyTodos() {
           ))}
         </ul>
       ) : (
-        <p className={styles.empty}>You have no open to-dos.</p>
+        <p className={styles.empty}>No open to-dos.</p>
       )}
-      <div className={styles.actions}>
-        <Link className={styles.link} to="/todos">
-          Manage to-dos
-        </Link>
-        <button
-          className={styles.button}
-          type="button"
-          disabled={vm.isRefreshing}
-          onClick={vm.refresh}
-        >
-          Refresh
-        </button>
-      </div>
+      <Link className={styles.link} to="/todos">
+        All to-dos
+      </Link>
     </>
   );
 }
@@ -44,7 +35,10 @@ export function MyTodosCard() {
       <h2 className={styles.heading} id={id}>
         My to-dos
       </h2>
-      <TodoBoundary fallback={<MyTodosCardFallback />}>
+      <TodoBoundary
+        fallback={<MyTodosCardFallback />}
+        refreshEvery={pageRefreshMs}
+      >
         <MyTodos />
       </TodoBoundary>
     </section>

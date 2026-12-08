@@ -9,10 +9,11 @@ export function CalendarManager() {
   return (
     <>
       <ul className={styles.list}>
-        {vm.calendars.map(({ calendar, ownerLabel }) => (
+        {vm.calendars.map(({ calendar, owner, ownerLabel }) => (
           <CalendarSettingsItem
             key={calendar.id}
             calendar={calendar}
+            owner={owner}
             ownerLabel={ownerLabel}
             members={vm.members}
             canDelete={vm.calendars.length > 1}

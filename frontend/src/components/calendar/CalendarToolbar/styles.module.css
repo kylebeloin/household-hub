@@ -2,77 +2,76 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-4);
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .nav {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 .label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   min-width: 0;
-  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
   font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.label:disabled {
+  color: var(--color-text);
+  cursor: default;
+}
+
+.labelText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todayIcon {
+  display: flex;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
 
-.button {
-  composes: button from "../CalendarBoundary/styles.module.css";
-}
-
-.select {
-  composes: button from "../CalendarBoundary/styles.module.css";
-}
-
-/* compactQuery (utils/media): dates across the top, actions beneath. */
+/* compactQuery (utils/media): everything on one row, the range taking what is left. */
 @media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
   .toolbar {
-    display: grid;
+    flex-wrap: nowrap;
     gap: var(--space-2);
+  }
+
+  .nav {
+    flex: 1;
   }
 
   .label {
     flex: 1;
-    text-align: center;
-  }
-
-  .actions {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    justify-content: center;
+    padding-inline: var(--space-1);
   }
 }
 
-.views {
-  display: inline-flex;
-}
-
-.view {
-  composes: button from "../CalendarBoundary/styles.module.css";
-  border-radius: 0;
-}
-
-.view + .view {
-  border-left: 0;
-}
-
-.view:first-child {
-  border-radius: var(--radius-control) 0 0 var(--radius-control);
-}
-
-.view:last-child {
-  border-radius: 0 var(--radius-control) var(--radius-control) 0;
-}
-
-.view[aria-pressed="true"] {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
+@media (pointer: coarse) {
+  .label {
+    min-height: var(--tap-target);
+  }
 }

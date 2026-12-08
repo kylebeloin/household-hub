@@ -1,6 +1,7 @@
 import type { CookieOptions, Request, Response } from "express";
 import { Controller, Get, Post, Protected } from "../../decorators";
 import { RequestContext, HttpUnauthorized } from "../../http";
+import { failedLoginLimit } from "../../middleware";
 import type { IUser } from "../../models/user";
 import { sessionSeconds, type IAuthService } from "../../services/auth";
 import { tryCatch } from "../../utils/tryCatch";
@@ -28,6 +29,8 @@ function basicCredentials(header: string | undefined): ICredentials | null {
 @Controller("/api/auth")
 export class AuthController {
   private readonly cookieOptions: CookieOptions;
+  // Per instance so each composed app (and test) has its own counters.
+  readonly loginLimit = failedLoginLimit();
 
   constructor(
     private readonly auth: IAuthService,
@@ -41,7 +44,7 @@ export class AuthController {
     };
   }
 
-  @Post("/login")
+  @Post("/login", (controller: AuthController) => [controller.loginLimit])
   async login(request: Request, response: Response): Promise<IUser> {
     const credentials = basicCredentials(request.get("authorization"));
     const result = credentials

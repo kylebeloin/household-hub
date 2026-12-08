@@ -29,8 +29,6 @@ export function useTodoViewModel() {
     setStatus,
     items,
     members: household.members,
-    isRefreshing: store.isRefreshing,
-    refresh: store.refresh,
     defaultAssigneeId: tab === TodoTab.Mine ? user.id : null,
     emptyMessage: showDone
       ? "Nothing completed in the last day."

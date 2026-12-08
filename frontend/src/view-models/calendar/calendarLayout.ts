@@ -1,5 +1,10 @@
 import { Temporal } from "../../utils/time";
-import { agendaDays, formatDateRange, formatDay } from "./calendarTime";
+import {
+  agendaDays,
+  formatDateRange,
+  formatDay,
+  needsYear,
+} from "./calendarTime";
 
 export const CalendarView = {
   Agenda: "agenda",
@@ -61,7 +66,7 @@ export function layoutFor(
       days: monthGridDays,
       label: first.toLocaleString(undefined, {
         month: "long",
-        year: "numeric",
+        year: needsYear(first) ? "numeric" : undefined,
       }),
       stepLabel: "month",
       previous: first.subtract({ months: 1 }),
@@ -89,9 +94,11 @@ export function layoutFor(
               weekday: "short",
               month: "short",
               day: "numeric",
-              year: "numeric",
+              year: needsYear(start) ? "numeric" : undefined,
             })
-          : `${formatDay(start)}, ${start.year}`,
+          : needsYear(start)
+            ? `${formatDay(start)}, ${start.year}`
+            : formatDay(start),
       stepLabel: !isWeek ? "day" : compact ? `${days} days` : "week",
       previous: start.subtract({ days }),
       next: start.add({ days }),

@@ -1,5 +1,4 @@
 import { LoadingRegion, Skeleton } from "../../loading";
-import { AssigneeSelectFallback } from "../AssigneeSelect/Fallback";
 import itemStyles from "../TodoItem/styles.module.css";
 import tabStyles from "../TodoTabs/styles.module.css";
 import styles from "./styles.module.css";
@@ -12,11 +11,7 @@ export function TodosFallback() {
           <Skeleton shape="control" width="3.75rem" />
           <Skeleton shape="control" width="5.75rem" />
         </div>
-        <Skeleton shape="control" width="5.25rem" />
-      </div>
-      <div className={styles.statusFilter}>
-        <Skeleton width="3rem" />
-        <Skeleton shape="control" width="10rem" />
+        <Skeleton shape="control" width="5.5rem" />
       </div>
       <ul className={styles.list}>
         {["60%", "45%", "70%"].map((width) => (
@@ -24,12 +19,9 @@ export function TodosFallback() {
             <div className={itemStyles.row}>
               <Skeleton width={width} />
               <div className={itemStyles.controls}>
-                <Skeleton shape="control-sm" width="2.75rem" />
-                <Skeleton shape="control-sm" width="3.75rem" />
+                <Skeleton shape="control-sm" width="7rem" />
               </div>
             </div>
-            <AssigneeSelectFallback />
-            <p className={itemStyles.error} />
           </li>
         ))}
       </ul>

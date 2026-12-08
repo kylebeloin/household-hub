@@ -1,4 +1,5 @@
 .list {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -6,6 +7,29 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
+  padding: var(--space-2) 0;
   overflow-wrap: anywhere;
+}
+.text {
+  display: grid;
+  min-width: 0;
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--font-weight-semibold);
+}
+.badge {
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-2xs);
+  font-weight: normal;
+  color: var(--color-text-muted);
+  border: var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+.email {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }

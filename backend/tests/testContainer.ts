@@ -6,6 +6,7 @@ export const testConfig: AppConfig = {
   sessionSecret: "test-secret-with-at-least-32-characters",
   port: 0,
   cookieSecure: false,
+  trustProxyHops: 0,
 };
 
 /** A real composition whose pool is never connected unless a test overrides or uses it. */

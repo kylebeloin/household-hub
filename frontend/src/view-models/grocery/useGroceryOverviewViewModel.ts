@@ -20,8 +20,6 @@ export function useGroceryOverviewViewModel() {
 
   return {
     ...overview,
-    isRefreshing: store.isRefreshing,
-    refresh: store.refresh,
     disabled: isPending || store.isRefreshing,
     /** For a `Form`: throws on failure. */
     create: async (input: IGroceryListInput) => open(await store.create(input)),

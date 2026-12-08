@@ -6,17 +6,16 @@ export function GroceryListFallback() {
   return (
     <LoadingRegion label="Loading grocery list">
       <div className={styles.header}>
-        <span className={styles.heading}>
-          <Skeleton width="10rem" />
-        </span>
+        <p className={styles.status}>
+          <Skeleton width="7rem" />
+        </p>
       </div>
-      <p className={styles.status}>
-        <Skeleton width="7rem" />
-      </p>
       <div className={styles.actions}>
         <Skeleton shape="control" width="8rem" />
-        <Skeleton shape="control" width="3.5rem" />
-        <Skeleton shape="control" width="4.5rem" />
+        <span className={styles.end}>
+          <Skeleton shape="control" width="2.25rem" />
+          <Skeleton shape="control" width="2.25rem" />
+        </span>
       </div>
       <ul className={styles.list}>
         {["40%", "55%", "30%", "45%"].map((width) => (

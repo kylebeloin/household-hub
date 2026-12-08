@@ -90,15 +90,21 @@ export function formatDay(date: Temporal.PlainDate): string {
   });
 }
 
+/** Whether a date needs its year to be unambiguous: it is not in this year. */
+export function needsYear(...dates: Temporal.PlainDate[]): boolean {
+  const year = Temporal.Now.plainDateISO().year;
+  return dates.some((date) => date.year !== year);
+}
+
 export function formatShortDate(date: Temporal.PlainDate): string {
   return date.toLocaleString(undefined, {
     month: "short",
     day: "numeric",
-    year: "numeric",
+    year: needsYear(date) ? "numeric" : undefined,
   });
 }
 
-/** A date range without repeated parts, such as "Dec 7 – 20, 2026". */
+/** A date range without repeated parts, such as "Dec 7 – 20". */
 export function formatDateRange(
   start: Temporal.PlainDate,
   last: Temporal.PlainDate,
@@ -108,7 +114,7 @@ export function formatDateRange(
   return new Intl.DateTimeFormat(undefined, {
     month: "short",
     day: "numeric",
-    year: "numeric",
+    year: needsYear(start, last) ? "numeric" : undefined,
   }).formatRange(toDate(start), toDate(last));
 }
 

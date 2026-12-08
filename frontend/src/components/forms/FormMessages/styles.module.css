@@ -2,3 +2,13 @@
   color: var(--color-error-text);
   margin: 0;
 }
+
+.status {
+  margin: 0;
+}
+
+/* Live regions stay mounted; while empty they cancel the form's gap instead. */
+.error:empty,
+.status:empty {
+  margin-top: calc(-1 * var(--space-2));
+}

@@ -5,6 +5,8 @@ import {
   useCalendarViewModel,
 } from "../../../view-models/calendar";
 import { AddButton } from "../../actions/AddButton";
+import { IconButton } from "../../actions/IconButton";
+import { LayersIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { Modal } from "../../overlays/Modal";
 import { AgendaView } from "../AgendaView";
@@ -14,6 +16,7 @@ import { CalendarEventsBoundary } from "../CalendarEventsBoundary";
 import { CalendarFilter } from "../CalendarFilter";
 import { CalendarManager } from "../CalendarManager";
 import { CalendarToolbar } from "../CalendarToolbar";
+import { CalendarViewPicker } from "../CalendarViewPicker";
 import { EventOverlays } from "../EventOverlays";
 import { MonthView } from "../MonthView";
 import { MonthViewFallback } from "../MonthView/Fallback";
@@ -72,17 +75,15 @@ function CalendarWorkspace() {
         onToday={vm.goToToday}
       >
         {vm.compact && (
-          <button
-            className={styles.manage}
-            type="button"
+          <IconButton
+            label={`View and calendars, ${shownCount} of ${vm.calendars.length} shown${vm.isFilterChanged ? ", unsaved" : ""}`}
             aria-haspopup="dialog"
             aria-expanded={vm.isFiltering}
-            aria-label={`Calendars, ${shownCount} of ${vm.calendars.length} shown${vm.isFilterChanged ? ", unsaved" : ""}`}
             onClick={vm.toggleFiltering}
           >
-            Calendars
-            {vm.isFilterChanged && " •"}
-          </button>
+            <LayersIcon />
+            {vm.isFilterChanged && <span className={styles.unsaved} />}
+          </IconButton>
         )}
       </CalendarToolbar>
       <AddButton label="New event" onClick={vm.openCreate} />
@@ -94,9 +95,17 @@ function CalendarWorkspace() {
       )}
       <Modal
         open={vm.compact && vm.isFiltering}
-        title="Calendars"
+        title="View"
         onClose={vm.toggleFiltering}
       >
+        <CalendarViewPicker
+          view={vm.view}
+          compact
+          onChange={(view) => {
+            vm.setView(view);
+            vm.toggleFiltering();
+          }}
+        />
         {filter}
         {manageButton}
       </Modal>

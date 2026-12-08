@@ -1,6 +1,10 @@
 import { useChoreOverview, useChoreOverviewStore } from "../../contexts/chore";
 import { useCurrentHousehold } from "../../contexts/household";
-import type { IChore } from "../../models";
+import {
+  ChoreAssignment,
+  type IChore,
+  type IHouseholdMember,
+} from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { Temporal } from "../../utils/time";
 import { parseDate, repeatLabel, RepeatOption } from "../calendar";
@@ -16,6 +20,7 @@ import {
   describeNext,
   describeSchedule,
   dueChoreRows,
+  memberOf,
   namesOf,
 } from "./choreDescriptions";
 
@@ -31,6 +36,11 @@ const fixedRepeats = [
 export interface IChoreRow {
   chore: IChore;
   schedule: string;
+  /** Everyone who takes turns, in order; empty for one person or anyone. */
+  turns: IHouseholdMember[];
+  /** Whose turn is next, or the one person it is for; `null` for anyone. */
+  assignee: IHouseholdMember | null;
+  /** Who does it, in words, for assistive tech. */
   assignment: string;
   next: string;
 }
@@ -43,19 +53,26 @@ export function useChoresViewModel() {
   const { isPending, submit, reset } = useSubmission<void>();
   const today = Temporal.Now.plainDateISO(household.timezone);
   const names = namesOf(household.members);
+  const memberIn = (userId: string | null) =>
+    memberOf(household.members, userId);
 
   return {
-    due: dueChoreRows(due, names, today),
+    due: dueChoreRows(due, household.members, today),
     chores: chores.map((chore): IChoreRow => ({
       chore,
       schedule: describeSchedule(chore),
+      turns:
+        chore.assignment === ChoreAssignment.Rotate
+          ? chore.rotationUserIds
+              .map(memberIn)
+              .filter((member) => member !== null)
+          : [],
+      assignee: memberIn(chore.next?.assigneeUserId ?? chore.assigneeUserId),
       assignment: describeAssignment(chore, names),
-      next: describeNext(chore, names, today),
+      next: describeNext(chore, today),
     })),
     members: household.members,
     commands: store,
-    isRefreshing: store.isRefreshing,
-    refresh: store.refresh,
     disabled: isPending || store.isRefreshing,
     newDraft: () => newChoreDraft(today),
     draftOf: (chore: IChore) => choreDraftOf(chore, household.timezone),

@@ -108,19 +108,51 @@ Run `npm run dev` in the frontend separately; its API proxy defaults to
 Migrations are transactional and can be rerun; add future ordered migrations
 without changing migrations already applied.
 
+## Self-hosted deployment
+
+`compose.prod.yaml` runs a production stack separate from development (its
+own Compose project and database volume): PostgreSQL, a one-shot `migrate`
+job, the compiled API, and Caddy serving the built frontend. Caddy is the only
+published service; it serves `index.html` for client-side routes, forwards
+`/api` to the API, and obtains and renews HTTPS certificates automatically.
+
+1. Point a DNS name at the server's public IP and forward TCP 80 and 443
+   (and UDP 443 for HTTP/3) from the router to it. Both TCP ports are needed
+   for certificate issuance.
+2. Copy `.env.production.example` to `.env.production` and set
+   `SITE_ADDRESS`, `POSTGRES_PASSWORD` and `SESSION_SECRET` to new values
+   (not the development ones).
+3. Start it with `npm run prod:up`; follow logs with `npm run prod:logs`;
+   stop with `npm run prod:down`. Rerun `npm run prod:up` after pulling
+   changes; it rebuilds the images and applies new migrations.
+4. Create the first account:
+   `npm run prod:user:create -- --email person@example.com --display-name "Person" --role admin`.
+
+To use a tunnel (Cloudflare Tunnel, Tailscale Funnel) instead of opening
+router ports, set `SITE_ADDRESS=:80`, point the tunnel at
+`http://<server>:80`, and keep `COOKIE_SECURE=true` since browsers still see
+HTTPS.
+
+After 10 failed sign-ins from one IP address within 15 minutes, login answers
+HTTP 429 until the window expires. The API reads the client address from the
+proxy, so set `TRUST_PROXY` to the number of proxies in front of it (Caddy
+alone is 1). Behind a tunnel, Caddy sees the tunnel's address unless its
+`trusted_proxies` option is configured, so failures are counted together.
+
+Back up the database regularly, for example with
+`docker compose -f compose.prod.yaml --env-file .env.production exec db pg_dump -U household_hub household_hub > backup.sql`.
+
 ## PWA limitations
 
 The manifest, icons, and service worker provide an installable shell, but
 offline navigation and household data are not supported. Push subscriptions
 and notifications are not implemented. On
 iPhone, installation and Web Push require HTTPS and an app installed to the
-home screen (and a supported iOS version); public HTTPS and deployment are
-intentionally out of scope. Browsers also permit service workers on localhost
+home screen (and a supported iOS version). Browsers also permit service workers on localhost
 for development, but a phone accessing a plain HTTP LAN address does not get
 that exception. The service worker is registered only in production; PWA
-behavior should be checked with a production build and a secure origin.
-A production web server would also need to serve `index.html` for client-side
-routes and forward `/api` to the backend. Login credentials and session cookies need
+behavior should be checked with a production build and a secure origin, such
+as the self-hosted deployment above. Login credentials and session cookies need
 HTTPS in transit; do not use the plain HTTP development server on an
 untrusted network. Set `COOKIE_SECURE=true` when serving over HTTPS. Logging
 out clears the browser cookie but does not revoke a copied cookie before its

@@ -9,7 +9,7 @@ export function FormMessages() {
       <p className={styles.error} role="alert">
         {error}
       </p>
-      <p role="status" aria-live="polite">
+      <p className={styles.status} role="status" aria-live="polite">
         {message}
       </p>
     </>

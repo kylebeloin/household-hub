@@ -13,6 +13,7 @@ import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { Modal } from "../../overlays";
+import { MemberChip } from "../../user/MemberChip";
 import styles from "./styles.module.css";
 
 const messages: IFormMessages = {
@@ -144,19 +145,13 @@ function ChoreForm({
             {members.map((member) => {
               const turn = values.rotationUserIds.indexOf(member.id);
               return (
-                <label className={styles.choice} key={member.id}>
-                  <input
-                    type="checkbox"
-                    checked={turn >= 0}
-                    onChange={(event) =>
-                      toggleTurn(member.id, event.target.checked)
-                    }
-                  />
-                  {member.displayName}
-                  {turn >= 0 && (
-                    <span className={styles.note}>#{turn + 1}</span>
-                  )}
-                </label>
+                <MemberChip
+                  key={member.id}
+                  member={member}
+                  checked={turn >= 0}
+                  onChange={(checked) => toggleTurn(member.id, checked)}
+                  badge={turn >= 0 && `#${turn + 1}`}
+                />
               );
             })}
           </div>
@@ -178,7 +173,7 @@ function ChoreForm({
           </select>
         )}
         {rotating && (
-          <p className={styles.note}>Turns follow the order you tick names.</p>
+          <p className={styles.note}>Turns follow the order you pick.</p>
         )}
       </fieldset>
 

@@ -12,8 +12,10 @@ export interface IDueChoreRow {
   /** The occurrence id, which complete, skip and undo act on. */
   id: string;
   title: string;
-  /** Who it is for, or "Anyone". */
-  assignee: string;
+  /** Who it is for; `null` for anyone. */
+  assignee: IHouseholdMember | null;
+  /** The assignee's name, or "Anyone". */
+  assigneeName: string;
   /** "Due today" or "Overdue since …". */
   dueLabel: string;
   isOverdue: boolean;
@@ -28,18 +30,27 @@ export const namesOf = (members: IHouseholdMember[]): Names =>
 const nameOf = (names: Names, userId: string | null) =>
   (userId && names.get(userId)) || "Anyone";
 
+/** The member with `userId`, or `null` for nobody or a former member. */
+export const memberOf = (
+  members: IHouseholdMember[],
+  userId: string | null,
+): IHouseholdMember | null =>
+  members.find((member) => member.id === userId) ?? null;
+
 export function dueChoreRows(
   due: IDueChore[],
-  names: Names,
+  members: IHouseholdMember[],
   today: Temporal.PlainDate,
 ): IDueChoreRow[] {
+  const names = namesOf(members);
   return due.map((chore) => {
     const date = Temporal.PlainDate.from(chore.dueDate);
     const isOverdue = Temporal.PlainDate.compare(date, today) < 0;
     return {
       id: chore.id,
       title: chore.title,
-      assignee: nameOf(names, chore.assigneeUserId),
+      assignee: memberOf(members, chore.assigneeUserId),
+      assigneeName: nameOf(names, chore.assigneeUserId),
       dueLabel: isOverdue
         ? `Overdue since ${formatShortDate(date)}`
         : "Due today",
@@ -63,17 +74,16 @@ export function describeSchedule(chore: IChore): string {
 }
 
 export function describeAssignment(chore: IChore, names: Names): string {
+  const next = chore.next
+    ? `; next ${nameOf(names, chore.next.assigneeUserId)}`
+    : "";
   return chore.assignment === ChoreAssignment.Rotate
-    ? `Takes turns: ${chore.rotationUserIds.map((id) => nameOf(names, id)).join(" → ")}`
+    ? `Takes turns: ${chore.rotationUserIds.map((id) => nameOf(names, id)).join(", ")}${next}`
     : nameOf(names, chore.assigneeUserId);
 }
 
-/** When the open occurrence is due and whose turn it is. */
-export function describeNext(
-  chore: IChore,
-  names: Names,
-  today: Temporal.PlainDate,
-): string {
+/** When the open occurrence is due; who does it is shown beside it. */
+export function describeNext(chore: IChore, today: Temporal.PlainDate): string {
   if (!chore.next) return "Finished";
   const date = Temporal.PlainDate.from(chore.next.dueDate);
   const days = today.until(date).days;
@@ -85,5 +95,5 @@ export function describeNext(
         : days === 1
           ? "tomorrow"
           : formatShortDate(date);
-  return `Next ${when}, ${nameOf(names, chore.next.assigneeUserId)}`;
+  return `Next ${when}`;
 }

@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { pageRefreshMs } from "../../../utils/resource";
 import { TodoStatus, useTodoViewModel } from "../../../view-models/todo";
 import { AddButton } from "../../actions/AddButton";
 import { Modal } from "../../overlays";
@@ -25,19 +26,9 @@ function TodoWorkspace() {
           value={vm.tab}
           onChange={vm.setTab}
         />
-        <button
-          className={styles.button}
-          type="button"
-          disabled={vm.isRefreshing}
-          onClick={vm.refresh}
-        >
-          Refresh
-        </button>
-      </div>
-      <label className={styles.statusFilter}>
-        Status
         <select
           className={styles.select}
+          aria-label="Status"
           value={vm.status}
           onChange={(event) =>
             vm.setStatus(
@@ -50,7 +41,7 @@ function TodoWorkspace() {
           <option value={TodoStatus.Open}>Open</option>
           <option value={TodoStatus.Done}>Completed today</option>
         </select>
-      </label>
+      </div>
       <div
         id={panelId}
         role="tabpanel"
@@ -85,7 +76,7 @@ export function Todos() {
   return (
     <section className={styles.card} aria-labelledby={id}>
       <PageTitle id={id}>To-dos</PageTitle>
-      <TodoBoundary fallback={<TodosFallback />}>
+      <TodoBoundary fallback={<TodosFallback />} refreshEvery={pageRefreshMs}>
         <TodoWorkspace />
       </TodoBoundary>
     </section>

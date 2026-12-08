@@ -2,11 +2,15 @@ import { useState } from "react";
 import type { IHouseholdMember, ITodoItem } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { useTodoItemViewModel } from "../../../view-models/todo";
+import { IconButton } from "../../actions/IconButton";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
+import { EditIcon, TrashIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
+import { Popover } from "../../overlays";
+import { MemberAvatar } from "../../user/MemberAvatar";
 import { AssigneeSelect } from "../AssigneeSelect";
 import type { ITodoItemFormInputs } from "./ITodoItemFormInputs";
 import styles from "./styles.module.css";
@@ -20,6 +24,12 @@ export function TodoItem({ item, members }: ITodoItemProps) {
   const vm = useTodoItemViewModel(item);
   const notifyError = useNotifyError();
   const [editing, setEditing] = useState(false);
+  const [assigning, setAssigning] = useState<HTMLButtonElement | null>(null);
+  const assignee =
+    members.find((member) => member.id === item.assigneeUserId) ?? null;
+  const assigneeName = item.assigneeUserId
+    ? (assignee?.displayName ?? "Former member")
+    : "Unassigned";
   const { values, bind, reset } = useFormInput<ITodoItemFormInputs>({
     title: item.title,
   });
@@ -50,35 +60,53 @@ export function TodoItem({ item, members }: ITodoItemProps) {
         </label>
         <div className={styles.controls}>
           <button
-            className={styles.button}
+            className={styles.assignee}
             type="button"
             disabled={vm.disabled}
-            aria-label={`Edit ${item.title}`}
+            aria-label={`Assignee for ${item.title}: ${assigneeName}`}
+            aria-haspopup="dialog"
+            aria-expanded={assigning !== null}
+            onClick={(event) => setAssigning(event.currentTarget)}
+          >
+            <MemberAvatar member={assignee} emptyLabel="Unassigned" />
+          </button>
+          <IconButton
+            label={`Edit ${item.title}`}
+            disabled={vm.disabled}
             onClick={() => {
               reset({ title: item.title });
               setEditing(true);
             }}
           >
-            Edit
-          </button>
-          <button
-            className={styles.button}
-            type="button"
+            <EditIcon />
+          </IconButton>
+          <IconButton
+            label={`Delete ${item.title}`}
+            danger
             disabled={vm.disabled}
-            aria-label={`Delete ${item.title}`}
             onClick={() => void act(vm.remove)}
           >
-            Delete
-          </button>
+            <TrashIcon />
+          </IconButton>
         </div>
       </div>
-      <AssigneeSelect
-        members={members}
-        value={item.assigneeUserId}
-        label={`Assignee for ${item.title}`}
-        disabled={vm.disabled}
-        onChange={(value) => void act(() => vm.assign(value))}
-      />
+      <Popover
+        open={assigning !== null}
+        anchor={assigning}
+        onClose={() => setAssigning(null)}
+        title="Assign to"
+      >
+        <AssigneeSelect
+          members={members}
+          value={item.assigneeUserId}
+          label={`Assignee for ${item.title}`}
+          disabled={vm.disabled}
+          onChange={(value) => {
+            setAssigning(null);
+            void act(() => vm.assign(value));
+          }}
+        />
+      </Popover>
       {editing && (
         <Form
           action={async () => {

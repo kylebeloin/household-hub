@@ -25,10 +25,12 @@ export function useCalendarManagerViewModel() {
 
   const used = new Set(calendars.map((calendar) => calendar.color));
   const members = household.members;
+  const ownerOf = (calendar: ICalendar) =>
+    members.find((member) => member.id === calendar.ownerUserId) ?? null;
 
   function ownerName(calendar: ICalendar): string {
     if (!calendar.ownerUserId) return "Shared";
-    const owner = members.find((member) => member.id === calendar.ownerUserId);
+    const owner = ownerOf(calendar);
     return owner ? `${owner.displayName}'s` : "Former member's";
   }
 
@@ -48,6 +50,7 @@ export function useCalendarManagerViewModel() {
   return {
     calendars: calendars.map((calendar) => ({
       calendar,
+      owner: ownerOf(calendar),
       ownerLabel: ownerName(calendar),
     })),
     members,

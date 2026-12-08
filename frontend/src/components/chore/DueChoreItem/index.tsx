@@ -8,6 +8,7 @@ import {
   useNotification,
   useNotifyError,
 } from "../../notifications";
+import { MemberAvatar } from "../../user/MemberAvatar";
 import styles from "./styles.module.css";
 
 const undoMs = 8000;
@@ -45,10 +46,11 @@ export function DueChoreItem({ item, commands }: IDueChoreItemProps) {
 
   return (
     <li className={item.isOverdue ? styles.overdue : styles.item}>
+      <MemberAvatar member={item.assignee} label={item.assigneeName} />
       <div className={styles.text}>
         <span className={styles.title}>{item.title}</span>
         <span className={styles.meta}>
-          {item.assignee} · {item.dueLabel}
+          {item.dueLabel}
           {item.points > 0 && ` · ${item.points} pts`}
         </span>
       </div>

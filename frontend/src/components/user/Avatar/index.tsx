@@ -6,6 +6,9 @@ interface IAvatarProps {
   name: string;
   color?: string | null;
   avatarUrl?: string | null;
+  size?: "sm" | "md";
+  /** Names the avatar for assistive tech; without it the avatar is decorative. */
+  label?: string;
 }
 
 const fallbackColors = [
@@ -37,7 +40,14 @@ function textColor(color: string): string {
   return luminance > 0.179 ? "#000000" : "#ffffff";
 }
 
-export function Avatar({ userId, name, color, avatarUrl }: IAvatarProps) {
+export function Avatar({
+  userId,
+  name,
+  color,
+  avatarUrl,
+  size = "md",
+  label,
+}: IAvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const background =
     color && /^#[\da-f]{6}$/i.test(color) ? color : fallbackColor(userId);
@@ -51,9 +61,11 @@ export function Avatar({ userId, name, color, avatarUrl }: IAvatarProps) {
 
   return (
     <span
-      className={styles.avatar}
+      className={size === "sm" ? styles.small : styles.avatar}
       style={{ backgroundColor: background, color: textColor(background) }}
-      aria-hidden="true"
+      {...(label
+        ? { role: "img", "aria-label": label }
+        : { "aria-hidden": true })}
     >
       {avatarUrl && avatarUrl !== failedUrl ? (
         <img

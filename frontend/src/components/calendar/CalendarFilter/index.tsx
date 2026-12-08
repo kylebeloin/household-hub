@@ -1,4 +1,5 @@
 import type { ICalendar } from "../../../models";
+import { ReadOnlyMark } from "../ReadOnlyMark";
 import styles from "./styles.module.css";
 
 interface ICalendarFilterProps {
@@ -37,9 +38,7 @@ export function CalendarFilter({
             aria-hidden="true"
           />
           {calendar.name}
-          {calendar.readOnly && (
-            <span className={styles.muted}>(read-only)</span>
-          )}
+          {calendar.readOnly && <ReadOnlyMark />}
         </label>
       ))}
       {changed && (

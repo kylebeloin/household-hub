@@ -1,11 +1,13 @@
 import { useId, useState } from "react";
+import { pageRefreshMs } from "../../../utils/resource";
 import {
   useGroceryOverviewViewModel,
   useGrocerySearchViewModel,
 } from "../../../view-models/grocery";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { AddButton } from "../../actions/AddButton";
-import { TextField } from "../../forms/TextField";
+import { IconButton } from "../../actions/IconButton";
+import { SearchIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { Modal } from "../../overlays";
 import { GroceryListSummary } from "../GroceryListSummary";
@@ -39,19 +41,9 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
   return (
     <>
       <section aria-labelledby={`${id}-open`}>
-        <div className={styles.toolbar}>
-          <h2 className={styles.subheading} id={`${id}-open`}>
-            Open lists
-          </h2>
-          <button
-            className={styles.button}
-            type="button"
-            disabled={vm.isRefreshing}
-            onClick={vm.refresh}
-          >
-            Refresh
-          </button>
-        </div>
+        <h2 className={styles.firstSubheading} id={`${id}-open`}>
+          Open lists
+        </h2>
         {vm.open.length ? (
           <ul className={styles.list}>
             {vm.open.map((list) => (
@@ -105,15 +97,17 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
             search.search(values.query);
           }}
         >
-          <TextField
-            label="Search by name or tag"
+          <input
+            className={styles.searchInput}
             type="search"
+            aria-label="Search past trips by name or tag"
+            placeholder="Name or tag"
             maxLength={100}
             {...bind("query")}
           />
-          <button className={styles.button} type="submit">
-            Search
-          </button>
+          <IconButton label="Search" type="submit">
+            <SearchIcon />
+          </IconButton>
         </form>
         <div
           className={search.isSearching ? styles.pending : undefined}
@@ -158,6 +152,7 @@ export function Groceries() {
       <GroceryOverviewBoundary
         query={search.query}
         fallback={<GroceriesFallback />}
+        refreshEvery={pageRefreshMs}
       >
         <GroceryWorkspace search={search} />
       </GroceryOverviewBoundary>

@@ -8,11 +8,13 @@ import {
   INVALID_TIME_ZONE_MESSAGE,
   isValidTimeZone,
 } from "../../../utils/timezone";
+import { AddButton } from "../../actions/AddButton";
 import { ResourceBoundary } from "../../errors/ResourceBoundary";
 import { Form } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
+import { ConfirmDialog, Modal } from "../../overlays";
 import { AddMemberForm } from "../AddMemberForm";
 import {
   householdFormMessages,
@@ -70,7 +72,7 @@ function HouseholdForm({
       <TextField
         label="Time zone"
         required
-        help="Use an IANA time zone, for example Europe/London or UTC."
+        placeholder="e.g. Europe/London"
         {...bind("timezone")}
       />
       <FormMessages />
@@ -80,58 +82,57 @@ function HouseholdForm({
 }
 
 interface IDeleteHouseholdProps {
-  onDelete: () => Promise<void>;
-  onStale: () => void;
+  /** Resolves to an error message, or `null` once deleted. */
+  onDelete: () => Promise<string | null>;
   disabled: boolean;
 }
 
-function DeleteHousehold({
-  onDelete,
-  onStale,
-  disabled,
-}: IDeleteHouseholdProps) {
-  const [confirmDelete, setConfirmDelete] = useState(false);
+function DeleteHousehold({ onDelete, disabled }: IDeleteHouseholdProps) {
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState("");
 
   return (
-    <section className={styles.card} aria-labelledby="delete-heading">
-      <h2 id="delete-heading">Delete household</h2>
-      <p>Deleting the household removes its shared household data.</p>
-      <Form
-        action={onDelete}
-        messages={householdFormMessages}
-        onStale={() => {
-          setConfirmDelete(false);
-          onStale();
-        }}
+    <>
+      <button
+        className={styles.danger}
+        type="button"
         disabled={disabled}
+        onClick={() => {
+          setError("");
+          setConfirming(true);
+        }}
       >
-        <label className={styles.confirm}>
-          <input
-            type="checkbox"
-            checked={confirmDelete}
-            onChange={(event) => setConfirmDelete(event.target.checked)}
-          />
-          I understand that this cannot be undone.
-        </label>
-        <FormMessages />
-        <SubmitButton
-          label="Delete household"
-          pendingLabel="Deleting…"
-          disabled={!confirmDelete}
-        />
-      </Form>
-    </section>
+        Delete household
+      </button>
+      <ConfirmDialog
+        open={confirming}
+        title="Delete this household?"
+        message="Its shared calendars, to-dos, chores and grocery lists are removed. This cannot be undone."
+        confirmLabel="Delete household"
+        destructive
+        pending={disabled}
+        error={error}
+        onConfirm={() => {
+          void onDelete().then((message) => {
+            if (message) setError(message);
+            else setConfirming(false);
+          });
+        }}
+        onCancel={() => setConfirming(false)}
+      />
+    </>
   );
 }
 
 function HouseholdContent() {
   const vm = useHouseholdViewModel();
+  const [adding, setAdding] = useState(false);
   const { household } = vm;
   const notice = vm.changed ? householdStaleMessage.message : vm.message;
 
   return (
     <>
-      <p role="status" aria-live="polite">
+      <p className={styles.notice} role="status" aria-live="polite">
         {notice}
       </p>
       {!household ? (
@@ -149,8 +150,7 @@ function HouseholdContent() {
         </section>
       ) : (
         <>
-          <section className={styles.card} aria-labelledby="details-heading">
-            <h2 id="details-heading">Household details</h2>
+          <section className={styles.card} aria-label="Household details">
             {vm.canManage ? (
               <HouseholdForm
                 key={`${household.id}:${household.name}:${household.timezone}`}
@@ -169,28 +169,36 @@ function HouseholdContent() {
             )}
           </section>
           <section className={styles.card} aria-labelledby="members-heading">
-            <h2 id="members-heading">Members</h2>
+            <h2 className={styles.heading} id="members-heading">
+              Members
+            </h2>
             <MemberList
               members={household.members}
               ownerUserId={household.ownerUserId}
             />
-            {vm.canManage && (
-              <>
-                <h3>Add a member</h3>
+          </section>
+          {vm.canManage && (
+            <>
+              <AddButton label="Add a member" onClick={() => setAdding(true)} />
+              <Modal
+                open={adding}
+                title="Add a member"
+                onClose={() => setAdding(false)}
+              >
                 <AddMemberForm
                   key={household.id}
                   disabled={vm.busy}
                   onStale={vm.handleStale}
                   onAdd={vm.addMember}
+                  onAdded={() => setAdding(false)}
                 />
-              </>
-            )}
-          </section>
+              </Modal>
+            </>
+          )}
           {vm.isAdmin && (
             <DeleteHousehold
               key={household.id}
               disabled={vm.busy}
-              onStale={vm.handleStale}
               onDelete={vm.remove}
             />
           )}

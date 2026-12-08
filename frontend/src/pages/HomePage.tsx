@@ -1,13 +1,9 @@
-import { HealthCard, MyTodosCard, PageIntro } from "../components";
+import { MyTodosCard, PageTitle } from "../components";
 
 export function HomePage() {
   return (
     <>
-      <PageIntro
-        title="Welcome home."
-        description="A shared space for your household, all in one place."
-      />
-      <HealthCard />
+      <PageTitle>Welcome home.</PageTitle>
       <MyTodosCard />
     </>
   );

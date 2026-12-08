@@ -22,6 +22,16 @@
   margin-bottom: var(--space-4);
 }
 
+.unsaved {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  width: var(--space-2);
+  height: var(--space-2);
+  background: var(--color-focus);
+  border-radius: 50%;
+}
+
 .pending {
   opacity: var(--opacity-disabled);
   transition: opacity 0.2s;

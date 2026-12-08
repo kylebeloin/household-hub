@@ -6,8 +6,8 @@
   composes: subheading from "../../todo/Todos/styles.module.css";
 }
 
-.toolbar {
-  composes: toolbar from "../../todo/Todos/styles.module.css";
+.firstSubheading {
+  composes: firstSubheading from "../../todo/Todos/styles.module.css";
 }
 
 .button {
@@ -24,7 +24,7 @@
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
-  padding: var(--space-3) 0;
+  padding: var(--space-2) 0;
   border-bottom: var(--border-subtle);
 }
 
@@ -41,10 +41,23 @@
 
 .search {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--space-2);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: var(--control-padding);
+  border: var(--border-default);
+  border-radius: var(--radius-control);
+}
+
+.searchInput:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .pending {

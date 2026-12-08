@@ -15,6 +15,7 @@ export { requireAdmin, requireAuth } from "./middleware";
 export function createApp(services: IResolver): Server {
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", services.resolve(Tokens.config).trustProxyHops);
   app.use(currentRequest);
   app.use(securityHeaders);
   loadControllers(

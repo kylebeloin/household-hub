@@ -288,3 +288,33 @@ test("@Protected and @Admin guard routes and whole controllers", async () => {
     );
   });
 });
+
+test("login is blocked after repeated failures from one client", async () => {
+  const repository = new MockPostgresUserRepository();
+  const auth = new AuthService(repository, secret);
+  await auth.createUser({
+    email: "user@example.com",
+    password,
+    displayName: "Ada",
+    role: "member",
+    householdId: null,
+  });
+  const app = createApp(
+    createTestContainer().singleton(Tokens.auth, () => auth),
+  );
+  const basic = (secretValue: string) =>
+    `Basic ${Buffer.from(`user@example.com:${secretValue}`, "utf8").toString("base64")}`;
+  await withServer(app, async (base) => {
+    const login = (value: string) =>
+      fetch(`${base}/api/auth/login`, {
+        method: "POST",
+        headers: { authorization: basic(value) },
+      });
+    for (let attempt = 0; attempt < 10; attempt++) {
+      assert.equal((await login("wrong password")).status, 401);
+    }
+    const blocked = await login(password);
+    assert.equal(blocked.status, 429);
+    assert(Number(blocked.headers.get("retry-after")) > 0);
+  });
+});

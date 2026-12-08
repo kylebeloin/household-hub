@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { IGroceryItem } from "../../../models";
 import { useGroceryItemViewModel } from "../../../view-models/grocery";
+import { IconButton } from "../../actions/IconButton";
+import { EditIcon, TrashIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { EditGroceryItemDialog } from "../EditGroceryItemDialog";
 import styles from "./styles.module.css";
@@ -42,24 +44,21 @@ export function GroceryItem({ item, readOnly, categories }: IGroceryItemProps) {
       </label>
       {!readOnly && (
         <div className={styles.controls}>
-          <button
-            className={styles.button}
-            type="button"
+          <IconButton
+            label={`Edit ${item.name}`}
             disabled={vm.disabled}
-            aria-label={`Edit ${item.name}`}
             onClick={() => setEditing(true)}
           >
-            Edit
-          </button>
-          <button
-            className={styles.button}
-            type="button"
+            <EditIcon />
+          </IconButton>
+          <IconButton
+            label={`Remove ${item.name}`}
+            danger
             disabled={vm.disabled}
-            aria-label={`Remove ${item.name}`}
             onClick={() => void act(vm.remove)}
           >
-            ×
-          </button>
+            <TrashIcon />
+          </IconButton>
           <EditGroceryItemDialog
             open={editing}
             item={item}

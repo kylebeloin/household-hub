@@ -15,6 +15,16 @@ const pages: (IDevPageSummary & Pick<RouteObject, "Component">)[] = [
       })),
     ),
   },
+  {
+    path: "status",
+    title: "System status",
+    description: "Check the API and database.",
+    Component: lazy(() =>
+      import("./StatusPage").then((module) => ({
+        default: module.StatusPage,
+      })),
+    ),
+  },
 ];
 
 export const routes: RouteObject = {

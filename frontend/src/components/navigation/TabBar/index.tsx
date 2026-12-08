@@ -5,7 +5,7 @@ import {
   GroceryIcon,
   HomeIcon,
   TodoIcon,
-} from "./icons";
+} from "../../icons";
 import styles from "./styles.module.css";
 
 const tabs = [

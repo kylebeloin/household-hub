@@ -8,7 +8,7 @@ interface IMemberListProps {
 }
 
 export function MemberList({ members, ownerUserId }: IMemberListProps) {
-  if (members.length === 0) return <p>No members found.</p>;
+  if (members.length === 0) return <p>No members yet.</p>;
   return (
     <ul className={styles.list}>
       {members.map((member) => (
@@ -19,10 +19,17 @@ export function MemberList({ members, ownerUserId }: IMemberListProps) {
             color={member.settings.color}
             avatarUrl={member.settings.avatarUrl}
           />
-          <span>
-            <strong>{member.displayName}</strong> — {member.email} (
-            {member.role}
-            {member.id === ownerUserId ? ", owner" : ""})
+          <span className={styles.text}>
+            <span className={styles.name}>
+              {member.displayName}
+              {member.role === "admin" && (
+                <span className={styles.badge}>Admin</span>
+              )}
+              {member.id === ownerUserId && (
+                <span className={styles.badge}>Owner</span>
+              )}
+            </span>
+            <span className={styles.email}>{member.email}</span>
           </span>
         </li>
       ))}

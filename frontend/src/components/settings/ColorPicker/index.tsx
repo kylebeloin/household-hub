@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import styles from "./styles.module.css";
 
 interface IColorPickerProps {
@@ -5,6 +6,8 @@ interface IColorPickerProps {
   defaultColor: string;
   onChange: (color: string | null) => void;
   disabled?: boolean;
+  /** Shown before the input, such as an avatar in the chosen colour. */
+  preview?: ReactNode;
 }
 
 export function ColorPicker({
@@ -12,6 +15,7 @@ export function ColorPicker({
   defaultColor,
   onChange,
   disabled,
+  preview,
 }: IColorPickerProps) {
   return (
     <div className={styles.container}>
@@ -19,6 +23,7 @@ export function ColorPicker({
         Personal color
       </label>
       <div className={styles.controls}>
+        {preview}
         <input
           className={styles.input}
           id="personal-color"

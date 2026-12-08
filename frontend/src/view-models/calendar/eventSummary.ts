@@ -47,9 +47,13 @@ export function eventSummary({
     readOnly: !!calendar?.readOnly,
     recurrence: occurrence.rrule ? describeRecurrence(occurrence.rrule) : null,
     location: occurrence.location,
-    attendees: occurrence.attendeeUserIds.map(
-      (id) => names.get(id) ?? "Former member",
+    attendees: members.filter((member) =>
+      occurrence.attendeeUserIds.includes(member.id),
     ),
+    /** Every attendee by name, including former members. */
+    attendeeNames: occurrence.attendeeUserIds
+      .map((id) => names.get(id) ?? "Former member")
+      .join(", "),
     zoneNote:
       occurrence.timezone === timeZone
         ? null

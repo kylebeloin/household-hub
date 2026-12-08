@@ -4,6 +4,8 @@ import type {
   IHouseholdMember,
 } from "../../../models";
 import { eventSummary } from "../../../view-models/calendar";
+import { AvatarStack } from "../../user/AvatarStack";
+import { ReadOnlyMark } from "../ReadOnlyMark";
 import styles from "./styles.module.css";
 
 interface IEventSummaryProps {
@@ -45,7 +47,7 @@ export function EventSummary({
             style={{ backgroundColor: summary.color }}
             aria-hidden="true"
           />
-          {summary.calendarName}
+          {summary.calendarName} {summary.readOnly && <ReadOnlyMark />}
         </dd>
         {summary.location && (
           <>
@@ -53,16 +55,19 @@ export function EventSummary({
             <dd className={styles.value}>{summary.location}</dd>
           </>
         )}
-        {summary.attendees.length > 0 && (
+        {summary.attendeeNames && (
           <>
             <dt className={styles.term}>Who</dt>
-            <dd className={styles.value}>{summary.attendees.join(", ")}</dd>
+            <dd className={styles.value}>
+              <AvatarStack
+                members={summary.attendees}
+                label={summary.attendeeNames}
+              />
+            </dd>
           </>
         )}
       </dl>
-      {summary.readOnly ? (
-        <p className={styles.muted}>This calendar is read-only.</p>
-      ) : (
+      {!summary.readOnly && (
         <div className={styles.actions}>
           <button className={styles.primary} type="button" onClick={onEdit}>
             Edit

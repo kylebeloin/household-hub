@@ -1,12 +1,18 @@
 import { useId, useState } from "react";
 import type { IChore } from "../../../models";
+import { pageRefreshMs } from "../../../utils/resource";
 import {
   useChoresViewModel,
   type IChoreDraft,
+  type IChoreRow,
 } from "../../../view-models/chore";
 import { AddButton } from "../../actions/AddButton";
+import { IconButton } from "../../actions/IconButton";
+import { EditIcon, TrashIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { ConfirmDialog } from "../../overlays";
+import { AvatarStack } from "../../user/AvatarStack";
+import { MemberAvatar } from "../../user/MemberAvatar";
 import { ChoreBoundary } from "../ChoreBoundary";
 import { ChoreDialog } from "../ChoreDialog";
 import { DueChoreList } from "../DueChoreList";
@@ -20,6 +26,18 @@ interface IEditing {
   draft: IChoreDraft;
 }
 
+function Assignment({ row }: { row: IChoreRow }) {
+  return row.turns.length > 1 ? (
+    <AvatarStack
+      members={row.turns}
+      label={row.assignment}
+      activeId={row.assignee?.id}
+    />
+  ) : (
+    <MemberAvatar member={row.assignee} label={row.assignment} />
+  );
+}
+
 function ChoreWorkspace() {
   const vm = useChoresViewModel();
   const notifyError = useNotifyError();
@@ -31,19 +49,9 @@ function ChoreWorkspace() {
   return (
     <>
       <section aria-labelledby={`${id}-due`}>
-        <div className={styles.toolbar}>
-          <h2 className={styles.subheading} id={`${id}-due`}>
-            Due now
-          </h2>
-          <button
-            className={styles.button}
-            type="button"
-            disabled={vm.isRefreshing}
-            onClick={vm.refresh}
-          >
-            Refresh
-          </button>
-        </div>
+        <h2 className={styles.firstSubheading} id={`${id}-due`}>
+          Due now
+        </h2>
         <DueChoreList
           items={vm.due}
           commands={vm.commands}
@@ -62,16 +70,14 @@ function ChoreWorkspace() {
                 <div className={styles.text}>
                   <span className={styles.title}>{row.chore.title}</span>
                   <span className={styles.meta}>
-                    {row.schedule} · {row.assignment}
+                    {row.schedule} · {row.next}
                   </span>
-                  <span className={styles.meta}>{row.next}</span>
                 </div>
+                <Assignment row={row} />
                 <div className={styles.actions}>
-                  <button
-                    className={styles.button}
-                    type="button"
+                  <IconButton
+                    label={`Edit ${row.chore.title}`}
                     disabled={vm.disabled}
-                    aria-label={`Edit ${row.chore.title}`}
                     onClick={() =>
                       setEditing({
                         chore: row.chore,
@@ -79,20 +85,19 @@ function ChoreWorkspace() {
                       })
                     }
                   >
-                    Edit
-                  </button>
-                  <button
-                    className={styles.button}
-                    type="button"
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton
+                    label={`Remove ${row.chore.title}`}
+                    danger
                     disabled={vm.disabled}
-                    aria-label={`Remove ${row.chore.title}`}
                     onClick={() => {
                       setArchiveError("");
                       setArchiving(row.chore);
                     }}
                   >
-                    Remove
-                  </button>
+                    <TrashIcon />
+                  </IconButton>
                 </div>
               </li>
             ))}
@@ -144,7 +149,7 @@ export function Chores() {
   return (
     <section className={styles.card} aria-labelledby={id}>
       <PageTitle id={id}>Chores</PageTitle>
-      <ChoreBoundary fallback={<ChoresFallback />}>
+      <ChoreBoundary fallback={<ChoresFallback />} refreshEvery={pageRefreshMs}>
         <ChoreWorkspace />
       </ChoreBoundary>
     </section>

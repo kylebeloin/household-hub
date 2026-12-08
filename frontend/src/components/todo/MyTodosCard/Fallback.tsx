@@ -11,9 +11,8 @@ export function MyTodosCardFallback() {
           </li>
         ))}
       </ul>
-      <div className={styles.actions}>
-        <Skeleton width="7.5rem" />
-        <Skeleton shape="control" width="5.25rem" />
+      <div className={styles.link}>
+        <Skeleton width="5rem" />
       </div>
     </LoadingRegion>
   );

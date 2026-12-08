@@ -1,17 +1,10 @@
 import type { ReactNode } from "react";
-import {
-  CalendarView,
-  compactWeekDays,
-  parseView,
-} from "../../../view-models/calendar";
+import type { CalendarView } from "../../../view-models/calendar";
+import { IconButton } from "../../actions/IconButton";
+import { ChevronLeftIcon, ChevronRightIcon, TodayIcon } from "../../icons";
+import { Tooltip } from "../../overlays";
+import { CalendarViewPicker } from "../CalendarViewPicker";
 import styles from "./styles.module.css";
-
-const viewLabels: Record<CalendarView, string> = {
-  [CalendarView.Agenda]: "Agenda",
-  [CalendarView.Day]: "Day",
-  [CalendarView.Week]: "Week",
-  [CalendarView.Month]: "Month",
-};
 
 interface ICalendarToolbarProps {
   label: string;
@@ -19,7 +12,7 @@ interface ICalendarToolbarProps {
   stepLabel: string;
   isToday: boolean;
   view: CalendarView;
-  /** Phones: a view menu instead of buttons, on a second row. */
+  /** Phones: no view buttons; `children` opens a sheet with them. */
   compact: boolean;
   onViewChange: (view: CalendarView) => void;
   onPrevious: () => void;
@@ -44,64 +37,41 @@ export function CalendarToolbar({
   return (
     <div className={styles.toolbar}>
       <nav className={styles.nav} aria-label="Calendar dates">
-        <button
-          className={styles.button}
-          type="button"
-          onClick={onPrevious}
-          aria-label={`Previous ${stepLabel}`}
-        >
-          ‹
-        </button>
-        <p className={styles.label} aria-live="polite">
-          {label}
-        </p>
-        <button
-          className={styles.button}
-          type="button"
-          onClick={onNext}
-          aria-label={`Next ${stepLabel}`}
-        >
-          ›
-        </button>
+        <IconButton label={`Previous ${stepLabel}`} onClick={onPrevious}>
+          <ChevronLeftIcon />
+        </IconButton>
+        {/* The range is also the way back to today, which saves a button. */}
+        <Tooltip content="Go to today">
+          {(trigger) => (
+            <button
+              {...trigger}
+              className={styles.label}
+              type="button"
+              onClick={onToday}
+              disabled={isToday}
+            >
+              {!isToday && (
+                <span className={styles.todayIcon}>
+                  <TodayIcon />
+                </span>
+              )}
+              <span className={styles.labelText} aria-live="polite">
+                {label}
+              </span>
+            </button>
+          )}
+        </Tooltip>
+        <IconButton label={`Next ${stepLabel}`} onClick={onNext}>
+          <ChevronRightIcon />
+        </IconButton>
       </nav>
       <div className={styles.actions}>
-        <button
-          className={styles.button}
-          type="button"
-          onClick={onToday}
-          disabled={isToday}
-        >
-          Today
-        </button>
-        {compact ? (
-          <select
-            className={styles.select}
-            aria-label="View"
-            value={view}
-            onChange={(event) => onViewChange(parseView(event.target.value))}
-          >
-            {Object.values(CalendarView).map((option) => (
-              <option key={option} value={option}>
-                {option === CalendarView.Week
-                  ? `${compactWeekDays} days`
-                  : viewLabels[option]}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <div className={styles.views} role="group" aria-label="View">
-            {Object.values(CalendarView).map((option) => (
-              <button
-                className={styles.view}
-                type="button"
-                key={option}
-                aria-pressed={view === option}
-                onClick={() => onViewChange(option)}
-              >
-                {viewLabels[option]}
-              </button>
-            ))}
-          </div>
+        {!compact && (
+          <CalendarViewPicker
+            view={view}
+            compact={compact}
+            onChange={onViewChange}
+          />
         )}
         {children}
       </div>

@@ -1,0 +1,25 @@
+.views {
+  display: inline-flex;
+}
+
+.view {
+  composes: button from "../CalendarBoundary/styles.module.css";
+  border-radius: 0;
+}
+
+.view + .view {
+  border-left: 0;
+}
+
+.view:first-child {
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+
+.view:last-child {
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.view[aria-pressed="true"] {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+}

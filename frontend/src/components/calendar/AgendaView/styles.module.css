@@ -6,7 +6,7 @@
 }
 
 .day + .day {
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 
 .dayHeading {

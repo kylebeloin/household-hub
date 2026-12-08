@@ -15,9 +15,16 @@ export function GroceryListSummary({ list }: IGroceryListSummaryProps) {
         {list.name}
       </Link>
       {list.tag && <span className={styles.tag}>{list.tag}</span>}
-      <span className={styles.progress}>
-        {list.checkedCount} of {list.itemCount} checked
-      </span>
+      {list.itemCount > 0 && (
+        <span className={styles.progress}>
+          <span aria-hidden="true">
+            {list.checkedCount}/{list.itemCount}
+          </span>
+          <span className={styles.hidden}>
+            {list.checkedCount} of {list.itemCount} checked
+          </span>
+        </span>
+      )}
     </span>
   );
 }

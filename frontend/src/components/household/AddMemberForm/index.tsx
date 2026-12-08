@@ -9,6 +9,7 @@ import type { IAddMemberFormInputs } from "./IAddMemberFormInputs";
 
 interface IAddMemberFormProps {
   onAdd: (input: IHouseholdMemberInput) => Promise<void>;
+  onAdded?: () => void;
   onStale: () => void;
   disabled: boolean;
 }
@@ -21,6 +22,7 @@ const defaults: IAddMemberFormInputs = {
 
 export function AddMemberForm({
   onAdd,
+  onAdded,
   onStale,
   disabled,
 }: IAddMemberFormProps) {
@@ -43,7 +45,10 @@ export function AddMemberForm({
       }
       messages={householdFormMessages}
       validate={validate}
-      onSuccess={() => reset()}
+      onSuccess={() => {
+        reset();
+        onAdded?.();
+      }}
       onStale={onStale}
       disabled={disabled}
     >
@@ -68,7 +73,7 @@ export function AddMemberForm({
         minLength={12}
         maxLength={1024}
         autoComplete="new-password"
-        help="At least 12 characters."
+        placeholder="At least 12 characters"
         {...bind("password")}
       />
       <FormMessages />

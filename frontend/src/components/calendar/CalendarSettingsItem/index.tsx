@@ -9,11 +9,15 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { ConfirmDialog } from "../../overlays/ConfirmDialog";
+import { MemberAvatar } from "../../user/MemberAvatar";
 import { CalendarFields, type ICalendarFormInputs } from "../CalendarFields";
+import { ReadOnlyMark } from "../ReadOnlyMark";
 import styles from "./styles.module.css";
 
 interface ICalendarSettingsItemProps {
   calendar: ICalendar;
+  /** `null` for a shared calendar or a former member's. */
+  owner: IHouseholdMember | null;
   ownerLabel: string;
   members: IHouseholdMember[];
   /** False for the last calendar: a household always has one. */
@@ -25,6 +29,7 @@ interface ICalendarSettingsItemProps {
 
 export function CalendarSettingsItem({
   calendar,
+  owner,
   ownerLabel,
   members,
   canDelete,
@@ -63,10 +68,8 @@ export function CalendarSettingsItem({
           aria-hidden="true"
         />
         <span className={styles.name}>{calendar.name}</span>
-        <span className={styles.muted}>
-          {ownerLabel}
-          {calendar.readOnly && " · read-only"}
-        </span>
+        {calendar.readOnly && <ReadOnlyMark />}
+        <MemberAvatar member={owner} label={ownerLabel} />
       </p>
       <Form
         action={() => onSave({ ...values, name: values.name.trim() })}

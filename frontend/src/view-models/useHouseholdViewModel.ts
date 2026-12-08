@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useHousehold, useHouseholdStore } from "../contexts/household";
 import { useSignedInUser, useUserStore } from "../contexts/user";
 import type { IHouseholdInput, IHouseholdMemberInput } from "../models";
+import { StaleContextError } from "../services/errors";
 import { tryCatch } from "../utils/tryCatch";
 
 /** Presentation state and commands for the household page. */
@@ -48,8 +49,17 @@ export function useHouseholdViewModel() {
       run(() => store.update(loadedId(), input), "Household updated."),
     addMember: (input: IHouseholdMemberInput) =>
       run(() => store.addMember(loadedId(), input), "Member added."),
-    remove: () =>
-      run(() => store.deleteHousehold(loadedId()), "Household deleted."),
+    remove: async (): Promise<string | null> => {
+      const [, error] = await tryCatch(() =>
+        run(() => store.deleteHousehold(loadedId()), "Household deleted."),
+      );
+      if (!error) return null;
+      if (error instanceof StaleContextError) {
+        setChanged(true);
+        return "Your household changed, so it was not deleted.";
+      }
+      return "We couldn't delete the household. Please try again.";
+    },
     handleStale: () => setChanged(true),
   };
 }

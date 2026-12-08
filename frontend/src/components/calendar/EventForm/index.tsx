@@ -10,6 +10,7 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
+import { MemberChip } from "../../user/MemberChip";
 import { RecurrenceFields } from "../RecurrenceFields";
 import styles from "./styles.module.css";
 
@@ -135,23 +136,21 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
         <legend className={styles.legend}>Attendees</legend>
         <div className={styles.choices}>
           {members.map((member) => (
-            <label className={styles.choice} key={member.id}>
-              <input
-                type="checkbox"
-                checked={values.attendeeUserIds.includes(member.id)}
-                onChange={(event) =>
-                  set(
-                    "attendeeUserIds",
-                    event.target.checked
-                      ? [...values.attendeeUserIds, member.id]
-                      : values.attendeeUserIds.filter(
-                          (userId) => userId !== member.id,
-                        ),
-                  )
-                }
-              />
-              {member.displayName}
-            </label>
+            <MemberChip
+              key={member.id}
+              member={member}
+              checked={values.attendeeUserIds.includes(member.id)}
+              onChange={(checked) =>
+                set(
+                  "attendeeUserIds",
+                  checked
+                    ? [...values.attendeeUserIds, member.id]
+                    : values.attendeeUserIds.filter(
+                        (userId) => userId !== member.id,
+                      ),
+                )
+              }
+            />
           ))}
         </div>
       </fieldset>

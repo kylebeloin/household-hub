@@ -21,6 +21,10 @@
 }
 
 .progress {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+.hidden {
+  composes: label from "../../loading/LoadingRegion/styles.module.css";
 }

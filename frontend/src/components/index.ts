@@ -15,7 +15,6 @@ export { FormMessages } from "./forms/FormMessages";
 export { SubmitButton } from "./forms/SubmitButton";
 export { TextField, type ITextFieldProps } from "./forms/TextField";
 export { Groceries, GroceryList } from "./grocery";
-export { HealthCard } from "./health/HealthCard";
 export { Household } from "./household/Household";
 export { Kiosk } from "./kiosk";
 export { PageFallback } from "./loading";
