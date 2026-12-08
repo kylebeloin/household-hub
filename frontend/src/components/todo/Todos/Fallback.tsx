@@ -1,6 +1,6 @@
 import { LoadingRegion, Skeleton } from "../../loading";
 import itemStyles from "../TodoItem/styles.module.css";
-import tabStyles from "../TodoTabs/styles.module.css";
+import tabStyles from "../../navigation/Tabs/styles.module.css";
 import styles from "./styles.module.css";
 
 export function TodosFallback() {

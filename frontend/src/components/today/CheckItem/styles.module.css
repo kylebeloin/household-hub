@@ -1,0 +1,36 @@
+.item {
+  border-bottom: var(--border-subtle);
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap-target);
+  cursor: pointer;
+}
+
+.checkbox {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: inherit;
+}
+
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.done {
+  composes: title;
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}

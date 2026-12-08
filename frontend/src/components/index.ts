@@ -25,6 +25,7 @@ export { RouteList, type IRouteListItem } from "./navigation/RouteList";
 export { SkipLink } from "./navigation/SkipLink";
 export { TabBar } from "./navigation/TabBar";
 export { UserSettings } from "./settings/UserSettings";
+export { TodayCard } from "./today";
 export { MyTodosCard, Todos } from "./todo";
 export {
   ErrorBanner,

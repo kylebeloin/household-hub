@@ -1,4 +1,4 @@
-export { type IGroceryItemGroup } from "./groceryCategories";
+export { groupByCategory, type IGroceryItemGroup } from "./groceryCategories";
 export { groceryPath } from "./groceryPath";
 export { useGroceryItemViewModel } from "./useGroceryItemViewModel";
 export { useGroceryListViewModel } from "./useGroceryListViewModel";
