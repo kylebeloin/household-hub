@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { findContainerEngine, noEngineMessage } from "./containerEngine.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const args = process.argv.slice(2);
@@ -9,11 +10,9 @@ if (args.length > 1 || (args.length === 1 && args[0] !== "--debug")) {
   process.exit(1);
 }
 
-const info = spawnSync("docker", ["info"], { cwd: root, stdio: "ignore" });
-if (info.status !== 0) {
-  console.error(
-    "Docker is unavailable. Install Docker and start the Docker daemon, then try again.",
-  );
+const engine = findContainerEngine();
+if (!engine) {
+  console.error(noEngineMessage);
   process.exit(1);
 }
 
@@ -21,7 +20,7 @@ const composeArgs = ["compose"];
 if (args[0] === "--debug") {
   composeArgs.push("-f", "compose.yaml", "-f", "scripts/compose.debug.yaml");
 }
-const up = spawnSync("docker", [...composeArgs, "up", "-d", "--wait"], {
+const up = spawnSync(engine, [...composeArgs, "up", "-d", "--wait"], {
   cwd: root,
   stdio: "inherit",
 });

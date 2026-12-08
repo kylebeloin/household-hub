@@ -19,12 +19,26 @@
       "request": "launch",
       "url": "http://localhost:5173",
       "webRoot": "${workspaceFolder}/frontend"
+    },
+    {
+      "name": "Household Hub: Frontend (Safari)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "open -a Safari http://localhost:5173"
     }
   ],
   "compounds": [
     {
       "name": "Household Hub: Full stack",
       "configurations": ["Household Hub: Backend", "Household Hub: Frontend"],
+      "preLaunchTask": "Household Hub: Start"
+    },
+    {
+      "name": "Household Hub: Full stack (Safari)",
+      "configurations": [
+        "Household Hub: Backend",
+        "Household Hub: Frontend (Safari)"
+      ],
       "preLaunchTask": "Household Hub: Start"
     }
   ]

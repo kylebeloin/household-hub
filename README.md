@@ -8,7 +8,9 @@ or household owner; there is no self-service sign-up.
 
 ## Local development
 
-Requirements: Node.js 22.12 or later and Docker with the Compose plugin.
+Requirements: Node.js 22.12 or later and Docker with the Compose plugin, or
+Podman with `podman-compose` (`brew install podman podman-compose`, then
+`podman machine init` and `podman machine start`).
 Copy `.env.example` to `.env` and set `SESSION_SECRET` to a unique, random
 secret of at least 32 characters. For example, generate one with
 `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
@@ -18,12 +20,16 @@ Keep it private and do not commit `.env`. Then run:
 npm run dev
 ```
 
-The startup script checks the Docker daemon, starts the containers, waits for
+The startup script uses Docker if its daemon is running, otherwise Podman, then
+starts the containers, waits for
 the database and API, and checks the frontend proxy. Compose installs the
 container dependencies and runs migrations before starting the API. Backend
 and frontend source directories are mounted into the containers: `tsx watch`
 restarts the API and Vite hot-reloads frontend changes. Follow their output
-with `npm run dev:logs`; stop the containers with `npm run dev:down`.
+with `npm run dev:logs`; stop the containers with `npm run dev:down`. These
+and the other npm scripts run Compose through `scripts/compose.mjs`, which
+picks the engine the same way. Commands shown below as `docker compose` work
+with `podman compose` too.
 `docker compose up` remains available for an attached, non-debug session.
 
 Create an account from an interactive terminal after startup:
@@ -61,7 +67,11 @@ header, selects whose settings are updated.
 
 Open the repository root in VS Code and select **Household Hub: Full stack**
 under Run and Debug. Its startup task runs `npm run dev:debug`, then attaches
-the Node debugger and launches Chrome at the frontend. The backend debugger
+the Node debugger and launches Chrome at the frontend. Without Chrome, select
+**Household Hub: Full stack (Safari)**, which opens the frontend in Safari
+instead. VS Code cannot debug Safari, so use Safari's Web Inspector (enable
+**Show features for web developers** in Safari's Advanced settings) for
+frontend breakpoints. The backend debugger
 reconnects after watched source changes. The individual Backend and Frontend
 launch configurations can attach to an already-running debug stack. The
 **Household Hub: Logs**, **Migrate**, and **Stop** tasks are available from
