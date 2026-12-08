@@ -16,7 +16,7 @@ export interface IDueChoreRow {
   assignee: IHouseholdMember | null;
   /** The assignee's name, or "Anyone". */
   assigneeName: string;
-  /** "Due today" or "Overdue since …". */
+  /** "Today" or "Overdue · Dec 2". */
   dueLabel: string;
   isOverdue: boolean;
   points: number;
@@ -51,9 +51,7 @@ export function dueChoreRows(
       title: chore.title,
       assignee: memberOf(members, chore.assigneeUserId),
       assigneeName: nameOf(names, chore.assigneeUserId),
-      dueLabel: isOverdue
-        ? `Overdue since ${formatShortDate(date)}`
-        : "Due today",
+      dueLabel: isOverdue ? `Overdue · ${formatShortDate(date)}` : "Today",
       isOverdue,
       points: chore.points,
     };
@@ -87,13 +85,8 @@ export function describeNext(chore: IChore, today: Temporal.PlainDate): string {
   if (!chore.next) return "Finished";
   const date = Temporal.PlainDate.from(chore.next.dueDate);
   const days = today.until(date).days;
+  if (days < 0) return `Overdue · ${formatShortDate(date)}`;
   const when =
-    days < 0
-      ? `overdue since ${formatShortDate(date)}`
-      : days === 0
-        ? "today"
-        : days === 1
-          ? "tomorrow"
-          : formatShortDate(date);
+    days === 0 ? "today" : days === 1 ? "tomorrow" : formatShortDate(date);
   return `Next ${when}`;
 }

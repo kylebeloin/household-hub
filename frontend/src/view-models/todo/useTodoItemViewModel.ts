@@ -29,6 +29,8 @@ export function useTodoItemViewModel(item: ITodoItem) {
         ? "Unable to change this to-do. Please try again."
         : "",
     toggle: () => act(() => store.update(item.id, { completed: !isDone })),
+    /** Marks it not done, whatever this render last saw; for undo after the row is gone. */
+    reopen: () => act(() => store.update(item.id, { completed: false })),
     assign: (assigneeUserId: string | null) =>
       act(() => store.update(item.id, { assigneeUserId })),
     remove: () => act(() => store.remove(item.id)),

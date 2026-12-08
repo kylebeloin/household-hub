@@ -1,29 +1,32 @@
 import { useCurrentHousehold } from "../../contexts/household";
 import { useTodos } from "../../contexts/todo";
+import type { IHouseholdMember, ITodoItem } from "../../models";
 
 export interface IHouseholdTodo {
-  id: string;
-  title: string;
-  /** Display name of who it is assigned to, or `null` when it is anyone's. */
-  assignee: string | null;
+  item: ITodoItem;
+  /** Who it is assigned to, or `null` when it is anyone's or a former member's. */
+  assignee: IHouseholdMember | null;
 }
 
-/** Every open to-do in the household, with who it is assigned to. */
-export function useHouseholdTodosViewModel() {
+/** Every open to-do in the household with who it is for; `personId` narrows them to that member's and unassigned ones. */
+export function useHouseholdTodosViewModel(personId: string | null = null) {
   const household = useCurrentHousehold();
   const todos = useTodos();
-  const names = new Map(
-    household.members.map((member) => [member.id, member.displayName]),
-  );
   return {
     items: todos
-      .filter((item) => item.completedAt === null)
+      .filter(
+        (item) =>
+          item.completedAt === null &&
+          (!personId ||
+            !item.assigneeUserId ||
+            item.assigneeUserId === personId),
+      )
       .map((item): IHouseholdTodo => ({
-        id: item.id,
-        title: item.title,
-        assignee: item.assigneeUserId
-          ? (names.get(item.assigneeUserId) ?? null)
-          : null,
+        item,
+        assignee:
+          household.members.find(
+            (member) => member.id === item.assigneeUserId,
+          ) ?? null,
       })),
   };
 }

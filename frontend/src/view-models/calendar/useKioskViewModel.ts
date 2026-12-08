@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router";
 import { useCalendars } from "../../contexts/calendar";
 import { useCurrentHousehold } from "../../contexts/household";
 import { useSignedInUser } from "../../contexts/user";
@@ -28,6 +29,11 @@ export function useKioskViewModel() {
   const today = now.toPlainDate();
   const hiddenCalendarIds = user.settings.hiddenCalendarIds;
   const hidden = new Set(hiddenCalendarIds);
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("person");
+  // A stale link to a former member shows everyone.
+  const person =
+    household.members.find((member) => member.id === requested) ?? null;
 
   return {
     timeZone,
@@ -43,6 +49,10 @@ export function useKioskViewModel() {
     })),
     hiddenCalendarIds,
     members: household.members,
+    /** Whose day the kiosk shows; `null` for everyone. */
+    personId: person?.id ?? null,
+    setPerson: (personId: string | null) =>
+      setParams(personId ? { person: personId } : {}, { replace: true }),
     ...events,
     /** Quick create on `date`: today at the next hour while one is left, otherwise all-day. */
     add: (date: string, anchor: OverlayAnchor) => {

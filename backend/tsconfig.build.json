@@ -2,5 +2,5 @@
   "extends": "./tsconfig.json",
   "compilerOptions": { "rootDir": "src", "outDir": "dist" },
   "include": ["src/**/*.ts"],
-  "exclude": ["src/**/*.mock.ts"]
+  "exclude": ["src/**/*.mock.ts", "src/seed/**"]
 }

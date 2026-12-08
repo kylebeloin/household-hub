@@ -12,8 +12,11 @@ export function ChoresFallback() {
       <ul className={listStyles.list}>
         {["45%", "60%"].map((width) => (
           <li className={dueStyles.item} key={width}>
-            <Skeleton width={width} />
-            <Skeleton shape="control-sm" width="7rem" />
+            <div className={dueStyles.card}>
+              <div className={dueStyles.body}>
+                <Skeleton width={width} />
+              </div>
+            </div>
           </li>
         ))}
       </ul>

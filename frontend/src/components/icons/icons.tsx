@@ -157,6 +157,60 @@ export function UsersIcon() {
   );
 }
 
+export function CheckIcon() {
+  return (
+    <Icon>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </Icon>
+  );
+}
+
+/** Skip: an arrow arcing over to the right. */
+export function SkipIcon() {
+  return (
+    <Icon>
+      <path d="M4 16a8 8 0 0 1 14.5-4.5" />
+      <path d="M19.5 6.5v5h-5" />
+    </Icon>
+  );
+}
+
+export function StarIcon() {
+  return (
+    <Icon>
+      <path
+        d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"
+        fill="currentColor"
+      />
+    </Icon>
+  );
+}
+
+export function ExpandIcon() {
+  return (
+    <Icon>
+      <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+    </Icon>
+  );
+}
+
+export function ShrinkIcon() {
+  return (
+    <Icon>
+      <path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />
+    </Icon>
+  );
+}
+
+export function ExitIcon() {
+  return (
+    <Icon>
+      <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+      <path d="m9 8-4 4 4 4M5 12h10" />
+    </Icon>
+  );
+}
+
 /** A bound calendar page with a solid header; `children` draw on the page below it. */
 function CalendarPage({ children }: { children: ReactNode }) {
   return (

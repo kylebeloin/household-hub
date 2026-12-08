@@ -3,5 +3,6 @@
 }
 
 .heading {
-  composes: heading from "../KioskTodos/styles.module.css";
+  composes: heading from "../Kiosk/styles.module.css";
+  margin-bottom: var(--space-3);
 }

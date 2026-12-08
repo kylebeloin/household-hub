@@ -14,6 +14,8 @@ export function useGroceryItemViewModel(item: IGroceryItem) {
     isChecked,
     disabled: isPending || store.isRefreshing,
     toggle: () => act(() => store.updateItem(item.id, { checked: !isChecked })),
+    /** Unchecks it whatever this render last saw; for undo after the item has moved. */
+    uncheck: () => act(() => store.updateItem(item.id, { checked: false })),
     remove: () => act(() => store.removeItem(item.id)),
     /** For a `Form`: throws on failure. */
     edit: (input: IGroceryItemUpdate) => store.updateItem(item.id, input),

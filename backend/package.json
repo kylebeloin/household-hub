@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "migrate": "tsx src/db/migrateCli.ts",
     "user:create": "tsx src/userCli.ts",
+    "seed": "tsx src/seed/seedCli.ts",
     "test": "tsx --test tests/*.test.ts"
   },
   "keywords": [],

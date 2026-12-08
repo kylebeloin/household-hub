@@ -1,0 +1,21 @@
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: var(--space-3);
+  color: var(--color-primary);
+  border: var(--border-control);
+  border-radius: var(--radius-control);
+}
+
+.action:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

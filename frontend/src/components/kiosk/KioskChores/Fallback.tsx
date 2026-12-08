@@ -8,8 +8,11 @@ export function KioskChoresFallback() {
       <ul className={listStyles.list}>
         {["55%", "40%"].map((width) => (
           <li className={itemStyles.item} key={width}>
-            <Skeleton width={width} />
-            <Skeleton shape="control-sm" width="7rem" />
+            <div className={itemStyles.card}>
+              <div className={itemStyles.body}>
+                <Skeleton width={width} />
+              </div>
+            </div>
           </li>
         ))}
       </ul>

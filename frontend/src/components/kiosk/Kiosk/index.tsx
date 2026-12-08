@@ -1,6 +1,4 @@
-import { Link } from "react-router";
 import { CalendarEventsProvider } from "../../../contexts/calendar";
-import { useFullscreen } from "../../../utils/media";
 import {
   kioskRefreshMs,
   useKioskViewModel,
@@ -8,10 +6,12 @@ import {
 import { CalendarBoundary } from "../../calendar/CalendarBoundary";
 import { CalendarEventsBoundary } from "../../calendar/CalendarEventsBoundary";
 import { EventOverlays } from "../../calendar/EventOverlays";
+import { KioskActions } from "../KioskActions";
 import { KioskAgenda } from "../KioskAgenda";
 import { KioskAgendaFallback } from "../KioskAgenda/Fallback";
 import { KioskChores } from "../KioskChores";
 import { KioskGroceries } from "../KioskGroceries";
+import { KioskPeople } from "../KioskPeople";
 import { KioskTodos } from "../KioskTodos";
 import { KioskFallback } from "./Fallback";
 import styles from "./styles.module.css";
@@ -20,12 +20,20 @@ function KioskWorkspace() {
   const vm = useKioskViewModel();
   return (
     <>
-      <header className={styles.header}>
-        <p className={styles.clock}>
-          <time dateTime={vm.isoTime}>{vm.time}</time>
-        </p>
-        <h1 className={styles.date}>{vm.dateLabel}</h1>
-      </header>
+      <div className={styles.top}>
+        <header className={styles.header}>
+          <p className={styles.clock}>
+            <time dateTime={vm.isoTime}>{vm.time}</time>
+          </p>
+          <h1 className={styles.date}>{vm.dateLabel}</h1>
+        </header>
+        <KioskPeople
+          members={vm.members}
+          personId={vm.personId}
+          onChange={vm.setPerson}
+        />
+        <KioskActions />
+      </div>
       <div className={styles.panels}>
         <CalendarEventsProvider range={vm.range}>
           <EventOverlays
@@ -44,6 +52,8 @@ function KioskWorkspace() {
                 now={vm.now}
                 calendars={vm.calendars}
                 hiddenCalendarIds={vm.hiddenCalendarIds}
+                members={vm.members}
+                personId={vm.personId}
                 onSelect={vm.openSummary}
                 onAdd={vm.add}
               />
@@ -51,8 +61,8 @@ function KioskWorkspace() {
           </div>
         </CalendarEventsProvider>
         <div className={styles.side}>
-          <KioskTodos refreshEvery={kioskRefreshMs} />
-          <KioskChores refreshEvery={kioskRefreshMs} />
+          <KioskChores refreshEvery={kioskRefreshMs} personId={vm.personId} />
+          <KioskTodos refreshEvery={kioskRefreshMs} personId={vm.personId} />
           <KioskGroceries refreshEvery={kioskRefreshMs} />
         </div>
       </div>
@@ -60,25 +70,10 @@ function KioskWorkspace() {
   );
 }
 
-/** A full-screen household display: the time, today and the week ahead, open to-dos and groceries. */
+/** A full-screen household display: the time, today and the week ahead, chores, to-dos and groceries. */
 export function Kiosk() {
-  const fullscreen = useFullscreen();
   return (
     <div className={styles.kiosk}>
-      <nav className={styles.actions} aria-label="Kiosk">
-        {fullscreen.available && (
-          <button
-            className={styles.action}
-            type="button"
-            onClick={fullscreen.active ? fullscreen.exit : fullscreen.enter}
-          >
-            {fullscreen.active ? "Exit full screen" : "Full screen"}
-          </button>
-        )}
-        <Link className={styles.action} to="/">
-          Exit kiosk
-        </Link>
-      </nav>
       <CalendarBoundary
         fallback={<KioskFallback />}
         refreshEvery={kioskRefreshMs}

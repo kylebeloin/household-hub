@@ -1,92 +1,109 @@
+/* Landscape: one screen with no page scroll; each panel scrolls on its own. */
 .kiosk {
-  position: relative;
-  min-height: 100dvh;
-  padding: max(var(--space-6), env(safe-area-inset-top))
-    max(var(--space-6), env(safe-area-inset-right))
-    max(var(--space-6), env(safe-area-inset-bottom))
-    max(var(--space-6), env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  height: 100dvh;
+  overflow: hidden;
+  padding: max(var(--space-4), env(safe-area-inset-top))
+    max(var(--space-5), env(safe-area-inset-right))
+    max(var(--space-4), env(safe-area-inset-bottom))
+    max(var(--space-5), env(safe-area-inset-left));
 }
 
-.actions {
-  position: absolute;
-  top: max(var(--space-4), env(safe-area-inset-top));
-  right: max(var(--space-4), env(safe-area-inset-right));
+.top {
   display: flex;
-  gap: var(--space-1);
-}
-
-.action {
-  display: inline-flex;
   align-items: center;
-  min-height: var(--tap-target);
-  padding: 0 var(--space-3);
-  font: inherit;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-control);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.action:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
+  gap: var(--space-4);
+  min-width: 0;
 }
 
 .header {
-  margin-bottom: var(--space-6);
-  padding-right: 16rem;
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .clock {
   margin: 0;
-  font-size: var(--font-size-display);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .date {
-  margin: var(--space-2) 0 0;
+  margin: 0;
+  overflow: hidden;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Landscape: today, the week, then to-dos and groceries side by side. Portrait: events above them. */
 .panels {
   display: grid;
-  gap: var(--space-5);
-  align-items: start;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+  min-height: 0;
 }
 
 .events {
-  grid-column: span 2;
-  container-type: inline-size;
+  min-height: 0;
 }
 
 .side {
-  display: grid;
-  gap: var(--space-5);
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 0;
 }
 
-@media (orientation: portrait), (max-width: 48rem) {
-  .panels {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.side > * {
+  flex: 0 1 auto;
+}
 
-  .events {
-    grid-column: auto;
-  }
+/* Chores are the most tapped panel, so they give up the least room. */
+.side > :first-child {
+  flex-shrink: 0.25;
 }
 
 .panel {
-  padding: var(--card-padding);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
   background: var(--color-surface);
   border: var(--border-default);
   border-radius: var(--radius-card);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+/* Portrait is not designed for yet: stack everything and let the page scroll. */
+@media (orientation: portrait), (max-width: 48rem) {
+  .kiosk {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .top {
+    flex-wrap: wrap;
+  }
+
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

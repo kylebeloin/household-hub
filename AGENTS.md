@@ -11,6 +11,7 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 ## Commands
 
 - Start / stop: `npm run dev` / `npm run dev:down`
+- Dev data: `npm run seed` (`-- --reset` to replace it); sign in as `alex@household.test` / `household-hub-seed`
 - Lint: `npm run lint` (repo root)
 - Format: `npm run format` writes, `npm run format:check` verifies (repo root)
 - Type-check: `npx tsc -b` in `frontend`; `npx tsc --noEmit -p .` in `backend`

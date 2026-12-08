@@ -14,9 +14,6 @@ export function KioskGroceriesFallback() {
           </li>
         ))}
       </ul>
-      <span className={styles.addFallback}>
-        <Skeleton shape="block" width="100%" height="var(--tap-target)" />
-      </span>
     </LoadingRegion>
   );
 }

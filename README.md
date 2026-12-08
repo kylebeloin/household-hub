@@ -84,6 +84,15 @@ from them. Changing credentials after the database volume has been initialized
 does not update the existing PostgreSQL user. Stop with `docker compose down`;
 `docker compose down -v` also deletes all local database data.
 
+## Development data
+
+Fill the dev database with a full household (four members, calendars with
+recurring events, to-dos, chores and grocery lists) with `npm run seed`. Add
+`-- --reset` to replace earlier seed data. Every seeded user has an
+`@household.test` email and the password `household-hub-seed`; sign in as
+`alex@household.test` for the admin. The seed script is left out of production
+builds.
+
 ## Migrations and checks
 
 Run pending migrations again and run the API tests, including the PostgreSQL

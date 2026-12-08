@@ -8,6 +8,7 @@ import {
   useNotification,
   useNotifyError,
 } from "../../notifications";
+import { CheckIcon, SkipIcon, StarIcon } from "../../icons";
 import { MemberAvatar } from "../../user/MemberAvatar";
 import styles from "./styles.module.css";
 
@@ -45,34 +46,50 @@ export function DueChoreItem({ item, commands }: IDueChoreItemProps) {
   }
 
   return (
-    <li className={item.isOverdue ? styles.overdue : styles.item}>
-      <MemberAvatar member={item.assignee} label={item.assigneeName} />
-      <div className={styles.text}>
-        <span className={styles.title}>{item.title}</span>
-        <span className={styles.meta}>
-          {item.dueLabel}
-          {item.points > 0 && ` · ${item.points} pts`}
-        </span>
-      </div>
-      <div className={styles.actions}>
-        <button
-          className={styles.done}
-          type="button"
-          disabled={vm.disabled}
-          aria-label={`Done: ${item.title}`}
-          onClick={() => void resolve(vm.complete, "done")}
-        >
-          Done
-        </button>
-        <button
-          className={styles.skip}
-          type="button"
-          disabled={vm.disabled}
-          aria-label={`Skip: ${item.title}`}
-          onClick={() => void resolve(vm.skip, "skipped")}
-        >
-          Skip
-        </button>
+    <li className={styles.item}>
+      <div className={item.isOverdue ? styles.overdue : styles.card}>
+        <div className={styles.body}>
+          <MemberAvatar member={item.assignee} label={item.assigneeName} />
+          <div className={styles.text}>
+            <span className={styles.title}>{item.title}</span>
+            <span className={styles.meta}>{item.dueLabel}</span>
+          </div>
+          {item.points > 0 && (
+            <span className={styles.points}>
+              <span className={styles.star}>
+                <StarIcon />
+              </span>
+              {item.points}
+              <span className={styles.hidden}> points</span>
+            </span>
+          )}
+        </div>
+        <div className={styles.actions}>
+          <button
+            className={styles.done}
+            type="button"
+            disabled={vm.disabled}
+            aria-label={`Done: ${item.title}`}
+            onClick={() => void resolve(vm.complete, "done")}
+          >
+            <span className={styles.icon}>
+              <CheckIcon />
+            </span>
+            Done
+          </button>
+          <button
+            className={styles.skip}
+            type="button"
+            disabled={vm.disabled}
+            aria-label={`Skip: ${item.title}`}
+            onClick={() => void resolve(vm.skip, "skipped")}
+          >
+            <span className={styles.icon}>
+              <SkipIcon />
+            </span>
+            Skip
+          </button>
+        </div>
       </div>
     </li>
   );

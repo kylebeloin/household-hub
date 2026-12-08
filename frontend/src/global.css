@@ -13,6 +13,9 @@
   --color-error-surface: #fbeaea;
   --color-error-border: #b3261e;
   --color-error-text: #5f1410;
+  /* Chore points */
+  --color-reward-surface: #fbefd0;
+  --color-reward-text: #7a4f00;
 
   /* Spacing, in steps of 0.25rem */
   --space-1: 0.25rem;
@@ -116,6 +119,8 @@
     --color-error-surface: #3a1917;
     --color-error-border: #f2877f;
     --color-error-text: #fbd3d0;
+    --color-reward-surface: #3a2e10;
+    --color-reward-text: #f5c451;
     --shadow-raised: 0 4px 12px rgb(0 0 0 / 0.5);
   }
 }
