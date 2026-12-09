@@ -1,4 +1,5 @@
 import { ViewTransition } from "react";
+import { supportsNestedViewTransitions } from "../../../utils/motion";
 import type { ICheckItem } from "../../../view-models/today";
 import { CheckItem } from "../CheckItem";
 import styles from "./styles.module.css";
@@ -11,12 +12,15 @@ interface ICheckListProps {
 
 export function CheckList({ items, empty }: ICheckListProps) {
   if (!items.length) return <p className={styles.empty}>{empty}</p>;
-  // Flat transition snapshots escape their scroll container's clipping.
   const canAnimateItems =
-    typeof CSS !== "undefined" &&
-    CSS.supports?.("view-transition-group", "contain") === true;
+    supportsNestedViewTransitions &&
+    items.some((item) => item.isChecked !== undefined);
   return (
-    <ul className={styles.list}>
+    <ul
+      className={
+        canAnimateItems ? `${styles.list} ${styles.contained}` : styles.list
+      }
+    >
       {items.map((item) =>
         item.isChecked === undefined || !canAnimateItems ? (
           <CheckItem key={item.key} item={item} />

@@ -22,10 +22,42 @@
   animation: rise var(--duration-motion-standard) var(--ease-motion-out);
 }
 
+.dialog[data-closing] {
+  animation: fall var(--duration-motion-standard) ease-in;
+  pointer-events: none;
+}
+
+.dialog[open]::backdrop {
+  animation: fade-in var(--duration-motion-standard) var(--ease-motion-out);
+}
+
+.dialog[data-closing]::backdrop {
+  animation: fade-out var(--duration-motion-standard) ease-in;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
     transform: translateY(var(--space-3));
+  }
+}
+
+@keyframes fall {
+  to {
+    opacity: 0;
+    transform: translateY(var(--space-3));
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
   }
 }
 
@@ -98,9 +130,9 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .dialog[open] {
-      animation: none;
+  @keyframes fall {
+    to {
+      transform: translateY(100%);
     }
   }
 }

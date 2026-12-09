@@ -87,9 +87,10 @@ Open <http://localhost:5173> for the PWA shell or
 see what's left to buy, or **+** to add an item without opening the list.
 Tasks keep open items first, followed by chores completed today and recently
 completed to-dos. Tap a checked task to reopen it.
-Task reordering animates only where nested view transitions keep rows clipped
-inside their panel; iPadOS 17 uses immediate reordering. Checkbox feedback and
-grocery disclosure motion work without view transitions and respect reduced motion.
+Task reordering uses a contained view transition where supported, keeping row
+snapshots clipped to the checklist; iPadOS 17 uses immediate reordering.
+Checkbox feedback and grocery disclosure motion work without view transitions
+and respect reduced motion.
 The frontend proxies `/api` to the API; <http://localhost:3000/api/health> checks the
 PostgreSQL connection and returns HTTP 503 when it is unavailable. The database
 has a persistent named volume and is not exposed on the host.

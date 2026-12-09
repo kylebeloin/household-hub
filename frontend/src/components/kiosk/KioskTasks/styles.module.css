@@ -2,13 +2,6 @@
   composes: panel from "../Kiosk/styles.module.css";
 }
 
-@supports (view-transition-group: contain) {
-  .panel {
-    view-transition-name: kiosk-tasks;
-    view-transition-group: contain;
-  }
-}
-
 .headingRow {
   display: flex;
   align-items: baseline;

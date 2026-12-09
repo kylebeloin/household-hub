@@ -1,4 +1,10 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import styles from "./styles.module.css";
 
 export interface IModalProps {
@@ -14,7 +20,7 @@ export interface IModalProps {
 /**
  * A modal dialog on the native `<dialog>`: the page behind is inert, Escape
  * closes it and focus returns to what opened it. On phones it is a bottom
- * sheet. Content only renders while open, so forms start fresh each time.
+ * sheet. Content stays mounted through closing and starts fresh each time.
  */
 export function Modal({
   open,
@@ -25,18 +31,44 @@ export function Modal({
 }: IModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const [isRendered, setIsRendered] = useState(open);
 
-  useEffect(() => {
+  if (open && !isRendered) setIsRendered(true);
+
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    if (open && !element.open) element.showModal();
-    if (!open && element.open) element.close();
+
+    if (open) {
+      if (!element.open) element.showModal();
+      return;
+    }
+
+    if (!element.open) {
+      setIsRendered(false);
+      return;
+    }
+
+    let cancelled = false;
+    const animations = element.getAnimations?.() ?? [];
+    void Promise.all(
+      animations.map((animation) => animation.finished.catch(() => undefined)),
+    ).then(() => {
+      if (cancelled) return;
+      if (element.open) element.close();
+      setIsRendered(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
   return (
     <dialog
       ref={dialog}
       className={`${styles.dialog} ${size === "wide" ? styles.wide : ""}`}
+      data-closing={!open && isRendered ? "" : undefined}
       aria-labelledby={titleId}
       onClose={() => {
         if (open) onClose();
@@ -55,7 +87,7 @@ export function Modal({
         }
       }}
     >
-      {open && (
+      {isRendered && (
         <div className={styles.surface}>
           <header className={styles.header}>
             <h2 className={styles.title} id={titleId}>

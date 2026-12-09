@@ -6,6 +6,13 @@
   list-style: none;
 }
 
+@supports (view-transition-group: contain) {
+  .contained {
+    view-transition-name: task-checklist;
+    view-transition-group: contain;
+  }
+}
+
 .empty {
   margin: 0;
   padding: var(--space-2) 0;

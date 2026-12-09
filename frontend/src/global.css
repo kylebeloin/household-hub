@@ -169,13 +169,14 @@ button:focus-visible {
   animation-timing-function: var(--ease-motion-out);
 }
 
-::view-transition-group(kiosk-tasks),
-::view-transition-old(kiosk-tasks),
-::view-transition-new(kiosk-tasks) {
+::view-transition-group(task-checklist),
+::view-transition-old(task-checklist),
+::view-transition-new(task-checklist) {
   animation: none;
 }
 
-::view-transition-group-children(kiosk-tasks) {
+/* Keep reordered task snapshots clipped to their checklist. */
+::view-transition-group-children(task-checklist) {
   overflow: clip;
 }
 
