@@ -15,6 +15,70 @@ function itemOf(fields: Partial<ICheckItem> = {}) {
 }
 
 describe("useCheckItemViewModel", () => {
+  it("follows refreshed completion state and lets checked rows reopen", async () => {
+    const item = itemOf({ isChecked: false });
+    const { result, rerender } = renderHook(
+      ({ isChecked }) => useCheckItemViewModel({ ...item, isChecked }),
+      { initialProps: { isChecked: false } },
+    );
+
+    await act(async () => {
+      await expect(result.current.check()).resolves.toBeNull();
+    });
+    expect(item.check).toHaveBeenCalledTimes(1);
+
+    rerender({ isChecked: true });
+    expect(result.current.isChecked).toBe(true);
+    expect(result.current.disabled).toBe(false);
+    await act(async () => {
+      await expect(result.current.check()).resolves.toBeNull();
+    });
+    expect(item.uncheck).toHaveBeenCalledTimes(1);
+    rerender({ isChecked: false });
+    expect(result.current.isChecked).toBe(false);
+  });
+
+  it("keeps a completed row checked and usable when reopening fails", async () => {
+    const { result } = renderHook(() =>
+      useCheckItemViewModel(
+        itemOf({
+          isChecked: true,
+          uncheck: () => Promise.reject(new Error("500")),
+        }),
+      ),
+    );
+    await act(async () => {
+      await expect(result.current.check()).resolves.toBe(
+        "We couldn't save that. Please try again.",
+      );
+    });
+    expect(result.current.isChecked).toBe(true);
+    expect(result.current.disabled).toBe(false);
+  });
+
+  it("disables persistent rows during a write or refresh", async () => {
+    let finish!: () => void;
+    const item = itemOf({
+      isChecked: false,
+      check: () => new Promise<void>((resolve) => (finish = resolve)),
+    });
+    const { result, rerender } = renderHook(
+      ({ isRefreshing }) => useCheckItemViewModel({ ...item, isRefreshing }),
+      { initialProps: { isRefreshing: false } },
+    );
+    let pending!: Promise<string | null>;
+    act(() => {
+      pending = result.current.check();
+    });
+    expect(result.current.disabled).toBe(true);
+    await act(async () => {
+      finish();
+      await pending;
+    });
+    rerender({ isRefreshing: true });
+    expect(result.current.disabled).toBe(true);
+  });
+
   it("stays checked and disabled from the tap onwards", async () => {
     let finish!: () => void;
     const item = itemOf({

@@ -10,10 +10,9 @@ import { EventOverlays } from "../../calendar/EventOverlays";
 import { KioskActions } from "../KioskActions";
 import { KioskAgenda } from "../KioskAgenda";
 import { KioskAgendaFallback } from "../KioskAgenda/Fallback";
-import { KioskChores } from "../KioskChores";
 import { KioskGroceries } from "../KioskGroceries";
 import { KioskPeople } from "../KioskPeople";
-import { KioskTodos } from "../KioskTodos";
+import { KioskTasks } from "../KioskTasks";
 import { KioskFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
@@ -62,8 +61,7 @@ function KioskWorkspace() {
           </div>
         </HouseholdResourceProvider>
         <div className={styles.side}>
-          <KioskChores refreshEvery={kioskRefreshMs} personId={vm.personId} />
-          <KioskTodos refreshEvery={kioskRefreshMs} personId={vm.personId} />
+          <KioskTasks refreshEvery={kioskRefreshMs} personId={vm.personId} />
           <KioskGroceries refreshEvery={kioskRefreshMs} />
         </div>
       </div>
@@ -71,7 +69,7 @@ function KioskWorkspace() {
   );
 }
 
-/** A full-screen household display: the time, today and the week ahead, chores, to-dos and groceries. */
+/** A full-screen household display: the time, today's agenda, tasks and groceries. */
 export function Kiosk() {
   return (
     <div className={styles.kiosk}>

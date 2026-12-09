@@ -51,8 +51,10 @@ export const choreSql = {
     FROM chore_occurrences o
     JOIN chores c ON c.id = o.chore_id
     JOIN households h ON h.id = c.household_id
-    WHERE c.household_id = $1 AND c.archived_at IS NULL AND o.status = 'open'
-      AND o.due_date <= (now() AT TIME ZONE h.timezone)::date
+    WHERE c.household_id = $1 AND c.archived_at IS NULL
+      AND ((o.status = 'open' AND o.due_date <= (now() AT TIME ZONE h.timezone)::date)
+        OR ($2::boolean AND o.status = 'done'
+          AND (o.resolved_at AT TIME ZONE h.timezone)::date = (now() AT TIME ZONE h.timezone)::date))
     ORDER BY o.due_date, lower(c.title), o.id`,
   lockOccurrence: `SELECT ${occurrenceColumns} FROM chore_occurrences o
     JOIN chores c ON c.id = o.chore_id

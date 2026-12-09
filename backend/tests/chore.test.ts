@@ -353,6 +353,39 @@ test(
         assert.equal(done.status, "done");
         assert.equal(done.resolvedBy, actor.id);
         assert.deepEqual(await due(), []);
+        const completedToday = await json<IDueChore[]>(
+          await request("/due?includeCompleted=true"),
+        );
+        assert.deepEqual(
+          completedToday.map((entry) => [entry.id, entry.status]),
+          [[occurrenceId, "done"]],
+        );
+        assert.deepEqual(
+          await json(await request("/due?includeCompleted=false")),
+          [],
+        );
+        assert.equal(
+          (await request("/due?includeCompleted=invalid")).status,
+          400,
+        );
+        assert.equal(
+          (await request("/due?includeCompleted=true&includeCompleted=false"))
+            .status,
+          400,
+        );
+
+        await pool.query(
+          "UPDATE chore_occurrences SET resolved_at = now() - interval '2 days' WHERE id = $1",
+          [occurrenceId],
+        );
+        assert.deepEqual(
+          await json(await request("/due?includeCompleted=true")),
+          [],
+        );
+        await pool.query(
+          "UPDATE chore_occurrences SET resolved_at = now() WHERE id = $1",
+          [occurrenceId],
+        );
         const [listed] = (await json<IChore[]>(await request())).filter(
           (chore) => chore.id === dishes.id,
         );
@@ -370,6 +403,12 @@ test(
         );
         assert.equal(reopened.status, "open");
         assert.deepEqual(await due(), [["Dishes", day(0), actor.id]]);
+        assert.deepEqual(
+          (
+            await json<IDueChore[]>(await request("/due?includeCompleted=true"))
+          ).map((entry) => [entry.id, entry.status]),
+          [[occurrenceId, "open"]],
+        );
         assert.equal(
           (await request(`/occurrences/${occurrenceId}/reopen`, "POST")).status,
           409,
@@ -378,6 +417,10 @@ test(
           await request(`/occurrences/${occurrenceId}/skip`, "POST"),
         );
         assert.equal(skipped.status, "skipped");
+        assert.deepEqual(
+          await json(await request("/due?includeCompleted=true")),
+          [],
+        );
         const history = await json<IChoreOccurrence[]>(
           await request(`/${dishes.id}/history`),
         );

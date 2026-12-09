@@ -1,4 +1,6 @@
 .list {
+  display: grid;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -8,16 +10,4 @@
   margin: 0;
   padding: var(--space-2) 0;
   color: var(--color-text-muted);
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--tap-target);
-  border-bottom: var(--border-subtle);
-}
-
-.row:last-child {
-  border-bottom: none;
 }

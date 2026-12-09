@@ -37,13 +37,14 @@ export class ChoreService {
     return readJson(response, choresSchema);
   }
 
-  /** Occurrences due today or overdue, oldest first. */
+  /** Occurrences due now, optionally including chores completed today. */
   static async due(
     householdId: string,
     signal?: AbortSignal,
+    includeCompleted = false,
   ): Promise<IDueChore[]> {
     const response = await householdRequest(
-      `${basePath}/due`,
+      `${basePath}/due${includeCompleted ? "?includeCompleted=true" : ""}`,
       HttpStatus.Ok,
       householdId,
       { signal },

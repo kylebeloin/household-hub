@@ -2,6 +2,7 @@ import {
   useCheckItemViewModel,
   type ICheckItem,
 } from "../../../view-models/today";
+import { CheckToggle } from "../../actions/CheckToggle";
 import {
   NotificationType,
   useNotification,
@@ -25,6 +26,7 @@ export function CheckItem({ item }: ICheckItemProps) {
   async function check() {
     const error = await vm.check();
     if (error) return notifyError(key, error);
+    if (item.isChecked) return;
     notify({
       type: NotificationType.Basic,
       key,
@@ -39,19 +41,17 @@ export function CheckItem({ item }: ICheckItemProps) {
   }
 
   return (
-    <li className={styles.item}>
-      <label className={styles.label}>
-        <input
-          className={styles.checkbox}
-          type="checkbox"
-          checked={vm.isChecked}
-          disabled={vm.disabled}
-          onChange={() => void check()}
-        />
-        <span className={vm.isChecked ? styles.done : styles.title}>
-          {item.title}
-        </span>
-      </label>
+    <li>
+      <CheckToggle
+        title={item.title}
+        checked={vm.isChecked}
+        disabled={vm.disabled}
+        onChange={() => void check()}
+      >
+        {item.metadata && (
+          <span className={styles.metadata}>{item.metadata}</span>
+        )}
+      </CheckToggle>
     </li>
   );
 }

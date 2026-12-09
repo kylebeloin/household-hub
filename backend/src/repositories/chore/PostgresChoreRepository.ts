@@ -237,6 +237,7 @@ export class PostgresChoreRepository implements IChoreRepository {
   due(
     actorId: string,
     expectedHouseholdId?: string,
+    includeCompleted = false,
   ): Promise<Result<IDueChore[], DomainError>> {
     return withActor<IDueChore[]>(
       actorId,
@@ -244,6 +245,7 @@ export class PostgresChoreRepository implements IChoreRepository {
       async (client, actor) => {
         const result = await client.query<IDueChoreRow>(choreSql.due, [
           actor.householdId,
+          includeCompleted,
         ]);
         return [result.rows.map(dueChore), null];
       },

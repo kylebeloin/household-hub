@@ -64,7 +64,7 @@ export interface IChore extends IChoreInput {
   next: IChoreOccurrence | null;
 }
 
-/** An open occurrence due today or earlier, with what the chore is. */
+/** An occurrence in the due checklist, optionally completed today, with what the chore is. */
 export interface IDueChore extends IChoreOccurrence {
   title: string;
   points: number;

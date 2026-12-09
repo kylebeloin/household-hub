@@ -41,11 +41,17 @@ export class ChoreController {
   }
 
   @Get("/due", [validateHouseholdHeader])
-  async due(): Promise<IDueChore[]> {
+  async due(request: Request): Promise<IDueChore[]> {
+    const includeCompleted = z
+      .enum(["true", "false"])
+      .optional()
+      .safeParse(request.query.includeCompleted);
+    if (!includeCompleted.success) throw new HttpBadRequest();
     return unwrap(
       await this.chores.due(
         this.current.user.id,
         this.current.expectedHouseholdId,
+        includeCompleted.data === "true",
       ),
     );
   }

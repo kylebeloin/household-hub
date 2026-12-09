@@ -83,8 +83,11 @@ it to untrusted networks. The inspector also listens inside the Compose
 network, so use debug mode only in a trusted local environment.
 
 Open <http://localhost:5173> for the PWA shell or
-<http://localhost:5173/kiosk> for the large-screen placeholder. The frontend
-proxies `/api` to the API; <http://localhost:3000/api/health> checks the
+<http://localhost:5173/kiosk> for the large-screen kiosk. Tap **Groceries** to
+see what's left to buy, or **+** to add an item without opening the list.
+Tasks keep open items first, followed by chores completed today and recently
+completed to-dos. Tap a checked task to reopen it.
+The frontend proxies `/api` to the API; <http://localhost:3000/api/health> checks the
 PostgreSQL connection and returns HTTP 503 when it is unavailable. The database
 has a persistent named volume and is not exposed on the host.
 

@@ -85,6 +85,21 @@ const cases: IRequestCase[] = [
     result: [dueChore],
   },
   {
+    name: "kiosk due with today's completions",
+    call: () => ChoreService.due(householdId, undefined, true),
+    path: "/api/chores/due?includeCompleted=true",
+    method: "GET",
+    status: 200,
+    result: [
+      {
+        ...dueChore,
+        status: "done",
+        resolvedAt: occurrence.updatedAt,
+        resolvedBy: userId,
+      },
+    ],
+  },
+  {
     name: "create",
     call: () => ChoreService.create(householdId, input),
     path: "/api/chores",

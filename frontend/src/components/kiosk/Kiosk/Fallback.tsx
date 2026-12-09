@@ -1,9 +1,8 @@
 import { LoadingRegion, Skeleton } from "../../loading";
 import { KioskActions } from "../KioskActions";
 import { KioskAgendaFallback } from "../KioskAgenda/Fallback";
-import { KioskChoresFallback } from "../KioskChores/Fallback";
 import { KioskGroceriesFallback } from "../KioskGroceries/Fallback";
-import { KioskTodosFallback } from "../KioskTodos/Fallback";
+import { KioskTasksFallback } from "../KioskTasks/Fallback";
 import styles from "./styles.module.css";
 
 export function KioskFallback() {
@@ -28,10 +27,7 @@ export function KioskFallback() {
         </div>
         <div className={styles.side}>
           <div className={styles.panel}>
-            <KioskChoresFallback />
-          </div>
-          <div className={styles.panel}>
-            <KioskTodosFallback />
+            <KioskTasksFallback />
           </div>
           <div className={styles.panel}>
             <KioskGroceriesFallback />

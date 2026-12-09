@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { IHouseholdMember, ITodoItem } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { useTodoItemViewModel } from "../../../view-models/todo";
+import { CheckToggle } from "../../actions/CheckToggle";
 import { IconButton } from "../../actions/IconButton";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
@@ -48,16 +49,12 @@ export function TodoItem({ item, members }: ITodoItemProps) {
   return (
     <li className={styles.item}>
       <div className={styles.row}>
-        <label className={styles.title}>
-          <input
-            className={styles.checkbox}
-            type="checkbox"
-            checked={vm.isDone}
-            disabled={vm.disabled}
-            onChange={() => void act(vm.toggle)}
-          />
-          <span>{item.title}</span>
-        </label>
+        <CheckToggle
+          title={item.title}
+          checked={vm.isDone}
+          disabled={vm.disabled}
+          onChange={() => void act(vm.toggle)}
+        />
         <div className={styles.controls}>
           <button
             className={styles.assignee}

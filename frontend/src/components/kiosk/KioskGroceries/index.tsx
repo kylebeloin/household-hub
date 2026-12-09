@@ -11,7 +11,7 @@ import { IconButton } from "../../actions/IconButton";
 import { AddGroceryItemForm } from "../../grocery/AddGroceryItemForm";
 import { GroceryListBoundary } from "../../grocery/GroceryListBoundary";
 import { OpenGroceryListsBoundary } from "../../grocery/OpenGroceryListsBoundary";
-import { PlusIcon } from "../../icons";
+import { ChevronRightIcon, PlusIcon } from "../../icons";
 import {
   NotificationType,
   useNotification,
@@ -21,8 +21,6 @@ import { Modal } from "../../overlays";
 import { KioskGroceriesFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
-/** Items shown before "+N more". */
-const itemLimit = 12;
 const undoMs = 8000;
 
 /** One item still to buy; tapping it checks it off, with an undo toast. */
@@ -66,43 +64,61 @@ function KioskGroceryItem({ item }: { item: IGroceryItem }) {
   );
 }
 
-function KioskGroceryList() {
+function KioskGroceryList({ moreCount }: { moreCount: number }) {
   const vm = useGroceryListViewModel();
+  const [expanded, setExpanded] = useState(false);
   const [adding, setAdding] = useState(false);
+  const itemsId = useId();
   const toBuy = vm.groups.flatMap((group) => group.items);
-  const hiddenCount = toBuy.length - itemLimit;
 
   return (
     <>
       <div className={styles.summary}>
-        <Link className={styles.listName} to={groceryPath(vm.list.id)}>
-          {vm.list.name}
-        </Link>
-        <span className={styles.remaining}>{vm.remaining} left</span>
+        <button
+          className={styles.toggle}
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={itemsId}
+          onClick={() => setExpanded(!expanded)}
+        >
+          Groceries
+          <span className={styles.remaining}>{vm.remaining} left</span>
+          <span className={styles.chevron} aria-hidden="true">
+            <ChevronRightIcon />
+          </span>
+        </button>
         <IconButton
           label={`Add to ${vm.list.name}`}
+          aria-haspopup="dialog"
           disabled={vm.disabled}
           onClick={() => setAdding(true)}
         >
           <PlusIcon />
         </IconButton>
       </div>
-      {toBuy.length ? (
-        <ul className={styles.items}>
-          {toBuy.slice(0, itemLimit).map((item) => (
-            <KioskGroceryItem key={item.id} item={item} />
-          ))}
-          {hiddenCount > 0 && (
-            <li>
-              <Link className={styles.more} to={groceryPath(vm.list.id)}>
-                +{hiddenCount} more
+      <div className={styles.contents} id={itemsId} hidden={!expanded}>
+        {expanded && (
+          <>
+            <Link className={styles.listName} to={groceryPath(vm.list.id)}>
+              {vm.list.name}
+            </Link>
+            {toBuy.length ? (
+              <ul className={styles.items} aria-label="Items left to buy">
+                {toBuy.map((item) => (
+                  <KioskGroceryItem key={item.id} item={item} />
+                ))}
+              </ul>
+            ) : (
+              <p className={styles.empty}>Nothing left to buy.</p>
+            )}
+            {moreCount > 0 && (
+              <Link className={styles.link} to="/groceries">
+                {moreCount} more open {moreCount === 1 ? "list" : "lists"}
               </Link>
-            </li>
-          )}
-        </ul>
-      ) : (
-        <p className={styles.empty}>Nothing left to buy.</p>
-      )}
+            )}
+          </>
+        )}
+      </div>
       <Modal
         open={adding}
         onClose={() => setAdding(false)}
@@ -126,29 +142,22 @@ function KioskGroceryOverview({ refreshEvery }: IKioskGroceryOverviewProps) {
   const vm = useKioskGroceriesViewModel();
   if (!vm.current) {
     return (
-      <p className={styles.empty}>
-        No open list.{" "}
+      <div className={styles.summary}>
+        <span className={styles.label}>Groceries</span>
         <Link className={styles.link} to="/groceries">
-          Start one
+          Start a list
         </Link>
-      </p>
+      </div>
     );
   }
   return (
-    <>
-      <GroceryListBoundary
-        listId={vm.current.id}
-        fallback={<KioskGroceriesFallback />}
-        refreshEvery={refreshEvery}
-      >
-        <KioskGroceryList />
-      </GroceryListBoundary>
-      {vm.moreCount > 0 && (
-        <Link className={styles.link} to="/groceries">
-          {vm.moreCount} more open {vm.moreCount === 1 ? "list" : "lists"}
-        </Link>
-      )}
-    </>
+    <GroceryListBoundary
+      listId={vm.current.id}
+      fallback={<KioskGroceriesFallback />}
+      refreshEvery={refreshEvery}
+    >
+      <KioskGroceryList moreCount={vm.moreCount} />
+    </GroceryListBoundary>
   );
 }
 
@@ -156,14 +165,10 @@ interface IKioskGroceriesProps {
   refreshEvery: number;
 }
 
-/** What is left on the newest open grocery list, with a quick way to add to it. */
+/** Quick add and an on-demand view of what is left to buy. */
 export function KioskGroceries({ refreshEvery }: IKioskGroceriesProps) {
-  const id = useId();
   return (
-    <section className={styles.panel} aria-labelledby={id}>
-      <h2 className={styles.heading} id={id}>
-        Groceries
-      </h2>
+    <section className={styles.panel} aria-label="Groceries">
       <OpenGroceryListsBoundary
         fallback={<KioskGroceriesFallback />}
         refreshEvery={refreshEvery}

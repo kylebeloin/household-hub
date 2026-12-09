@@ -1,3 +1,4 @@
+import { CheckToggleFallback } from "../../actions/CheckToggle/Fallback";
 import { LoadingRegion, Skeleton } from "../../loading";
 import itemStyles from "../GroceryItem/styles.module.css";
 import styles from "./styles.module.css";
@@ -20,7 +21,7 @@ export function GroceryListFallback() {
       <ul className={styles.list}>
         {["40%", "55%", "30%", "45%"].map((width) => (
           <li className={itemStyles.item} key={width}>
-            <Skeleton width={width} />
+            <CheckToggleFallback width={width} />
           </li>
         ))}
       </ul>

@@ -1,3 +1,4 @@
+import { CheckToggleFallback } from "../../actions/CheckToggle/Fallback";
 import { LoadingRegion, Skeleton } from "../../loading";
 import itemStyles from "../TodoItem/styles.module.css";
 import tabStyles from "../../navigation/Tabs/styles.module.css";
@@ -17,7 +18,7 @@ export function TodosFallback() {
         {["60%", "45%", "70%"].map((width) => (
           <li className={itemStyles.item} key={width}>
             <div className={itemStyles.row}>
-              <Skeleton width={width} />
+              <CheckToggleFallback width={width} />
               <div className={itemStyles.controls}>
                 <Skeleton shape="control-sm" width="7rem" />
               </div>

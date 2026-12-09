@@ -1,0 +1,89 @@
+.row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-background);
+  border-radius: var(--radius-control);
+}
+
+.label {
+  composes: row;
+  position: relative;
+  cursor: pointer;
+}
+
+.label:has(.checkbox:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-offset));
+}
+
+.label:has(.checkbox:disabled) {
+  cursor: default;
+}
+
+.checkbox {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.indicator {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-6);
+  aspect-ratio: 1;
+  color: var(--color-on-primary);
+  border: 2px solid var(--color-text-accent);
+  border-radius: 50%;
+}
+
+.checkbox:checked + .indicator {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.checkbox:disabled:not(:checked) + .indicator {
+  opacity: var(--opacity-disabled);
+}
+
+.content {
+  min-width: 0;
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.checkbox:checked ~ .content .title {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+@media (hover: hover) {
+  .label:hover:not(:has(.checkbox:disabled)) {
+    background: color-mix(
+      in srgb,
+      var(--color-primary) 9%,
+      var(--color-background)
+    );
+  }
+}
+
+@media (forced-colors: active) {
+  .checkbox:checked + .indicator {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+}

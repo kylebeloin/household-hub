@@ -6,11 +6,15 @@ import type { ICheckItem } from "./ICheckItem";
 /** Check and undo for one row; each resolves to an error message or `null`. */
 export function useCheckItemViewModel(item: ICheckItem) {
   const { state, isPending, submit, reset } = useSubmission<void>();
-  // Stays ticked from the tap until the refreshed list drops the row.
-  const isChecked = isPending || state.status === "succeeded";
+  const persistent = item.isChecked !== undefined;
+  const isChecked = persistent
+    ? item.isChecked === true
+    : isPending || state.status === "succeeded";
 
   async function check(): Promise<string | null> {
-    const result = await submit(item.check);
+    const result = await submit(
+      persistent && isChecked ? item.uncheck : item.check,
+    );
     const error = result?.[1];
     if (!error) return null;
     // The store reloads the household; the row stays usable for the refreshed data.
@@ -23,9 +27,9 @@ export function useCheckItemViewModel(item: ICheckItem) {
 
   return {
     isChecked,
-    disabled: isChecked,
+    disabled: persistent ? isPending || !!item.isRefreshing : isChecked,
     check,
-    /** Not tied to this row's state: the row is gone once checked. */
+    /** Independent of submission state so a toast can undo after a row moves. */
     undo: async (): Promise<string | null> => {
       const [, error] = await tryCatch(item.uncheck);
       return error ? "We couldn't undo that. Please try again." : null;

@@ -1,4 +1,5 @@
-import { LoadingRegion, Skeleton } from "../../loading";
+import { CheckToggleFallback } from "../../actions/CheckToggle/Fallback";
+import { LoadingRegion } from "../../loading";
 import styles from "./styles.module.css";
 
 interface ICheckListFallbackProps {
@@ -10,9 +11,8 @@ export function CheckListFallback({ label }: ICheckListFallbackProps) {
     <LoadingRegion label={label}>
       <ul className={styles.list}>
         {["60%", "45%", "70%"].map((width) => (
-          <li className={styles.row} key={width}>
-            <Skeleton width="1.25rem" />
-            <Skeleton width={width} />
+          <li key={width}>
+            <CheckToggleFallback width={width} />
           </li>
         ))}
       </ul>

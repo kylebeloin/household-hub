@@ -1,0 +1,31 @@
+.panel {
+  composes: panel from "../Kiosk/styles.module.css";
+}
+
+.headingRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.heading {
+  composes: heading from "../Kiosk/styles.module.css";
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.overdue {
+  margin-left: auto;
+  color: var(--color-error-text);
+  font-size: var(--font-size-xs);
+}
+
+.fallback {
+  display: grid;
+  gap: var(--space-3);
+}

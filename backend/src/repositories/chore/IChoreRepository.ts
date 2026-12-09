@@ -36,10 +36,11 @@ export interface IChoreRepository {
     id: string,
     expectedHouseholdId?: string,
   ): Promise<Result<null, DomainError>>;
-  /** Open occurrences due today or earlier in the household's zone, oldest first. */
+  /** Open occurrences due now, optionally including chores completed today in the household's zone. */
   due(
     actorId: string,
     expectedHouseholdId?: string,
+    includeCompleted?: boolean,
   ): Promise<Result<IDueChore[], DomainError>>;
   /** Marks an open occurrence done or skipped and opens the next one. */
   resolve(

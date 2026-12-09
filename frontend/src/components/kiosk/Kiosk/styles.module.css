@@ -64,12 +64,12 @@
 }
 
 .side > * {
-  flex: 0 1 auto;
+  flex: none;
 }
 
-/* Chores are the most tapped panel, so they give up the least room. */
+/* Keep the unified task list large; it scrolls independently of groceries. */
 .side > :first-child {
-  flex-shrink: 0.25;
+  flex: 1 1 0;
 }
 
 .panel {

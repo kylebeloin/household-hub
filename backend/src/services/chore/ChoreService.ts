@@ -42,8 +42,8 @@ export class ChoreService {
     return this.repository.archive(actorId, id, expectedHouseholdId);
   }
 
-  due(actorId: string, expectedHouseholdId?: string) {
-    return this.repository.due(actorId, expectedHouseholdId);
+  due(actorId: string, expectedHouseholdId?: string, includeCompleted = false) {
+    return this.repository.due(actorId, expectedHouseholdId, includeCompleted);
   }
 
   complete(
