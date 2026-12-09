@@ -1,4 +1,4 @@
-import { kioskChores } from "../../contexts/chore";
+import { dueChoresWithCompletions } from "../../contexts/chore";
 import {
   useCurrentHousehold,
   useResourceStore,
@@ -13,8 +13,8 @@ import type { ICheckItem } from "./ICheckItem";
 /** Open tasks followed by completed tasks, with check and reopen commands. */
 export function useKioskTasksViewModel(personId: string | null) {
   const household = useCurrentHousehold();
-  const due = useResourceValue(kioskChores);
-  const choreStore = useResourceStore(kioskChores);
+  const due = useResourceValue(dueChoresWithCompletions);
+  const choreStore = useResourceStore(dueChoresWithCompletions);
   const todoItemsForHousehold = useResourceValue(todos);
   const todoStore = useResourceStore(todos);
   const isVisible = (assigneeUserId: string | null) =>

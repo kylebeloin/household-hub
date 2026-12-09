@@ -23,7 +23,7 @@ const list = (
 });
 
 describe("useTodayGroceriesViewModel", () => {
-  it("keeps open lists with something left to buy, in order", () => {
+  it("keeps non-empty open lists, including fully checked ones, in order", () => {
     const open = [
       list("newest", 3, 1),
       list("empty", 0, 0),
@@ -41,6 +41,10 @@ describe("useTodayGroceriesViewModel", () => {
       wrapper,
     });
 
-    expect(result.current.lists.map((l) => l.id)).toEqual(["newest", "oldest"]);
+    expect(result.current.lists.map((l) => l.id)).toEqual([
+      "newest",
+      "all-checked",
+      "oldest",
+    ]);
   });
 });

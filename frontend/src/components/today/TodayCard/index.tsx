@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Link } from "react-router";
+import { dueChoresWithCompletions } from "../../../contexts/chore";
 import { pageRefreshMs } from "../../../utils/resource";
 import { groceryPath } from "../../../view-models/grocery";
 import {
@@ -9,9 +10,9 @@ import {
   useTodayGroceriesViewModel,
   useTodayViewModel,
 } from "../../../view-models/today";
-import { DueChoresBoundary } from "../../chore/DueChoresBoundary";
 import { GroceryListBoundary } from "../../grocery/GroceryListBoundary";
 import { OpenGroceryListsBoundary } from "../../grocery/OpenGroceryListsBoundary";
+import { HouseholdResourceBoundary } from "../../household/HouseholdResourceBoundary";
 import { Tabs, type ITab } from "../../navigation/Tabs";
 import { TodoBoundary } from "../../todo/TodoBoundary";
 import { CheckList } from "../CheckList";
@@ -32,9 +33,19 @@ function Tasks() {
   const fallback = <CheckListFallback label="Loading your tasks" />;
   return (
     <TodoBoundary fallback={fallback} refreshEvery={pageRefreshMs}>
-      <DueChoresBoundary fallback={fallback} refreshEvery={pageRefreshMs}>
+      <HouseholdResourceBoundary
+        resource={dueChoresWithCompletions}
+        purpose="to share chores"
+        failure="Unable to load chores."
+        notification={{
+          key: "due-chores-unavailable",
+          message: "We couldn't load your chores. Please try again.",
+        }}
+        fallback={fallback}
+        refreshEvery={pageRefreshMs}
+      >
         <MyTasks />
-      </DueChoresBoundary>
+      </HouseholdResourceBoundary>
     </TodoBoundary>
   );
 }

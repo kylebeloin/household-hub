@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { kioskChores } from "../../../contexts/chore";
+import { dueChoresWithCompletions } from "../../../contexts/chore";
 import { useKioskTasksViewModel } from "../../../view-models/today";
 import { CheckList } from "../../today/CheckList";
 import { HouseholdResourceBoundary } from "../../household/HouseholdResourceBoundary";
@@ -50,7 +50,7 @@ export function KioskTasks({ refreshEvery, personId }: IKioskTasksProps) {
         refreshEvery={refreshEvery}
       >
         <HouseholdResourceBoundary
-          resource={kioskChores}
+          resource={dueChoresWithCompletions}
           purpose="to share chores"
           failure="Unable to load chores."
           notification={{

@@ -1,6 +1,6 @@
 export { ChoreOverviewProvider } from "./ChoreOverviewProvider";
 export { DueChoresProvider } from "./DueChoresProvider";
-export { kioskChores } from "./kioskChores";
+export { dueChoresWithCompletions } from "./dueChoresWithCompletions";
 export { ResolveChoreOverview } from "./ResolveChoreOverview";
 export { ResolveDueChores } from "./ResolveDueChores";
 export { useChoreOverview } from "./useChoreOverview";

@@ -6,7 +6,7 @@ import {
   type ContextType,
   type ReactNode,
 } from "react";
-import { kioskChores } from "../../contexts/chore";
+import { dueChoresWithCompletions } from "../../contexts/chore";
 import { CurrentHouseholdContext } from "../../contexts/household";
 import { todos } from "../../contexts/todo";
 import {
@@ -20,7 +20,9 @@ import { Temporal } from "../../utils/time";
 import { useKioskTasksViewModel } from "./useKioskTasksViewModel";
 
 type TodoStore = NonNullable<ContextType<typeof todos.storeContext>>;
-type ChoreStore = NonNullable<ContextType<typeof kioskChores.storeContext>>;
+type ChoreStore = NonNullable<
+  ContextType<typeof dueChoresWithCompletions.storeContext>
+>;
 
 const settings = {
   color: null,
@@ -132,8 +134,8 @@ const todoStore: Partial<TodoStore> = { update, isRefreshing: false };
 function wrapper() {
   const layers = [
     provide(CurrentHouseholdContext, household),
-    provide(kioskChores.valueContext, { value: due }),
-    provide(kioskChores.storeContext, choreStore),
+    provide(dueChoresWithCompletions.valueContext, { value: due }),
+    provide(dueChoresWithCompletions.storeContext, choreStore),
     provide(todos.valueContext, { value: todoItems }),
     provide(todos.storeContext, todoStore),
   ];

@@ -60,7 +60,7 @@ function render(store: Partial<GroceryListStore>) {
 }
 
 describe("useGroceryChecklistViewModel", () => {
-  it("lists what is left in category order with quantities", () => {
+  it("lists unchecked then checked items in category order with quantities", () => {
     const { result } = render({});
 
     expect(
@@ -69,6 +69,13 @@ describe("useGroceryChecklistViewModel", () => {
       { key: "grocery-milk", title: "milk · 2 L" },
       { key: "grocery-apples", title: "apples" },
       { key: "grocery-foil", title: "foil" },
+      { key: "grocery-bread", title: "bread" },
+    ]);
+    expect(result.current.items.map(({ isChecked }) => isChecked)).toEqual([
+      false,
+      false,
+      false,
+      true,
     ]);
   });
 

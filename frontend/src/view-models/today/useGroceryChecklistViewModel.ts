@@ -2,18 +2,22 @@ import { useGroceryList, useGroceryListStore } from "../../contexts/grocery";
 import { groupByCategory } from "../grocery";
 import type { ICheckItem } from "./ICheckItem";
 
-/** What is left to buy on one list, in aisle (category) order. */
+/** Items on one open list, with checked items kept at the bottom. */
 export function useGroceryChecklistViewModel() {
   const list = useGroceryList();
   const store = useGroceryListStore();
-  const unchecked = list.items.filter((item) => item.checkedAt === null);
 
   return {
-    items: groupByCategory(unchecked)
+    items: groupByCategory(list.items)
       .flatMap((group) => group.items)
+      .sort(
+        (a, b) => Number(a.checkedAt !== null) - Number(b.checkedAt !== null),
+      )
       .map((item): ICheckItem => ({
         key: `grocery-${item.id}`,
         title: item.quantity ? `${item.name} · ${item.quantity}` : item.name,
+        isChecked: item.checkedAt !== null,
+        isRefreshing: store.isRefreshing,
         check: () => store.updateItem(item.id, { checked: true }),
         uncheck: () => store.updateItem(item.id, { checked: false }),
       })),

@@ -6,11 +6,7 @@ import {
   type ContextType,
   type ReactNode,
 } from "react";
-import type { DueChoresStore } from "../../contexts/chore";
-import {
-  DueChoresContext,
-  DueChoresStoreContext,
-} from "../../contexts/chore/ChoreContext";
+import { dueChoresWithCompletions } from "../../contexts/chore";
 import { todos } from "../../contexts/todo";
 import { SignedInUserContext } from "../../contexts/user";
 import {
@@ -22,6 +18,9 @@ import {
 import { useMyTasksViewModel } from "./useMyTasksViewModel";
 
 type TodoStore = NonNullable<ContextType<typeof todos.storeContext>>;
+type ChoreStore = NonNullable<
+  ContextType<typeof dueChoresWithCompletions.storeContext>
+>;
 
 const user: IUser = {
   id: "alex",
@@ -80,13 +79,13 @@ function provide<T>(context: Context<T | null>, value: Partial<T>) {
 function render(
   due: IDueChore[],
   items: ITodoItem[],
-  choreStore: Partial<DueChoresStore> = {},
+  choreStore: Partial<ChoreStore> = {},
   todoStore: Partial<TodoStore> = {},
 ) {
   const layers = [
     provide(SignedInUserContext, user),
-    provide(DueChoresContext, { value: due }),
-    provide(DueChoresStoreContext, choreStore),
+    provide(dueChoresWithCompletions.valueContext, { value: due }),
+    provide(dueChoresWithCompletions.storeContext, choreStore),
     provide(todos.valueContext, { value: items }),
     provide(todos.storeContext, todoStore),
   ];
@@ -96,13 +95,19 @@ function render(
 }
 
 describe("useMyTasksViewModel", () => {
-  it("lists my and anyone's chores oldest first, then my open to-dos", () => {
+  it("keeps completed chores and to-dos at the bottom", () => {
     const { result } = render(
       [
         chore("today", "alex", "2026-12-08"),
         chore("sams", "sam", "2026-12-01"),
         chore("oldest", null, "2026-12-02"),
         chore("middle", "alex", "2026-12-05"),
+        {
+          ...chore("finished", "alex", "2026-12-01"),
+          status: ChoreOccurrenceStatus.Done,
+          resolvedAt: "2026-12-08T09:00:00Z",
+          resolvedBy: "alex",
+        },
       ],
       [
         todo("mine", "alex"),
@@ -120,12 +125,23 @@ describe("useMyTasksViewModel", () => {
       { key: "chore-today", title: "Chore today" },
       { key: "todo-mine", title: "Todo mine" },
       { key: "todo-anyone", title: "Todo anyone" },
+      { key: "chore-finished", title: "Chore finished" },
+      { key: "todo-done", title: "Todo done" },
+    ]);
+    expect(result.current.items.map(({ isChecked }) => isChecked)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
     ]);
   });
 
   it("completes and reopens a chore", async () => {
-    const complete = jest.fn<DueChoresStore["complete"]>(async () => {});
-    const reopen = jest.fn<DueChoresStore["reopen"]>(async () => {});
+    const complete = jest.fn<ChoreStore["complete"]>(async () => {});
+    const reopen = jest.fn<ChoreStore["reopen"]>(async () => {});
     const { result } = render([chore("c1", "alex", "2026-12-08")], [], {
       complete,
       reopen,
