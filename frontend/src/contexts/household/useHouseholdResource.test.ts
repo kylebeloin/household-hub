@@ -100,6 +100,19 @@ describe("useHouseholdResource", () => {
     expect(invalidate).not.toHaveBeenCalled();
   });
 
+  it("invalidates when a reload is rejected as stale, keeping the loaded result", async () => {
+    const { result } = renderHook(() => useHouseholdResource("thing", load), {
+      wrapper: scope(household, invalidate),
+    });
+    await expect(result.current.promise).resolves.toBe("value");
+    load.mockRejectedValue(new StaleContextError("stale"));
+
+    act(() => result.current.refresh());
+
+    await expect(result.current.promise).resolves.toBe("value");
+    expect(invalidate).toHaveBeenCalledTimes(1);
+  });
+
   describe("write", () => {
     it("refreshes after a successful write", async () => {
       const { result } = renderHook(() => useHouseholdResource("thing", load), {

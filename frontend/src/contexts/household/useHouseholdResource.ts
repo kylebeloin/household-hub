@@ -43,12 +43,15 @@ export function useHouseholdResource<T>(
 ) {
   const household = useCurrentHousehold();
   const { invalidate } = useHouseholdStore();
-  const resource = useResource(loaderFor(household, `${name}/${key}`, load));
+  const onStaleError = (error: unknown) => {
+    if (error instanceof StaleContextError) invalidate();
+  };
+  const resource = useResource(loaderFor(household, `${name}/${key}`, load), {
+    onRefreshError: onStaleError,
+  });
   const { promise, refresh } = resource;
 
-  const onLoadError = useEffectEvent((error: unknown) => {
-    if (error instanceof StaleContextError) invalidate();
-  });
+  const onLoadError = useEffectEvent(onStaleError);
 
   useEffect(() => {
     promise.catch((error: unknown) => onLoadError(error));
