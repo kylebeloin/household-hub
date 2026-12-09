@@ -21,8 +21,8 @@ npm run dev
 ```
 
 The startup script uses Docker if its daemon is running, otherwise Podman, then
-starts the containers, waits for
-the database and API, and checks the frontend proxy. Compose installs the
+recreates the containers (data and `node_modules` volumes are kept, so running
+it again is a clean restart), waits for the database and API, and checks the frontend proxy. Compose installs the
 container dependencies and runs migrations before starting the API. Backend
 and frontend source directories are mounted into the containers: `tsx watch`
 restarts the API and Vite hot-reloads frontend changes. Follow their output

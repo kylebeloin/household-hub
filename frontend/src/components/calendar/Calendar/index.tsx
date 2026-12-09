@@ -8,6 +8,7 @@ import {
 import { AddButton } from "../../actions/AddButton";
 import { IconButton } from "../../actions/IconButton";
 import { LayersIcon } from "../../icons";
+import { Swipable } from "../../interaction/Swipable";
 import { useNotifyError } from "../../notifications";
 import { Modal } from "../../overlays/Modal";
 import { AgendaView } from "../AgendaView";
@@ -127,9 +128,11 @@ function CalendarWorkspace() {
           calendars={vm.calendars}
           members={vm.members}
         />
-        <div
-          className={vm.isChangingRange ? styles.pending : undefined}
-          aria-busy={vm.isChangingRange}
+        <Swipable
+          disabled={!vm.compact}
+          page={vm.start}
+          onSwipeLeft={vm.next}
+          onSwipeRight={vm.previous}
         >
           {vm.month ? (
             <CalendarEventsBoundary fallback={<MonthViewFallback />}>
@@ -176,7 +179,7 @@ function CalendarWorkspace() {
               />
             </CalendarEventsBoundary>
           )}
-        </div>
+        </Swipable>
       </HouseholdResourceProvider>
     </>
   );

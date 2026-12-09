@@ -58,7 +58,7 @@ test("reports a missing container engine before starting Compose", () => {
 test("prefers Docker when both engines are running", () => {
   withEngines({ docker: 0, podman: 0 }, (result, calls) => {
     assert.equal(result.status, 3);
-    assert.equal(calls, "docker compose up -d --wait");
+    assert.equal(calls, "docker compose up -d --wait --force-recreate");
     assert.match(result.stderr, /npm run dev:logs/);
   });
 });
@@ -66,7 +66,7 @@ test("prefers Docker when both engines are running", () => {
 test("falls back to Podman when Docker is not running", () => {
   withEngines({ docker: 1, podman: 0 }, (result, calls) => {
     assert.equal(result.status, 3);
-    assert.equal(calls, "podman compose up -d --wait");
+    assert.equal(calls, "podman compose up -d --wait --force-recreate");
     assert.match(result.stderr, /npm run dev:logs/);
   });
 });

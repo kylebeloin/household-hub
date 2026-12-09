@@ -20,10 +20,14 @@ const composeArgs = ["compose"];
 if (args[0] === "--debug") {
   composeArgs.push("-f", "compose.yaml", "-f", "scripts/compose.debug.yaml");
 }
-const up = spawnSync(engine, [...composeArgs, "up", "-d", "--wait"], {
-  cwd: root,
-  stdio: "inherit",
-});
+const up = spawnSync(
+  engine,
+  [...composeArgs, "up", "-d", "--wait", "--force-recreate"],
+  {
+    cwd: root,
+    stdio: "inherit",
+  },
+);
 if (up.status !== 0) {
   console.error(
     "Compose startup failed. Check the output above and run npm run dev:logs for details.",

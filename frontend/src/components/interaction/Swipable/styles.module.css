@@ -1,0 +1,6 @@
+.swipable {
+  /* The browser keeps vertical scrolling and pinch-zoom; sideways moves reach the swipe handlers. */
+  touch-action: pan-y pinch-zoom;
+  /* Hides content sliding past the sides; unlike hidden, clip leaves sticky headers working. */
+  overflow-x: clip;
+}

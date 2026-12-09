@@ -13,9 +13,16 @@ export interface IResourceOptions {
 }
 
 const inFlight = new WeakMap<Loader<unknown>, IResource<unknown>>();
-const lastLoaded = new WeakMap<Loader<unknown>, Promise<unknown>>();
+// One resource object per loaded result, so every render that starts from it reads the same object.
+const lastLoaded = new WeakMap<Loader<unknown>, IResource<unknown>>();
 const fulfilled = new WeakSet<Promise<unknown>>();
 const fromLastLoaded = new WeakSet<IResource<unknown>>();
+
+function remember<T>(load: Loader<T>, promise: Promise<T>) {
+  const resource = { promise, controller: new AbortController() };
+  fromLastLoaded.add(resource);
+  lastLoaded.set(load, resource);
+}
 
 // React's `use()` reads `status` and `value` set this way without suspending.
 function markFulfilled<T>(promise: Promise<T>, value: T) {
@@ -46,7 +53,7 @@ function createResource<T>(
   promise.then(
     (value) => {
       markFulfilled(promise, value);
-      if (!controller.signal.aborted) lastLoaded.set(load, promise);
+      if (!controller.signal.aborted) remember(load, promise);
     },
     () => {},
   );
@@ -72,11 +79,9 @@ function acquireResource<T>(load: Loader<T>): IResource<T> {
 
 /** The loader's last result when there is one, reloaded once mounted; otherwise a new load. */
 function initialResource<T>(load: Loader<T>): IResource<T> {
-  const previous = lastLoaded.get(load) as Promise<T> | undefined;
-  if (!previous) return acquireResource(load);
-  const resource = { promise: previous, controller: new AbortController() };
-  fromLastLoaded.add(resource);
-  return resource;
+  return (
+    (lastLoaded.get(load) as IResource<T> | undefined) ?? acquireResource(load)
+  );
 }
 
 /**
@@ -134,9 +139,12 @@ export function useResource<T>(load: Loader<T>, options?: IResourceOptions) {
     });
   }, [load, swap]);
 
+  // A result shown from the cache reloads once per mounted consumer.
+  const revalidated = useRef<IResource<T> | null>(null);
   useEffect(() => {
-    if (!fromLastLoaded.has(resource)) return;
-    fromLastLoaded.delete(resource);
+    if (!fromLastLoaded.has(resource) || revalidated.current === resource)
+      return;
+    revalidated.current = resource;
     refresh();
   }, [resource, refresh]);
 
@@ -144,7 +152,7 @@ export function useResource<T>(load: Loader<T>, options?: IResourceOptions) {
     (value: T) => {
       const promise = Promise.resolve(value);
       markFulfilled(promise, value);
-      lastLoaded.set(load, promise);
+      remember(load, promise);
       swap({ promise, controller: new AbortController() });
     },
     [load, swap],
