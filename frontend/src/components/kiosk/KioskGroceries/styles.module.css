@@ -31,6 +31,8 @@
 .toggle {
   composes: control;
   cursor: pointer;
+  transition: background-color var(--duration-motion-fast)
+    var(--ease-motion-out);
 }
 
 .toggle[aria-expanded="true"] {
@@ -55,6 +57,7 @@
   width: 1rem;
   height: 1rem;
   rotate: 90deg;
+  transition: rotate var(--duration-motion-fast) var(--ease-motion-out);
 }
 
 .toggle[aria-expanded="true"] .chevron {
@@ -62,10 +65,34 @@
 }
 
 .contents {
-  max-height: 35dvh;
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  overflow: hidden;
+  transition:
+    grid-template-rows var(--duration-motion-standard) var(--ease-motion-out),
+    margin-top var(--duration-motion-standard) var(--ease-motion-out);
+}
+
+.expanded {
+  grid-template-rows: minmax(0, 1fr);
   margin-top: var(--space-2);
+}
+
+.contentsInner {
+  min-height: 0;
+  max-height: 35dvh;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle,
+  .chevron,
+  .contents {
+    transition: none;
+  }
 }
 
 .items {

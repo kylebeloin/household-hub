@@ -66,6 +66,12 @@
   --popover-width: 22rem;
   --tooltip-width: 16rem;
 
+  /* Motion */
+  --duration-motion-fast: 120ms;
+  --duration-motion-standard: 180ms;
+  --duration-motion-spatial: 240ms;
+  --ease-motion-out: cubic-bezier(0.16, 1, 0.3, 1);
+
   /* Type */
   --font-size-2xs: 0.75rem;
   --font-size-xs: 0.875rem;
@@ -156,4 +162,47 @@ a:focus-visible,
 button:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
+}
+
+::view-transition-group(.task-move) {
+  animation-duration: var(--duration-motion-spatial);
+  animation-timing-function: var(--ease-motion-out);
+}
+
+::view-transition-group(kiosk-tasks),
+::view-transition-old(kiosk-tasks),
+::view-transition-new(kiosk-tasks) {
+  animation: none;
+}
+
+::view-transition-group-children(kiosk-tasks) {
+  overflow: clip;
+}
+
+/* Keep the current toast stack above task snapshots without cross-fading it. */
+::view-transition-group(notification-toasts) {
+  z-index: var(--z-toast);
+  animation: none;
+}
+
+::view-transition-old(notification-toasts) {
+  display: none;
+}
+
+::view-transition-new(notification-toasts) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-motion-fast: 0s;
+    --duration-motion-standard: 0s;
+    --duration-motion-spatial: 0s;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

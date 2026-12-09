@@ -96,28 +96,31 @@ function KioskGroceryList({ moreCount }: { moreCount: number }) {
           <PlusIcon />
         </IconButton>
       </div>
-      <div className={styles.contents} id={itemsId} hidden={!expanded}>
-        {expanded && (
-          <>
-            <Link className={styles.listName} to={groceryPath(vm.list.id)}>
-              {vm.list.name}
+      <div
+        className={`${styles.contents} ${expanded ? styles.expanded : ""}`}
+        id={itemsId}
+        aria-hidden={!expanded}
+        inert={!expanded}
+      >
+        <div className={styles.contentsInner}>
+          <Link className={styles.listName} to={groceryPath(vm.list.id)}>
+            {vm.list.name}
+          </Link>
+          {toBuy.length ? (
+            <ul className={styles.items} aria-label="Items left to buy">
+              {toBuy.map((item) => (
+                <KioskGroceryItem key={item.id} item={item} />
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.empty}>Nothing left to buy.</p>
+          )}
+          {moreCount > 0 && (
+            <Link className={styles.link} to="/groceries">
+              {moreCount} more open {moreCount === 1 ? "list" : "lists"}
             </Link>
-            {toBuy.length ? (
-              <ul className={styles.items} aria-label="Items left to buy">
-                {toBuy.map((item) => (
-                  <KioskGroceryItem key={item.id} item={item} />
-                ))}
-              </ul>
-            ) : (
-              <p className={styles.empty}>Nothing left to buy.</p>
-            )}
-            {moreCount > 0 && (
-              <Link className={styles.link} to="/groceries">
-                {moreCount} more open {moreCount === 1 ? "list" : "lists"}
-              </Link>
-            )}
-          </>
-        )}
+          )}
+        </div>
       </div>
       <Modal
         open={adding}

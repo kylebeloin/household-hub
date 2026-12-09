@@ -28,7 +28,9 @@ export function CheckToggle({
         onChange={onChange}
       />
       <span className={styles.indicator} aria-hidden="true">
-        {checked && <CheckIcon />}
+        <span className={styles.mark}>
+          <CheckIcon />
+        </span>
       </span>
       <span className={styles.content}>
         <span className={styles.title}>{title}</span>

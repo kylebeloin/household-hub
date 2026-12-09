@@ -43,11 +43,28 @@
   color: var(--color-on-primary);
   border: 2px solid var(--color-text-accent);
   border-radius: 50%;
+  transition:
+    background-color var(--duration-motion-fast) var(--ease-motion-out),
+    border-color var(--duration-motion-fast) var(--ease-motion-out);
 }
 
 .checkbox:checked + .indicator {
   background: var(--color-primary);
   border-color: var(--color-primary);
+}
+
+.mark {
+  display: flex;
+  opacity: 0;
+  scale: 0.75;
+  transition:
+    opacity var(--duration-motion-fast) var(--ease-motion-out),
+    scale var(--duration-motion-fast) var(--ease-motion-out);
+}
+
+.checkbox:checked + .indicator .mark {
+  opacity: 1;
+  scale: 1;
 }
 
 .checkbox:disabled:not(:checked) + .indicator {

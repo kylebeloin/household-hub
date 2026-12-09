@@ -19,7 +19,7 @@
 }
 
 .dialog[open] {
-  animation: rise 0.18s ease-out;
+  animation: rise var(--duration-motion-standard) var(--ease-motion-out);
 }
 
 @keyframes rise {
@@ -95,6 +95,12 @@
   @keyframes rise {
     from {
       transform: translateY(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dialog[open] {
+      animation: none;
     }
   }
 }
