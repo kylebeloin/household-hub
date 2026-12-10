@@ -8,6 +8,7 @@ import {
   GroceryController,
   HealthController,
   HouseholdController,
+  JobController,
   TodoController,
   UserSettingsController,
 } from "../controllers";
@@ -19,7 +20,10 @@ import { PostgresChoreRepository } from "../repositories/chore";
 import { PostgresGroceryRepository } from "../repositories/grocery";
 import { HealthRepository } from "../repositories/health";
 import { PostgresHouseholdRepository } from "../repositories/household";
-import { PostgresJobRepository } from "../repositories/job";
+import {
+  PostgresJobDashboardRepository,
+  PostgresJobRepository,
+} from "../repositories/job";
 import { PostgresTodoRepository } from "../repositories/todo";
 import { PostgresUserRepository } from "../repositories/user";
 import { PostgresUserSettingsRepository } from "../repositories/user-settings";
@@ -30,6 +34,7 @@ import { GroceryService } from "../services/grocery";
 import { HealthService } from "../services/health";
 import { HouseholdService } from "../services/household";
 import {
+  JobDashboardService,
   JobRunner,
   JobScheduler,
   JobWorker,
@@ -141,6 +146,14 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       },
       { dispose: (worker) => worker.stop() },
     )
+    .singleton(
+      Tokens.jobDashboardRepository,
+      () => new PostgresJobDashboardRepository(),
+    )
+    .singleton(
+      Tokens.jobDashboard,
+      (c) => new JobDashboardService(c.resolve(Tokens.jobDashboardRepository)),
+    )
     .singleton(Tokens.controllers, (c) => [
       new HealthController(c.resolve(Tokens.healthChecker)),
       new AuthController(
@@ -154,5 +167,6 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       new CalendarController(c.resolve(Tokens.calendars)),
       new CalendarEventController(c.resolve(Tokens.calendarEvents)),
       new UserSettingsController(c.resolve(Tokens.userSettings)),
+      new JobController(c.resolve(Tokens.jobDashboard)),
     ]);
 }

@@ -65,6 +65,15 @@ export class RequestContext {
     return this.response.locals.body as T;
   }
 
+  setValidatedParams(params: unknown): void {
+    this.response.locals.params = params;
+  }
+
+  /** The caller asserts the type; the schema that `validateParams` ran is the source of truth. */
+  validatedParams<T>(): T {
+    return this.response.locals.params as T;
+  }
+
   get expectedHouseholdId(): string | undefined {
     return this.response.locals.expectedHouseholdId as string | undefined;
   }

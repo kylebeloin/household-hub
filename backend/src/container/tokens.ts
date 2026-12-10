@@ -5,6 +5,7 @@ import type {
   IChoreService,
   IGroceryService,
   IHouseholdService,
+  IJobDashboardService,
   ITodoService,
   IUserSettingsService,
 } from "../controllers";
@@ -17,7 +18,10 @@ import type { IGroceryRepository } from "../repositories/grocery";
 import type { ITodoRepository } from "../repositories/todo";
 import type { IHealthRepository } from "../repositories/health";
 import type { IHouseholdRepository } from "../repositories/household";
-import type { IJobRepository } from "../repositories/job";
+import type {
+  IJobDashboardRepository,
+  IJobRepository,
+} from "../repositories/job";
 import type { IUserRepository } from "../repositories/user";
 import type { IUserSettingsRepository } from "../repositories/user-settings";
 import type { IAuthService } from "../services/auth";
@@ -51,5 +55,9 @@ export const Tokens = {
   userSettings: new Token<IUserSettingsService>("IUserSettingsService"),
   jobRepository: new Token<IJobRepository>("IJobRepository"),
   jobWorker: new Token<JobWorker>("JobWorker"),
+  jobDashboardRepository: new Token<IJobDashboardRepository>(
+    "IJobDashboardRepository",
+  ),
+  jobDashboard: new Token<IJobDashboardService>("IJobDashboardService"),
   controllers: new Token<object[]>("Controllers"),
 } as const;

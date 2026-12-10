@@ -79,6 +79,7 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 - **Established.** Background work runs in the separate `worker` service (`src/worker.ts`), never in the API process. The queue is the `jobs` table, claimed with `FOR UPDATE SKIP LOCKED` by `PostgresJobRepository`.
 - **Established.** A job type is an `IJobHandler` (`kind`, zod `payload`, `run(payload, signal)`) registered with the `JobRunner` in `composition.ts`. Throwing retries with backoff; throwing `PermanentJobError` does not. Recurring work is an `IJobSchedule` given to the `JobScheduler`, which deduplicates each time slot.
 - **Established.** Handlers have no `RequestContext`; put the household or user IDs they need in the payload. Enqueue from other code with `IJobRepository.enqueue`, using a `dedupeKey` when repeats must be ignored.
+- **Established.** Admins inspect the queue through `/api/jobs` (`JobController`, `PostgresJobDashboardRepository`). It never returns payloads, which may later hold feed URLs or other secrets.
 
 ## Other
 

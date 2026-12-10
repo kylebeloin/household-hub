@@ -6,5 +6,6 @@ export { StaleUserError } from "./StaleUserError";
 export {
   validateBody,
   validateHouseholdHeader,
+  validateParams,
   validateUserHeader,
 } from "./validation";
