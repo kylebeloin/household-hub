@@ -1,7 +1,10 @@
 import type { AppConfig } from "../config";
+import type { ICalendarFeedReader } from "../calendar";
+import type { SecretBox } from "../crypto";
 import type {
   ICalendarEventService,
   ICalendarService,
+  ICalendarSubscriptionService,
   IChoreService,
   IGroceryService,
   IHouseholdService,
@@ -12,6 +15,7 @@ import type {
 import type {
   ICalendarEventRepository,
   ICalendarRepository,
+  ICalendarSubscriptionRepository,
 } from "../repositories/calendar";
 import type { IChoreRepository } from "../repositories/chore";
 import type { IGroceryRepository } from "../repositories/grocery";
@@ -52,6 +56,14 @@ export const Tokens = {
     "ICalendarEventRepository",
   ),
   calendarEvents: new Token<ICalendarEventService>("ICalendarEventService"),
+  secrets: new Token<SecretBox>("SecretBox"),
+  calendarFeedReader: new Token<ICalendarFeedReader>("ICalendarFeedReader"),
+  calendarSubscriptionRepository: new Token<ICalendarSubscriptionRepository>(
+    "ICalendarSubscriptionRepository",
+  ),
+  calendarSubscriptions: new Token<ICalendarSubscriptionService>(
+    "ICalendarSubscriptionService",
+  ),
   userSettings: new Token<IUserSettingsService>("IUserSettingsService"),
   jobRepository: new Token<IJobRepository>("IJobRepository"),
   jobWorker: new Token<JobWorker>("JobWorker"),

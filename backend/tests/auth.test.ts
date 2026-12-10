@@ -22,22 +22,38 @@ function signed(payload: string): string {
 }
 
 test("configuration requires a secret and validates settings", () => {
+  const credentialsKey = "ab".repeat(32);
   assert.throws(
     () => readConfig({ DATABASE_URL: "postgres://db" }),
     /SESSION_SECRET/,
   );
+  for (const key of [undefined, "ab".repeat(31), "zz".repeat(32)]) {
+    assert.throws(
+      () =>
+        readConfig({
+          DATABASE_URL: "postgres://db",
+          SESSION_SECRET: secret,
+          CREDENTIALS_KEY: key,
+        }),
+      /CREDENTIALS_KEY/,
+    );
+  }
   assert.throws(
     () =>
       readConfig({
         DATABASE_URL: "postgres://db",
         SESSION_SECRET: secret,
+        CREDENTIALS_KEY: credentialsKey,
         COOKIE_SECURE: "yes",
       }),
     /COOKIE_SECURE/,
   );
   assert.equal(
-    readConfig({ DATABASE_URL: "postgres://db", SESSION_SECRET: secret })
-      .cookieSecure,
+    readConfig({
+      DATABASE_URL: "postgres://db",
+      SESSION_SECRET: secret,
+      CREDENTIALS_KEY: credentialsKey,
+    }).cookieSecure,
     false,
   );
 });

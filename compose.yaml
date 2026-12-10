@@ -22,6 +22,7 @@ services:
       PORT: "3000"
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       SESSION_SECRET: ${SESSION_SECRET:-}
+      CREDENTIALS_KEY: ${CREDENTIALS_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
     volumes:
       - ./backend:/app
       - backend_modules:/app/node_modules
@@ -51,6 +52,7 @@ services:
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-household_hub}:${POSTGRES_PASSWORD:-local-development-only}@db:5432/${POSTGRES_DB:-household_hub}
       SESSION_SECRET: ${SESSION_SECRET:-}
+      CREDENTIALS_KEY: ${CREDENTIALS_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
     volumes:
       - ./backend:/app
       - backend_modules:/app/node_modules

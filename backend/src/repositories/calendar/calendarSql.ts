@@ -5,7 +5,7 @@ import type { ICalendarRow } from "./ICalendarRow";
 /** What a household's first calendar is called; it is created the first time calendars are listed. */
 export const defaultCalendar = { name: "Family", color: "#3b82f6" } as const;
 
-const calendarColumns = `id, household_id, owner_user_id, name, color, source,
+export const calendarColumns = `id, household_id, owner_user_id, name, color, source,
   read_only, created_at, updated_at`;
 
 // Attendees who have since left the household are not reported.

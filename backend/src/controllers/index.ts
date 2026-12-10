@@ -2,8 +2,10 @@ export { AuthController } from "./auth";
 export {
   CalendarController,
   CalendarEventController,
+  CalendarSubscriptionController,
   type ICalendarEventService,
   type ICalendarService,
+  type ICalendarSubscriptionService,
 } from "./calendar";
 export { ChoreController, type IChoreService } from "./chore";
 export { GroceryController, type IGroceryService } from "./grocery";

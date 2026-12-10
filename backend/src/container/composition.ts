@@ -1,9 +1,11 @@
 import { hostname } from "node:os";
+import { IcsFeedReader } from "../calendar";
 import { readConfig, type AppConfig } from "../config";
 import {
   AuthController,
   CalendarController,
   CalendarEventController,
+  CalendarSubscriptionController,
   ChoreController,
   GroceryController,
   HealthController,
@@ -15,6 +17,7 @@ import {
 import {
   PostgresCalendarEventRepository,
   PostgresCalendarRepository,
+  PostgresCalendarSubscriptionRepository,
 } from "../repositories/calendar";
 import { PostgresChoreRepository } from "../repositories/chore";
 import { PostgresGroceryRepository } from "../repositories/grocery";
@@ -28,7 +31,13 @@ import { PostgresTodoRepository } from "../repositories/todo";
 import { PostgresUserRepository } from "../repositories/user";
 import { PostgresUserSettingsRepository } from "../repositories/user-settings";
 import { AuthService } from "../services/auth";
-import { CalendarEventService, CalendarService } from "../services/calendar";
+import {
+  CalendarEventService,
+  CalendarService,
+  CalendarSubscriptionService,
+  SyncCalendarSubscriptionsHandler,
+} from "../services/calendar";
+import { SecretBox } from "../crypto";
 import { ChoreService } from "../services/chore";
 import { GroceryService } from "../services/grocery";
 import { HealthService } from "../services/health";
@@ -53,6 +62,7 @@ const jobSettings = {
   handlerTimeoutMs: 5 * minute,
   lockTimeoutMs: 15 * minute,
   pruneEveryMs: 24 * 60 * minute,
+  calendarSyncEveryMs: 60 * minute,
 } as const;
 
 /** The only place that knows which concrete classes implement each dependency. */
@@ -124,12 +134,36 @@ export function createContainer(config: AppConfig = readConfig()): Container {
     )
     .singleton(Tokens.jobRepository, () => new PostgresJobRepository())
     .singleton(
+      Tokens.secrets,
+      (c) => new SecretBox(c.resolve(Tokens.config).credentialsKey),
+    )
+    .singleton(Tokens.calendarFeedReader, () => new IcsFeedReader())
+    .singleton(
+      Tokens.calendarSubscriptionRepository,
+      () => new PostgresCalendarSubscriptionRepository(),
+    )
+    .singleton(
+      CalendarSubscriptionService,
+      (c) =>
+        new CalendarSubscriptionService(
+          c.resolve(Tokens.calendarSubscriptionRepository),
+          c.resolve(Tokens.calendarFeedReader),
+          c.resolve(Tokens.secrets),
+        ),
+    )
+    .singleton(Tokens.calendarSubscriptions, (c) =>
+      c.resolve(CalendarSubscriptionService),
+    )
+    .singleton(
       Tokens.jobWorker,
       (c) => {
         const repository = c.resolve(Tokens.jobRepository);
         const prune = new PruneJobsHandler(repository);
+        const calendarSync = new SyncCalendarSubscriptionsHandler(
+          c.resolve(CalendarSubscriptionService),
+        );
         return new JobWorker(
-          new JobRunner(repository, [prune], {
+          new JobRunner(repository, [prune, calendarSync], {
             workerId: `${hostname()}:${process.pid}`,
             batchSize: jobSettings.batchSize,
             handlerTimeoutMs: jobSettings.handlerTimeoutMs,
@@ -137,6 +171,10 @@ export function createContainer(config: AppConfig = readConfig()): Container {
           }),
           new JobScheduler(repository, [
             { kind: prune.kind, everyMs: jobSettings.pruneEveryMs },
+            {
+              kind: calendarSync.kind,
+              everyMs: jobSettings.calendarSyncEveryMs,
+            },
           ]),
           {
             pollMs: jobSettings.pollMs,
@@ -166,6 +204,9 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       new ChoreController(c.resolve(Tokens.chores)),
       new CalendarController(c.resolve(Tokens.calendars)),
       new CalendarEventController(c.resolve(Tokens.calendarEvents)),
+      new CalendarSubscriptionController(
+        c.resolve(Tokens.calendarSubscriptions),
+      ),
       new UserSettingsController(c.resolve(Tokens.userSettings)),
       new JobController(c.resolve(Tokens.jobDashboard)),
     ]);

@@ -1,5 +1,8 @@
 export { CalendarEventService } from "./CalendarEventService";
 export { CalendarService } from "./CalendarService";
+export { CalendarSubscriptionService } from "./CalendarSubscriptionService";
+export { calendarSubscriptionInputSchema } from "./subscriptionSchemas";
+export { SyncCalendarSubscriptionsHandler } from "./SyncCalendarSubscriptionsHandler";
 export {
   calendarEventInputSchema,
   calendarEventRangeSchema,
@@ -10,4 +13,8 @@ export {
   occurrenceKeySchema,
   recurrenceRuleSchema,
 } from "./calendarSchemas";
-export { InvalidOccurrenceError, InvalidRecurrenceError } from "./errors";
+export {
+  FeedUnavailableError,
+  InvalidOccurrenceError,
+  InvalidRecurrenceError,
+} from "./errors";

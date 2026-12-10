@@ -1,7 +1,13 @@
 import type {
   CalendarEventService,
   CalendarService,
+  CalendarSubscriptionService,
 } from "../../services/calendar";
+
+export type ICalendarSubscriptionService = Pick<
+  CalendarSubscriptionService,
+  "list" | "create" | "sync"
+>;
 
 export type ICalendarService = Pick<
   CalendarService,

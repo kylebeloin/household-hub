@@ -1,3 +1,8 @@
 export { CalendarController } from "./CalendarController";
 export { CalendarEventController } from "./CalendarEventController";
-export type { ICalendarEventService, ICalendarService } from "./types";
+export { CalendarSubscriptionController } from "./CalendarSubscriptionController";
+export type {
+  ICalendarEventService,
+  ICalendarService,
+  ICalendarSubscriptionService,
+} from "./types";

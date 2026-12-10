@@ -24,6 +24,7 @@ test(
       assert.deepEqual(
         tables.rows.map((row) => row.table_name),
         [
+          "calendar_subscriptions",
           "calendars",
           "chore_occurrences",
           "chore_rotation_members",
@@ -57,6 +58,7 @@ test(
         { version: 9, name: "grocery" },
         { version: 10, name: "chores" },
         { version: 11, name: "jobs" },
+        { version: 12, name: "calendar-subscriptions" },
       ]);
 
       const id = randomUUID();

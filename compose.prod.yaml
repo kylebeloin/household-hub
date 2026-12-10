@@ -22,6 +22,7 @@ services:
     environment: &api-environment
       DATABASE_URL: postgres://${POSTGRES_USER:-household_hub}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-household_hub}
       SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env.production}
+      CREDENTIALS_KEY: ${CREDENTIALS_KEY:?Set CREDENTIALS_KEY in .env.production}
       PORT: "3000"
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       TRUST_PROXY: ${TRUST_PROXY:-1}

@@ -13,6 +13,8 @@ export { type ICalendarEventOccurrenceFields } from "./ICalendarEventOccurrenceF
 export { type ICalendarEventRange } from "./ICalendarEventRange";
 export { type ICalendarEventSeries } from "./ICalendarEventSeries";
 export { type ICalendarInput } from "./ICalendarInput";
+export { type ICalendarSubscription } from "./ICalendarSubscription";
+export { type ICalendarSubscriptionInput } from "./ICalendarSubscriptionInput";
 export { type ICalendarUpdate } from "./ICalendarUpdate";
 export { type ITimedCalendarEvent } from "./ITimedCalendarEvent";
 export { type ITimedCalendarEventInput } from "./ITimedCalendarEventInput";

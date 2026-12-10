@@ -131,7 +131,8 @@ the database user must have permission to create schemas.
 In `frontend`, `npm test` runs the Jest unit tests (no database or container
 needed); `docker compose exec frontend npm test` runs them in the container.
 For local development outside Compose, use Node.js 22.12 or later, set
-`DATABASE_URL` and `SESSION_SECRET` in the backend, and run `npm run migrate`
+`DATABASE_URL`, `SESSION_SECRET` and `CREDENTIALS_KEY` (64 hex characters)
+in the backend, and run `npm run migrate`
 and `npm run dev`.
 Run `npm run dev` in the frontend separately; its API proxy defaults to
 `http://localhost:3000` and can be changed with `API_PROXY_TARGET`.
@@ -150,8 +151,10 @@ published service; it serves `index.html` for client-side routes, forwards
    (and UDP 443 for HTTP/3) from the router to it. Both TCP ports are needed
    for certificate issuance.
 2. Copy `.env.production.example` to `.env.production` and set
-   `SITE_ADDRESS`, `POSTGRES_PASSWORD` and `SESSION_SECRET` to new values
-   (not the development ones).
+   `SITE_ADDRESS`, `POSTGRES_PASSWORD`, `SESSION_SECRET` and
+   `CREDENTIALS_KEY` to new values (not the development ones).
+   `CREDENTIALS_KEY` encrypts saved calendar feed addresses; changing it
+   means those subscriptions have to be added again.
 3. Start it with `npm run prod:up`; follow logs with `npm run prod:logs`;
    stop with `npm run prod:down`. Rerun `npm run prod:up` after pulling
    changes; it rebuilds the images and applies new migrations.
