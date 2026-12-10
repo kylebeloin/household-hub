@@ -18,7 +18,7 @@ each piece once.
 
 | Prerequisite         | Current state                                                                                                                            | Needed by                                                       | Size |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---- |
-| Background jobs      | None. There is no scheduler or worker, and the API serves requests only.                                                                 | Calendar sync, reminders and push                               | M    |
+| Background jobs      | Done. A `worker` service runs a Postgres-backed queue (`services/job`) with retries, schedules and a daily prune job.                     | Calendar sync, reminders and push                               | M    |
 | Secret encryption    | None. Only `SESSION_SECRET` exists.                                                                                                      | `EXTERNAL_ACCOUNT.encrypted_credentials` (feed URLs, OAuth tokens) | S    |
 | Blob storage         | None. `user_settings.avatar_blob_key` exists but is unused.                                                                              | Avatars and photos                                              | M    |
 | Live updates         | None. Each client caches its own data, so the kiosk does not see changes made on phones until it reloads.                                 | Kiosk, messages, shared lists                                   | M    |

@@ -17,10 +17,12 @@ import type { IGroceryRepository } from "../repositories/grocery";
 import type { ITodoRepository } from "../repositories/todo";
 import type { IHealthRepository } from "../repositories/health";
 import type { IHouseholdRepository } from "../repositories/household";
+import type { IJobRepository } from "../repositories/job";
 import type { IUserRepository } from "../repositories/user";
 import type { IUserSettingsRepository } from "../repositories/user-settings";
 import type { IAuthService } from "../services/auth";
 import type { IHealthChecker } from "../services/health";
+import type { JobWorker } from "../services/job";
 import { Token } from "./container";
 
 export const Tokens = {
@@ -47,5 +49,7 @@ export const Tokens = {
   ),
   calendarEvents: new Token<ICalendarEventService>("ICalendarEventService"),
   userSettings: new Token<IUserSettingsService>("IUserSettingsService"),
+  jobRepository: new Token<IJobRepository>("IJobRepository"),
+  jobWorker: new Token<JobWorker>("JobWorker"),
   controllers: new Token<object[]>("Controllers"),
 } as const;

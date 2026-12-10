@@ -74,6 +74,12 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 - **Established.** Serve an app with `withServer(app, async (base) => ...)` (`tests/testServer.ts`) and run PostgreSQL cases in a throwaway schema with `withTestSchema(prefix, async (pool) => ...)` (`tests/testDatabase.ts`), which also routes repositories to that pool.
 - Tests run inside the container: `docker compose exec api npm test` (they include a PostgreSQL smoke test).
 
+## Background jobs
+
+- **Established.** Background work runs in the separate `worker` service (`src/worker.ts`), never in the API process. The queue is the `jobs` table, claimed with `FOR UPDATE SKIP LOCKED` by `PostgresJobRepository`.
+- **Established.** A job type is an `IJobHandler` (`kind`, zod `payload`, `run(payload, signal)`) registered with the `JobRunner` in `composition.ts`. Throwing retries with backoff; throwing `PermanentJobError` does not. Recurring work is an `IJobSchedule` given to the `JobScheduler`, which deduplicates each time slot.
+- **Established.** Handlers have no `RequestContext`; put the household or user IDs they need in the payload. Enqueue from other code with `IJobRepository.enqueue`, using a `dedupeKey` when repeats must be ignored.
+
 ## Other
 
 - The calendar import port (`calendar/`) is forward design with no implementation. Do not build on it until a feature needs it.

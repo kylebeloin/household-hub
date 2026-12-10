@@ -50,6 +50,15 @@ services:
       retries: 10
       start_period: 15s
 
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    environment: *api-environment
+    command: ["node", "dist/worker.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   web:
     build: ./frontend
     restart: unless-stopped
