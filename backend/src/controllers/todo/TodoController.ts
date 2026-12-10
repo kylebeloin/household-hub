@@ -1,5 +1,3 @@
-import type { Request } from "express";
-import { z } from "zod";
 import {
   Controller,
   Delete,
@@ -8,18 +6,18 @@ import {
   Post,
   Protected,
 } from "../../decorators";
-import { HttpBadRequest, HttpStatus, RequestContext } from "../../http";
-import { validateBody, validateHouseholdHeader } from "../../middleware";
+import { HttpStatus, RequestContext } from "../../http";
+import {
+  idParamsSchema,
+  validateBody,
+  validateHouseholdHeader,
+  validateParams,
+  type IdParams,
+} from "../../middleware";
 import type { ITodoItem } from "../../models/todo";
 import { todoInputSchema, todoUpdateSchema } from "../../services/todo";
 import { unwrap } from "../../utils/unwrap";
 import type { ITodoService } from "./types";
-
-function todoId(request: Request): string {
-  const parsed = z.uuid().safeParse(request.params.id);
-  if (!parsed.success) throw new HttpBadRequest();
-  return parsed.data.toLowerCase();
-}
 
 @Controller("/api/todos")
 @Protected()
@@ -28,6 +26,10 @@ export class TodoController {
 
   private get current(): RequestContext {
     return RequestContext.current;
+  }
+
+  private get id(): string {
+    return this.current.validatedParams<IdParams>().id;
   }
 
   @Get("", [validateHouseholdHeader])
@@ -53,24 +55,28 @@ export class TodoController {
     );
   }
 
-  @Patch("/:id", [validateHouseholdHeader, validateBody(todoUpdateSchema)])
-  async update(request: Request): Promise<ITodoItem> {
+  @Patch("/:id", [
+    validateHouseholdHeader,
+    validateParams(idParamsSchema),
+    validateBody(todoUpdateSchema),
+  ])
+  async update(): Promise<ITodoItem> {
     return unwrap(
       await this.todos.update(
         this.current.user.id,
-        todoId(request),
+        this.id,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),
     );
   }
 
-  @Delete("/:id", [validateHouseholdHeader])
-  async remove(request: Request): Promise<void> {
+  @Delete("/:id", [validateHouseholdHeader, validateParams(idParamsSchema)])
+  async remove(): Promise<void> {
     unwrap(
       await this.todos.delete(
         this.current.user.id,
-        todoId(request),
+        this.id,
         this.current.expectedHouseholdId,
       ),
     );

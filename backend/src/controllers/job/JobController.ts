@@ -1,14 +1,16 @@
-import type { Request } from "express";
-import { z } from "zod";
+import type { z } from "zod";
 import { Admin, Controller, Get, Post } from "../../decorators";
-import { HttpBadRequest, RequestContext } from "../../http";
-import { validateParams } from "../../middleware";
+import { RequestContext } from "../../http";
+import {
+  idParamsSchema,
+  validateParams,
+  validateQuery,
+  type IdParams,
+} from "../../middleware";
 import type { IJobRecord, IJobSummary } from "../../models/job";
 import { jobListQuerySchema } from "../../services/job";
 import { unwrap } from "../../utils/unwrap";
 import type { IJobDashboardService } from "./types";
-
-const jobParamsSchema = z.object({ id: z.uuid().toLowerCase() });
 
 @Controller("/api/jobs")
 @Admin()
@@ -24,17 +26,19 @@ export class JobController {
     return unwrap(await this.jobs.summary(this.current.user.id));
   }
 
-  @Get()
-  async list(request: Request): Promise<IJobRecord[]> {
-    const query = jobListQuerySchema.safeParse(request.query);
-    if (!query.success) throw new HttpBadRequest();
-    return unwrap(await this.jobs.list(this.current.user.id, query.data));
+  @Get("", [validateQuery(jobListQuerySchema)])
+  async list(): Promise<IJobRecord[]> {
+    return unwrap(
+      await this.jobs.list(
+        this.current.user.id,
+        this.current.validatedQuery<z.infer<typeof jobListQuerySchema>>(),
+      ),
+    );
   }
 
-  @Post("/:id/retry", [validateParams(jobParamsSchema)])
+  @Post("/:id/retry", [validateParams(idParamsSchema)])
   async retry(): Promise<IJobRecord> {
-    const { id } =
-      this.current.validatedParams<z.infer<typeof jobParamsSchema>>();
+    const { id } = this.current.validatedParams<IdParams>();
     return unwrap(await this.jobs.retry(this.current.user.id, id));
   }
 }

@@ -1,4 +1,4 @@
-import type { Request } from "express";
+import type { z } from "zod";
 import {
   Controller,
   Delete,
@@ -7,8 +7,15 @@ import {
   Protected,
   Put,
 } from "../../decorators";
-import { HttpBadRequest, HttpStatus, RequestContext } from "../../http";
-import { validateBody, validateHouseholdHeader } from "../../middleware";
+import { HttpStatus, RequestContext } from "../../http";
+import {
+  idParamsSchema,
+  validateBody,
+  validateHouseholdHeader,
+  validateParams,
+  validateQuery,
+  type IdParams,
+} from "../../middleware";
 import type {
   CalendarEvent,
   CalendarEventOccurrence,
@@ -19,8 +26,14 @@ import {
   occurrenceInputSchema,
 } from "../../services/calendar";
 import { unwrap } from "../../utils/unwrap";
-import { routeId, routeOriginalStart } from "./routeParams";
+import { occurrenceParamsSchema, type OccurrenceParams } from "./schemas";
 import type { ICalendarEventService } from "./types";
+
+const withId = [validateHouseholdHeader, validateParams(idParamsSchema)];
+const withOccurrence = [
+  validateHouseholdHeader,
+  validateParams(occurrenceParamsSchema),
+];
 
 @Controller("/api/events")
 @Protected()
@@ -31,25 +44,31 @@ export class CalendarEventController {
     return RequestContext.current;
   }
 
-  @Get("", [validateHouseholdHeader])
-  async list(request: Request): Promise<CalendarEventOccurrence[]> {
-    const range = calendarEventRangeSchema.safeParse(request.query);
-    if (!range.success) throw new HttpBadRequest();
+  private get id(): string {
+    return this.current.validatedParams<IdParams>().id;
+  }
+
+  private get occurrence(): OccurrenceParams {
+    return this.current.validatedParams<OccurrenceParams>();
+  }
+
+  @Get("", [validateHouseholdHeader, validateQuery(calendarEventRangeSchema)])
+  async list(): Promise<CalendarEventOccurrence[]> {
     return unwrap(
       await this.events.list(
         this.current.user.id,
-        range.data,
+        this.current.validatedQuery<z.infer<typeof calendarEventRangeSchema>>(),
         this.current.expectedHouseholdId,
       ),
     );
   }
 
-  @Get("/:id", [validateHouseholdHeader])
-  async get(request: Request): Promise<CalendarEvent> {
+  @Get("/:id", withId)
+  async get(): Promise<CalendarEvent> {
     return unwrap(
       await this.events.get(
         this.current.user.id,
-        routeId(request),
+        this.id,
         this.current.expectedHouseholdId,
       ),
     );
@@ -68,83 +87,84 @@ export class CalendarEventController {
     );
   }
 
-  @Put("/:id", [
-    validateHouseholdHeader,
-    validateBody(calendarEventInputSchema),
-  ])
-  async replace(request: Request): Promise<CalendarEvent> {
+  @Put("/:id", [...withId, validateBody(calendarEventInputSchema)])
+  async replace(): Promise<CalendarEvent> {
     return unwrap(
       await this.events.replace(
         this.current.user.id,
-        routeId(request),
+        this.id,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),
     );
   }
 
-  @Delete("/:id", [validateHouseholdHeader])
-  async remove(request: Request): Promise<void> {
+  @Delete("/:id", withId)
+  async remove(): Promise<void> {
     unwrap(
       await this.events.delete(
         this.current.user.id,
-        routeId(request),
+        this.id,
         this.current.expectedHouseholdId,
       ),
     );
   }
 
   @Put("/:id/occurrences/:originalStart", [
-    validateHouseholdHeader,
+    ...withOccurrence,
     validateBody(occurrenceInputSchema),
   ])
-  async updateOccurrence(request: Request): Promise<CalendarEventOccurrence> {
+  async updateOccurrence(): Promise<CalendarEventOccurrence> {
+    const { id, originalStart } = this.occurrence;
     return unwrap(
       await this.events.updateOccurrence(
         this.current.user.id,
-        routeId(request),
-        routeOriginalStart(request),
+        id,
+        originalStart,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),
     );
   }
 
-  @Delete("/:id/occurrences/:originalStart", [validateHouseholdHeader])
-  async cancelOccurrence(request: Request): Promise<void> {
+  @Delete("/:id/occurrences/:originalStart", withOccurrence)
+  async cancelOccurrence(): Promise<void> {
+    const { id, originalStart } = this.occurrence;
     unwrap(
       await this.events.cancelOccurrence(
         this.current.user.id,
-        routeId(request),
-        routeOriginalStart(request),
+        id,
+        originalStart,
         this.current.expectedHouseholdId,
       ),
     );
   }
 
   @Put("/:id/following/:originalStart", [
-    validateHouseholdHeader,
+    ...withOccurrence,
     validateBody(calendarEventInputSchema),
   ])
-  async replaceFollowing(request: Request): Promise<CalendarEvent> {
+  async replaceFollowing(): Promise<CalendarEvent> {
+    const { id, originalStart } = this.occurrence;
     return unwrap(
       await this.events.replaceFollowing(
         this.current.user.id,
-        routeId(request),
-        routeOriginalStart(request),
+        id,
+        originalStart,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),
     );
   }
 
-  @Delete("/:id/following/:originalStart", [validateHouseholdHeader])
-  async deleteFollowing(request: Request): Promise<void> {
+  @Delete("/:id/following/:originalStart", withOccurrence)
+  async deleteFollowing(): Promise<void> {
+    const { id, originalStart } = this.occurrence;
     unwrap(
       await this.events.deleteFollowing(
         this.current.user.id,
-        routeId(request),
-        routeOriginalStart(request),
+        id,
+        originalStart,
         this.current.expectedHouseholdId,
       ),
     );

@@ -43,6 +43,19 @@ export function validateParams(schema: z.ZodType): RequestHandler {
   };
 }
 
+/** Validates the query string with `schema` and exposes the result through `validatedQuery`. */
+export function validateQuery(schema: z.ZodType): RequestHandler {
+  return (request, _response, next) => {
+    const parsed = schema.safeParse(request.query);
+    if (!parsed.success) {
+      next(new HttpBadRequest());
+      return;
+    }
+    RequestContext.current.setValidatedQuery(parsed.data);
+    next();
+  };
+}
+
 /** Validates the optional X-Household-Id header and exposes it through `expectedHouseholdId`. */
 export const validateHouseholdHeader: RequestHandler = (
   request,

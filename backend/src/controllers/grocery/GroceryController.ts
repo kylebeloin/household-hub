@@ -1,5 +1,4 @@
-import type { Request } from "express";
-import { z } from "zod";
+import type { z } from "zod";
 import {
   Controller,
   Delete,
@@ -8,8 +7,15 @@ import {
   Post,
   Protected,
 } from "../../decorators";
-import { HttpBadRequest, HttpStatus, RequestContext } from "../../http";
-import { validateBody, validateHouseholdHeader } from "../../middleware";
+import { HttpStatus, RequestContext } from "../../http";
+import {
+  idParamsSchema,
+  validateBody,
+  validateHouseholdHeader,
+  validateParams,
+  validateQuery,
+  type IdParams,
+} from "../../middleware";
 import type {
   IGroceryItem,
   IGroceryList,
@@ -23,13 +29,11 @@ import {
   groceryListUpdateSchema,
 } from "../../services/grocery";
 import { unwrap } from "../../utils/unwrap";
+import { itemParamsSchema, type ItemParams } from "./schemas";
 import type { IGroceryService } from "./types";
 
-function routeUuid(request: Request, name: "id" | "itemId"): string {
-  const parsed = z.uuid().safeParse(request.params[name]);
-  if (!parsed.success) throw new HttpBadRequest();
-  return parsed.data.toLowerCase();
-}
+const withId = [validateHouseholdHeader, validateParams(idParamsSchema)];
+const withItem = [validateHouseholdHeader, validateParams(itemParamsSchema)];
 
 @Controller("/api/grocery-lists")
 @Protected()
@@ -40,14 +44,20 @@ export class GroceryController {
     return RequestContext.current;
   }
 
-  @Get("", [validateHouseholdHeader])
-  async search(request: Request): Promise<IGroceryList[]> {
-    const query = groceryListQuerySchema.safeParse(request.query);
-    if (!query.success) throw new HttpBadRequest();
+  private get id(): string {
+    return this.current.validatedParams<IdParams>().id;
+  }
+
+  private get item(): ItemParams {
+    return this.current.validatedParams<ItemParams>();
+  }
+
+  @Get("", [validateHouseholdHeader, validateQuery(groceryListQuerySchema)])
+  async search(): Promise<IGroceryList[]> {
     return unwrap(
       await this.groceries.search(
         this.current.user.id,
-        query.data,
+        this.current.validatedQuery<z.infer<typeof groceryListQuerySchema>>(),
         this.current.expectedHouseholdId,
       ),
     );
@@ -63,12 +73,12 @@ export class GroceryController {
     );
   }
 
-  @Get("/:id", [validateHouseholdHeader])
-  async get(request: Request): Promise<IGroceryListDetail> {
+  @Get("/:id", withId)
+  async get(): Promise<IGroceryListDetail> {
     return unwrap(
       await this.groceries.get(
         this.current.user.id,
-        routeUuid(request, "id"),
+        this.id,
         this.current.expectedHouseholdId,
       ),
     );
@@ -87,42 +97,37 @@ export class GroceryController {
     );
   }
 
-  @Patch("/:id", [
-    validateHouseholdHeader,
-    validateBody(groceryListUpdateSchema),
-  ])
-  async updateList(request: Request): Promise<IGroceryListDetail> {
+  @Patch("/:id", [...withId, validateBody(groceryListUpdateSchema)])
+  async updateList(): Promise<IGroceryListDetail> {
     return unwrap(
       await this.groceries.updateList(
         this.current.user.id,
-        routeUuid(request, "id"),
+        this.id,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),
     );
   }
 
-  @Delete("/:id", [validateHouseholdHeader])
-  async deleteList(request: Request): Promise<void> {
+  @Delete("/:id", withId)
+  async deleteList(): Promise<void> {
     unwrap(
       await this.groceries.deleteList(
         this.current.user.id,
-        routeUuid(request, "id"),
+        this.id,
         this.current.expectedHouseholdId,
       ),
     );
   }
 
-  @Post(
-    "/:id/items",
-    [validateHouseholdHeader, validateBody(groceryItemInputSchema)],
-    { status: HttpStatus.Created },
-  )
-  async createItem(request: Request): Promise<IGroceryItem> {
+  @Post("/:id/items", [...withId, validateBody(groceryItemInputSchema)], {
+    status: HttpStatus.Created,
+  })
+  async createItem(): Promise<IGroceryItem> {
     return unwrap(
       await this.groceries.createItem(
         this.current.user.id,
-        routeUuid(request, "id"),
+        this.id,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),
@@ -130,28 +135,30 @@ export class GroceryController {
   }
 
   @Patch("/:id/items/:itemId", [
-    validateHouseholdHeader,
+    ...withItem,
     validateBody(groceryItemUpdateSchema),
   ])
-  async updateItem(request: Request): Promise<IGroceryItem> {
+  async updateItem(): Promise<IGroceryItem> {
+    const { id, itemId } = this.item;
     return unwrap(
       await this.groceries.updateItem(
         this.current.user.id,
-        routeUuid(request, "id"),
-        routeUuid(request, "itemId"),
+        id,
+        itemId,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),
     );
   }
 
-  @Delete("/:id/items/:itemId", [validateHouseholdHeader])
-  async deleteItem(request: Request): Promise<void> {
+  @Delete("/:id/items/:itemId", withItem)
+  async deleteItem(): Promise<void> {
+    const { id, itemId } = this.item;
     unwrap(
       await this.groceries.deleteItem(
         this.current.user.id,
-        routeUuid(request, "id"),
-        routeUuid(request, "itemId"),
+        id,
+        itemId,
         this.current.expectedHouseholdId,
       ),
     );
