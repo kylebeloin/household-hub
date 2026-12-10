@@ -169,14 +169,18 @@ button:focus-visible {
   animation-timing-function: var(--ease-motion-out);
 }
 
-::view-transition-group(task-checklist),
-::view-transition-old(task-checklist),
-::view-transition-new(task-checklist) {
+::view-transition-group(.task-checklist),
+::view-transition-old(.task-checklist),
+::view-transition-new(.task-checklist),
+::view-transition-group(kiosk-tasks),
+::view-transition-old(kiosk-tasks),
+::view-transition-new(kiosk-tasks) {
   animation: none;
 }
 
-/* Keep reordered task snapshots clipped to their checklist. */
-::view-transition-group-children(task-checklist) {
+/* Keep reordered task snapshots clipped to their checklist and the kiosk panel that scrolls it. */
+::view-transition-group-children(.task-checklist),
+::view-transition-group-children(kiosk-tasks) {
   overflow: clip;
 }
 
