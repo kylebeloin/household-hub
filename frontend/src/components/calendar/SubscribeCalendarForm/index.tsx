@@ -88,7 +88,6 @@ export function SubscribeCalendarForm({ color }: ISubscribeCalendarFormProps) {
         spellCheck={false}
         maxLength={2000}
         placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics"
-        help="In Outlook on the web: Settings, Calendar, Shared calendars, Publish a calendar. Copy the ICS link. Anyone with the link can see the calendar, so keep it private."
         value={values.url}
         onChange={(event) => set("url", event.target.value)}
       />
