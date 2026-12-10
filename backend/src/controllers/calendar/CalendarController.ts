@@ -1,4 +1,3 @@
-import type { Request } from "express";
 import {
   Controller,
   Delete,
@@ -8,14 +7,19 @@ import {
   Protected,
 } from "../../decorators";
 import { HttpStatus, RequestContext } from "../../http";
-import { validateBody, validateHouseholdHeader } from "../../middleware";
+import {
+  idParamsSchema,
+  validateBody,
+  validateHouseholdHeader,
+  validateParams,
+  type IdParams,
+} from "../../middleware";
 import type { ICalendar } from "../../models/calendar";
 import {
   calendarInputSchema,
   calendarUpdateSchema,
 } from "../../services/calendar";
 import { unwrap } from "../../utils/unwrap";
-import { routeId } from "./routeParams";
 import type { ICalendarService } from "./types";
 
 @Controller("/api/calendars")
@@ -25,6 +29,10 @@ export class CalendarController {
 
   private get current(): RequestContext {
     return RequestContext.current;
+  }
+
+  private get id(): string {
+    return this.current.validatedParams<IdParams>().id;
   }
 
   @Get("", [validateHouseholdHeader])
@@ -50,24 +58,28 @@ export class CalendarController {
     );
   }
 
-  @Patch("/:id", [validateHouseholdHeader, validateBody(calendarUpdateSchema)])
-  async update(request: Request): Promise<ICalendar> {
+  @Patch("/:id", [
+    validateHouseholdHeader,
+    validateParams(idParamsSchema),
+    validateBody(calendarUpdateSchema),
+  ])
+  async update(): Promise<ICalendar> {
     return unwrap(
       await this.calendars.update(
         this.current.user.id,
-        routeId(request),
+        this.id,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),
     );
   }
 
-  @Delete("/:id", [validateHouseholdHeader])
-  async remove(request: Request): Promise<void> {
+  @Delete("/:id", [validateHouseholdHeader, validateParams(idParamsSchema)])
+  async remove(): Promise<void> {
     unwrap(
       await this.calendars.delete(
         this.current.user.id,
-        routeId(request),
+        this.id,
         this.current.expectedHouseholdId,
       ),
     );

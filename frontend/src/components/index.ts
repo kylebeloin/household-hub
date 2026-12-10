@@ -16,6 +16,7 @@ export { SubmitButton } from "./forms/SubmitButton";
 export { TextField, type ITextFieldProps } from "./forms/TextField";
 export { Groceries, GroceryList } from "./grocery";
 export { Household } from "./household/Household";
+export { JobDashboard } from "./job";
 export { Kiosk } from "./kiosk";
 export { PageFallback } from "./loading";
 export { AppBar } from "./navigation/AppBar";

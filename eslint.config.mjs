@@ -68,6 +68,13 @@ const noTryCatch = {
     "Use tryCatch() from utils/tryCatch and branch on the returned error; try/finally is fine.",
 };
 
+const noRawRequestInput = {
+  selector:
+    "MemberExpression[object.name='request'][property.name=/^(params|query|body)$/]",
+  message:
+    "Validate with validateParams, validateQuery or validateBody and read the result from RequestContext.",
+};
+
 const noDirectViteEnv = {
   selector: "MemberExpression[object.type='MetaProperty'][property.name='env']",
   message: "Read the environment through EnvironmentService.",
@@ -190,6 +197,16 @@ export default tseslint.config(
       ],
     },
   })),
+  {
+    files: [`backend/src/controllers/**/${sourceFiles}`],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...backendSourceRules,
+        noRawRequestInput,
+      ],
+    },
+  },
   {
     files: [`backend/src/models/**/${sourceFiles}`],
     rules: {

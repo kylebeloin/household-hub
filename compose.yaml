@@ -44,6 +44,21 @@ services:
       retries: 10
       start_period: 30s
 
+  # Shares the api's node_modules volume, so it starts after the api has installed and migrated.
+  worker:
+    image: node:26-alpine
+    working_dir: /app
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-household_hub}:${POSTGRES_PASSWORD:-local-development-only}@db:5432/${POSTGRES_DB:-household_hub}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+    volumes:
+      - ./backend:/app
+      - backend_modules:/app/node_modules
+    command: npm run dev:worker
+    depends_on:
+      api:
+        condition: service_healthy
+
   frontend:
     image: node:26-alpine
     working_dir: /app

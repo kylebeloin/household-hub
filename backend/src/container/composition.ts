@@ -1,3 +1,4 @@
+import { hostname } from "node:os";
 import { readConfig, type AppConfig } from "../config";
 import {
   AuthController,
@@ -7,6 +8,7 @@ import {
   GroceryController,
   HealthController,
   HouseholdController,
+  JobController,
   TodoController,
   UserSettingsController,
 } from "../controllers";
@@ -18,6 +20,10 @@ import { PostgresChoreRepository } from "../repositories/chore";
 import { PostgresGroceryRepository } from "../repositories/grocery";
 import { HealthRepository } from "../repositories/health";
 import { PostgresHouseholdRepository } from "../repositories/household";
+import {
+  PostgresJobDashboardRepository,
+  PostgresJobRepository,
+} from "../repositories/job";
 import { PostgresTodoRepository } from "../repositories/todo";
 import { PostgresUserRepository } from "../repositories/user";
 import { PostgresUserSettingsRepository } from "../repositories/user-settings";
@@ -27,10 +33,27 @@ import { ChoreService } from "../services/chore";
 import { GroceryService } from "../services/grocery";
 import { HealthService } from "../services/health";
 import { HouseholdService } from "../services/household";
+import {
+  JobDashboardService,
+  JobRunner,
+  JobScheduler,
+  JobWorker,
+  PruneJobsHandler,
+} from "../services/job";
 import { TodoService } from "../services/todo";
 import { UserSettingsService } from "../services/user-settings";
 import { Container } from "./container";
 import { Tokens } from "./tokens";
+
+const minute = 60_000;
+const jobSettings = {
+  batchSize: 5,
+  pollMs: 5_000,
+  scheduleEveryMs: minute,
+  handlerTimeoutMs: 5 * minute,
+  lockTimeoutMs: 15 * minute,
+  pruneEveryMs: 24 * 60 * minute,
+} as const;
 
 /** The only place that knows which concrete classes implement each dependency. */
 export function createContainer(config: AppConfig = readConfig()): Container {
@@ -99,6 +122,38 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       Tokens.userSettings,
       (c) => new UserSettingsService(c.resolve(Tokens.userSettingsRepository)),
     )
+    .singleton(Tokens.jobRepository, () => new PostgresJobRepository())
+    .singleton(
+      Tokens.jobWorker,
+      (c) => {
+        const repository = c.resolve(Tokens.jobRepository);
+        const prune = new PruneJobsHandler(repository);
+        return new JobWorker(
+          new JobRunner(repository, [prune], {
+            workerId: `${hostname()}:${process.pid}`,
+            batchSize: jobSettings.batchSize,
+            handlerTimeoutMs: jobSettings.handlerTimeoutMs,
+            lockTimeoutMs: jobSettings.lockTimeoutMs,
+          }),
+          new JobScheduler(repository, [
+            { kind: prune.kind, everyMs: jobSettings.pruneEveryMs },
+          ]),
+          {
+            pollMs: jobSettings.pollMs,
+            scheduleEveryMs: jobSettings.scheduleEveryMs,
+          },
+        );
+      },
+      { dispose: (worker) => worker.stop() },
+    )
+    .singleton(
+      Tokens.jobDashboardRepository,
+      () => new PostgresJobDashboardRepository(),
+    )
+    .singleton(
+      Tokens.jobDashboard,
+      (c) => new JobDashboardService(c.resolve(Tokens.jobDashboardRepository)),
+    )
     .singleton(Tokens.controllers, (c) => [
       new HealthController(c.resolve(Tokens.healthChecker)),
       new AuthController(
@@ -112,5 +167,6 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       new CalendarController(c.resolve(Tokens.calendars)),
       new CalendarEventController(c.resolve(Tokens.calendarEvents)),
       new UserSettingsController(c.resolve(Tokens.userSettings)),
+      new JobController(c.resolve(Tokens.jobDashboard)),
     ]);
 }

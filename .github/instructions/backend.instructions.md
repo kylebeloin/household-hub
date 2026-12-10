@@ -26,7 +26,7 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 - **Established.** A controller is a class decorated with `@Controller(prefix)` and `@Get`/`@Post`/`@Put`/`@Patch`/`@Delete`. Middleware is passed as an array or `(controller) => [...]` to reach injected dependencies. The handler returns the body; returning `undefined` answers 204, and `{ status }` sets another success status.
 - **Established.** Authentication is declared with `@Protected()` (signed-in user) and `@Admin()` (signed-in admin, implies `@Protected()`), on a route or on the whole controller; `loadControllers` adds `requireAuth`/`requireAdmin` ahead of the route's own middleware. Controllers do not build auth middleware themselves.
 - **Established.** Controllers are built in `composition.ts` and listed under `Tokens.controllers`; `loadControllers` mounts them and answers 405 with `Allow` for a known path with another method.
-- **Established.** Request input is validated at the boundary: `validateBody(schema)` runs the zod schema and the handler reads `RequestContext.current.validatedBody<T>()`.
+- **Established.** Request input is validated at the boundary by route middleware: `validateBody(schema)`, `validateParams(schema)` and `validateQuery(schema)` answer 400 on a mismatch, and the handler reads `RequestContext.current.validatedBody<T>()`, `validatedParams<T>()` or `validatedQuery<T>()`. Routes with a single `:id` use the shared `idParamsSchema` (`IdParams`); other parameter shapes go in the controller folder's `schemas.ts`, built from `uuidParam`. Enforced: ESLint bans `request.params`, `request.query` and `request.body` in controllers.
 - **Established.** Handlers and middleware throw an `HttpError` subclass (`HttpNotFound`, ...). Only `errorHandler` turns it into a response, and anything unrecognised becomes a 500 with no detail. Every response carries `cache-control: no-store` and `x-content-type-options: nosniff`.
 - **Established.** Health returns 503 with a valid body when the database is down.
 
@@ -73,6 +73,13 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 - **Established.** Tests compose the app with `createTestContainer()` and override only what the case needs with `.singleton(token, ...)`.
 - **Established.** Serve an app with `withServer(app, async (base) => ...)` (`tests/testServer.ts`) and run PostgreSQL cases in a throwaway schema with `withTestSchema(prefix, async (pool) => ...)` (`tests/testDatabase.ts`), which also routes repositories to that pool.
 - Tests run inside the container: `docker compose exec api npm test` (they include a PostgreSQL smoke test).
+
+## Background jobs
+
+- **Established.** Background work runs in the separate `worker` service (`src/worker.ts`), never in the API process. The queue is the `jobs` table, claimed with `FOR UPDATE SKIP LOCKED` by `PostgresJobRepository`.
+- **Established.** A job type is an `IJobHandler` (`kind`, zod `payload`, `run(payload, signal)`) registered with the `JobRunner` in `composition.ts`. Throwing retries with backoff; throwing `PermanentJobError` does not. Recurring work is an `IJobSchedule` given to the `JobScheduler`, which deduplicates each time slot.
+- **Established.** Handlers have no `RequestContext`; put the household or user IDs they need in the payload. Enqueue from other code with `IJobRepository.enqueue`, using a `dedupeKey` when repeats must be ignored.
+- **Established.** Admins inspect the queue through `/api/jobs` (`JobController`, `PostgresJobDashboardRepository`). It never returns payloads, which may later hold feed URLs or other secrets.
 
 ## Other
 

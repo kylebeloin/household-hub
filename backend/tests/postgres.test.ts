@@ -34,6 +34,7 @@ test(
           "grocery_items",
           "grocery_lists",
           "households",
+          "jobs",
           "schema_migrations",
           "todo_items",
           "todo_lists",
@@ -55,6 +56,7 @@ test(
         { version: 8, name: "calendar-recurrence" },
         { version: 9, name: "grocery" },
         { version: 10, name: "chores" },
+        { version: 11, name: "jobs" },
       ]);
 
       const id = randomUUID();
