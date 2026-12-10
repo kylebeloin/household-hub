@@ -1,0 +1,22 @@
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.failed {
+  composes: text;
+  color: var(--color-error-text);
+}
+
+.button {
+  composes: secondary from "../EventForm/styles.module.css";
+}

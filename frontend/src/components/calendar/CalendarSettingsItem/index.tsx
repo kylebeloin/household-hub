@@ -1,8 +1,9 @@
 import { useState } from "react";
-import type {
-  ICalendar,
-  ICalendarInput,
-  IHouseholdMember,
+import {
+  CalendarSource,
+  type ICalendar,
+  type ICalendarInput,
+  type IHouseholdMember,
 } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
@@ -12,6 +13,7 @@ import { ConfirmDialog } from "../../overlays/ConfirmDialog";
 import { MemberAvatar } from "../../user/MemberAvatar";
 import { CalendarFields, type ICalendarFormInputs } from "../CalendarFields";
 import { ReadOnlyMark } from "../ReadOnlyMark";
+import { SubscriptionStatus } from "../SubscriptionStatus";
 import styles from "./styles.module.css";
 
 interface ICalendarSettingsItemProps {
@@ -71,6 +73,12 @@ export function CalendarSettingsItem({
         {calendar.readOnly && <ReadOnlyMark />}
         <MemberAvatar member={owner} label={ownerLabel} />
       </p>
+      {calendar.source === CalendarSource.External && (
+        <SubscriptionStatus
+          calendarId={calendar.id}
+          calendarName={calendar.name}
+        />
+      )}
       <Form
         action={() => onSave({ ...values, name: values.name.trim() })}
         messages={messages}

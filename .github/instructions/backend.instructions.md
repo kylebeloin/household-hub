@@ -83,4 +83,5 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 
 ## Other
 
-- The calendar import port (`calendar/`) is forward design with no implementation. Do not build on it until a feature needs it.
+- **Established.** Calendar subscriptions read iCalendar feeds through `ICalendarFeedReader` (`calendar/`): `fetchFeed` only fetches public https addresses (it refuses private, loopback and Tailscale ranges at connect time and after redirects, with size and time limits) and `parseIcs` expands series into single occurrences for the import window. Imported events are upserted by `events.remote_id`. The OAuth-shaped `ICalendarImportPort` is still unused.
+- **Established.** Secrets at rest (feed addresses) are sealed with `SecretBox` (AES-256-GCM, `CREDENTIALS_KEY`), never returned by the API and never logged. A `FeedError` message is safe to show; any other failure logs only its kind.

@@ -1,9 +1,10 @@
 import { useCalendarManagerViewModel } from "../../../view-models/calendar";
 import { AddCalendarForm } from "../AddCalendarForm";
 import { CalendarSettingsItem } from "../CalendarSettingsItem";
+import { SubscribeCalendarForm } from "../SubscribeCalendarForm";
 import styles from "./styles.module.css";
 
-/** Add, rename, recolour, reassign and delete the household's calendars; shown in a modal. */
+/** Add, subscribe to, rename, recolour, reassign and delete the household's calendars; shown in a modal. */
 export function CalendarManager() {
   const vm = useCalendarManagerViewModel();
   return (
@@ -29,6 +30,11 @@ export function CalendarManager() {
         members={vm.members}
         color={vm.nextColor}
         onAdd={vm.create}
+      />
+      <h3 className={styles.subheading}>Subscribe to a calendar</h3>
+      <SubscribeCalendarForm
+        key={`subscribe-${vm.nextColor}`}
+        color={vm.nextColor}
       />
     </>
   );

@@ -17,6 +17,8 @@ import { CalendarBoundary } from "../CalendarBoundary";
 import { CalendarEventsBoundary } from "../CalendarEventsBoundary";
 import { CalendarFilter } from "../CalendarFilter";
 import { CalendarManager } from "../CalendarManager";
+import { CalendarManagerFallback } from "../CalendarManager/Fallback";
+import { CalendarSubscriptionsBoundary } from "../CalendarSubscriptionsBoundary";
 import { CalendarToolbar } from "../CalendarToolbar";
 import { CalendarViewPicker } from "../CalendarViewPicker";
 import { EventOverlays } from "../EventOverlays";
@@ -119,7 +121,9 @@ function CalendarWorkspace() {
         size="wide"
         onClose={vm.toggleManaging}
       >
-        <CalendarManager />
+        <CalendarSubscriptionsBoundary fallback={<CalendarManagerFallback />}>
+          <CalendarManager />
+        </CalendarSubscriptionsBoundary>
       </Modal>
       <HouseholdResourceProvider resource={calendarEvents} args={vm.range}>
         <EventOverlays

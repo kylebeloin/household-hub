@@ -33,6 +33,25 @@ export interface ICalendarUpdate {
   ownerUserId?: string | null;
 }
 
+/** A calendar mirrored from an iCalendar feed; the API never returns the feed address. */
+export interface ICalendarSubscription {
+  id: string;
+  calendarId: string;
+  createdBy: string | null;
+  /** When the feed was last read successfully. */
+  lastSyncedAt: string | null;
+  /** Why the last attempt failed; `null` after a success. */
+  lastError: string | null;
+  createdAt: string;
+}
+
+export interface ICalendarSubscriptionInput {
+  name: string;
+  color: string;
+  /** An `https://` or `webcal://` iCalendar feed address. */
+  url: string;
+}
+
 export interface ICalendarEventFields {
   /** The series id; shared by every occurrence of a recurring event. */
   id: string;
@@ -136,6 +155,15 @@ export const calendarSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 }) satisfies z.ZodType<ICalendar>;
+
+export const calendarSubscriptionSchema = z.object({
+  id: z.uuid(),
+  calendarId: z.uuid(),
+  createdBy: z.uuid().nullable(),
+  lastSyncedAt: z.iso.datetime().nullable(),
+  lastError: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+}) satisfies z.ZodType<ICalendarSubscription>;
 
 const eventFields = {
   id: z.uuid(),

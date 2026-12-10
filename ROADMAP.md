@@ -19,7 +19,7 @@ each piece once.
 | Prerequisite         | Current state                                                                                                                            | Needed by                                                       | Size |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ---- |
 | Background jobs      | Done. A `worker` service runs a Postgres-backed queue (`services/job`) with retries, schedules and a daily prune job.                     | Calendar sync, reminders and push                               | M    |
-| Secret encryption    | None. Only `SESSION_SECRET` exists.                                                                                                      | `EXTERNAL_ACCOUNT.encrypted_credentials` (feed URLs, OAuth tokens) | S    |
+| Secret encryption    | Done. `SecretBox` seals secrets with AES-256-GCM using `CREDENTIALS_KEY`.                                                                 | `EXTERNAL_ACCOUNT.encrypted_credentials` (feed URLs, OAuth tokens) | S    |
 | Blob storage         | None. `user_settings.avatar_blob_key` exists but is unused.                                                                              | Avatars and photos                                              | M    |
 | Live updates         | None. Each client caches its own data, so the kiosk does not see changes made on phones until it reloads.                                 | Kiosk, messages, shared lists                                   | M    |
 | Kiosk identity       | The kiosk uses a normal user session. Tapping a member only filters the screen, so completions are recorded under the signed-in user.     | Gamification and device pairing                                 | M    |
@@ -32,11 +32,22 @@ API replica runs, and `tsx watch` restarts the API when source files change.
 
 ## 1. Calendar imports
 
-### What already exists (unused)
+### Status
+
+Phase 1a (ICS subscription) is done: `calendar_subscriptions` and
+`events.remote_id` (migration 12), `IcsFeedReader` with `ical.js`,
+`CalendarSubscriptionService`, `/api/calendar-subscriptions`, an hourly
+`calendar.subscriptions.sync` job and the "Subscribe to a calendar" form.
+Series are expanded into single occurrences from 30 days ago to a year ahead,
+which sidesteps the RRULE and exception gaps below for feeds. It uses a
+per-calendar table instead of the ERD's `EXTERNAL_*` tables, which still
+fit OAuth providers (1b, 1c) better.
+
+### What already exists for OAuth providers (unused)
 
 - [backend/src/calendar](backend/src/calendar) defines `ICalendarImportPort`,
-  `IImportedCalendar`, `IImportedEvent` and `IImportPage`. Nothing imports
-  them.
+  `IImportedCalendar` and `IImportPage` for paged provider APIs. Nothing
+  uses them yet; `IImportedEvent` is shared with the ICS reader.
 - The `calendars.source` (`local | external`) and `calendars.read_only`
   columns. Event writes to read-only calendars are already rejected
   (`ReadOnlyCalendarError`), and the UI already shows a `ReadOnlyMark`.
