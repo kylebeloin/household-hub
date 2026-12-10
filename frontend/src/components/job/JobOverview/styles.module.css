@@ -1,0 +1,47 @@
+.overview {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.count {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-card);
+}
+
+.countLabel {
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.countValue {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.list {
+  margin: 0;
+  padding: 0 var(--card-padding);
+  list-style: none;
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-card);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}

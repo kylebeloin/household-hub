@@ -6,6 +6,7 @@ import { routes as devRoutes } from "./dev/routes";
 import { routes as groceryRoutes } from "./groceries/routes";
 import { HomePage } from "./HomePage";
 import { routes as householdRoutes } from "./household/routes";
+import { routes as jobRoutes } from "./jobs/routes";
 import { routes as kioskRoutes } from "./kiosk/routes";
 import { Layout } from "./Layout";
 import { routes as loginRoutes } from "./login/routes";
@@ -25,6 +26,7 @@ export const routes: RouteObject = {
     choreRoutes,
     groceryRoutes,
     kioskRoutes,
+    jobRoutes,
     ...(EnvironmentService.isProduction() ? [] : [devRoutes]),
     { path: "*", Component: NotFoundPage },
   ],

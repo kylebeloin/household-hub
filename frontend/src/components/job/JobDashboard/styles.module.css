@@ -1,0 +1,14 @@
+.container {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--card-max-width);
+}
+
+.panel {
+  transition: opacity var(--duration-motion-fast);
+}
+
+.updating {
+  composes: panel;
+  opacity: var(--opacity-disabled);
+}

@@ -16,6 +16,7 @@ const links = [
   { to: "/kiosk", label: "Kiosk mode" },
   ...(EnvironmentService.isProduction() ? [] : [{ to: "/dev", label: "Dev" }]),
 ];
+const adminLinks = [{ to: "/jobs", label: "Background jobs" }];
 
 function UserMenuContent() {
   const user = useUser();
@@ -66,13 +67,15 @@ function UserMenuContent() {
       >
         <nav aria-label="Account">
           <ul className={styles.items}>
-            {links.map(({ to, label }) => (
-              <li key={to}>
-                <NavLink className={styles.item} to={to} onClick={close}>
-                  {label}
-                </NavLink>
-              </li>
-            ))}
+            {[...links, ...(user.role === "admin" ? adminLinks : [])].map(
+              ({ to, label }) => (
+                <li key={to}>
+                  <NavLink className={styles.item} to={to} onClick={close}>
+                    {label}
+                  </NavLink>
+                </li>
+              ),
+            )}
           </ul>
         </nav>
         <button
