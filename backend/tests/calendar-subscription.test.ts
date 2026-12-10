@@ -298,6 +298,13 @@ test(
         timezone: "Europe/London",
       });
       assert(household);
+      const partner = await auth.createUser({
+        email: "partner@example.com",
+        password,
+        displayName: "Partner",
+        role: "member",
+        householdId: household.id,
+      });
       const outsider = await auth.createUser({
         email: "outsider@example.com",
         password,
@@ -338,6 +345,16 @@ test(
               [calendarId],
             )
           ).rows.map((row) => [row.remote_id, row.title]);
+        const attendees = async (calendarId: string) =>
+          (
+            await pool.query<{ remote_id: string; users: string[] | null }>(
+              `SELECT e.remote_id, array_agg(a.user_id::text ORDER BY a.user_id)
+                FILTER (WHERE a.user_id IS NOT NULL) AS users
+              FROM events e LEFT JOIN event_attendees a ON a.event_id = e.id
+              WHERE e.calendar_id = $1 GROUP BY e.remote_id ORDER BY e.remote_id`,
+              [calendarId],
+            )
+          ).rows.map((row) => [row.remote_id, row.users ?? []]);
 
         reader.error = new FeedError(
           "The calendar server answered with status 404.",
@@ -423,6 +440,16 @@ test(
           ["b", "Busy"],
           ["c", "Holiday"],
         ]);
+        assert.deepEqual(subscription.attendeeUserIds, [member.id]);
+        assert.deepEqual(
+          await attendees(calendar.id),
+          [
+            ["a", [member.id]],
+            ["b", [member.id]],
+            ["c", [member.id]],
+          ],
+          "imported events are for the member who subscribed by default",
+        );
 
         const stored = await pool.query<{ encrypted_url: Buffer }>(
           "SELECT encrypted_url FROM calendar_subscriptions",
@@ -458,6 +485,48 @@ test(
         assert.deepEqual(await events(calendar.id), [
           ["a", "Moved"],
           ["d", "New"],
+        ]);
+        assert.deepEqual(await attendees(calendar.id), [
+          ["a", [member.id]],
+          ["d", [member.id]],
+        ]);
+
+        const forPartner = await call(
+          `/calendar-subscriptions/${subscription.id}`,
+          memberLogin.token,
+          "PATCH",
+          { attendeeUserIds: [partner.id, partner.id.toUpperCase()] },
+        );
+        assert.equal(forPartner.status, 200);
+        assert.deepEqual(
+          ((await forPartner.json()) as ICalendarSubscription).attendeeUserIds,
+          [partner.id],
+        );
+        assert.deepEqual(await attendees(calendar.id), [
+          ["a", [partner.id]],
+          ["d", [partner.id]],
+        ]);
+        const notMember = await call(
+          `/calendar-subscriptions/${subscription.id}`,
+          memberLogin.token,
+          "PATCH",
+          { attendeeUserIds: [outsider.id] },
+        );
+        assert.equal(notMember.status, 422);
+        assert.equal(
+          (
+            await call(
+              `/calendar-subscriptions/${subscription.id}`,
+              outsiderLogin.token,
+              "PATCH",
+              { attendeeUserIds: [] },
+            )
+          ).status,
+          404,
+        );
+        assert.deepEqual(await attendees(calendar.id), [
+          ["a", [partner.id]],
+          ["d", [partner.id]],
         ]);
 
         reader.error = new FeedError(
@@ -508,6 +577,11 @@ test(
         reader.events = [timed("e", "Hourly", 8)];
         await container.resolve(CalendarSubscriptionService).syncAll();
         assert.deepEqual(await events(calendar.id), [["e", "Hourly"]]);
+        assert.deepEqual(
+          await attendees(calendar.id),
+          [["e", [partner.id]]],
+          "new events get the chosen attendees",
+        );
         const [after] = (await (
           await call("/calendar-subscriptions", memberLogin.token)
         ).json()) as ICalendarSubscription[];

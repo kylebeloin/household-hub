@@ -7,6 +7,7 @@ import type { ICalendar, ICalendarSubscription } from "../../models/calendar";
 import type { Result } from "../../utils/types";
 import { Access, withActor } from "../access";
 import { calendar } from "./calendarSql";
+import { InvalidAttendeeError } from "./errors";
 import type {
   ICalendarSubscriptionRepository,
   INewCalendarSubscription,
@@ -34,6 +35,7 @@ const feed = (row: IFeedRow): ISubscriptionFeed => ({
 
 async function writeEvents(
   client: PoolClient,
+  subscriptionId: string,
   calendarId: string,
   timezone: string,
   events: readonly IImportedEvent[],
@@ -45,6 +47,41 @@ async function writeEvents(
     ...columns,
   ]);
   await client.query(subscriptionSql.deleteMissing, [calendarId, columns[0]]);
+  await applyAttendees(client, subscriptionId, calendarId);
+}
+
+async function applyAttendees(
+  client: PoolClient,
+  subscriptionId: string,
+  calendarId: string,
+): Promise<void> {
+  const params = [calendarId, subscriptionId];
+  await client.query(subscriptionSql.dropEventAttendees, params);
+  await client.query(subscriptionSql.addEventAttendees, params);
+}
+
+/** Replaces the subscription's attendees; `null` when one is not in the household. */
+async function saveAttendees(
+  client: PoolClient,
+  subscriptionId: string,
+  householdId: string | null,
+  attendeeUserIds: readonly string[],
+): Promise<InvalidAttendeeError | null> {
+  if (attendeeUserIds.length) {
+    const members = await client.query(subscriptionSql.members, [
+      attendeeUserIds,
+      householdId,
+    ]);
+    if (members.rowCount !== attendeeUserIds.length) {
+      return new InvalidAttendeeError();
+    }
+  }
+  await client.query(subscriptionSql.clearAttendees, [subscriptionId]);
+  await client.query(subscriptionSql.addAttendees, [
+    subscriptionId,
+    attendeeUserIds,
+  ]);
+  return null;
 }
 
 export class PostgresCalendarSubscriptionRepository implements ICalendarSubscriptionRepository {
@@ -106,12 +143,20 @@ export class PostgresCalendarSubscriptionRepository implements ICalendarSubscrip
           actorId,
           data.encryptedUrl,
         ]);
+        const invalid = await saveAttendees(
+          client,
+          data.id,
+          actor.householdId,
+          data.attendeeUserIds,
+        );
+        if (invalid) return [null, invalid];
         const zone = await client.query<{ timezone: string }>(
           subscriptionSql.householdZone,
           [actor.householdId],
         );
         await writeEvents(
           client,
+          data.id,
           data.calendarId,
           zone.rows[0].timezone,
           data.events,
@@ -153,6 +198,40 @@ export class PostgresCalendarSubscriptionRepository implements ICalendarSubscrip
     );
   }
 
+  setAttendees(
+    actorId: string,
+    id: string,
+    attendeeUserIds: readonly string[],
+    expectedHouseholdId?: string,
+  ): Promise<Result<ICalendarSubscription, DomainError>> {
+    return withActor<ICalendarSubscription>(
+      actorId,
+      Access.householdMember,
+      async (client, actor) => {
+        const locked = await client.query<{ calendar_id: string }>(
+          subscriptionSql.lockInHousehold,
+          [id, actor.householdId],
+        );
+        const row = locked.rows[0];
+        if (!row) return [null, new NotFoundError()];
+        const invalid = await saveAttendees(
+          client,
+          id,
+          actor.householdId,
+          attendeeUserIds,
+        );
+        if (invalid) return [null, invalid];
+        await applyAttendees(client, id, row.calendar_id);
+        const saved = await client.query<ICalendarSubscriptionRow>(
+          subscriptionSql.get,
+          [id],
+        );
+        return [calendarSubscription(saved.rows[0]), null];
+      },
+      expectedHouseholdId,
+    );
+  }
+
   async allFeeds(): Promise<ISubscriptionFeed[]> {
     const result = await Database.connection.query<IFeedRow>(
       subscriptionSql.feed,
@@ -172,7 +251,7 @@ export class PostgresCalendarSubscriptionRepository implements ICalendarSubscrip
       }>(subscriptionSql.lock, [id]);
       const row = locked.rows[0];
       if (!row) return null;
-      await writeEvents(client, row.calendar_id, row.timezone, events);
+      await writeEvents(client, id, row.calendar_id, row.timezone, events);
       const saved = await client.query<ICalendarSubscriptionRow>(
         subscriptionSql.succeeded,
         [id],

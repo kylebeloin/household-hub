@@ -6,7 +6,7 @@ import type {
 
 export type ICalendarSubscriptionService = Pick<
   CalendarSubscriptionService,
-  "list" | "create" | "sync"
+  "list" | "create" | "sync" | "setAttendees"
 >;
 
 export type ICalendarService = Pick<

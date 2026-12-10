@@ -9,6 +9,7 @@ export interface INewCalendarSubscription {
   name: string;
   color: string;
   encryptedUrl: Buffer;
+  attendeeUserIds: readonly string[];
   events: readonly IImportedEvent[];
 }
 
@@ -45,6 +46,13 @@ export interface ICalendarSubscriptionRepository {
     id: string,
     expectedHouseholdId?: string,
   ): Promise<Result<ISubscriptionFeed, DomainError>>;
+  /** Sets who the calendar is for and applies it to every imported event. */
+  setAttendees(
+    actorId: string,
+    id: string,
+    attendeeUserIds: readonly string[],
+    expectedHouseholdId?: string,
+  ): Promise<Result<ICalendarSubscription, DomainError>>;
   /** Every subscription, for the background sync; no actor. */
   allFeeds(): Promise<ISubscriptionFeed[]>;
   /** Replaces the calendar's events with `events`; `null` when the subscription is gone. */

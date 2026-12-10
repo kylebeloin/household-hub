@@ -76,4 +76,21 @@ export class CalendarSubscriptionService {
       calendarSubscriptionSchema,
     );
   }
+
+  /** Sets who the calendar is for; the server applies it to every imported event. */
+  static async setAttendees(
+    householdId: string,
+    id: string,
+    attendeeUserIds: string[],
+  ): Promise<ICalendarSubscription> {
+    return readJson(
+      await householdRequest(
+        `/api/calendar-subscriptions/${encodeURIComponent(id)}`,
+        HttpStatus.Ok,
+        householdId,
+        { method: "PATCH", body: JSON.stringify({ attendeeUserIds }) },
+      ),
+      calendarSubscriptionSchema,
+    );
+  }
 }

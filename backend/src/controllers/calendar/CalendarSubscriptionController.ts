@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { Controller, Get, Post, Protected } from "../../decorators";
+import { Controller, Get, Patch, Post, Protected } from "../../decorators";
 import { HttpStatus, RequestContext } from "../../http";
 import {
   idParamsSchema,
@@ -9,7 +9,10 @@ import {
   type IdParams,
 } from "../../middleware";
 import type { ICalendar, ICalendarSubscription } from "../../models/calendar";
-import { calendarSubscriptionInputSchema } from "../../services/calendar";
+import {
+  calendarSubscriptionInputSchema,
+  calendarSubscriptionUpdateSchema,
+} from "../../services/calendar";
 import { unwrap } from "../../utils/unwrap";
 import type { ICalendarSubscriptionService } from "./types";
 
@@ -47,6 +50,24 @@ export class CalendarSubscriptionController {
         this.current.user.id,
         this.current.validatedBody<
           z.infer<typeof calendarSubscriptionInputSchema>
+        >(),
+        this.current.expectedHouseholdId,
+      ),
+    );
+  }
+
+  @Patch("/:id", [
+    validateHouseholdHeader,
+    validateParams(idParamsSchema),
+    validateBody(calendarSubscriptionUpdateSchema),
+  ])
+  async update(): Promise<ICalendarSubscription> {
+    return unwrap(
+      await this.subscriptions.setAttendees(
+        this.current.user.id,
+        this.current.validatedParams<IdParams>().id,
+        this.current.validatedBody<
+          z.infer<typeof calendarSubscriptionUpdateSchema>
         >(),
         this.current.expectedHouseholdId,
       ),

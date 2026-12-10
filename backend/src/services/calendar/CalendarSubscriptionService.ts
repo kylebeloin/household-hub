@@ -16,7 +16,10 @@ import type {
 import { tryCatch } from "../../utils/tryCatch";
 import type { Result } from "../../utils/types";
 import { FeedUnavailableError } from "./errors";
-import { calendarSubscriptionInputSchema } from "./subscriptionSchemas";
+import {
+  calendarSubscriptionInputSchema,
+  calendarSubscriptionUpdateSchema,
+} from "./subscriptionSchemas";
 
 const day = 24 * 60 * 60_000;
 /** Imported occurrences span this window around now; older and later ones are not kept. */
@@ -47,7 +50,8 @@ export class CalendarSubscriptionService {
       DomainError
     >
   > {
-    const { name, color, url } = calendarSubscriptionInputSchema.parse(input);
+    const { name, color, url, attendeeUserIds } =
+      calendarSubscriptionInputSchema.parse(input);
     const address = feedUrl(url);
     if (!address) throw new Error("The schema accepted an invalid feed URL");
     const [zone, denied] = await this.repository.householdZone(
@@ -65,8 +69,24 @@ export class CalendarSubscriptionService {
         name,
         color,
         encryptedUrl: this.secrets.seal(address.href),
+        attendeeUserIds: attendeeUserIds ?? [actorId],
         events,
       },
+      expectedHouseholdId,
+    );
+  }
+
+  setAttendees(
+    actorId: string,
+    id: string,
+    input: z.input<typeof calendarSubscriptionUpdateSchema>,
+    expectedHouseholdId?: string,
+  ) {
+    const { attendeeUserIds } = calendarSubscriptionUpdateSchema.parse(input);
+    return this.repository.setAttendees(
+      actorId,
+      id,
+      attendeeUserIds,
       expectedHouseholdId,
     );
   }

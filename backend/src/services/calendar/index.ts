@@ -1,7 +1,10 @@
 export { CalendarEventService } from "./CalendarEventService";
 export { CalendarService } from "./CalendarService";
 export { CalendarSubscriptionService } from "./CalendarSubscriptionService";
-export { calendarSubscriptionInputSchema } from "./subscriptionSchemas";
+export {
+  calendarSubscriptionInputSchema,
+  calendarSubscriptionUpdateSchema,
+} from "./subscriptionSchemas";
 export { SyncCalendarSubscriptionsHandler } from "./SyncCalendarSubscriptionsHandler";
 export {
   calendarEventInputSchema,

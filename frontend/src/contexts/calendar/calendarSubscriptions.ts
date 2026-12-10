@@ -13,5 +13,14 @@ export const calendarSubscriptions = defineHouseholdResource({
       write(() =>
         CalendarSubscriptionService.sync(household.id, subscriptionId),
       ),
+    /** Imported events pick up the new attendees the next time the calendar's events load. */
+    setAttendees: (subscriptionId: string, attendeeUserIds: string[]) =>
+      write(() =>
+        CalendarSubscriptionService.setAttendees(
+          household.id,
+          subscriptionId,
+          attendeeUserIds,
+        ),
+      ),
   }),
 });

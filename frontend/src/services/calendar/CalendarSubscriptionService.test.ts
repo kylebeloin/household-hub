@@ -10,6 +10,7 @@ const subscription: ICalendarSubscription = {
   id: "7f0c3a52-3a0f-4b3e-8d0e-0a4b5c6d7e8f",
   calendarId: "1b2c3d4e-5f60-4718-9a0b-1c2d3e4f5a6b",
   createdBy: null,
+  attendeeUserIds: ["3d4e5f60-7182-4930-9c1d-3e4f5a6b7c8d"],
   lastSyncedAt: "2026-12-10T09:00:00.000Z",
   lastError: null,
   createdAt: "2026-12-10T09:00:00.000Z",
@@ -38,11 +39,12 @@ function respond(status: number, body?: unknown): Response {
 }
 
 describe("CalendarSubscriptionService", () => {
-  it("lists, creates and syncs subscriptions for the household", async () => {
+  it("lists, creates, syncs and sets the attendees of subscriptions for the household", async () => {
     const fetchSpy = jest
       .spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(respond(200, [subscription]))
       .mockResolvedValueOnce(respond(201, { calendar, subscription }))
+      .mockResolvedValueOnce(respond(200, subscription))
       .mockResolvedValueOnce(respond(200, subscription));
 
     await expect(CalendarSubscriptionService.list("h1")).resolves.toEqual([
@@ -54,6 +56,13 @@ describe("CalendarSubscriptionService", () => {
     await expect(
       CalendarSubscriptionService.sync("h1", subscription.id),
     ).resolves.toEqual(subscription);
+    await expect(
+      CalendarSubscriptionService.setAttendees(
+        "h1",
+        subscription.id,
+        subscription.attendeeUserIds,
+      ),
+    ).resolves.toEqual(subscription);
 
     expect(
       fetchSpy.mock.calls.map(([path, init]) => [path, init?.method]),
@@ -61,8 +70,12 @@ describe("CalendarSubscriptionService", () => {
       ["/api/calendar-subscriptions", undefined],
       ["/api/calendar-subscriptions", "POST"],
       [`/api/calendar-subscriptions/${subscription.id}/sync`, "POST"],
+      [`/api/calendar-subscriptions/${subscription.id}`, "PATCH"],
     ]);
     expect(fetchSpy.mock.calls[1][1]?.body).toBe(JSON.stringify(input));
+    expect(fetchSpy.mock.calls[3][1]?.body).toBe(
+      JSON.stringify({ attendeeUserIds: subscription.attendeeUserIds }),
+    );
   });
 
   it("throws FeedUnavailableError with the server's reason when the feed cannot be read", async () => {

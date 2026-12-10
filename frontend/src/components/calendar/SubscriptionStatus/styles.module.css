@@ -20,3 +20,16 @@
 .button {
   composes: secondary from "../EventForm/styles.module.css";
 }
+
+.attendees {
+  composes: group from "../EventForm/styles.module.css";
+  margin-bottom: var(--space-3);
+}
+
+.legend {
+  composes: legend from "../EventForm/styles.module.css";
+}
+
+.choices {
+  composes: choices from "../EventForm/styles.module.css";
+}

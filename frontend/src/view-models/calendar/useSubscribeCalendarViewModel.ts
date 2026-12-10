@@ -1,11 +1,17 @@
 import { calendars, calendarSubscriptions } from "../../contexts/calendar";
-import { useResourceStore } from "../../contexts/household";
+import {
+  useCurrentHousehold,
+  useResourceStore,
+} from "../../contexts/household";
+import { useSignedInUser } from "../../contexts/user";
 import type { ICalendarSubscriptionInput } from "../../models";
 import { FeedUnavailableError } from "../../services/calendar";
 import { tryCatch } from "../../utils/tryCatch";
 
 /** Subscribing to an iCalendar feed, which adds a read-only calendar. */
 export function useSubscribeCalendarViewModel() {
+  const { members } = useCurrentHousehold();
+  const user = useSignedInUser();
   const calendarStore = useResourceStore(calendars);
   const subscriptionStore = useResourceStore(calendarSubscriptions);
 
@@ -25,5 +31,10 @@ export function useSubscribeCalendarViewModel() {
     throw error;
   }
 
-  return { subscribe };
+  return {
+    members,
+    /** A subscribed calendar is usually the subscriber's own, such as their work calendar. */
+    defaultAttendeeUserIds: [user.id],
+    subscribe,
+  };
 }

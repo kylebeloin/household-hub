@@ -1,35 +1,60 @@
 import { calendarSubscriptions } from "../../contexts/calendar";
-import { useResourceStore, useResourceValue } from "../../contexts/household";
+import {
+  useCurrentHousehold,
+  useResourceStore,
+  useResourceValue,
+} from "../../contexts/household";
 import { StaleContextError } from "../../services/errors";
 import { useSubmission } from "../useSubmission";
 import { describeSubscription } from "./subscriptionStatus";
 
-/** Sync status and "Sync now" for the subscribed calendar `calendarId`. */
+/** Sync status, "Sync now" and who the subscribed calendar `calendarId` is for. */
 export function useSubscriptionStatusViewModel(calendarId: string) {
+  const { members } = useCurrentHousehold();
   const subscriptions = useResourceValue(calendarSubscriptions);
   const store = useResourceStore(calendarSubscriptions);
   const { isPending, submit, reset } = useSubmission<void>();
   const subscription =
     subscriptions.find((item) => item.calendarId === calendarId) ?? null;
+  const attendeeUserIds = subscription?.attendeeUserIds ?? [];
 
   /** Resolves to an error message, or `null` when it ran or did not run. */
-  async function sync(): Promise<string | null> {
+  async function act(
+    work: (subscriptionId: string) => Promise<void>,
+    failure: string,
+  ): Promise<string | null> {
     if (!subscription) return null;
-    const result = await submit(() => store.sync(subscription.id));
+    const result = await submit(() => work(subscription.id));
     const error = result?.[1];
     if (!error) return null;
     if (error instanceof StaleContextError) {
       reset();
-      return "Your household changed, so this calendar was not synced.";
+      return "Your household changed, so this calendar was not changed.";
     }
-    return "We couldn't sync this calendar. Please try again.";
+    return failure;
   }
 
   return {
     status: describeSubscription(subscription),
     failed: subscription?.lastError != null,
     canSync: subscription !== null,
-    syncing: isPending || store.isRefreshing,
-    sync,
+    /** This calendar is being synced or changed. */
+    updating: isPending,
+    busy: isPending || store.isRefreshing,
+    members,
+    isAttending: (memberId: string) => attendeeUserIds.includes(memberId),
+    sync: () =>
+      act(store.sync, "We couldn't sync this calendar. Please try again."),
+    setAttending: (memberId: string, attending: boolean) =>
+      act(
+        (id) =>
+          store.setAttendees(
+            id,
+            attending
+              ? [...attendeeUserIds, memberId]
+              : attendeeUserIds.filter((userId) => userId !== memberId),
+          ),
+        "We couldn't change who this calendar is for. Please try again.",
+      ),
   };
 }

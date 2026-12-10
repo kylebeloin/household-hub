@@ -38,6 +38,8 @@ export interface ICalendarSubscription {
   id: string;
   calendarId: string;
   createdBy: string | null;
+  /** Who the calendar is for; set as the attendees of every imported event. */
+  attendeeUserIds: string[];
   /** When the feed was last read successfully. */
   lastSyncedAt: string | null;
   /** Why the last attempt failed; `null` after a success. */
@@ -50,6 +52,8 @@ export interface ICalendarSubscriptionInput {
   color: string;
   /** An `https://` or `webcal://` iCalendar feed address. */
   url: string;
+  /** Who the calendar is for; the server defaults to the member subscribing. */
+  attendeeUserIds?: string[];
 }
 
 export interface ICalendarEventFields {
@@ -160,6 +164,7 @@ export const calendarSubscriptionSchema = z.object({
   id: z.uuid(),
   calendarId: z.uuid(),
   createdBy: z.uuid().nullable(),
+  attendeeUserIds: z.array(z.uuid()),
   lastSyncedAt: z.iso.datetime().nullable(),
   lastError: z.string().nullable(),
   createdAt: z.iso.datetime(),

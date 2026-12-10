@@ -5,8 +5,10 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
+import { MemberChip } from "../../user/MemberChip";
 import fieldStyles from "../CalendarFields/styles.module.css";
 import type { ISubscribeCalendarFormInputs } from "./ISubscribeCalendarFormInputs";
+import styles from "./styles.module.css";
 
 const messages: IFormMessages = {
   success: "Calendar added. It refreshes every hour.",
@@ -33,6 +35,7 @@ export function SubscribeCalendarForm({ color }: ISubscribeCalendarFormProps) {
     name: "",
     color,
     url: "",
+    attendeeUserIds: vm.defaultAttendeeUserIds,
   });
 
   function validate() {
@@ -49,6 +52,7 @@ export function SubscribeCalendarForm({ color }: ISubscribeCalendarFormProps) {
           name: values.name.trim(),
           color: values.color,
           url: values.url.trim(),
+          attendeeUserIds: values.attendeeUserIds,
         });
         return error ? { error } : undefined;
       }}
@@ -91,6 +95,28 @@ export function SubscribeCalendarForm({ color }: ISubscribeCalendarFormProps) {
         value={values.url}
         onChange={(event) => set("url", event.target.value)}
       />
+      <fieldset className={styles.attendees}>
+        <legend className={styles.legend}>Events are for</legend>
+        <div className={styles.choices}>
+          {vm.members.map((member) => (
+            <MemberChip
+              key={member.id}
+              member={member}
+              checked={values.attendeeUserIds.includes(member.id)}
+              onChange={(checked) =>
+                set(
+                  "attendeeUserIds",
+                  checked
+                    ? [...values.attendeeUserIds, member.id]
+                    : values.attendeeUserIds.filter(
+                        (userId) => userId !== member.id,
+                      ),
+                )
+              }
+            />
+          ))}
+        </div>
+      </fieldset>
       <FormMessages />
       <SubmitButton label="Subscribe" pendingLabel="Checking the link…" />
     </Form>

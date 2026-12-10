@@ -6,6 +6,7 @@ const base: ICalendarSubscription = {
   id: "s1",
   calendarId: "c1",
   createdBy: null,
+  attendeeUserIds: [],
   lastSyncedAt: null,
   lastError: null,
   createdAt: "2026-12-10T09:00:00.000Z",

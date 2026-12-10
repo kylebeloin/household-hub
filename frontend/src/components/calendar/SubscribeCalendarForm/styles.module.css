@@ -1,0 +1,11 @@
+.attendees {
+  composes: group from "../EventForm/styles.module.css";
+}
+
+.legend {
+  composes: legend from "../EventForm/styles.module.css";
+}
+
+.choices {
+  composes: choices from "../EventForm/styles.module.css";
+}
