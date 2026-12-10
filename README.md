@@ -1,9 +1,11 @@
 # Household Hub
 
-A local POC foundation for a shared household calendar and planner. This is
-not yet a usable calendar, chore tracker, grocery list, or notification system.
-The [ERD](erd.md) describes the target domain and the boundary for future
-read-only calendar imports. User accounts are provisioned by an administrator
+A local POC for a shared household calendar and planner: calendars with
+recurring events, to-dos, chores and grocery lists, on phones (PWA) and a
+kiosk screen. Notifications, calendar imports and points or rewards are not
+built yet. See [PROJECT.md](PROJECT.md) for the goal and current features,
+[ROADMAP.md](ROADMAP.md) for gaps and effort, and the [ERD](erd.md) for the
+target domain and the boundary for future read-only calendar imports. User accounts are provisioned by an administrator
 or household owner; there is no self-service sign-up.
 
 ## Local development
