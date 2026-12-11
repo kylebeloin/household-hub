@@ -55,20 +55,6 @@
   }
 }
 
-.button {
-  padding: var(--control-padding-sm);
-  color: var(--color-primary);
-  background: var(--color-surface);
-  border: var(--border-control);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-
-.button:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
-
 .error {
   color: var(--color-error-text);
   margin: 0;

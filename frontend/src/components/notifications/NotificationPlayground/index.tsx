@@ -1,6 +1,7 @@
 import { NotificationType } from "../NotificationType";
 import type { INotification } from "../types";
 import { useNotification } from "../useNotification";
+import { Button } from "../../actions/Button";
 import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
@@ -82,14 +83,9 @@ export function NotificationPlayground() {
       </h2>
       <div className={styles.actions}>
         {scenarios.map(({ label, create }) => (
-          <button
-            key={label}
-            className={styles.button}
-            type="button"
-            onClick={() => notify(create())}
-          >
+          <Button key={label} type="button" onClick={() => notify(create())}>
             {label}
-          </button>
+          </Button>
         ))}
       </div>
     </Card>

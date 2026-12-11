@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router";
 import type { IGroceryItem } from "../../../models";
 import { useGroceryListViewModel } from "../../../view-models/grocery";
+import { Button } from "../../actions/Button";
 import { AddButton } from "../../actions/AddButton";
 import { IconButton } from "../../actions/IconButton";
 import { EditIcon, TrashIcon } from "../../icons";
@@ -96,26 +97,25 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
       <div className={styles.actions}>
         {vm.isCompleted ? (
           <>
-            <button
-              className={styles.primary}
+            <Button
+              variant="primary"
               type="button"
               disabled={vm.disabled}
               onClick={() => void act(vm.shopAgain)}
             >
               Shop again
-            </button>
-            <button
-              className={styles.button}
+            </Button>
+            <Button
               type="button"
               disabled={vm.disabled}
               onClick={() => void act(vm.reopen)}
             >
               Reopen
-            </button>
+            </Button>
           </>
         ) : (
-          <button
-            className={styles.primary}
+          <Button
+            variant="primary"
             type="button"
             disabled={vm.disabled}
             onClick={() =>
@@ -123,7 +123,7 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
             }
           >
             Complete trip
-          </button>
+          </Button>
         )}
         <span className={styles.end}>
           <IconButton

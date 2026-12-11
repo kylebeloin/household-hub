@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { CalendarView } from "../../../view-models/calendar";
+import { Button } from "../../actions/Button";
 import { IconButton } from "../../actions/IconButton";
 import { ChevronLeftIcon, ChevronRightIcon, TodayIcon } from "../../icons";
 import { Tooltip } from "../../overlays";
@@ -46,9 +47,10 @@ export function CalendarToolbar({
         {/* The range is also the way back to today, which saves a button. */}
         <Tooltip content="Go to today">
           {(trigger) => (
-            <button
+            <Button
               {...trigger}
               className={styles.label}
+              variant="plain"
               type="button"
               onClick={onToday}
               disabled={isToday}
@@ -61,7 +63,7 @@ export function CalendarToolbar({
               <span className={styles.labelText} aria-live="polite">
                 {label}
               </span>
-            </button>
+            </Button>
           )}
         </Tooltip>
         <IconButton label={`Next ${stepLabel}`} onClick={onNext}>

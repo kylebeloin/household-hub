@@ -5,6 +5,7 @@ import {
   useGrocerySearchViewModel,
 } from "../../../view-models/grocery";
 import { useFormInput } from "../../../view-models/useFormInput";
+import { Button } from "../../actions/Button";
 import { AddButton } from "../../actions/AddButton";
 import { IconButton } from "../../actions/IconButton";
 import { SearchIcon } from "../../icons";
@@ -71,15 +72,14 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
             aria-label="Start from the last trip with a tag"
           >
             {vm.tags.map((tag) => (
-              <button
-                className={styles.button}
+              <Button
                 type="button"
                 key={tag}
                 disabled={vm.disabled}
                 onClick={() => void act(() => vm.startFromTag(tag))}
               >
                 Last {tag}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -119,15 +119,14 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
               {vm.completed.map((list) => (
                 <li className={styles.item} key={list.id}>
                   <GroceryListSummary list={list} />
-                  <button
-                    className={styles.button}
+                  <Button
                     type="button"
                     disabled={vm.disabled}
                     aria-label={`Shop again from ${list.name}`}
                     onClick={() => void act(() => vm.copy(list))}
                   >
                     Shop again
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

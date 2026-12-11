@@ -68,13 +68,6 @@
   gap: var(--space-2);
 }
 
-.secondary {
-  composes: button from "../CalendarBoundary/styles.module.css";
-}
-
 .danger {
-  composes: button from "../CalendarBoundary/styles.module.css";
   margin-left: auto;
-  color: var(--color-error-border);
-  border: var(--border-error);
 }

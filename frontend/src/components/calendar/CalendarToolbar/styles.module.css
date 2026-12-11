@@ -19,17 +19,12 @@
   gap: var(--space-1);
   min-width: 0;
   padding: var(--space-1) var(--space-2);
-  font: inherit;
   font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-control);
-  cursor: pointer;
 }
 
 .label:disabled {
   color: var(--color-text);
+  opacity: 1;
   cursor: default;
 }
 

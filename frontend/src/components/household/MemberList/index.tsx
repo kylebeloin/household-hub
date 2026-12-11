@@ -1,4 +1,5 @@
 import type { IHouseholdMember } from "../../../models";
+import { Button } from "../../actions/Button";
 import { Avatar } from "../../user/Avatar";
 import styles from "./styles.module.css";
 
@@ -39,14 +40,14 @@ export function MemberList({
               )}
             </span>
             {canManage && (isAdmin || member.role !== "admin") && (
-              <button
+              <Button
                 type="button"
                 className={styles.manage}
                 onClick={() => onManage(member)}
                 aria-label={`Manage ${member.displayName}`}
               >
                 Manage
-              </button>
+              </Button>
             )}
             <span className={styles.email}>{member.email}</span>
           </span>

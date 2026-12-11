@@ -6,6 +6,7 @@ import {
   type useEventFormViewModel,
 } from "../../../view-models/calendar";
 import { useFormInput } from "../../../view-models/useFormInput";
+import { Button } from "../../actions/Button";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
@@ -172,13 +173,18 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
           label={vm.isNew ? "Add event" : "Save"}
           pendingLabel="Saving…"
         />
-        <button className={styles.secondary} type="button" onClick={onClose}>
+        <Button type="button" onClick={onClose}>
           Cancel
-        </button>
+        </Button>
         {onDelete && (
-          <button className={styles.danger} type="button" onClick={onDelete}>
+          <Button
+            className={styles.danger}
+            variant="danger-outline"
+            type="button"
+            onClick={onDelete}
+          >
             Delete
-          </button>
+          </Button>
         )}
       </div>
     </Form>

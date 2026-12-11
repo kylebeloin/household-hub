@@ -7,8 +7,8 @@ import {
   useEventFormViewModel,
   type EventEditorState,
 } from "../../../view-models/calendar";
+import { Button } from "../../actions/Button";
 import { EventForm } from "../EventForm";
-import styles from "./styles.module.css";
 
 interface IEventEditorProps {
   editor: Extract<EventEditorState, { mode: "create" } | { mode: "edit" }>;
@@ -38,9 +38,9 @@ export function EventEditor({
             ? "This event is on a read-only calendar."
             : "There is no calendar you can add events to."}
         </p>
-        <button className={styles.button} type="button" onClick={onClose}>
+        <Button type="button" onClick={onClose}>
           Close
-        </button>
+        </Button>
       </>
     );
   return (

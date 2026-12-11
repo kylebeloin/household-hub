@@ -1,6 +1,7 @@
 import { Suspense, type PropsWithChildren, type ReactNode } from "react";
 import type { IResourceStore } from "../../../utils/resource";
 import { usePolling } from "../../../utils/resource";
+import { Button } from "../../actions/Button";
 import { useNotifyError } from "../../notifications";
 import { ErrorBoundary } from "../ErrorBoundary";
 import styles from "./styles.module.css";
@@ -37,14 +38,9 @@ function Failure({ fallback, failure, onRetry, isRetrying }: IFailureProps) {
       </div>
       <div className={styles.failure}>
         <p className={styles.message}>{failure}</p>
-        <button
-          className={styles.button}
-          type="button"
-          onClick={onRetry}
-          disabled={isRetrying}
-        >
+        <Button type="button" onClick={onRetry} disabled={isRetrying}>
           Try again
-        </button>
+        </Button>
       </div>
     </div>
   );

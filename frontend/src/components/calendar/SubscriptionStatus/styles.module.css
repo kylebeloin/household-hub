@@ -17,10 +17,6 @@
   color: var(--color-error-text);
 }
 
-.button {
-  composes: secondary from "../EventForm/styles.module.css";
-}
-
 .attendees {
   composes: group from "../EventForm/styles.module.css";
   margin-bottom: var(--space-3);

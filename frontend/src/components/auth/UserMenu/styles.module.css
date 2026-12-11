@@ -44,13 +44,4 @@
 .signOut {
   width: 100%;
   min-height: var(--tap-target);
-  padding: var(--control-padding);
-  color: var(--color-primary);
-  background: transparent;
-  border: var(--border-control);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-.signOut:disabled {
-  opacity: var(--opacity-disabled);
 }

@@ -1,5 +1,6 @@
 import type { IJobRecord } from "../../../models";
 import { describeJob } from "../../../view-models/job";
+import { Button } from "../../actions/Button";
 import { useNotifyError } from "../../notifications";
 import styles from "./styles.module.css";
 
@@ -33,14 +34,15 @@ export function JobRow({ job, onRetry, retryDisabled }: IJobRowProps) {
       </p>
       {description.error && <p className={styles.error}>{description.error}</p>}
       {description.canRetry && (
-        <button
+        <Button
           className={styles.retry}
+          compact
           type="button"
           onClick={retry}
           disabled={retryDisabled}
         >
           Retry
-        </button>
+        </Button>
       )}
     </li>
   );

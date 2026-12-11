@@ -58,22 +58,4 @@
 
 .retry {
   justify-self: start;
-  font: inherit;
-  padding: var(--control-padding-sm);
-  color: var(--color-primary);
-  background: var(--color-surface);
-  border: var(--border-control);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-
-.retry:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
-}
-
-@media (pointer: coarse) {
-  .retry {
-    min-height: var(--tap-target);
-  }
 }

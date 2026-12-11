@@ -5,6 +5,7 @@ import type {
 } from "../../../models";
 import { eventSummary } from "../../../view-models/calendar";
 import { AvatarStack } from "../../user/AvatarStack";
+import { Button } from "../../actions/Button";
 import { ReadOnlyMark } from "../ReadOnlyMark";
 import styles from "./styles.module.css";
 
@@ -69,12 +70,22 @@ export function EventSummary({
       </dl>
       {!summary.readOnly && (
         <div className={styles.actions}>
-          <button className={styles.primary} type="button" onClick={onEdit}>
+          <Button
+            className={styles.action}
+            variant="primary"
+            type="button"
+            onClick={onEdit}
+          >
             Edit
-          </button>
-          <button className={styles.danger} type="button" onClick={onDelete}>
+          </Button>
+          <Button
+            className={styles.action}
+            variant="danger-outline"
+            type="button"
+            onClick={onDelete}
+          >
             Delete
-          </button>
+          </Button>
         </div>
       )}
     </>

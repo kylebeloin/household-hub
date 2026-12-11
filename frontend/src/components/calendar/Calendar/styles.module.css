@@ -10,10 +10,6 @@
   margin-bottom: var(--space-4);
 }
 
-.manage {
-  composes: button from "../CalendarBoundary/styles.module.css";
-}
-
 .manageFallback {
   margin-bottom: var(--space-4);
 }

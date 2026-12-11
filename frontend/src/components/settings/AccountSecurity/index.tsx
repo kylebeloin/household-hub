@@ -3,6 +3,7 @@ import { useUserStore } from "../../../contexts/user";
 import type { IUser } from "../../../models";
 import { tryCatch } from "../../../utils/tryCatch";
 import { useFormInput } from "../../../view-models/useFormInput";
+import { Button } from "../../actions/Button";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
@@ -92,8 +93,9 @@ export function AccountSecurity({ user }: { user: IUser }) {
         <FormMessages />
         <SubmitButton label="Change password" />
       </Form>
-      <button
+      <Button
         className={styles.button}
+        variant="outline-transparent"
         type="button"
         onClick={() => {
           setError("");
@@ -101,7 +103,7 @@ export function AccountSecurity({ user }: { user: IUser }) {
         }}
       >
         Sign out all devices
-      </button>
+      </Button>
       <ConfirmDialog
         open={confirming}
         title="Sign out all devices?"

@@ -1,4 +1,5 @@
 import { useHealthViewModel } from "../../../view-models/useHealthViewModel";
+import { Button } from "../../actions/Button";
 import { ResourceBoundary } from "../../errors/ResourceBoundary";
 import { HealthStatus } from "../HealthStatus";
 import { HealthStatusFallback } from "../HealthStatus/Fallback";
@@ -14,14 +15,14 @@ export function HealthCard() {
         <h2 className={styles.title} id="health-heading">
           System status
         </h2>
-        <button
+        <Button
           className={styles.button}
           type="button"
           onClick={refresh}
           disabled={isRefreshing}
         >
           Refresh
-        </button>
+        </Button>
       </div>
       <div aria-live="polite">
         <ResourceBoundary

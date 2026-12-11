@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { IHouseholdMember, IHouseholdMemberUpdate } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
+import { Button } from "../../actions/Button";
 import { Form } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
@@ -119,8 +120,9 @@ export function MemberManagement({
       )}
       {!isSelf && member.id !== ownerUserId && (
         <>
-          <button
+          <Button
             type="button"
+            variant="danger-outline"
             className={styles.remove}
             disabled={disabled}
             onClick={() => {
@@ -129,7 +131,7 @@ export function MemberManagement({
             }}
           >
             Remove member
-          </button>
+          </Button>
           <ConfirmDialog
             open={confirming}
             title="Remove this member?"

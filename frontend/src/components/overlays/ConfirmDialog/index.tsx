@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Button } from "../../actions/Button";
 import { Modal } from "../Modal";
 import styles from "./styles.module.css";
 
@@ -36,22 +37,23 @@ export function ConfirmDialog({
         {error}
       </p>
       <div className={styles.actions}>
-        <button
+        <Button
           className={styles.cancel}
           type="button"
           disabled={pending}
           onClick={onCancel}
         >
           Cancel
-        </button>
-        <button
-          className={destructive ? styles.destructive : styles.confirm}
+        </Button>
+        <Button
+          className={styles.confirm}
+          variant={destructive ? "danger" : "primary"}
           type="button"
           disabled={pending}
           onClick={onConfirm}
         >
           {pending ? "Working…" : confirmLabel}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

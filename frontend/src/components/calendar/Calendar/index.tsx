@@ -6,6 +6,7 @@ import {
   useCalendarViewModel,
 } from "../../../view-models/calendar";
 import { AddButton } from "../../actions/AddButton";
+import { Button } from "../../actions/Button";
 import { IconButton } from "../../actions/IconButton";
 import { LayersIcon } from "../../icons";
 import { Swipable } from "../../interaction/Swipable";
@@ -52,7 +53,7 @@ function CalendarWorkspace() {
   );
   const shownCount = vm.calendars.filter((calendar) => calendar.visible).length;
   const manageButton = (
-    <button
+    <Button
       className={styles.manage}
       type="button"
       aria-haspopup="dialog"
@@ -63,7 +64,7 @@ function CalendarWorkspace() {
       }}
     >
       Manage calendars
-    </button>
+    </Button>
   );
 
   return (

@@ -3,6 +3,7 @@ import { NavLink } from "react-router";
 import { useUser, useUserStore } from "../../../contexts/user";
 import { EnvironmentService } from "../../../services/environment";
 import { tryCatch } from "../../../utils/tryCatch";
+import { Button } from "../../actions/Button";
 import { SettingsIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { Popover } from "../../overlays";
@@ -86,14 +87,15 @@ function UserMenuContent() {
             )}
           </ul>
         </nav>
-        <button
+        <Button
           className={styles.signOut}
           type="button"
+          variant="outline-transparent"
           onClick={signOut}
           disabled={pending}
         >
           {pending ? "Signing out…" : "Sign out"}
-        </button>
+        </Button>
       </Popover>
     </>
   );

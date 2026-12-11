@@ -13,6 +13,7 @@ import {
   isValidTimeZone,
 } from "../../../utils/timezone";
 import { AddButton } from "../../actions/AddButton";
+import { Button } from "../../actions/Button";
 import { ResourceBoundary } from "../../errors/ResourceBoundary";
 import { Form } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
@@ -99,8 +100,8 @@ function DeleteHousehold({ onDelete, disabled }: IDeleteHouseholdProps) {
 
   return (
     <>
-      <button
-        className={styles.danger}
+      <Button
+        variant="danger-outline"
         type="button"
         disabled={disabled}
         onClick={() => {
@@ -109,7 +110,7 @@ function DeleteHousehold({ onDelete, disabled }: IDeleteHouseholdProps) {
         }}
       >
         Delete household
-      </button>
+      </Button>
       <ConfirmDialog
         open={confirming}
         title="Delete this household?"
