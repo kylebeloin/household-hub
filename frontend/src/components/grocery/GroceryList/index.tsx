@@ -13,6 +13,7 @@ import { GroceryItem } from "../GroceryItem";
 import { GroceryListBoundary } from "../GroceryListBoundary";
 import { GroceryListFallback } from "./Fallback";
 import { PageTitle } from "../../navigation/PageTitle";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 const Confirm = { Complete: "complete", Delete: "delete" } as const;
@@ -212,13 +213,13 @@ interface IGroceryListProps {
 export function GroceryList({ listId }: IGroceryListProps) {
   const id = useId();
   return (
-    <section className={styles.card} aria-labelledby={id}>
+    <Card className={styles.card} aria-labelledby={id}>
       <Link className={styles.back} to="/groceries">
         All grocery lists
       </Link>
       <GroceryListBoundary listId={listId} fallback={<GroceryListFallback />}>
         <GroceryListWorkspace headingId={id} />
       </GroceryListBoundary>
-    </section>
+    </Card>
   );
 }

@@ -9,6 +9,7 @@ import { TodoItem } from "../TodoItem";
 import { TodoTabs } from "../TodoTabs";
 import { TodosFallback } from "./Fallback";
 import { PageTitle } from "../../navigation/PageTitle";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 function TodoWorkspace() {
@@ -74,11 +75,11 @@ function TodoWorkspace() {
 export function Todos() {
   const id = useId();
   return (
-    <section className={styles.card} aria-labelledby={id}>
+    <Card className={styles.card} aria-labelledby={id}>
       <PageTitle id={id}>To-dos</PageTitle>
       <TodoBoundary fallback={<TodosFallback />} refreshEvery={pageRefreshMs}>
         <TodoWorkspace />
       </TodoBoundary>
-    </section>
+    </Card>
   );
 }

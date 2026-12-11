@@ -1,10 +1,6 @@
 .card {
   margin-top: var(--space-10);
-  padding: var(--card-padding);
   max-width: var(--card-max-width);
-  border: var(--border-default);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
 }
 .title {
   font-size: var(--font-size-md);

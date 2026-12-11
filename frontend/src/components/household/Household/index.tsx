@@ -29,6 +29,7 @@ import { MemberManagement } from "../MemberManagement";
 import { HouseholdFallback } from "./Fallback";
 import type { IHouseholdFormInputs } from "./IHouseholdFormInputs";
 import { PageTitle } from "../../navigation/PageTitle";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 interface IHouseholdFormProps {
@@ -142,7 +143,7 @@ function HouseholdContent() {
         {notice}
       </p>
       {!household ? (
-        <section className={styles.card} aria-labelledby="create-heading">
+        <Card className={styles.card} aria-labelledby="create-heading">
           <h2 id="create-heading">No household yet</h2>
           {vm.isAdmin ? (
             <HouseholdForm
@@ -153,10 +154,10 @@ function HouseholdContent() {
           ) : (
             <p>Ask an admin to set up your household</p>
           )}
-        </section>
+        </Card>
       ) : (
         <>
-          <section className={styles.card} aria-label="Household details">
+          <Card className={styles.card} aria-label="Household details">
             {vm.canManage ? (
               <HouseholdForm
                 key={`${household.id}:${household.name}:${household.timezone}`}
@@ -173,8 +174,8 @@ function HouseholdContent() {
                 <dd>{household.timezone}</dd>
               </dl>
             )}
-          </section>
-          <section className={styles.card} aria-labelledby="members-heading">
+          </Card>
+          <Card className={styles.card} aria-labelledby="members-heading">
             <h2 className={styles.heading} id="members-heading">
               Members
             </h2>
@@ -185,7 +186,7 @@ function HouseholdContent() {
               isAdmin={vm.isAdmin}
               onManage={setManaging}
             />
-          </section>
+          </Card>
           <Modal
             open={managing !== null}
             title={`Manage ${managing?.displayName ?? "member"}`}

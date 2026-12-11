@@ -8,6 +8,7 @@ import { TextField } from "../../forms/TextField";
 import { AuthBoundary } from "../AuthBoundary";
 import { LoginFallback } from "./Fallback";
 import type { ILoginFormInputs } from "./ILoginFormInputs";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 const defaults: ILoginFormInputs = { email: "", password: "" };
@@ -74,11 +75,11 @@ function LoginForm() {
 
 export function Login() {
   return (
-    <section className={styles.card} aria-labelledby="login-heading">
+    <Card className={styles.card} aria-labelledby="login-heading">
       <h1 id="login-heading">Sign in</h1>
       <AuthBoundary fallback={<LoginFallback />}>
         <LoginForm />
       </AuthBoundary>
-    </section>
+    </Card>
   );
 }

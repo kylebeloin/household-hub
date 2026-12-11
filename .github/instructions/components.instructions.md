@@ -62,5 +62,6 @@ Shared values are CSS custom properties on `:root` in `src/global.css`. Styleshe
 - **Use an existing token before adding one.** Add a token when a value appears in two or more places, is clearly part of the palette, or belongs to a group that is likely to be reused (all buttons share padding, borders, disabled state); one-off values may stay literal in their own module.
 - Name tokens by role (`--color-border`), not by value (`--grey-300`). Add new ones to `global.css` only.
 - `index.html` and `manifest.webmanifest` cannot read CSS variables; keep their `theme-color` and `background_color` in step with `--color-primary` and `--color-background`.
+- **A surface panel is `Card`** (`content/Card`, a `section` by default, `as="div"` otherwise). It owns the background, border, radius and padding; pass a `className` for layout only (width, outer margin, responsive overrides). Do not redeclare those surface properties in a component module. Its styles use `:where()` so the consumer's class always wins.
 - **Share rule sets between related components with CSS Modules `composes`** from the owning component's module (`MyTodosCard` composes `.card` and `.list` from `Todos`) instead of copying them.
-- **Adopt.** The card and button rule sets are still duplicated in `HealthCard` and `NotificationPlayground`. Extract one shared module the next time either changes.
+- **Adopt.** The button rule set is still duplicated in `HealthCard` and `NotificationPlayground`. Extract one shared module the next time either changes.

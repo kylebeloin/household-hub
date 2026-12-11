@@ -17,6 +17,7 @@ import { Tabs, type ITab } from "../../navigation/Tabs";
 import { TodoBoundary } from "../../todo/TodoBoundary";
 import { CheckList } from "../CheckList";
 import { CheckListFallback } from "../CheckList/Fallback";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 const tabs: readonly ITab<TodayTab>[] = [
@@ -100,7 +101,7 @@ export function TodayCard() {
   const id = useId();
   const panelId = `${id}-panel`;
   return (
-    <section className={styles.card} aria-labelledby={id}>
+    <Card className={styles.card} aria-labelledby={id}>
       <div className={styles.header}>
         <h2 className={styles.heading} id={id}>
           Today
@@ -117,6 +118,6 @@ export function TodayCard() {
       <div id={panelId} role="tabpanel" aria-labelledby={`${id}-${vm.tab}`}>
         {vm.tab === TodayTab.Tasks ? <Tasks /> : <Groceries />}
       </div>
-    </section>
+    </Card>
   );
 }

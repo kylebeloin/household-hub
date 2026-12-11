@@ -18,6 +18,7 @@ import { ChoreDialog } from "../ChoreDialog";
 import { DueChoreList } from "../DueChoreList";
 import { ChoresFallback } from "./Fallback";
 import { PageTitle } from "../../navigation/PageTitle";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 /** Which chore the dialog edits: `null` adds a new one. */
@@ -147,11 +148,11 @@ function ChoreWorkspace() {
 export function Chores() {
   const id = useId();
   return (
-    <section className={styles.card} aria-labelledby={id}>
+    <Card className={styles.card} aria-labelledby={id}>
       <PageTitle id={id}>Chores</PageTitle>
       <ChoreBoundary fallback={<ChoresFallback />} refreshEvery={pageRefreshMs}>
         <ChoreWorkspace />
       </ChoreBoundary>
-    </section>
+    </Card>
   );
 }

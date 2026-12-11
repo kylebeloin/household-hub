@@ -4,6 +4,7 @@ import { pageRefreshMs } from "../../../utils/resource";
 import { useMyTodosViewModel } from "../../../view-models/todo";
 import { TodoBoundary } from "../TodoBoundary";
 import { MyTodosCardFallback } from "./Fallback";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 function MyTodos() {
@@ -31,7 +32,7 @@ function MyTodos() {
 export function MyTodosCard() {
   const id = useId();
   return (
-    <section className={styles.card} aria-labelledby={id}>
+    <Card className={styles.card} aria-labelledby={id}>
       <h2 className={styles.heading} id={id}>
         My to-dos
       </h2>
@@ -41,6 +42,6 @@ export function MyTodosCard() {
       >
         <MyTodos />
       </TodoBoundary>
-    </section>
+    </Card>
   );
 }

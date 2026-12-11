@@ -9,6 +9,7 @@ import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { ConfirmDialog } from "../../overlays";
 import type { IAccountSecurityFormInputs } from "./IAccountSecurityFormInputs";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 const messages: IFormMessages = {
@@ -38,7 +39,7 @@ export function AccountSecurity({ user }: { user: IUser }) {
   }
 
   return (
-    <section className={styles.card} aria-labelledby="security-heading">
+    <Card className={styles.card} aria-labelledby="security-heading">
       <h2 id="security-heading">Account security</h2>
       <p>Changing your password signs you out on all devices.</p>
       <Form
@@ -111,6 +112,6 @@ export function AccountSecurity({ user }: { user: IUser }) {
         onConfirm={() => void revoke()}
         onCancel={() => setConfirming(false)}
       />
-    </section>
+    </Card>
   );
 }

@@ -3,10 +3,6 @@
 }
 .card {
   margin-bottom: var(--space-4);
-  padding: var(--card-padding);
-  background: var(--color-surface);
-  border: var(--border-default);
-  border-radius: var(--radius-card);
 }
 .heading {
   margin: 0 0 var(--space-2);
