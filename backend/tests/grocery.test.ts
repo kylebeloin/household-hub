@@ -133,6 +133,12 @@ test(
             new MockAuthService({
               login: async () => null,
               currentUser: async (token) => (token === "actor" ? user : null),
+              changePassword: async () => {
+                throw new Error("Unexpected password change");
+              },
+              revokeSessions: async () => {
+                throw new Error("Unexpected session revocation");
+              },
             }),
         ),
       );

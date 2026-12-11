@@ -149,3 +149,39 @@ describe("UserService.logout", () => {
     await expect(UserService.logout()).rejects.toThrow("Logout request failed");
   });
 });
+
+describe("account security", () => {
+  it("sends a password change with the expected user and handles incorrect credentials", async () => {
+    const fetchSpy = stubFetch(respond(401));
+    await expect(
+      UserService.changePassword(user.id, "old password", "new password"),
+    ).resolves.toBe(false);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/auth/password",
+      expect.objectContaining({
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Expected-User-Id": user.id,
+        },
+        body: JSON.stringify({
+          currentPassword: "old password",
+          newPassword: "new password",
+        }),
+      }),
+    );
+  });
+
+  it("rejects stale sessions and unexpected responses when revoking", async () => {
+    stubFetch(respond(409));
+    await expect(UserService.logoutAll(user.id)).rejects.toThrow(
+      "Session changed",
+    );
+    stubFetch(respond(500));
+    await expect(UserService.logoutAll(user.id)).rejects.toThrow(
+      "Session revocation failed",
+    );
+    stubFetch(respond(204));
+    await expect(UserService.logoutAll(user.id)).resolves.toBeUndefined();
+  });
+});

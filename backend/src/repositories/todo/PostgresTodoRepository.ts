@@ -104,6 +104,7 @@ export class PostgresTodoRepository implements ITodoRepository {
           data.assigneeUserId ?? null,
           data.completed ?? null,
           actorId,
+          actor.householdId,
         ]);
         return [todoItem(result.rows[0]), null];
       },

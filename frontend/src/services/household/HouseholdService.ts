@@ -4,6 +4,7 @@ import {
   householdSchema,
   type IHouseholdInput,
   type IHouseholdMemberInput,
+  type IHouseholdMemberUpdate,
 } from "../../models";
 import { HttpStatus } from "../../utils/http";
 import { readJson } from "../../utils/validation";
@@ -82,6 +83,47 @@ export class HouseholdService {
       {
         method: "DELETE",
       },
+    );
+  }
+
+  static async updateMember(
+    householdId: string,
+    id: string,
+    input: IHouseholdMemberUpdate,
+  ): Promise<void> {
+    await householdRequest(
+      `/api/household/members/${encodeURIComponent(id)}`,
+      HttpStatus.NoContent,
+      householdId,
+      {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      },
+    );
+  }
+
+  static async resetMemberPassword(
+    householdId: string,
+    id: string,
+    password: string,
+  ): Promise<void> {
+    await householdRequest(
+      `/api/household/members/${encodeURIComponent(id)}/password`,
+      HttpStatus.NoContent,
+      householdId,
+      {
+        method: "POST",
+        body: JSON.stringify({ password }),
+      },
+    );
+  }
+
+  static async removeMember(householdId: string, id: string): Promise<void> {
+    await householdRequest(
+      `/api/household/members/${encodeURIComponent(id)}`,
+      HttpStatus.NoContent,
+      householdId,
+      { method: "DELETE" },
     );
   }
 }

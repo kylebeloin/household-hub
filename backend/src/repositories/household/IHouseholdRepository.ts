@@ -29,4 +29,21 @@ export interface IHouseholdRepository {
     data: INewHouseholdMember,
     expectedHouseholdId?: string,
   ): Promise<Result<IHouseholdMember, DomainError>>;
+  updateMember(
+    actorId: string,
+    id: string,
+    data: { displayName?: string; role?: "admin" | "member" },
+    expectedHouseholdId?: string,
+  ): Promise<Result<null, DomainError>>;
+  resetMemberPassword(
+    actorId: string,
+    id: string,
+    passwordHash: string,
+    expectedHouseholdId?: string,
+  ): Promise<Result<null, DomainError>>;
+  removeMember(
+    actorId: string,
+    id: string,
+    expectedHouseholdId?: string,
+  ): Promise<Result<null, DomainError>>;
 }

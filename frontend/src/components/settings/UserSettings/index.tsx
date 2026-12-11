@@ -11,6 +11,7 @@ import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { Avatar, fallbackColor } from "../../user/Avatar";
 import { ColorPicker } from "../ColorPicker";
+import { AccountSecurity } from "../AccountSecurity";
 import type { IUserSettingsFormInputs } from "./IUserSettingsFormInputs";
 import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
@@ -86,6 +87,7 @@ function SettingsContent({ user }: ISettingsContentProps) {
           <SubmitButton label="Save settings" pendingLabel="Saving…" />
         </Form>
       </div>
+      <AccountSecurity user={user} />
     </div>
   );
 }

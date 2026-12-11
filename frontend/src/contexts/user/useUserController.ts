@@ -23,6 +23,31 @@ export function useUserController() {
     replace(null);
   }
 
+  async function changePassword(
+    user: IUser,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<boolean> {
+    const [changed, error] = await tryCatch(() =>
+      UserService.changePassword(user.id, currentPassword, newPassword),
+    );
+    if (error) {
+      if (error instanceof StaleContextError) refresh();
+      throw error;
+    }
+    if (changed) replace(null);
+    return changed;
+  }
+
+  async function logoutAll(user: IUser): Promise<void> {
+    const [, error] = await tryCatch(() => UserService.logoutAll(user.id));
+    if (error) {
+      if (error instanceof StaleContextError) refresh();
+      throw error;
+    }
+    replace(null);
+  }
+
   async function updateSettings(
     user: IUser,
     input: IUserSettingsInput,
@@ -44,6 +69,8 @@ export function useUserController() {
     isRefreshing,
     login,
     logout,
+    changePassword,
+    logoutAll,
     updateSettings,
   };
 }

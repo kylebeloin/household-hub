@@ -11,5 +11,9 @@ export const createUserSchema = z.object({
 });
 
 export const sessionSchema = z
-  .object({ id: z.uuid(), exp: z.number().int().positive() })
+  .object({
+    id: z.uuid(),
+    exp: z.number().int().positive(),
+    version: z.number().int().nonnegative(),
+  })
   .strict();

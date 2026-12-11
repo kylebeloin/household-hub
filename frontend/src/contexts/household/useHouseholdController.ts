@@ -1,4 +1,8 @@
-import type { IHouseholdInput, IHouseholdMemberInput } from "../../models";
+import type {
+  IHouseholdInput,
+  IHouseholdMemberInput,
+  IHouseholdMemberUpdate,
+} from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { HouseholdService } from "../../services/household";
 import { useResource } from "../../utils/resource";
@@ -38,6 +42,21 @@ export function useHouseholdController() {
       write(() => HouseholdService.update(householdId, input)),
     addMember: (householdId: string, input: IHouseholdMemberInput) =>
       write(() => HouseholdService.addMember(householdId, input)),
+    updateMember: (
+      householdId: string,
+      id: string,
+      input: IHouseholdMemberUpdate,
+    ) =>
+      write(
+        () => HouseholdService.updateMember(householdId, id, input),
+        invalidate,
+      ),
+    resetMemberPassword: (householdId: string, id: string, password: string) =>
+      write(() =>
+        HouseholdService.resetMemberPassword(householdId, id, password),
+      ),
+    removeMember: (householdId: string, id: string) =>
+      write(() => HouseholdService.removeMember(householdId, id)),
     deleteHousehold: (householdId: string) =>
       write(() => HouseholdService.delete(householdId), invalidate),
   };

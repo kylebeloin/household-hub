@@ -16,4 +16,12 @@ export class MockAuthService implements IAuthService {
       ? this.staleSession.user
       : this.auth.currentUser(token);
   }
+
+  changePassword(id: string, currentPassword: string, newPassword: string) {
+    return this.auth.changePassword(id, currentPassword, newPassword);
+  }
+
+  revokeSessions(id: string) {
+    return this.auth.revokeSessions(id);
+  }
 }

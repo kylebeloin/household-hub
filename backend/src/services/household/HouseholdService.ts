@@ -5,6 +5,7 @@ import { hashPassword } from "../auth";
 import {
   householdInputSchema,
   householdMemberInputSchema,
+  householdMemberUpdateSchema,
   householdUpdateSchema,
 } from "./householdSchemas";
 
@@ -49,5 +50,37 @@ export class HouseholdService {
       { ...data, id: randomUUID(), passwordHash: await hashPassword(password) },
       expectedHouseholdId,
     );
+  }
+
+  updateMember(
+    actorId: string,
+    id: string,
+    input: z.infer<typeof householdMemberUpdateSchema>,
+    expectedHouseholdId?: string,
+  ) {
+    return this.repository.updateMember(
+      actorId,
+      id,
+      householdMemberUpdateSchema.parse(input),
+      expectedHouseholdId,
+    );
+  }
+
+  async resetMemberPassword(
+    actorId: string,
+    id: string,
+    password: string,
+    expectedHouseholdId?: string,
+  ) {
+    return this.repository.resetMemberPassword(
+      actorId,
+      id,
+      await hashPassword(password),
+      expectedHouseholdId,
+    );
+  }
+
+  removeMember(actorId: string, id: string, expectedHouseholdId?: string) {
+    return this.repository.removeMember(actorId, id, expectedHouseholdId);
   }
 }

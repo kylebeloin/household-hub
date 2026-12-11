@@ -27,3 +27,17 @@ export const householdMemberInputSchema = z
     password: passwordSchema,
   })
   .strict();
+
+export const householdMemberUpdateSchema = z
+  .object({
+    displayName: z.string().trim().min(1).max(200).optional(),
+    role: z.enum(["admin", "member"]).optional(),
+  })
+  .strict()
+  .refine(
+    (value) => value.displayName !== undefined || value.role !== undefined,
+  );
+
+export const householdMemberPasswordSchema = z
+  .object({ password: passwordSchema })
+  .strict();

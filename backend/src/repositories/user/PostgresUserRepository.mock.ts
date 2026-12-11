@@ -18,7 +18,11 @@ export class MockPostgresUserRepository implements IUserRepository {
       createdAt: new Date().toISOString(),
       settings: defaultSettings,
     };
-    this.credentials = { user, passwordHash: input.passwordHash };
+    this.credentials = {
+      user,
+      passwordHash: input.passwordHash,
+      sessionVersion: 0,
+    };
     return user;
   }
 
@@ -29,5 +33,43 @@ export class MockPostgresUserRepository implements IUserRepository {
   async findById(id: string): Promise<IUser | null> {
     this.lookups++;
     return this.credentials?.user.id === id ? this.credentials.user : null;
+  }
+
+  async findCredentialsById(id: string): Promise<IUserCredentials | null> {
+    return this.credentials?.user.id === id ? this.credentials : null;
+  }
+
+  async findSessionUser(id: string, version: number): Promise<IUser | null> {
+    this.lookups++;
+    return this.credentials?.user.id === id &&
+      this.credentials.sessionVersion === version
+      ? this.credentials.user
+      : null;
+  }
+
+  async changePassword(
+    id: string,
+    oldHash: string,
+    newHash: string,
+  ): Promise<boolean> {
+    if (
+      this.credentials?.user.id !== id ||
+      this.credentials.passwordHash !== oldHash
+    )
+      return false;
+    this.credentials.passwordHash = newHash;
+    this.credentials.sessionVersion++;
+    return true;
+  }
+
+  async resetPassword(email: string, newHash: string): Promise<boolean> {
+    if (this.credentials?.user.email !== email) return false;
+    this.credentials.passwordHash = newHash;
+    this.credentials.sessionVersion++;
+    return true;
+  }
+
+  async revokeSessions(id: string): Promise<void> {
+    if (this.credentials?.user.id === id) this.credentials.sessionVersion++;
   }
 }

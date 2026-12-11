@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useHouseholdStore } from "../../../contexts/household";
-import type { IHousehold, IHouseholdInput } from "../../../models";
+import type {
+  IHousehold,
+  IHouseholdInput,
+  IHouseholdMember,
+} from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { useHouseholdViewModel } from "../../../view-models/useHouseholdViewModel";
 import {
@@ -21,6 +25,7 @@ import {
   householdStaleMessage,
 } from "../householdFormMessages";
 import { MemberList } from "../MemberList";
+import { MemberManagement } from "../MemberManagement";
 import { HouseholdFallback } from "./Fallback";
 import type { IHouseholdFormInputs } from "./IHouseholdFormInputs";
 import { PageTitle } from "../../navigation/PageTitle";
@@ -127,6 +132,7 @@ function DeleteHousehold({ onDelete, disabled }: IDeleteHouseholdProps) {
 function HouseholdContent() {
   const vm = useHouseholdViewModel();
   const [adding, setAdding] = useState(false);
+  const [managing, setManaging] = useState<IHouseholdMember | null>(null);
   const { household } = vm;
   const notice = vm.changed ? householdStaleMessage.message : vm.message;
 
@@ -175,8 +181,32 @@ function HouseholdContent() {
             <MemberList
               members={household.members}
               ownerUserId={household.ownerUserId}
+              canManage={vm.canManage}
+              isAdmin={vm.isAdmin}
+              onManage={setManaging}
             />
           </section>
+          <Modal
+            open={managing !== null}
+            title={`Manage ${managing?.displayName ?? "member"}`}
+            onClose={() => setManaging(null)}
+          >
+            {managing && (
+              <MemberManagement
+                key={managing.id}
+                member={managing}
+                currentUserId={vm.user.id}
+                ownerUserId={household.ownerUserId}
+                isAdmin={vm.isAdmin}
+                disabled={vm.busy}
+                onStale={vm.handleStale}
+                onUpdate={vm.updateMember}
+                onResetPassword={vm.resetMemberPassword}
+                onRemove={vm.removeMember}
+                onClose={() => setManaging(null)}
+              />
+            )}
+          </Modal>
           {vm.canManage && (
             <>
               <AddButton label="Add a member" onClick={() => setAdding(true)} />

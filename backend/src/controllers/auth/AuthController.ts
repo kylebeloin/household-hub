@@ -1,11 +1,15 @@
 import type { CookieOptions, Request, Response } from "express";
 import { Controller, Get, Post, Protected } from "../../decorators";
 import { RequestContext, HttpUnauthorized } from "../../http";
-import { failedLoginLimit } from "../../middleware";
+import {
+  failedLoginLimit,
+  validateBody,
+  validateUserHeader,
+} from "../../middleware";
 import type { IUser } from "../../models/user";
 import { sessionSeconds, type IAuthService } from "../../services/auth";
 import { tryCatch } from "../../utils/tryCatch";
-import { credentialsSchema } from "./schemas";
+import { credentialsSchema, passwordChangeSchema } from "./schemas";
 import { ICredentials } from "./types";
 
 function basicCredentials(header: string | undefined): ICredentials | null {
@@ -31,6 +35,7 @@ export class AuthController {
   private readonly cookieOptions: CookieOptions;
   // Per instance so each composed app (and test) has its own counters.
   readonly loginLimit = failedLoginLimit();
+  readonly passwordLimit = failedLoginLimit();
 
   constructor(
     private readonly auth: IAuthService,
@@ -62,6 +67,36 @@ export class AuthController {
   @Protected()
   me(): IUser {
     return RequestContext.current.user;
+  }
+
+  @Post("/password", (controller: AuthController) => [
+    validateUserHeader,
+    controller.passwordLimit,
+    validateBody(passwordChangeSchema),
+  ])
+  @Protected()
+  async changePassword(_request: Request, response: Response): Promise<void> {
+    const { currentPassword, newPassword } =
+      RequestContext.current.validatedBody<{
+        currentPassword: string;
+        newPassword: string;
+      }>();
+    if (
+      !(await this.auth.changePassword(
+        RequestContext.current.user.id,
+        currentPassword,
+        newPassword,
+      ))
+    )
+      throw new HttpUnauthorized();
+    response.clearCookie("session", this.cookieOptions);
+  }
+
+  @Post("/logout-all", [validateUserHeader])
+  @Protected()
+  async logoutAll(_request: Request, response: Response): Promise<void> {
+    await this.auth.revokeSessions(RequestContext.current.user.id);
+    response.clearCookie("session", this.cookieOptions);
   }
 
   @Post("/logout")

@@ -5,9 +5,18 @@ import styles from "./styles.module.css";
 interface IMemberListProps {
   members: IHouseholdMember[];
   ownerUserId: string | null;
+  canManage: boolean;
+  isAdmin: boolean;
+  onManage: (member: IHouseholdMember) => void;
 }
 
-export function MemberList({ members, ownerUserId }: IMemberListProps) {
+export function MemberList({
+  members,
+  ownerUserId,
+  canManage,
+  isAdmin,
+  onManage,
+}: IMemberListProps) {
   if (members.length === 0) return <p>No members yet.</p>;
   return (
     <ul className={styles.list}>
@@ -29,6 +38,16 @@ export function MemberList({ members, ownerUserId }: IMemberListProps) {
                 <span className={styles.badge}>Owner</span>
               )}
             </span>
+            {canManage && (isAdmin || member.role !== "admin") && (
+              <button
+                type="button"
+                className={styles.manage}
+                onClick={() => onManage(member)}
+                aria-label={`Manage ${member.displayName}`}
+              >
+                Manage
+              </button>
+            )}
             <span className={styles.email}>{member.email}</span>
           </span>
         </li>

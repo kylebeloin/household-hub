@@ -1,6 +1,7 @@
 import { userSchema, type IUser } from "../../models";
 import { HttpStatus } from "../../utils/http";
 import { readJson } from "../../utils/validation";
+import { StaleContextError } from "../errors";
 
 export class UserService {
   static async getCurrentUser(signal?: AbortSignal): Promise<IUser | null> {
@@ -45,5 +46,44 @@ export class UserService {
       credentials: "same-origin",
     });
     if (!response.ok) throw new Error("Logout request failed");
+  }
+
+  static async changePassword(
+    expectedUserId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<boolean> {
+    const response = await fetch("/api/auth/password", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Expected-User-Id": expectedUserId,
+      },
+      body: JSON.stringify({ currentPassword, newPassword }),
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (response.status === HttpStatus.Unauthorized) return false;
+    if (response.status === HttpStatus.Conflict)
+      throw new StaleContextError("Session changed");
+    if (response.status !== HttpStatus.NoContent)
+      throw new Error("Password change failed");
+    return true;
+  }
+
+  static async logoutAll(expectedUserId: string): Promise<void> {
+    const response = await fetch("/api/auth/logout-all", {
+      method: "POST",
+      headers: { "X-Expected-User-Id": expectedUserId },
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (
+      response.status === HttpStatus.Unauthorized ||
+      response.status === HttpStatus.Conflict
+    )
+      throw new StaleContextError("Session changed");
+    if (response.status !== HttpStatus.NoContent)
+      throw new Error("Session revocation failed");
   }
 }

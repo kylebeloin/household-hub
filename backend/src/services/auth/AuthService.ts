@@ -45,6 +45,7 @@ export class AuthService {
       JSON.stringify({
         id: credentials.user.id,
         exp: Math.floor(Date.now() / 1000) + sessionSeconds,
+        version: credentials.sessionVersion,
       }),
     ).toString("base64url");
     const token = `${payload}.${this.sign(payload).toString("base64url")}`;
@@ -77,6 +78,35 @@ export class AuthService {
     const parsed = sessionSchema.safeParse(json);
     if (!parsed.success || parsed.data.exp <= Math.floor(Date.now() / 1000))
       return null;
-    return this.repository.findById(parsed.data.id);
+    return this.repository.findSessionUser(parsed.data.id, parsed.data.version);
+  }
+
+  async changePassword(
+    id: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<boolean> {
+    const credentials = await this.repository.findCredentialsById(id);
+    const valid = await verifyPassword(
+      currentPassword,
+      credentials?.passwordHash ?? dummyHash,
+    );
+    if (!credentials || !valid) return false;
+    return this.repository.changePassword(
+      id,
+      credentials.passwordHash,
+      await hashPassword(newPassword),
+    );
+  }
+
+  async resetPassword(email: string, password: string): Promise<boolean> {
+    return this.repository.resetPassword(
+      emailSchema.parse(email),
+      await hashPassword(password),
+    );
+  }
+
+  async revokeSessions(id: string): Promise<void> {
+    await this.repository.revokeSessions(id);
   }
 }

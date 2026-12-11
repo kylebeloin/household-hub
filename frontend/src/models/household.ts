@@ -27,6 +27,11 @@ export interface IHouseholdMemberInput {
   password: string;
 }
 
+export interface IHouseholdMemberUpdate {
+  displayName?: string;
+  role?: "admin" | "member";
+}
+
 export const householdSchema = z.object({
   id: z.string(),
   name: z.string(),

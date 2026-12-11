@@ -54,13 +54,19 @@ export class PostgresUserRepository implements IUserRepository {
   }
 
   async findByEmail(email: string): Promise<IUserCredentials | null> {
-    const result = await this.pool.query<IUserRow & { password_hash: string }>(
-      `SELECT ${userColumns}, u.password_hash FROM ${userSource} WHERE u.email = $1`,
+    const result = await this.pool.query<
+      IUserRow & { password_hash: string; session_version: number }
+    >(
+      `SELECT ${userColumns}, u.password_hash, u.session_version FROM ${userSource} WHERE u.email = $1`,
       [email],
     );
     const row = result.rows[0];
     return row
-      ? { user: publicUser(row), passwordHash: row.password_hash }
+      ? {
+          user: publicUser(row),
+          passwordHash: row.password_hash,
+          sessionVersion: row.session_version,
+        }
       : null;
   }
 
@@ -70,5 +76,58 @@ export class PostgresUserRepository implements IUserRepository {
       [id],
     );
     return result.rows[0] ? publicUser(result.rows[0]) : null;
+  }
+
+  async findCredentialsById(id: string): Promise<IUserCredentials | null> {
+    const result = await this.pool.query<
+      IUserRow & { password_hash: string; session_version: number }
+    >(
+      `SELECT ${userColumns}, u.password_hash, u.session_version FROM ${userSource} WHERE u.id = $1`,
+      [id],
+    );
+    const row = result.rows[0];
+    return row
+      ? {
+          user: publicUser(row),
+          passwordHash: row.password_hash,
+          sessionVersion: row.session_version,
+        }
+      : null;
+  }
+
+  async findSessionUser(id: string, version: number): Promise<IUser | null> {
+    const result = await this.pool.query<IUserRow>(
+      `SELECT ${userColumns} FROM ${userSource} WHERE u.id = $1 AND u.session_version = $2`,
+      [id, version],
+    );
+    return result.rows[0] ? publicUser(result.rows[0]) : null;
+  }
+
+  async changePassword(
+    id: string,
+    oldHash: string,
+    newHash: string,
+  ): Promise<boolean> {
+    const result = await this.pool.query(
+      `UPDATE users SET password_hash = $3, session_version = session_version + 1, updated_at = now()
+       WHERE id = $1 AND password_hash = $2`,
+      [id, oldHash, newHash],
+    );
+    return result.rowCount === 1;
+  }
+
+  async resetPassword(email: string, newHash: string): Promise<boolean> {
+    const result = await this.pool.query(
+      `UPDATE users SET password_hash = $2, session_version = session_version + 1, updated_at = now() WHERE email = $1`,
+      [email, newHash],
+    );
+    return result.rowCount === 1;
+  }
+
+  async revokeSessions(id: string): Promise<void> {
+    await this.pool.query(
+      "UPDATE users SET session_version = session_version + 1, updated_at = now() WHERE id = $1",
+      [id],
+    );
   }
 }

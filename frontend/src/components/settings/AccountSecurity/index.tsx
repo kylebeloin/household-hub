@@ -1,0 +1,116 @@
+import { useState } from "react";
+import { useUserStore } from "../../../contexts/user";
+import type { IUser } from "../../../models";
+import { tryCatch } from "../../../utils/tryCatch";
+import { useFormInput } from "../../../view-models/useFormInput";
+import { Form, type IFormMessages } from "../../forms/Form";
+import { FormMessages } from "../../forms/FormMessages";
+import { SubmitButton } from "../../forms/SubmitButton";
+import { TextField } from "../../forms/TextField";
+import { ConfirmDialog } from "../../overlays";
+import type { IAccountSecurityFormInputs } from "./IAccountSecurityFormInputs";
+import styles from "./styles.module.css";
+
+const messages: IFormMessages = {
+  failed: {
+    key: "password-change-failed",
+    message: "Password could not be changed. Please try again.",
+  },
+};
+
+export function AccountSecurity({ user }: { user: IUser }) {
+  const { changePassword, logoutAll } = useUserStore();
+  const { values, bind } = useFormInput<IAccountSecurityFormInputs>({
+    currentPassword: "",
+    newPassword: "",
+    confirmation: "",
+  });
+  const [confirming, setConfirming] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+
+  async function revoke() {
+    setPending(true);
+    const [, failure] = await tryCatch(() => logoutAll(user));
+    setPending(false);
+    if (failure) setError("Could not sign out all devices. Please try again.");
+    else setConfirming(false);
+  }
+
+  return (
+    <section className={styles.card} aria-labelledby="security-heading">
+      <h2 id="security-heading">Account security</h2>
+      <p>Changing your password signs you out on all devices.</p>
+      <Form
+        action={async () => {
+          const changed = await changePassword(
+            user,
+            values.currentPassword,
+            values.newPassword,
+          );
+          return changed
+            ? undefined
+            : {
+                error:
+                  "Current password is incorrect or your session has expired.",
+              };
+        }}
+        validate={() =>
+          values.newPassword === values.confirmation
+            ? null
+            : "New passwords do not match."
+        }
+        messages={messages}
+      >
+        <TextField
+          label="Current password"
+          type="password"
+          autoComplete="current-password"
+          required
+          maxLength={1024}
+          {...bind("currentPassword")}
+        />
+        <TextField
+          label="New password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={12}
+          maxLength={1024}
+          {...bind("newPassword")}
+        />
+        <TextField
+          label="Confirm new password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={12}
+          maxLength={1024}
+          {...bind("confirmation")}
+        />
+        <FormMessages />
+        <SubmitButton label="Change password" />
+      </Form>
+      <button
+        className={styles.button}
+        type="button"
+        onClick={() => {
+          setError("");
+          setConfirming(true);
+        }}
+      >
+        Sign out all devices
+      </button>
+      <ConfirmDialog
+        open={confirming}
+        title="Sign out all devices?"
+        message="This also signs you out on this device."
+        confirmLabel="Sign out all"
+        pending={pending}
+        error={error}
+        onConfirm={() => void revoke()}
+        onCancel={() => setConfirming(false)}
+      />
+    </section>
+  );
+}

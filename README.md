@@ -47,21 +47,43 @@ default). An optional `--household-id` assigns an existing household.
 After signing in, an admin without a household can create one on the Household
 page. Its owner or an admin in the household can edit its name and IANA
 timezone and create member accounts with temporary passwords of at least 12
-characters. Members can view the household and its members. Only admins can
-delete a household; deletion detaches its users without deleting their accounts.
-There is currently no password-change flow for temporary passwords.
+characters. Members can view the household and its members. Owners and admins
+can edit ordinary members, reset their passwords, and remove them; only admins
+can change roles or manage admin accounts. The owner and the current user cannot
+be removed. Removal detaches the account, signs out its sessions, clears its
+active assignments, rotations and calendar associations, and retains activity
+history. The detached account can still sign in but no longer has access to the
+household. Only admins can delete a household; deletion detaches its users
+without deleting their accounts.
 
 On the Settings page, each user can choose a personal color and an optional
 IANA timezone independently of the household. Unset preferences use defaults;
 avatar uploads are not yet supported. A user's settings are returned as
 `settings` on `GET /api/auth/me`, and each household member's settings on
 `GET /api/household/members`; `PATCH /api/me/settings` updates your own.
+Settings also lets users change their password (requiring the current one) or
+sign out all devices. A password change, administrator reset, role change,
+member removal or sign-out-all revokes all of the affected user's sessions.
+The session-version migration signs out all existing sessions once.
+
+If nobody can sign in to reset an account, a server operator can reset it from
+an interactive terminal:
+
+```sh
+docker compose exec api npm run user:create -- --reset --email person@example.com
+```
+
+In the production stack, use
+`docker compose -f compose.prod.yaml --env-file .env.production exec api node dist/userCli.js --reset --email person@example.com`.
+The terminal prompts for the new password without echoing it. There is no
+email-based recovery; share temporary passwords securely and change them after
+signing in.
 
 API clients can include `X-Household-Id` with household updates, deletion, and
 member requests to reject a stale household view with HTTP 409 if the caller's
 household has changed. The household is still selected from the current user,
 not from this header.
-Settings updates can similarly include `X-Expected-User-Id` to reject a stale
+Settings updates and account-security requests can similarly include `X-Expected-User-Id` to reject a stale
 view with HTTP 409 if the signed-in user has changed. The session, not this
 header, selects whose settings are updated.
 
@@ -188,5 +210,6 @@ behavior should be checked with a production build and a secure origin, such
 as the self-hosted deployment above. Login credentials and session cookies need
 HTTPS in transit; do not use the plain HTTP development server on an
 untrusted network. Set `COOKIE_SECURE=true` when serving over HTTPS. Logging
-out clears the browser cookie but does not revoke a copied cookie before its
-expiry; rotating `SESSION_SECRET` invalidates all existing sessions.
+out clears the browser cookie but does not revoke a copied cookie. Use
+Settings' "Sign out all devices" or change the password to revoke that user's
+cookies; rotating `SESSION_SECRET` invalidates all users' sessions.

@@ -388,6 +388,321 @@ test(
     }),
 );
 
+test(
+  "member security enforces permissions, revokes sessions and detaches active associations",
+  { skip: !connectionString },
+  () =>
+    withTestSchema("member_security", async (pool) => {
+      await migrate(pool);
+      const users = new PostgresUserRepository();
+      const auth = new AuthService(
+        users,
+        "test-secret-with-at-least-32-characters",
+      );
+      const service = new HouseholdService(new PostgresHouseholdRepository());
+      const owner = await auth.createUser({
+        email: "owner@example.com",
+        password,
+        displayName: "Owner",
+        role: "admin",
+        householdId: null,
+      });
+      const [household] = await service.create(owner.id, {
+        name: "Home",
+        timezone: "UTC",
+      });
+      assert(household);
+      const [member] = await service.addMember(owner.id, {
+        email: "member@example.com",
+        password,
+        displayName: "Member",
+      });
+      assert(member);
+      const login = await auth.login(member.email, password);
+      assert(login);
+      const app = createApp(
+        createTestContainer().singleton(Tokens.auth, () => auth),
+      );
+      const ownerLogin = await auth.login(owner.email, password);
+      assert(ownerLogin);
+      await withServer(app, async (root) => {
+        const request = (
+          id: string,
+          method: string,
+          body?: unknown,
+          token = ownerLogin.token,
+          householdId = household.id,
+        ) =>
+          fetch(`${root}/api/household/members/${id}`, {
+            method,
+            headers: {
+              cookie: `session=${token}`,
+              "content-type": "application/json",
+              "x-household-id": householdId,
+            },
+            body: body === undefined ? undefined : JSON.stringify(body),
+          });
+        assert.equal(
+          (await request(member.id, "PATCH", { role: "admin" }, login.token))
+            .status,
+          403,
+        );
+        assert.equal(
+          (
+            await request(
+              member.id,
+              "PATCH",
+              { role: "admin" },
+              ownerLogin.token,
+              randomUUID(),
+            )
+          ).status,
+          409,
+        );
+        assert.equal((await request(owner.id, "DELETE")).status, 409);
+        assert.equal(
+          (
+            await request(member.id, "PATCH", {
+              displayName: "Renamed",
+              role: "admin",
+            })
+          ).status,
+          204,
+        );
+        assert.equal(await auth.currentUser(login.token), null);
+        const promoted = await auth.login(member.email, password);
+        assert(promoted);
+        await pool.query("UPDATE users SET role = 'member' WHERE id = $1", [
+          owner.id,
+        ]);
+        assert.equal(
+          (await request(member.id, "PATCH", { role: "member" })).status,
+          403,
+        );
+        assert.equal(
+          (
+            await request(`${member.id}/password`, "POST", {
+              password: "new temporary password",
+            })
+          ).status,
+          403,
+        );
+        await pool.query("UPDATE users SET role = 'admin' WHERE id = $1", [
+          owner.id,
+        ]);
+        assert.equal(
+          (
+            await request(`${member.id}/password`, "POST", {
+              password: "new temporary password",
+            })
+          ).status,
+          204,
+        );
+        assert.equal(await auth.currentUser(promoted.token), null);
+        assert.equal(await auth.login(member.email, password), null);
+        const resetLogin = await auth.login(
+          member.email,
+          "new temporary password",
+        );
+        assert(resetLogin);
+
+        const list = randomUUID(),
+          todo = randomUUID(),
+          completedTodo = randomUUID(),
+          chore = randomUUID(),
+          occurrence = randomUUID(),
+          history = randomUUID(),
+          calendar = randomUUID(),
+          event = randomUUID(),
+          subscription = randomUUID();
+        await pool.query(
+          "INSERT INTO todo_lists (id, household_id) VALUES ($1, $2)",
+          [list, household.id],
+        );
+        await pool.query(
+          "INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by) VALUES ($1, $2, 'Task', $3, $3)",
+          [todo, list, member.id],
+        );
+        await pool.query(
+          "INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by, completed_at, completed_by) VALUES ($1, $2, 'Done', $3, $3, now(), $3)",
+          [completedTodo, list, member.id],
+        );
+        await pool.query(
+          "INSERT INTO chores (id, household_id, title, schedule, starts_on, assignment, created_by) VALUES ($1, $2, 'Chore', 'once', current_date, 'rotate', $3)",
+          [chore, household.id, owner.id],
+        );
+        await pool.query(
+          "INSERT INTO chore_rotation_members (chore_id, user_id, position) VALUES ($1, $2, 0)",
+          [chore, member.id],
+        );
+        await pool.query(
+          "INSERT INTO chore_occurrences (id, chore_id, assignee_user_id, due_date) VALUES ($1, $2, $3, current_date)",
+          [occurrence, chore, member.id],
+        );
+        await pool.query(
+          "INSERT INTO chore_occurrences (id, chore_id, assignee_user_id, due_date, status, resolved_at, resolved_by) VALUES ($1, $2, $3, current_date - 1, 'done', now(), $3)",
+          [history, chore, member.id],
+        );
+        await pool.query(
+          "INSERT INTO calendars (id, household_id, owner_user_id, name, color) VALUES ($1, $2, $3, 'Calendar', '#123456')",
+          [calendar, household.id, member.id],
+        );
+        await pool.query(
+          "INSERT INTO events (id, calendar_id, title, all_day, start_date, end_date, timezone) VALUES ($1, $2, 'Event', true, current_date, current_date + 1, 'UTC')",
+          [event, calendar],
+        );
+        await pool.query(
+          "INSERT INTO event_attendees (event_id, user_id) VALUES ($1, $2)",
+          [event, member.id],
+        );
+        await pool.query(
+          "INSERT INTO calendar_subscriptions (id, calendar_id, encrypted_url) VALUES ($1, $2, $3)",
+          [subscription, calendar, Buffer.from("sealed")],
+        );
+        await pool.query(
+          "INSERT INTO calendar_subscription_attendees (subscription_id, user_id) VALUES ($1, $2)",
+          [subscription, member.id],
+        );
+        await pool.query(`CREATE FUNCTION reject_calendar_clear() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN RAISE EXCEPTION 'rejected'; END $$`);
+        await pool.query(
+          "CREATE TRIGGER reject_calendar_clear BEFORE UPDATE ON calendars FOR EACH ROW EXECUTE FUNCTION reject_calendar_clear()",
+        );
+        assert.equal((await request(member.id, "DELETE")).status, 500);
+        assert(await auth.currentUser(resetLogin.token));
+        assert.equal(
+          (await users.findById(member.id))?.householdId,
+          household.id,
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT assignee_user_id FROM todo_items WHERE id = $1",
+              [todo],
+            )
+          ).rows[0].assignee_user_id,
+          member.id,
+        );
+        await pool.query("DROP TRIGGER reject_calendar_clear ON calendars");
+        assert.equal((await request(member.id, "DELETE")).status, 204);
+        assert.equal(await auth.currentUser(resetLogin.token), null);
+        assert.equal((await users.findById(member.id))?.householdId, null);
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT assignee_user_id FROM todo_items WHERE id = $1",
+              [todo],
+            )
+          ).rows[0].assignee_user_id,
+          null,
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT assignee_user_id FROM chore_occurrences WHERE id = $1",
+              [occurrence],
+            )
+          ).rows[0].assignee_user_id,
+          null,
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT count(*)::int AS n FROM chore_rotation_members WHERE chore_id = $1",
+              [chore],
+            )
+          ).rows[0].n,
+          0,
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT owner_user_id FROM calendars WHERE id = $1",
+              [calendar],
+            )
+          ).rows[0].owner_user_id,
+          null,
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT count(*)::int AS n FROM event_attendees WHERE event_id = $1",
+              [event],
+            )
+          ).rows[0].n,
+          0,
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT count(*)::int AS n FROM calendar_subscription_attendees WHERE subscription_id = $1",
+              [subscription],
+            )
+          ).rows[0].n,
+          0,
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT created_by FROM todo_items WHERE id = $1",
+              [todo],
+            )
+          ).rows[0].created_by,
+          member.id,
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT assignee_user_id FROM todo_items WHERE id = $1",
+              [completedTodo],
+            )
+          ).rows[0].assignee_user_id,
+          member.id,
+        );
+        const reopenedTodo = await fetch(`${root}/api/todos/${completedTodo}`, {
+          method: "PATCH",
+          headers: {
+            cookie: `session=${ownerLogin.token}`,
+            "x-household-id": household.id,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({ completed: false }),
+        });
+        assert.equal(reopenedTodo.status, 200);
+        assert.equal(
+          ((await reopenedTodo.json()) as { assigneeUserId: string | null })
+            .assigneeUserId,
+          null,
+        );
+        assert.equal(
+          (
+            await pool.query(
+              "SELECT assignee_user_id FROM chore_occurrences WHERE id = $1",
+              [history],
+            )
+          ).rows[0].assignee_user_id,
+          member.id,
+        );
+        const reopened = await fetch(
+          `${root}/api/chores/occurrences/${history}/reopen`,
+          {
+            method: "POST",
+            headers: {
+              cookie: `session=${ownerLogin.token}`,
+              "x-household-id": household.id,
+            },
+          },
+        );
+        assert.equal(reopened.status, 200);
+        assert.equal(
+          ((await reopened.json()) as { assigneeUserId: string | null })
+            .assigneeUserId,
+          null,
+        );
+      });
+    }),
+);
+
 test("deadlocks retry whole transactions with fresh authorization and a strict bound", async (t) => {
   const actor = randomUUID();
   const household = randomUUID();
