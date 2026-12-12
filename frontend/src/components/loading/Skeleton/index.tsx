@@ -1,3 +1,4 @@
+import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
 export type SkeletonShape =
@@ -27,7 +28,7 @@ interface ISkeletonProps {
 export function Skeleton({ shape = "text", width, height }: ISkeletonProps) {
   return (
     <span
-      className={`${styles.skeleton} ${shapeClass[shape]}`}
+      className={classes(styles.skeleton, shapeClass[shape])}
       style={{ width, height }}
     >
       {/* A no-break space gives the placeholder the line height of real text. */}

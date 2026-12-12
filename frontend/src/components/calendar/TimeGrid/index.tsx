@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import type { CalendarEventOccurrence, ICalendar } from "../../../models";
 import type { IOverlayRect } from "../../../utils/overlay";
 import { useTimeGridViewModel } from "../../../view-models/calendar";
+import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
 /** The hour scrolled into view when the grid opens and today is not shown. */
@@ -72,7 +73,7 @@ export function TimeGrid({
             );
             return (
               <div
-                className={`${styles.dayHead} ${day.isToday ? styles.today : ""}`}
+                className={classes(styles.dayHead, day.isToday && styles.today)}
                 key={day.date}
               >
                 {onShowDay ? (

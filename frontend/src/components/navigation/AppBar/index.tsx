@@ -1,4 +1,5 @@
 import { UserMenu } from "../../auth/UserMenu";
+import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
 interface IAppBarProps {
@@ -9,7 +10,7 @@ interface IAppBarProps {
 
 export function AppBar({ className, titleSlot }: IAppBarProps) {
   return (
-    <header className={`${styles.bar} ${className ?? ""}`}>
+    <header className={classes(styles.bar, className)}>
       <div className={styles.title} ref={titleSlot} />
       <UserMenu />
     </header>

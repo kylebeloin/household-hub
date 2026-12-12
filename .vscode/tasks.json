@@ -35,6 +35,20 @@
       "problemMatcher": []
     },
     {
+      "label": "Household Hub: Restart frontend",
+      "detail": "Reinstall dependencies and reload Vite after a dependency change or stale modules",
+      "type": "shell",
+      "command": "npm run dev:restart -- frontend",
+      "problemMatcher": []
+    },
+    {
+      "label": "Household Hub: Restart api",
+      "detail": "Reinstall dependencies and restart the API after a dependency change",
+      "type": "shell",
+      "command": "npm run dev:restart -- api",
+      "problemMatcher": []
+    },
+    {
       "label": "Household Hub: Stop",
       "type": "npm",
       "script": "dev:down",

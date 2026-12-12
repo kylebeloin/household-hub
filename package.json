@@ -6,6 +6,7 @@
     "dev:debug": "node scripts/dev.mjs --debug",
     "dev:logs": "node scripts/compose.mjs logs --follow",
     "dev:down": "node scripts/compose.mjs down",
+    "dev:restart": "node scripts/compose.mjs restart",
     "migrate": "node scripts/compose.mjs exec api npm run migrate",
     "seed": "node scripts/compose.mjs exec api npm run seed --",
     "prod:up": "node scripts/compose.mjs -f compose.prod.yaml --env-file .env.production up -d --build --wait",

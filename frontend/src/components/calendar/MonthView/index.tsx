@@ -10,6 +10,7 @@ import {
   useMonthViewModel,
   type IMonthDay,
 } from "../../../view-models/calendar";
+import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
 interface IMonthViewProps {
@@ -26,13 +27,11 @@ interface IMonthViewProps {
 }
 
 function cellClass(day: IMonthDay): string {
-  return [
+  return classes(
     styles.cell,
-    day.inMonth ? "" : styles.outside,
-    day.isToday ? styles.today : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+    !day.inMonth && styles.outside,
+    day.isToday && styles.today,
+  );
 }
 
 /**
@@ -116,7 +115,7 @@ export function MonthView({
                     <span className={styles.chips} aria-hidden="true">
                       {day.chips.map((chip) => (
                         <span
-                          className={`${styles.chip} ${styles.bar}`}
+                          className={classes(styles.chip, styles.bar)}
                           key={chip.key}
                           style={
                             { "--chip-color": chip.color } as CSSProperties
@@ -147,14 +146,12 @@ export function MonthView({
                       {day.chips.map((chip) => (
                         <li key={chip.key}>
                           <button
-                            className={[
+                            className={classes(
                               styles.chip,
                               chip.time ? styles.timed : styles.allDay,
-                              chip.continuesBefore ? styles.fromBefore : "",
-                              chip.continuesAfter ? styles.intoAfter : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" ")}
+                              chip.continuesBefore && styles.fromBefore,
+                              chip.continuesAfter && styles.intoAfter,
+                            )}
                             style={
                               { "--chip-color": chip.color } as CSSProperties
                             }

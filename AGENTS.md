@@ -20,7 +20,7 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 - Frontend tests (Jest): `npm run test:web` (repo root, arguments pass through); tests are `{module}.test.ts`, colocated with the module
 - End-to-end tests (Playwright, `e2e/tests/*.spec.ts`): `npm run test:e2e` (repo root); it starts or refreshes the stack, seeds it if needed, then passes arguments to `playwright test`
 - All tests: `npm test` (repo root). VS Code tasks and launch configurations named `Household Hub: …` wrap these
-- After changing dependencies, restart the container: `docker compose restart frontend` (or `api`)
+- After changing dependencies, or if the app serves stale modules, restart the container: `npm run dev:restart -- frontend` (or `api`)
 
 ## Rules that apply to everything
 

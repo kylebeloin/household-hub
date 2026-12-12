@@ -143,6 +143,7 @@ Run these from the repository root (VS Code has matching tasks under
 | Command             | What it does                                                    |
 | ------------------- | --------------------------------------------------------------- |
 | `npm run migrate`   | Runs pending migrations in the api container                    |
+| `npm run dev:restart -- frontend` | Restarts a container (or `api`) after a dependency change or when Vite serves stale modules |
 | `npm run check`     | Format check, lint and type-check of every package              |
 | `npm run typecheck` | Type-checks `frontend`, `backend` and `e2e` with their own `tsc` |
 | `npm run test:dev`  | Startup script checks                                           |

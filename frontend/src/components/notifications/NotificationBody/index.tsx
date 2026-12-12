@@ -1,5 +1,6 @@
 import type { IQueuedNotification } from "../types";
 import { isBasicNotification, isCustomNotification } from "../types/guards";
+import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
 function Content({ notification }: { notification: IQueuedNotification }) {
@@ -31,7 +32,7 @@ export function NotificationBody({
 
   return (
     <button
-      className={`${styles.body} ${styles.clickable}`}
+      className={classes(styles.body, styles.clickable)}
       type="button"
       onClick={notification.onClick}
     >
