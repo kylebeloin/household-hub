@@ -48,13 +48,16 @@ export function MemberManagement({
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
   const isSelf = member.id === currentUserId;
+  const canEditRole = isAdmin && !isSelf;
+  const includeRole = canEditRole && values.role !== member.role;
+
   return (
     <div className={styles.content}>
       <Form
         action={() =>
           onUpdate(member.id, {
             displayName: values.displayName,
-            ...(isAdmin && !isSelf ? { role: values.role } : {}),
+            ...(includeRole ? { role: values.role } : {}),
           })
         }
         messages={householdFormMessages}
@@ -68,7 +71,7 @@ export function MemberManagement({
           maxLength={200}
           {...bind("displayName")}
         />
-        {isAdmin && !isSelf && (
+        {canEditRole && (
           <label className={styles.field}>
             Role
             <select className={styles.select} {...bind("role")}>
