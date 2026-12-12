@@ -129,22 +129,28 @@ does not update the existing PostgreSQL user. Stop with `docker compose down`;
 
 Fill the dev database with a full household (four members, calendars with
 recurring events, to-dos, chores and grocery lists) with `npm run seed`. Add
-`-- --reset` to replace earlier seed data. Every seeded user has an
+`-- --reset` to replace earlier seed data, or `-- --if-missing` to add it only
+when it is not there yet. Every seeded user has an
 `@household.test` email and the password `household-hub-seed`; sign in as
 `alex@household.test` for the admin. The seed script is left out of production
 builds.
 
 ## Migrations and checks
 
-Run pending migrations again and run the API tests, including the PostgreSQL
-smoke test, against the Compose database with:
+Run these from the repository root (VS Code has matching tasks under
+**Tasks: Run Task**, named `Household Hub: …`):
 
-```sh
-docker compose exec api npm run migrate
-docker compose exec api npm test
-```
+| Command             | What it does                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| `npm run migrate`   | Runs pending migrations in the api container                    |
+| `npm run check`     | Format check, lint and type-check of every package              |
+| `npm run typecheck` | Type-checks `frontend`, `backend` and `e2e` with their own `tsc` |
+| `npm run test:dev`  | Startup script checks                                           |
+| `npm run test:web`  | Frontend Jest tests on the host; arguments pass through to Jest |
+| `npm run test:api`  | API tests, including PostgreSQL, in the api container           |
+| `npm run test:e2e`  | End-to-end Playwright tests (see below)                         |
+| `npm test`          | All of the above test suites in turn                            |
 
-Run `npm run test:dev` at the repository root for the startup script checks.
 Use Node.js 26 outside Compose (run `nvm use` from the repository root).
 The backend relies on native `Temporal`, which is not available by default in
 Node.js 22. From each package directory, use `npm ci`, then `npm run build`
@@ -154,20 +160,24 @@ In `backend`, `npm test` runs Node.js tests through `tsx`. PostgreSQL tests
 are skipped unless `DATABASE_URL` is set. They create and remove isolated
 temporary schemas, so the database user must have permission to create schemas.
 In `frontend`, `npm test` runs the Jest unit tests (no database or container
-needed); `docker compose exec frontend npm test` runs them in the container.
-VS Code's Jest integration is scoped to the frontend. The Jest Runner extension
+needed). VS Code's Jest integration is scoped to the frontend. The Jest Runner extension
 uses `node --import tsx` for backend Run/Debug actions; make sure VS Code has
 Node.js 26 on its `PATH`.
 
-End-to-end tests in `e2e/` drive Chromium through Playwright against the
-running dev stack. Start it with `npm run dev`, seed it with `npm run seed`,
-then run `npm ci` and `npm run install-browsers` once in `e2e`, and
-`npm run test:e2e` from the repository root. Set `E2E_BASE_URL` to target
-another address (default `http://localhost:5173`). The tests sign in as the
-seeded `riley@household.test` and sign out all of that account's sessions, so
-they never sign out `alex@household.test`. With Podman on macOS, Vite may not
-notice edits made on the host; run `docker compose restart frontend` before
-running the tests if the app looks out of date.
+End-to-end tests in `e2e/` drive Chromium through Playwright against the dev
+stack. `npm run test:e2e` prepares everything first: it starts the stack if it
+is down, otherwise restarts the frontend container (with Podman on macOS, Vite
+can miss edits made on the host), adds the seed data if it is missing, and
+installs the e2e packages and Chromium. Arguments pass through to
+`playwright test`, for example `npm run test:e2e -- --ui` or
+`-- --repeat-each=3`. Set `E2E_BASE_URL` to run against another address
+without touching the stack. The tests sign in as the seeded
+`riley@household.test` and sign out all of that account's sessions, so they
+never sign out `alex@household.test`.
+
+To debug tests with breakpoints, use the **Household Hub: Frontend tests** and
+**Household Hub: E2E tests** launch configurations; the
+**E2E tests (headed, step through)** one opens the Playwright inspector.
 
 To start the backend outside Compose, set `DATABASE_URL`, `SESSION_SECRET`
 and `CREDENTIALS_KEY` (64 hex characters) and run `npm run migrate` and

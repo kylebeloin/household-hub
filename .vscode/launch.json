@@ -25,6 +25,27 @@
       "type": "node-terminal",
       "request": "launch",
       "command": "open -a Safari http://localhost:5173"
+    },
+    {
+      "name": "Household Hub: Frontend tests",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run test:web -- --runInBand",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Household Hub: E2E tests",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run test:e2e",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Household Hub: E2E tests (headed, step through)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run test:e2e -- --debug",
+      "cwd": "${workspaceFolder}"
     }
   ],
   "compounds": [

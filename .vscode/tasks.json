@@ -21,10 +21,115 @@
       "problemMatcher": []
     },
     {
+      "label": "Household Hub: Seed",
+      "detail": "Add the seed data unless it already exists",
+      "type": "shell",
+      "command": "npm run seed -- --if-missing",
+      "problemMatcher": []
+    },
+    {
+      "label": "Household Hub: Seed (reset)",
+      "detail": "Replace the seed data",
+      "type": "shell",
+      "command": "npm run seed -- --reset",
+      "problemMatcher": []
+    },
+    {
       "label": "Household Hub: Stop",
       "type": "npm",
       "script": "dev:down",
       "problemMatcher": []
+    },
+    {
+      "label": "Household Hub: Lint",
+      "type": "npm",
+      "script": "lint",
+      "problemMatcher": ["$eslint-stylish"]
+    },
+    {
+      "label": "Household Hub: Type-check frontend",
+      "type": "npm",
+      "script": "typecheck",
+      "path": "frontend",
+      "problemMatcher": {
+        "base": "$tsc",
+        "fileLocation": ["relative", "${workspaceFolder}/frontend"]
+      }
+    },
+    {
+      "label": "Household Hub: Type-check backend",
+      "type": "npm",
+      "script": "typecheck",
+      "path": "backend",
+      "problemMatcher": {
+        "base": "$tsc",
+        "fileLocation": ["relative", "${workspaceFolder}/backend"]
+      }
+    },
+    {
+      "label": "Household Hub: Type-check e2e",
+      "type": "npm",
+      "script": "typecheck",
+      "path": "e2e",
+      "problemMatcher": {
+        "base": "$tsc",
+        "fileLocation": ["relative", "${workspaceFolder}/e2e"]
+      }
+    },
+    {
+      "label": "Household Hub: Check",
+      "detail": "Format check, lint and type-check every package",
+      "type": "npm",
+      "script": "format:check",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Household Hub: Lint",
+        "Household Hub: Type-check frontend",
+        "Household Hub: Type-check backend",
+        "Household Hub: Type-check e2e"
+      ],
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Household Hub: Test frontend",
+      "type": "npm",
+      "script": "test:web",
+      "problemMatcher": [],
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "Household Hub: Test backend",
+      "detail": "Runs in the api container against PostgreSQL",
+      "type": "npm",
+      "script": "test:api",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Household Hub: Test e2e",
+      "detail": "Starts or refreshes the dev stack, seeds it and runs Playwright",
+      "type": "npm",
+      "script": "test:e2e",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Household Hub: Test e2e (UI)",
+      "detail": "Playwright UI mode",
+      "type": "shell",
+      "command": "npm run test:e2e -- --ui",
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Household Hub: Test all",
+      "detail": "Dev script, frontend, backend and e2e tests",
+      "type": "npm",
+      "script": "test",
+      "problemMatcher": [],
+      "group": "test"
     }
   ]
 }
