@@ -4,6 +4,7 @@ export default {
   roots: ["<rootDir>/src"],
   testMatch: ["**/*.test.ts"],
   setupFiles: ["<rootDir>/jest.setup.js"],
+  moduleNameMapper: { "\\.module\\.css$": "<rootDir>/jest.styleMock.cjs" },
   transform: {
     "^.+\\.(t|j)sx?$": [
       "@swc/jest",

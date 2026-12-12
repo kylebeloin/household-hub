@@ -1,8 +1,5 @@
 import { useCallback, useReducer, useState, type ChangeEvent } from "react";
-
-type StringKeys<T> = {
-  [K in keyof T]: T[K] extends string ? K : never;
-}[keyof T];
+import type { StringKeys } from "../utils/types/type-utils";
 
 type FormInputAction<T> =
   | { type: "set"; name: keyof T; value: T[keyof T] }

@@ -4,4 +4,5 @@ export interface IFormOutcome {
   message?: string;
   /** An expected rejection, such as wrong credentials: shown inline with no toast. */
   error?: string;
+  skipped?: boolean;
 }

@@ -1,4 +1,5 @@
 import { use, type ReactNode, type SubmitEvent } from "react";
+import { FormDataContext } from "../../../contexts/form/FormDataContext";
 import { StaleContextError } from "../../../services/errors";
 import { useSubmission } from "../../../view-models/useSubmission";
 import { Button } from "../../actions/Button";
@@ -20,7 +21,7 @@ const defaultStale = {
 export interface IFormProps {
   children: ReactNode;
   /** Runs on submit. Throw for a failure; return an outcome for anything else. */
-  action: () => Promise<IFormOutcome | void>;
+  action?: () => Promise<IFormOutcome | void>;
   messages: IFormMessages;
   /** Returns an inline error to stop the submit, or `null` to proceed. */
   validate?: () => string | null;
@@ -44,9 +45,13 @@ export function Form({
   onStale,
   disabled: externallyDisabled = false,
 }: IFormProps) {
+  const formData = use(FormDataContext);
   const notifyError = useNotifyError();
   const { state, isPending, isStale, submit, reset } =
     useSubmission<IFormOutcome | void>();
+  const run = action ?? formData?.submit;
+  if (!run) throw new Error("Form requires an action or a form model provider");
+  const submitAction = run;
 
   const disabled = isPending || isStale || externallyDisabled;
   const stale = messages.stale ?? defaultStale;
@@ -80,11 +85,14 @@ export function Form({
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (disabled) return;
-    const result = await submit(action, validate);
+    const result = await submit(
+      submitAction,
+      action ? validate : formData?.validate,
+    );
     if (!result) return;
     const [data, failure] = result;
     if (!failure) {
-      if (!data?.error) onSuccess?.();
+      if (!data?.error && !data?.skipped) onSuccess?.();
       return;
     }
     const notice =
