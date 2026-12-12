@@ -288,6 +288,13 @@ export class PostgresHouseholdRepository implements IHouseholdRepository {
          WHERE r.chore_id = c.id AND c.household_id = $1 AND r.user_id = $2`,
           [actor.householdId, id],
         );
+        // A rotation with nobody left is invalid; it becomes unassigned (anyone).
+        await client.query(
+          `UPDATE chores c SET assignment = 'fixed', updated_at = now()
+         WHERE c.household_id = $1 AND c.assignment = 'rotate'
+           AND NOT EXISTS (SELECT 1 FROM chore_rotation_members r WHERE r.chore_id = c.id)`,
+          [actor.householdId],
+        );
         await client.query(
           `UPDATE chore_occurrences o SET assignee_user_id = NULL, updated_at = now()
          FROM chores c WHERE o.chore_id = c.id AND c.household_id = $1 AND o.assignee_user_id = $2 AND o.status = 'open'`,

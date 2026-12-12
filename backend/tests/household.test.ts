@@ -510,6 +510,7 @@ test(
           todo = randomUUID(),
           completedTodo = randomUUID(),
           chore = randomUUID(),
+          sharedChore = randomUUID(),
           occurrence = randomUUID(),
           history = randomUUID(),
           calendar = randomUUID(),
@@ -534,6 +535,14 @@ test(
         await pool.query(
           "INSERT INTO chore_rotation_members (chore_id, user_id, position) VALUES ($1, $2, 0)",
           [chore, member.id],
+        );
+        await pool.query(
+          "INSERT INTO chores (id, household_id, title, schedule, starts_on, assignment, created_by) VALUES ($1, $2, 'Shared', 'once', current_date, 'rotate', $3)",
+          [sharedChore, household.id, owner.id],
+        );
+        await pool.query(
+          "INSERT INTO chore_rotation_members (chore_id, user_id, position) VALUES ($1, $2, 0), ($1, $3, 1)",
+          [sharedChore, member.id, owner.id],
         );
         await pool.query(
           "INSERT INTO chore_occurrences (id, chore_id, assignee_user_id, due_date) VALUES ($1, $2, $3, current_date)",
@@ -613,6 +622,19 @@ test(
             )
           ).rows[0].n,
           0,
+        );
+        // An emptied rotation becomes unassigned; one with members left stays a rotation.
+        assert.deepEqual(
+          (
+            await pool.query(
+              "SELECT id, assignment, assignee_user_id FROM chores WHERE id = ANY($1) ORDER BY id = $2 DESC",
+              [[chore, sharedChore], chore],
+            )
+          ).rows,
+          [
+            { id: chore, assignment: "fixed", assignee_user_id: null },
+            { id: sharedChore, assignment: "rotate", assignee_user_id: null },
+          ],
         );
         assert.equal(
           (
