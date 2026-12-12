@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest } from "@jest/globals";
-import { StaleContextError } from "../errors";
+import { SessionExpiredError, StaleContextError } from "../errors";
 import { HouseholdContextChangedError } from "./errors";
 import { householdRequest } from "./householdRequest";
 
@@ -95,6 +95,15 @@ describe("householdRequest", () => {
     const request = householdRequest("/api/things", 200, householdId);
 
     await expect(request).rejects.toBeInstanceOf(HouseholdContextChangedError);
+    await expect(request).rejects.toBeInstanceOf(StaleContextError);
+  });
+
+  it("throws SessionExpiredError when the session is unauthorized", async () => {
+    stubFetch(respond(401));
+
+    const request = householdRequest("/api/things", 200, householdId);
+
+    await expect(request).rejects.toBeInstanceOf(SessionExpiredError);
     await expect(request).rejects.toBeInstanceOf(StaleContextError);
   });
 

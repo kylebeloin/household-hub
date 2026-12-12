@@ -17,6 +17,7 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 - Type-check: `npx tsc -b` in `frontend`; `npx tsc --noEmit -p .` in `backend`
 - Backend tests (in the container): `docker compose exec api npm test`
 - Frontend tests (Jest): `npm test` in `frontend`; tests are `{module}.test.ts`, colocated with the module
+- End-to-end tests (Playwright, `e2e/tests/*.spec.ts`): `npm run test:e2e` (repo root) against the running, seeded dev stack; type-check with `npx tsc --noEmit -p .` in `e2e`
 - After changing dependencies, restart the container: `docker compose restart frontend` (or `api`)
 
 ## Rules that apply to everything

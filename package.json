@@ -13,7 +13,8 @@
     "prod:logs": "node scripts/compose.mjs -f compose.prod.yaml --env-file .env.production logs --follow",
     "prod:user:create": "node scripts/compose.mjs -f compose.prod.yaml --env-file .env.production exec api node dist/userCli.js",
     "test:dev": "node --test scripts/dev.test.mjs",
-    "lint": "eslint frontend/src backend/src backend/tests",
+    "test:e2e": "npm --prefix e2e test",
+    "lint": "eslint frontend/src backend/src backend/tests e2e/tests",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

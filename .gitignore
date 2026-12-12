@@ -3,3 +3,5 @@ dist/
 .env
 .env.production
 coverage/
+test-results/
+playwright-report/

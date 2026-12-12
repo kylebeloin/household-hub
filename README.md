@@ -159,6 +159,16 @@ VS Code's Jest integration is scoped to the frontend. The Jest Runner extension
 uses `node --import tsx` for backend Run/Debug actions; make sure VS Code has
 Node.js 26 on its `PATH`.
 
+End-to-end tests in `e2e/` drive Chromium through Playwright against the
+running dev stack. Start it with `npm run dev`, seed it with `npm run seed`,
+then run `npm ci` and `npm run install-browsers` once in `e2e`, and
+`npm run test:e2e` from the repository root. Set `E2E_BASE_URL` to target
+another address (default `http://localhost:5173`). The tests sign in as the
+seeded `riley@household.test` and sign out all of that account's sessions, so
+they never sign out `alex@household.test`. With Podman on macOS, Vite may not
+notice edits made on the host; run `docker compose restart frontend` before
+running the tests if the app looks out of date.
+
 To start the backend outside Compose, set `DATABASE_URL`, `SESSION_SECRET`
 and `CREDENTIALS_KEY` (64 hex characters) and run `npm run migrate` and
 `npm run dev` in `backend`.

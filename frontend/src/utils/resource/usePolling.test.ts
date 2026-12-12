@@ -7,7 +7,7 @@ import {
   jest,
 } from "@jest/globals";
 import { renderHook } from "@testing-library/react";
-import { usePolling } from "./usePolling";
+import { usePolling, useRefreshOnVisible } from "./usePolling";
 
 function setHidden(hidden: boolean) {
   Object.defineProperty(document, "hidden", {
@@ -93,6 +93,48 @@ describe("usePolling", () => {
 
     unmount();
     jest.advanceTimersByTime(5000);
+    setHidden(false);
+
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe("useRefreshOnVisible", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    setHidden(false);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("refreshes after the tab has been hidden for the minimum duration", () => {
+    const refresh = jest.fn();
+    renderHook(() => useRefreshOnVisible(refresh, 1000));
+
+    setHidden(true);
+    jest.advanceTimersByTime(1000);
+    setHidden(false);
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not refresh after a brief tab switch", () => {
+    const refresh = jest.fn();
+    renderHook(() => useRefreshOnVisible(refresh, 1000));
+
+    setHidden(true);
+    jest.advanceTimersByTime(999);
+    setHidden(false);
+
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("does not refresh when becoming visible without a hidden transition", () => {
+    const refresh = jest.fn();
+    renderHook(() => useRefreshOnVisible(refresh, 1000));
+
     setHidden(false);
 
     expect(refresh).not.toHaveBeenCalled();

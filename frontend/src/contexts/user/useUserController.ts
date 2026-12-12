@@ -2,7 +2,7 @@ import type { IUser, IUserSettingsInput } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { UserService } from "../../services/user";
 import { UserSettingsService } from "../../services/user-settings";
-import { useResource } from "../../utils/resource";
+import { useRefreshOnVisible, useResource } from "../../utils/resource";
 import { tryCatch } from "../../utils/tryCatch";
 
 /** Owns the signed-in user's resource and the writes that change it. */
@@ -10,6 +10,7 @@ export function useUserController() {
   const { promise, refresh, isRefreshing, replace } = useResource(
     UserService.getCurrentUser,
   );
+  useRefreshOnVisible(refresh);
 
   async function login(email: string, password: string): Promise<boolean> {
     const user = await UserService.login(email, password);

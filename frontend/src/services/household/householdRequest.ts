@@ -1,4 +1,6 @@
 import { assertHouseholdUnchanged } from "./assertHouseholdUnchanged";
+import { SessionExpiredError } from "../errors";
+import { HttpStatus } from "../../utils/http";
 
 /**
  * Sends a same-origin JSON request, scoped to `householdId` when given, and
@@ -19,6 +21,8 @@ export async function householdRequest(
     credentials: "same-origin",
     cache: "no-store",
   });
+  if (response.status === HttpStatus.Unauthorized)
+    throw new SessionExpiredError("Session expired");
   const accepted: readonly number[] = Array.isArray(status) ? status : [status];
   if (!accepted.includes(response.status)) {
     if (householdId) await assertHouseholdUnchanged(response);
