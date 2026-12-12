@@ -8,6 +8,7 @@ import { useFormInput } from "../../../view-models/useFormInput";
 import { Button } from "../../actions/Button";
 import { AddButton } from "../../actions/AddButton";
 import { IconButton } from "../../actions/IconButton";
+import { PageCard } from "../../content/PageCard";
 import { SearchIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { Modal } from "../../overlays";
@@ -16,8 +17,6 @@ import { GroceryOverviewBoundary } from "../GroceryOverviewBoundary";
 import { NewGroceryListForm } from "../NewGroceryListForm";
 import { GroceriesFallback } from "./Fallback";
 import type { IGrocerySearchFormInputs } from "./IGrocerySearchFormInputs";
-import { PageTitle } from "../../navigation/PageTitle";
-import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 type Search = ReturnType<typeof useGrocerySearchViewModel>;
@@ -144,11 +143,9 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
 }
 
 export function Groceries() {
-  const id = useId();
   const search = useGrocerySearchViewModel();
   return (
-    <Card className={styles.card} aria-labelledby={id}>
-      <PageTitle id={id}>Groceries</PageTitle>
+    <PageCard className={styles.card} title="Groceries">
       <GroceryOverviewBoundary
         query={search.query}
         fallback={<GroceriesFallback />}
@@ -156,6 +153,6 @@ export function Groceries() {
       >
         <GroceryWorkspace search={search} />
       </GroceryOverviewBoundary>
-    </Card>
+    </PageCard>
   );
 }

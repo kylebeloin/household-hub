@@ -8,6 +8,7 @@ import {
 } from "../../../view-models/chore";
 import { AddButton } from "../../actions/AddButton";
 import { IconButton } from "../../actions/IconButton";
+import { PageCard } from "../../content/PageCard";
 import { EditIcon, TrashIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { ConfirmDialog } from "../../overlays";
@@ -17,8 +18,6 @@ import { ChoreBoundary } from "../ChoreBoundary";
 import { ChoreDialog } from "../ChoreDialog";
 import { DueChoreList } from "../DueChoreList";
 import { ChoresFallback } from "./Fallback";
-import { PageTitle } from "../../navigation/PageTitle";
-import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 /** Which chore the dialog edits: `null` adds a new one. */
@@ -146,13 +145,11 @@ function ChoreWorkspace() {
 }
 
 export function Chores() {
-  const id = useId();
   return (
-    <Card className={styles.card} aria-labelledby={id}>
-      <PageTitle id={id}>Chores</PageTitle>
+    <PageCard className={styles.card} title="Chores">
       <ChoreBoundary fallback={<ChoresFallback />} refreshEvery={pageRefreshMs}>
         <ChoreWorkspace />
       </ChoreBoundary>
-    </Card>
+    </PageCard>
   );
 }
