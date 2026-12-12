@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react";
 import type { IUser, IUserSettings } from "../../models";
-import { StaleContextError } from "../../services/errors";
+import { SessionExpiredError, StaleContextError } from "../../services/errors";
 import { UserService } from "../../services/user";
 import { UserSettingsService } from "../../services/user-settings";
 import { useUserController } from "./useUserController";
@@ -90,6 +90,39 @@ describe("useUserController", () => {
       await expect(result.current.logout()).rejects.toThrow("network down");
     });
 
+    await expect(result.current.promise).resolves.toBe(user);
+  });
+
+  it("rechecks the user when a password change finds an expired session", async () => {
+    getCurrentUser.mockResolvedValueOnce(user).mockResolvedValue(null);
+    const error = new SessionExpiredError("Session expired");
+    jest.spyOn(UserService, "changePassword").mockRejectedValue(error);
+    const { result } = renderHook(() => useUserController());
+    await result.current.promise;
+
+    await act(async () => {
+      await expect(
+        result.current.changePassword(user, "old password", "new password"),
+      ).rejects.toBe(error);
+    });
+
+    expect(getCurrentUser).toHaveBeenCalledTimes(2);
+    await expect(result.current.promise).resolves.toBeNull();
+  });
+
+  it("keeps the user signed in when the current password is incorrect", async () => {
+    getCurrentUser.mockResolvedValue(user);
+    jest.spyOn(UserService, "changePassword").mockResolvedValue(false);
+    const { result } = renderHook(() => useUserController());
+    await result.current.promise;
+
+    await act(async () => {
+      await expect(
+        result.current.changePassword(user, "wrong", "new password"),
+      ).resolves.toBe(false);
+    });
+
+    expect(getCurrentUser).toHaveBeenCalledTimes(1);
     await expect(result.current.promise).resolves.toBe(user);
   });
 

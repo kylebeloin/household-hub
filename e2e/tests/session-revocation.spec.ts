@@ -59,6 +59,28 @@ async function expectSignedOut(page: Page) {
 }
 
 test.describe("a session revoked on another device", () => {
+  test("is signed out when changing its password from Settings", async ({
+    page,
+    baseURL,
+  }) => {
+    await signIn(page);
+    await page.goto("/settings");
+    await expect(
+      page.getByRole("heading", { name: "Account security" }),
+    ).toBeVisible();
+    await revokeSessionsElsewhere(baseURL!);
+    await page.getByLabel("Current password").fill(password);
+    await page.getByLabel("New password", { exact: true }).fill(password);
+    await page.getByLabel("Confirm new password").fill(password);
+    const rejected = page.waitForResponse((response) =>
+      response.url().endsWith("/api/auth/password"),
+    );
+    await page.getByRole("button", { name: "Change password" }).click();
+
+    expect((await rejected).status()).toBe(401);
+    await expectSignedOut(page);
+  });
+
   test("is signed out on its next household request", async ({
     page,
     baseURL,
@@ -99,6 +121,31 @@ test.describe("a session revoked on another device", () => {
     expect((await recheck).status()).toBe(401);
     await expectSignedOut(page);
   });
+});
+
+test("an incorrect current password keeps Settings usable and the session signed in", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/settings");
+  await page.getByLabel("Current password").fill("incorrect password");
+  await page.getByLabel("New password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm new password").fill(password);
+  const rejected = page.waitForResponse((response) =>
+    response.url().endsWith("/api/auth/password"),
+  );
+  await page.getByRole("button", { name: "Change password" }).click();
+
+  const response = await rejected;
+  expect(response.status()).toBe(401);
+  expect(await response.json()).toMatchObject({
+    code: "INCORRECT_CURRENT_PASSWORD",
+  });
+  await expect(page.getByText("Current password is incorrect.")).toBeVisible();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(
+    page.getByRole("button", { name: "Change password" }),
+  ).toBeEnabled();
 });
 
 test("a valid session stays signed in when the app returns to the foreground", async ({

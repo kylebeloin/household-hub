@@ -3,6 +3,7 @@
  */
 import { describe, expect, it, jest } from "@jest/globals";
 import { ZodError } from "zod";
+import { SessionExpiredError } from "../errors";
 import { HouseholdContextChangedError } from "./errors";
 import { HouseholdService } from "./HouseholdService";
 
@@ -84,6 +85,16 @@ describe("HouseholdService.getHousehold", () => {
       "Household members request failed",
     );
   });
+
+  it.each([false, true])(
+    "reports an expired session when loading household data (members: %s)",
+    async (members) => {
+      stubFetch(...(members ? [respond(200, household)] : []), respond(401));
+      await expect(HouseholdService.getHousehold()).rejects.toBeInstanceOf(
+        SessionExpiredError,
+      );
+    },
+  );
 
   it("rejects a household that does not match the schema", async () => {
     const fetchSpy = stubFetch(respond(200, { ...household, name: 1 }));

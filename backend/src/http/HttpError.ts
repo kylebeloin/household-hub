@@ -35,8 +35,8 @@ export class HttpBadRequest extends HttpError {
 }
 
 export class HttpUnauthorized extends HttpError {
-  constructor(message = "Unauthorized") {
-    super(401, message);
+  constructor(message = "Unauthorized", code?: string) {
+    super(401, message, { code });
   }
 }
 

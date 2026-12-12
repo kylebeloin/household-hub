@@ -3,6 +3,7 @@
  */
 import { describe, expect, it, jest } from "@jest/globals";
 import { ZodError } from "zod";
+import { SessionExpiredError } from "../errors";
 import type { IJobRecord } from "../../models";
 import { JobService } from "./JobService";
 
@@ -73,14 +74,18 @@ describe("JobService", () => {
     },
   );
 
-  it.each([401, 403, 404, 409, 500])(
-    "rejects a %i response",
-    async (status) => {
-      jest.spyOn(globalThis, "fetch").mockResolvedValue(respond(status, {}));
+  it("reports an expired session", async () => {
+    jest.spyOn(globalThis, "fetch").mockResolvedValue(respond(401));
+    await expect(JobService.summary()).rejects.toBeInstanceOf(
+      SessionExpiredError,
+    );
+  });
 
-      await expect(JobService.summary()).rejects.toThrow("Jobs request failed");
-    },
-  );
+  it.each([403, 404, 409, 500])("rejects a %i response", async (status) => {
+    jest.spyOn(globalThis, "fetch").mockResolvedValue(respond(status, {}));
+
+    await expect(JobService.summary()).rejects.toThrow("Jobs request failed");
+  });
 
   it("rejects a body that does not match the schema", async () => {
     jest

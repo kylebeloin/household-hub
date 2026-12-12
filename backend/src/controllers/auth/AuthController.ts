@@ -88,7 +88,10 @@ export class AuthController {
         newPassword,
       ))
     )
-      throw new HttpUnauthorized();
+      throw new HttpUnauthorized(
+        "Current password is incorrect",
+        "INCORRECT_CURRENT_PASSWORD",
+      );
     response.clearCookie("session", this.cookieOptions);
   }
 

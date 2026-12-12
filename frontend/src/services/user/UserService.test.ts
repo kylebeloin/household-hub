@@ -3,6 +3,7 @@
  */
 import { describe, expect, it, jest } from "@jest/globals";
 import { ZodError } from "zod";
+import { SessionExpiredError } from "../errors";
 import { UserService } from "./UserService";
 
 const user = {
@@ -152,7 +153,9 @@ describe("UserService.logout", () => {
 
 describe("account security", () => {
   it("sends a password change with the expected user and handles incorrect credentials", async () => {
-    const fetchSpy = stubFetch(respond(401));
+    const fetchSpy = stubFetch(
+      respond(401, { code: "INCORRECT_CURRENT_PASSWORD" }),
+    );
     await expect(
       UserService.changePassword(user.id, "old password", "new password"),
     ).resolves.toBe(false);
@@ -184,4 +187,14 @@ describe("account security", () => {
     stubFetch(respond(204));
     await expect(UserService.logoutAll(user.id)).resolves.toBeUndefined();
   });
+
+  it.each([undefined, { error: "Unauthorized" }, { code: 123 }])(
+    "treats a password 401 without the incorrect-password code as an expired session: %j",
+    async (body) => {
+      stubFetch(respond(401, body));
+      await expect(
+        UserService.changePassword(user.id, "old password", "new password"),
+      ).rejects.toBeInstanceOf(SessionExpiredError);
+    },
+  );
 });

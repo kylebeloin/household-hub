@@ -214,15 +214,15 @@ test("password changes and logout-all revoke copied cookies and check stale user
       ).status,
       409,
     );
-    assert.equal(
-      (
-        await request("password", login.token, {
-          currentPassword: "wrong",
-          newPassword,
-        })
-      ).status,
-      401,
-    );
+    const incorrect = await request("password", login.token, {
+      currentPassword: "wrong",
+      newPassword,
+    });
+    assert.equal(incorrect.status, 401);
+    assert.deepEqual(await incorrect.json(), {
+      error: "Current password is incorrect",
+      code: "INCORRECT_CURRENT_PASSWORD",
+    });
     assert(await auth.currentUser(login.token));
     assert.equal(
       (
@@ -243,6 +243,12 @@ test("password changes and logout-all revoke copied cookies and check stale user
       204,
     );
     assert.equal(await auth.currentUser(login.token), null);
+    const expired = await request("password", login.token, {
+      currentPassword: password,
+      newPassword,
+    });
+    assert.equal(expired.status, 401);
+    assert.deepEqual(await expired.json(), { error: "Unauthorized" });
     assert.equal(await auth.login(user.email, password), null);
     const next = await auth.login(user.email, newPassword);
     assert(next);

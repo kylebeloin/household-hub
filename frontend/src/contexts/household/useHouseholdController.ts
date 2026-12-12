@@ -1,9 +1,10 @@
+import { useEffect, useEffectEvent } from "react";
 import type {
   IHouseholdInput,
   IHouseholdMemberInput,
   IHouseholdMemberUpdate,
 } from "../../models";
-import { StaleContextError } from "../../services/errors";
+import { SessionExpiredError, StaleContextError } from "../../services/errors";
 import { HouseholdService } from "../../services/household";
 import { useResource } from "../../utils/resource";
 import { tryCatch } from "../../utils/tryCatch";
@@ -13,9 +14,17 @@ import { useUserStore } from "../user";
 export function useHouseholdController() {
   // Creating or deleting a household changes the user's `householdId`.
   const { refresh: refreshUser } = useUserStore();
+  function onSessionError(error: unknown) {
+    if (error instanceof SessionExpiredError) refreshUser();
+  }
   const { promise, refresh, isRefreshing } = useResource(
     HouseholdService.getHousehold,
+    { onRefreshError: onSessionError },
   );
+  const onLoadError = useEffectEvent(onSessionError);
+  useEffect(() => {
+    promise.catch((error: unknown) => onLoadError(error));
+  }, [promise]);
 
   // Membership lives on the user, so a household change reloads both.
   function invalidate() {

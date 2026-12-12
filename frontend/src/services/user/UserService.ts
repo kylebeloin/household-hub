@@ -1,7 +1,8 @@
 import { userSchema, type IUser } from "../../models";
 import { HttpStatus } from "../../utils/http";
-import { readJson } from "../../utils/validation";
-import { StaleContextError } from "../errors";
+import { readJson, zodValidate } from "../../utils/validation";
+import { SessionExpiredError, StaleContextError } from "../errors";
+import { incorrectPasswordSchema } from "./userSchemas";
 
 export class UserService {
   static async getCurrentUser(signal?: AbortSignal): Promise<IUser | null> {
@@ -63,7 +64,12 @@ export class UserService {
       credentials: "same-origin",
       cache: "no-store",
     });
-    if (response.status === HttpStatus.Unauthorized) return false;
+    if (response.status === HttpStatus.Unauthorized) {
+      const body: unknown = await response.json().catch(() => null);
+      const [, error] = zodValidate(body, incorrectPasswordSchema);
+      if (!error) return false;
+      throw new SessionExpiredError("Session expired");
+    }
     if (response.status === HttpStatus.Conflict)
       throw new StaleContextError("Session changed");
     if (response.status !== HttpStatus.NoContent)

@@ -53,8 +53,7 @@ export function AccountSecurity({ user }: { user: IUser }) {
           return changed
             ? undefined
             : {
-                error:
-                  "Current password is incorrect or your session has expired.",
+                error: "Current password is incorrect.",
               };
         }}
         validate={() =>
