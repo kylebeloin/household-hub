@@ -145,17 +145,23 @@ docker compose exec api npm test
 ```
 
 Run `npm run test:dev` at the repository root for the startup script checks.
-The API and frontend are separate Node projects. From each directory, use
-`npm ci`, then `npm run build` for a production build. In `backend`, `npm test`
-also runs the API tests; the PostgreSQL smoke test is skipped unless
-`DATABASE_URL` is set. It creates and removes an isolated temporary schema, so
-the database user must have permission to create schemas.
+Use Node.js 26 outside Compose (run `nvm use` from the repository root).
+The backend relies on native `Temporal`, which is not available by default in
+Node.js 22. From each package directory, use `npm ci`, then `npm run build`
+for a production build.
+
+In `backend`, `npm test` runs Node.js tests through `tsx`. PostgreSQL tests
+are skipped unless `DATABASE_URL` is set. They create and remove isolated
+temporary schemas, so the database user must have permission to create schemas.
 In `frontend`, `npm test` runs the Jest unit tests (no database or container
 needed); `docker compose exec frontend npm test` runs them in the container.
-For local development outside Compose, use Node.js 22.12 or later, set
-`DATABASE_URL`, `SESSION_SECRET` and `CREDENTIALS_KEY` (64 hex characters)
-in the backend, and run `npm run migrate`
-and `npm run dev`.
+VS Code's Jest integration is scoped to the frontend. The Jest Runner extension
+uses `node --import tsx` for backend Run/Debug actions; make sure VS Code has
+Node.js 26 on its `PATH`.
+
+To start the backend outside Compose, set `DATABASE_URL`, `SESSION_SECRET`
+and `CREDENTIALS_KEY` (64 hex characters) and run `npm run migrate` and
+`npm run dev` in `backend`.
 Run `npm run dev` in the frontend separately; its API proxy defaults to
 `http://localhost:3000` and can be changed with `API_PROXY_TARGET`.
 Migrations are transactional and can be rerun; add future ordered migrations
