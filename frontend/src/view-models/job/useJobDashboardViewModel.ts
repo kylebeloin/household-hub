@@ -1,6 +1,8 @@
-import { useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { useUserStore } from "../../contexts/user";
 import type { IJobRecord, IJobSummary } from "../../models";
 import { JobService } from "../../services/job";
+import { SessionExpiredError } from "../../services/errors";
 import { useResource } from "../../utils/resource";
 import { useSubmission } from "../useSubmission";
 import type { JobFilter } from "./jobDescriptions";
@@ -33,16 +35,29 @@ function loaderFor(filter: JobFilter): DashboardLoader {
 
 /** The admin jobs dashboard: counts, a filtered list and retrying failed jobs. */
 export function useJobDashboardViewModel() {
+  const { refresh: refreshUser } = useUserStore();
+  function onSessionError(error: unknown) {
+    if (error instanceof SessionExpiredError) refreshUser();
+  }
   const [filter, setFilter] = useState<JobFilter>("all");
   const [isFiltering, startTransition] = useTransition();
-  const { promise, refresh, isRefreshing } = useResource(loaderFor(filter));
+  const { promise, refresh, isRefreshing } = useResource(loaderFor(filter), {
+    onRefreshError: onSessionError,
+  });
+  const onLoadError = useEffectEvent(onSessionError);
+  useEffect(() => {
+    promise.catch((error: unknown) => onLoadError(error));
+  }, [promise]);
   const { isPending, submit } = useSubmission<IJobRecord>();
 
   /** Resolves to an error message, or `null` when it succeeded or did not run. */
   async function retry(id: string): Promise<string | null> {
     const result = await submit(() => JobService.retry(id));
     if (!result) return null;
-    if (result[1]) return "We couldn't retry this job. Please try again.";
+    if (result[1]) {
+      onSessionError(result[1]);
+      return "We couldn't retry this job. Please try again.";
+    }
     refresh();
     return null;
   }

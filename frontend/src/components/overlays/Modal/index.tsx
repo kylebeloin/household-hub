@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
 export interface IModalProps {
@@ -67,7 +68,7 @@ export function Modal({
   return (
     <dialog
       ref={dialog}
-      className={`${styles.dialog} ${size === "wide" ? styles.wide : ""}`}
+      className={classes(styles.dialog, size === "wide" && styles.wide)}
       data-closing={!open && isRendered ? "" : undefined}
       aria-labelledby={titleId}
       onClose={() => {

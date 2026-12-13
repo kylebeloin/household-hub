@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
-import { StaleContextError } from "../../services/errors";
+import { SessionExpiredError, StaleContextError } from "../../services/errors";
 import {
   HouseholdService,
   type IHouseholdData,
@@ -54,6 +54,30 @@ describe("useHouseholdController", () => {
     expect(create).toHaveBeenCalledWith(input);
     expect(getHousehold).toHaveBeenCalledTimes(2);
     expect(refreshUser).toHaveBeenCalledTimes(1);
+  });
+
+  it("rechecks the user after an unauthorized initial load", async () => {
+    const error = new SessionExpiredError("Session expired");
+    getHousehold.mockRejectedValue(error);
+    const { result } = renderHook(() => useHouseholdController(), { wrapper });
+
+    await expect(result.current.promise).rejects.toBe(error);
+    await waitFor(() => expect(refreshUser).toHaveBeenCalledTimes(1));
+    expect(getHousehold).toHaveBeenCalledTimes(1);
+  });
+
+  it("rechecks the user even when a failed refresh retains the cached household", async () => {
+    const { result } = renderHook(() => useHouseholdController(), { wrapper });
+    await result.current.promise;
+    getHousehold.mockRejectedValue(new SessionExpiredError("Session expired"));
+
+    await act(async () => {
+      result.current.refresh();
+    });
+
+    await waitFor(() => expect(refreshUser).toHaveBeenCalledTimes(1));
+    await expect(result.current.promise).resolves.toBe(household);
+    expect(getHousehold).toHaveBeenCalledTimes(2);
   });
 
   it("reloads the household and the user after deleting it", async () => {

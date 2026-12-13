@@ -36,7 +36,7 @@ export const subscriptionSql = {
     JOIN calendars c ON c.id = s.calendar_id
     WHERE s.id = $1 AND c.household_id = $2 FOR UPDATE OF s`,
   members: `SELECT id FROM users WHERE id = ANY($1::uuid[]) AND household_id = $2
-    FOR KEY SHARE`,
+    FOR UPDATE`,
   clearAttendees:
     "DELETE FROM calendar_subscription_attendees WHERE subscription_id = $1",
   addAttendees: `INSERT INTO calendar_subscription_attendees (subscription_id, user_id)

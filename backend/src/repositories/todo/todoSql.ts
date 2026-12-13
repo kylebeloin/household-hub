@@ -24,7 +24,10 @@ export const todoSql = {
     AND list_id = (SELECT id FROM todo_lists WHERE household_id = $2) FOR UPDATE`,
   update: `UPDATE todo_items SET
     title = COALESCE($2, title),
-    assignee_user_id = CASE WHEN $3 THEN $4::uuid ELSE assignee_user_id END,
+    assignee_user_id = CASE WHEN $3 THEN $4::uuid
+      WHEN $5::boolean = false AND NOT EXISTS
+        (SELECT 1 FROM users u WHERE u.id = todo_items.assignee_user_id AND u.household_id = $7)
+        THEN NULL ELSE assignee_user_id END,
     completed_at = CASE WHEN $5::boolean IS NULL THEN completed_at
       WHEN $5 THEN COALESCE(completed_at, now()) ELSE NULL END,
     completed_by = CASE WHEN $5::boolean IS NULL THEN completed_by

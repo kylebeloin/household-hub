@@ -1,8 +1,4 @@
 .card {
-  background: var(--color-surface);
-  border: var(--border-default);
-  border-radius: var(--radius-card);
-  padding: var(--card-padding);
   max-width: var(--measure-prose);
   margin-bottom: var(--space-6);
 }
@@ -12,10 +8,6 @@
   justify-items: start;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
-}
-
-.manage {
-  composes: button from "../CalendarBoundary/styles.module.css";
 }
 
 .manageFallback {

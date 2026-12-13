@@ -19,8 +19,4 @@
 .dismiss {
   border: 1px solid currentColor;
   color: inherit;
-  background: transparent;
-  border-radius: var(--radius-control);
-  padding: var(--control-padding-sm);
-  cursor: pointer;
 }

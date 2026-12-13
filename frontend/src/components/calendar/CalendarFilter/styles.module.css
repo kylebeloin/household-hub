@@ -29,11 +29,6 @@
   .option {
     min-height: var(--tap-target);
   }
-
-  .save,
-  .reset {
-    min-height: var(--tap-target);
-  }
 }
 
 .checkbox:focus-visible {
@@ -57,14 +52,4 @@
   display: inline-flex;
   gap: var(--space-2);
   margin-left: auto;
-}
-
-.save {
-  composes: button from "../../forms/SubmitButton/styles.module.css";
-  padding: var(--control-padding-sm);
-}
-
-.reset {
-  composes: button from "../CalendarBoundary/styles.module.css";
-  padding: var(--control-padding-sm);
 }

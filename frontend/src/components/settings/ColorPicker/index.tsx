@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Button } from "../../actions/Button";
 import styles from "./styles.module.css";
 
 interface IColorPickerProps {
@@ -32,14 +33,13 @@ export function ColorPicker({
           onChange={(event) => onChange(event.target.value)}
           disabled={disabled}
         />
-        <button
-          className={styles.reset}
+        <Button
           type="button"
           onClick={() => onChange(null)}
           disabled={disabled || color === null}
         >
           Use default
-        </button>
+        </Button>
       </div>
     </div>
   );

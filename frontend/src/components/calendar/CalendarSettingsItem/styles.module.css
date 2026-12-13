@@ -27,7 +27,3 @@
 .actions {
   composes: actions from "../EventForm/styles.module.css";
 }
-
-.danger {
-  composes: danger from "../EventForm/styles.module.css";
-}

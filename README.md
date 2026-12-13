@@ -47,21 +47,43 @@ default). An optional `--household-id` assigns an existing household.
 After signing in, an admin without a household can create one on the Household
 page. Its owner or an admin in the household can edit its name and IANA
 timezone and create member accounts with temporary passwords of at least 12
-characters. Members can view the household and its members. Only admins can
-delete a household; deletion detaches its users without deleting their accounts.
-There is currently no password-change flow for temporary passwords.
+characters. Members can view the household and its members. Owners and admins
+can edit ordinary members, reset their passwords, and remove them; only admins
+can change roles or manage admin accounts. The owner and the current user cannot
+be removed. Removal detaches the account, signs out its sessions, clears its
+active assignments, rotations and calendar associations, and retains activity
+history. The detached account can still sign in but no longer has access to the
+household. Only admins can delete a household; deletion detaches its users
+without deleting their accounts.
 
 On the Settings page, each user can choose a personal color and an optional
 IANA timezone independently of the household. Unset preferences use defaults;
 avatar uploads are not yet supported. A user's settings are returned as
 `settings` on `GET /api/auth/me`, and each household member's settings on
 `GET /api/household/members`; `PATCH /api/me/settings` updates your own.
+Settings also lets users change their password (requiring the current one) or
+sign out all devices. A password change, administrator reset, role change,
+member removal or sign-out-all revokes all of the affected user's sessions.
+The session-version migration signs out all existing sessions once.
+
+If nobody can sign in to reset an account, a server operator can reset it from
+an interactive terminal:
+
+```sh
+docker compose exec api npm run user:create -- --reset --email person@example.com
+```
+
+In the production stack, use
+`docker compose -f compose.prod.yaml --env-file .env.production exec api node dist/userCli.js --reset --email person@example.com`.
+The terminal prompts for the new password without echoing it. There is no
+email-based recovery; share temporary passwords securely and change them after
+signing in.
 
 API clients can include `X-Household-Id` with household updates, deletion, and
 member requests to reject a stale household view with HTTP 409 if the caller's
 household has changed. The household is still selected from the current user,
 not from this header.
-Settings updates can similarly include `X-Expected-User-Id` to reject a stale
+Settings updates and account-security requests can similarly include `X-Expected-User-Id` to reject a stale
 view with HTTP 409 if the signed-in user has changed. The session, not this
 header, selects whose settings are updated.
 
@@ -107,33 +129,60 @@ does not update the existing PostgreSQL user. Stop with `docker compose down`;
 
 Fill the dev database with a full household (four members, calendars with
 recurring events, to-dos, chores and grocery lists) with `npm run seed`. Add
-`-- --reset` to replace earlier seed data. Every seeded user has an
+`-- --reset` to replace earlier seed data, or `-- --if-missing` to add it only
+when it is not there yet. Every seeded user has an
 `@household.test` email and the password `household-hub-seed`; sign in as
 `alex@household.test` for the admin. The seed script is left out of production
 builds.
 
 ## Migrations and checks
 
-Run pending migrations again and run the API tests, including the PostgreSQL
-smoke test, against the Compose database with:
+Run these from the repository root (VS Code has matching tasks under
+**Tasks: Run Task**, named `Household Hub: …`):
 
-```sh
-docker compose exec api npm run migrate
-docker compose exec api npm test
-```
+| Command             | What it does                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| `npm run migrate`   | Runs pending migrations in the api container                    |
+| `npm run dev:restart -- frontend` | Restarts a container (or `api`) after a dependency change or when Vite serves stale modules |
+| `npm run check`     | Format check, lint and type-check of every package              |
+| `npm run typecheck` | Type-checks `frontend`, `backend` and `e2e` with their own `tsc` |
+| `npm run test:dev`  | Startup script checks                                           |
+| `npm run test:web`  | Frontend Jest tests on the host; arguments pass through to Jest |
+| `npm run test:api`  | API tests, including PostgreSQL, in the api container           |
+| `npm run test:e2e`  | End-to-end Playwright tests (see below)                         |
+| `npm test`          | All of the above test suites in turn                            |
 
-Run `npm run test:dev` at the repository root for the startup script checks.
-The API and frontend are separate Node projects. From each directory, use
-`npm ci`, then `npm run build` for a production build. In `backend`, `npm test`
-also runs the API tests; the PostgreSQL smoke test is skipped unless
-`DATABASE_URL` is set. It creates and removes an isolated temporary schema, so
-the database user must have permission to create schemas.
+Use Node.js 26 outside Compose (run `nvm use` from the repository root).
+The backend relies on native `Temporal`, which is not available by default in
+Node.js 22. From each package directory, use `npm ci`, then `npm run build`
+for a production build.
+
+In `backend`, `npm test` runs Node.js tests through `tsx`. PostgreSQL tests
+are skipped unless `DATABASE_URL` is set. They create and remove isolated
+temporary schemas, so the database user must have permission to create schemas.
 In `frontend`, `npm test` runs the Jest unit tests (no database or container
-needed); `docker compose exec frontend npm test` runs them in the container.
-For local development outside Compose, use Node.js 22.12 or later, set
-`DATABASE_URL`, `SESSION_SECRET` and `CREDENTIALS_KEY` (64 hex characters)
-in the backend, and run `npm run migrate`
-and `npm run dev`.
+needed). VS Code's Jest integration is scoped to the frontend. The Jest Runner extension
+uses `node --import tsx` for backend Run/Debug actions; make sure VS Code has
+Node.js 26 on its `PATH`.
+
+End-to-end tests in `e2e/` drive Chromium through Playwright against the dev
+stack. `npm run test:e2e` prepares everything first: it starts the stack if it
+is down, otherwise restarts the frontend container (with Podman on macOS, Vite
+can miss edits made on the host), adds the seed data if it is missing, and
+installs the e2e packages and Chromium. Arguments pass through to
+`playwright test`, for example `npm run test:e2e -- --ui` or
+`-- --repeat-each=3`. Set `E2E_BASE_URL` to run against another address
+without touching the stack. The tests sign in as the seeded
+`riley@household.test` and sign out all of that account's sessions, so they
+never sign out `alex@household.test`.
+
+To debug tests with breakpoints, use the **Household Hub: Frontend tests** and
+**Household Hub: E2E tests** launch configurations; the
+**E2E tests (headed, step through)** one opens the Playwright inspector.
+
+To start the backend outside Compose, set `DATABASE_URL`, `SESSION_SECRET`
+and `CREDENTIALS_KEY` (64 hex characters) and run `npm run migrate` and
+`npm run dev` in `backend`.
 Run `npm run dev` in the frontend separately; its API proxy defaults to
 `http://localhost:3000` and can be changed with `API_PROXY_TARGET`.
 Migrations are transactional and can be rerun; add future ordered migrations
@@ -188,5 +237,6 @@ behavior should be checked with a production build and a secure origin, such
 as the self-hosted deployment above. Login credentials and session cookies need
 HTTPS in transit; do not use the plain HTTP development server on an
 untrusted network. Set `COOKIE_SECURE=true` when serving over HTTPS. Logging
-out clears the browser cookie but does not revoke a copied cookie before its
-expiry; rotating `SESSION_SECRET` invalidates all existing sessions.
+out clears the browser cookie but does not revoke a copied cookie. Use
+Settings' "Sign out all devices" or change the password to revoke that user's
+cookies; rotating `SESSION_SECRET` invalidates all users' sessions.

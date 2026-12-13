@@ -144,9 +144,6 @@ already exists.
 
 | Feature                                 | Why                                                                                                                                                                                                  | Size |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| **Password change and reset**           | Members get temporary passwords but can't change them, according to the README. This is a security gap, so do it first.                                                                             | S    |
-| **Member management**                   | Members can be added but not removed or changed (role, display name). Removed or departed members also need their rotations cleaned up.                                                             | S    |
-| **Session revocation**                  | Sessions are stateless cookies, so "log out everywhere" or revoking a lost phone means rotating `SESSION_SECRET`, which signs out everyone. A session-version column on `users` is enough.          | S    |
 | **Live updates**                        | Server-Sent Events from the API to invalidate the client cache. Makes the kiosk trustworthy without reloading.                                                                                       | M    |
 | **Offline read and queued writes**      | The PWA shell does not work offline yet. Groceries in the store are the main use case.                                                                                                              | L    |
 | **Meal planning**                       | Common in household hubs. Pairs naturally with "start a grocery list from this week's meals", but the ERD deliberately keeps lists independent.                                                    | M–L  |
@@ -154,17 +151,19 @@ already exists.
 
 ## Suggested order
 
-1. Password change and reset, member management, and session revocation (S
-   each). These close account-security gaps before more people use the app.
-2. Points ledger and rewards (2a, 2b). These are quick wins built on data
+Account-security work (password changes and administrator/CLI recovery, member
+management, and per-user session revocation) is implemented. Email-based
+recovery remains unimplemented.
+
+1. Points ledger and rewards (2a, 2b). These are quick wins built on data
    that already exists.
-3. Background jobs and secret encryption, then ICS subscription and export
+2. Background jobs and secret encryption, then ICS subscription and export
    (1a, 1d).
-4. Kiosk device pairing and kiosk "who did it" (2d).
-5. Reminders and push notifications.
-6. Blob storage, then avatars and the photo screensaver.
-7. Google OAuth and iCloud CalDAV, only if ICS feeds turn out to be
+3. Kiosk device pairing and kiosk "who did it" (2d).
+4. Reminders and push notifications.
+5. Blob storage, then avatars and the photo screensaver.
+6. Google OAuth and iCloud CalDAV, only if ICS feeds turn out to be
    insufficient.
-8. Quality-of-life work, in any order as demand appears: live updates (M,
+7. Quality-of-life work, in any order as demand appears: live updates (M,
    3–5 days; best before household messages), search (S–M, 2–4 days), meal
    planning (M–L, 1–1.5 weeks) and offline grocery use (L, 1–2 weeks).

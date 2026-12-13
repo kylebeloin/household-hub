@@ -1,3 +1,4 @@
+import { Button } from "../../actions/Button";
 import { useForm } from "../Form";
 import styles from "./styles.module.css";
 
@@ -15,8 +16,13 @@ export function SubmitButton({
 }: ISubmitButtonProps) {
   const { pending } = useForm();
   return (
-    <button className={styles.button} type="submit" disabled={disabled}>
+    <Button
+      className={styles.button}
+      variant="primary"
+      type="submit"
+      disabled={disabled}
+    >
       {pending && pendingLabel ? pendingLabel : label}
-    </button>
+    </Button>
   );
 }

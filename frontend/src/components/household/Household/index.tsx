@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useHouseholdStore } from "../../../contexts/household";
-import type { IHousehold, IHouseholdInput } from "../../../models";
+import type {
+  IHousehold,
+  IHouseholdInput,
+  IHouseholdMember,
+} from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { useHouseholdViewModel } from "../../../view-models/useHouseholdViewModel";
 import {
@@ -9,6 +13,7 @@ import {
   isValidTimeZone,
 } from "../../../utils/timezone";
 import { AddButton } from "../../actions/AddButton";
+import { Button } from "../../actions/Button";
 import { ResourceBoundary } from "../../errors/ResourceBoundary";
 import { Form } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
@@ -21,9 +26,11 @@ import {
   householdStaleMessage,
 } from "../householdFormMessages";
 import { MemberList } from "../MemberList";
+import { MemberManagement } from "../MemberManagement";
 import { HouseholdFallback } from "./Fallback";
 import type { IHouseholdFormInputs } from "./IHouseholdFormInputs";
 import { PageTitle } from "../../navigation/PageTitle";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 interface IHouseholdFormProps {
@@ -93,8 +100,8 @@ function DeleteHousehold({ onDelete, disabled }: IDeleteHouseholdProps) {
 
   return (
     <>
-      <button
-        className={styles.danger}
+      <Button
+        variant="danger-outline"
         type="button"
         disabled={disabled}
         onClick={() => {
@@ -103,7 +110,7 @@ function DeleteHousehold({ onDelete, disabled }: IDeleteHouseholdProps) {
         }}
       >
         Delete household
-      </button>
+      </Button>
       <ConfirmDialog
         open={confirming}
         title="Delete this household?"
@@ -127,6 +134,7 @@ function DeleteHousehold({ onDelete, disabled }: IDeleteHouseholdProps) {
 function HouseholdContent() {
   const vm = useHouseholdViewModel();
   const [adding, setAdding] = useState(false);
+  const [managing, setManaging] = useState<IHouseholdMember | null>(null);
   const { household } = vm;
   const notice = vm.changed ? householdStaleMessage.message : vm.message;
 
@@ -136,7 +144,7 @@ function HouseholdContent() {
         {notice}
       </p>
       {!household ? (
-        <section className={styles.card} aria-labelledby="create-heading">
+        <Card className={styles.card} aria-labelledby="create-heading">
           <h2 id="create-heading">No household yet</h2>
           {vm.isAdmin ? (
             <HouseholdForm
@@ -147,10 +155,10 @@ function HouseholdContent() {
           ) : (
             <p>Ask an admin to set up your household</p>
           )}
-        </section>
+        </Card>
       ) : (
         <>
-          <section className={styles.card} aria-label="Household details">
+          <Card className={styles.card} aria-label="Household details">
             {vm.canManage ? (
               <HouseholdForm
                 key={`${household.id}:${household.name}:${household.timezone}`}
@@ -167,16 +175,40 @@ function HouseholdContent() {
                 <dd>{household.timezone}</dd>
               </dl>
             )}
-          </section>
-          <section className={styles.card} aria-labelledby="members-heading">
+          </Card>
+          <Card className={styles.card} aria-labelledby="members-heading">
             <h2 className={styles.heading} id="members-heading">
               Members
             </h2>
             <MemberList
               members={household.members}
               ownerUserId={household.ownerUserId}
+              canManage={vm.canManage}
+              isAdmin={vm.isAdmin}
+              onManage={setManaging}
             />
-          </section>
+          </Card>
+          <Modal
+            open={managing !== null}
+            title={`Manage ${managing?.displayName ?? "member"}`}
+            onClose={() => setManaging(null)}
+          >
+            {managing && (
+              <MemberManagement
+                key={managing.id}
+                member={managing}
+                currentUserId={vm.user.id}
+                ownerUserId={household.ownerUserId}
+                isAdmin={vm.isAdmin}
+                disabled={vm.busy}
+                onStale={vm.handleStale}
+                onUpdate={vm.updateMember}
+                onResetPassword={vm.resetMemberPassword}
+                onRemove={vm.removeMember}
+                onClose={() => setManaging(null)}
+              />
+            )}
+          </Modal>
           {vm.canManage && (
             <>
               <AddButton label="Add a member" onClick={() => setAdding(true)} />

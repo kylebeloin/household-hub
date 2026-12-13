@@ -171,6 +171,103 @@ test("auth HTTP contract, UTF-8 credentials, cookie security, and generic errors
   });
 });
 
+test("password changes and logout-all revoke copied cookies and check stale users", async () => {
+  const repository = new MockPostgresUserRepository();
+  const auth = new AuthService(repository, secret);
+  const user = await auth.createUser({
+    email: "security@example.com",
+    password,
+    displayName: "Ada",
+    role: "member",
+    householdId: null,
+  });
+  const login = await auth.login(user.email, password);
+  assert(login);
+  const app = createApp(
+    createTestContainer().singleton(Tokens.auth, () => auth),
+  );
+  await withServer(app, async (base) => {
+    const request = (
+      path: string,
+      token: string,
+      body?: unknown,
+      expected = user.id,
+    ) =>
+      fetch(`${base}/api/auth/${path}`, {
+        method: "POST",
+        headers: {
+          cookie: `session=${token}`,
+          "content-type": "application/json",
+          "x-expected-user-id": expected,
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    const newPassword = "another secure password";
+    assert.equal(
+      (
+        await request(
+          "password",
+          login.token,
+          { currentPassword: password, newPassword },
+          randomUUID(),
+        )
+      ).status,
+      409,
+    );
+    const incorrect = await request("password", login.token, {
+      currentPassword: "wrong",
+      newPassword,
+    });
+    assert.equal(incorrect.status, 401);
+    assert.deepEqual(await incorrect.json(), {
+      error: "Current password is incorrect",
+      code: "INCORRECT_CURRENT_PASSWORD",
+    });
+    assert(await auth.currentUser(login.token));
+    assert.equal(
+      (
+        await request("password", login.token, {
+          currentPassword: password,
+          newPassword: "short",
+        })
+      ).status,
+      400,
+    );
+    assert.equal(
+      (
+        await request("password", login.token, {
+          currentPassword: password,
+          newPassword,
+        })
+      ).status,
+      204,
+    );
+    assert.equal(await auth.currentUser(login.token), null);
+    const expired = await request("password", login.token, {
+      currentPassword: password,
+      newPassword,
+    });
+    assert.equal(expired.status, 401);
+    assert.deepEqual(await expired.json(), { error: "Unauthorized" });
+    assert.equal(await auth.login(user.email, password), null);
+    const next = await auth.login(user.email, newPassword);
+    assert(next);
+    assert.equal((await request("logout-all", next.token)).status, 204);
+    assert.equal(await auth.currentUser(next.token), null);
+    const last = await auth.login(user.email, newPassword);
+    assert(last);
+    assert(
+      await auth.resetPassword(user.email.toUpperCase(), "reset password here"),
+    );
+    assert.equal(await auth.currentUser(last.token), null);
+    assert(await auth.login(user.email, "reset password here"));
+    assert.equal(
+      await auth.resetPassword("missing@example.com", "reset password here"),
+      false,
+    );
+  });
+});
+
 test("admin guard rejects missing users and members and permits admins", async () => {
   const repository = new MockPostgresUserRepository();
   const auth = new AuthService(repository, secret);

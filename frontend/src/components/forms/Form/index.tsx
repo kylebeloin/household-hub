@@ -1,6 +1,7 @@
 import { use, type ReactNode, type SubmitEvent } from "react";
 import { StaleContextError } from "../../../services/errors";
 import { useSubmission } from "../../../view-models/useSubmission";
+import { Button } from "../../actions/Button";
 import { useNotifyError } from "../../notifications";
 import { FormContext, type IFormContext } from "./context";
 import type { IFormMessages } from "./IFormMessages";
@@ -102,13 +103,14 @@ export function Form({
           {children}
         </fieldset>
         {isStale && (
-          <button
+          <Button
             className={styles.reload}
+            variant="primary"
             type="button"
             onClick={() => window.location.reload()}
           >
             Reload page
-          </button>
+          </Button>
         )}
       </form>
     </FormContext>

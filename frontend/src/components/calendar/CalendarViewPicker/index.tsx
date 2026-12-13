@@ -7,6 +7,7 @@ import {
   ThreeDayViewIcon,
   WeekViewIcon,
 } from "../../icons";
+import { Button } from "../../actions/Button";
 import { Tooltip } from "../../overlays";
 import styles from "./styles.module.css";
 
@@ -40,7 +41,7 @@ export function CalendarViewPicker({
       {Object.values(CalendarView).map((option) => (
         <Tooltip key={option} content={options[option].label}>
           {(trigger) => (
-            <button
+            <Button
               {...trigger}
               className={styles.view}
               type="button"
@@ -49,7 +50,7 @@ export function CalendarViewPicker({
               onClick={() => onChange(option)}
             >
               <span className={styles.icon}>{options[option].icon}</span>
-            </button>
+            </Button>
           )}
         </Tooltip>
       ))}

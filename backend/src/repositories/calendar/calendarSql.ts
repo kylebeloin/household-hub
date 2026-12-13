@@ -46,7 +46,7 @@ export const calendarEventSql = {
     JOIN calendars c ON c.id = e.calendar_id
     WHERE e.id = $1 AND c.household_id = $2 FOR UPDATE OF e`,
   attendees: `SELECT id FROM users WHERE id = ANY($1::uuid[]) AND household_id = $2
-    FOR KEY SHARE`,
+    FOR UPDATE`,
   // A series overlaps from its start to the end of its last occurrence; all-day dates are midnight in the event's zone.
   list: `SELECT ${eventColumns} FROM events e JOIN calendars c ON c.id = e.calendar_id
     WHERE c.household_id = $1

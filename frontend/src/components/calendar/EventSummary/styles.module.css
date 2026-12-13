@@ -34,12 +34,6 @@
   gap: var(--space-2);
 }
 
-.primary {
-  composes: button from "../../forms/SubmitButton/styles.module.css";
-  min-height: var(--tap-target);
-}
-
-.danger {
-  composes: danger from "../EventForm/styles.module.css";
+.action {
   min-height: var(--tap-target);
 }

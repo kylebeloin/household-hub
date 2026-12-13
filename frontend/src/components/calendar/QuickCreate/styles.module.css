@@ -18,7 +18,3 @@
 .actions {
   composes: actions from "../EventForm/styles.module.css";
 }
-
-.secondary {
-  composes: secondary from "../EventForm/styles.module.css";
-}

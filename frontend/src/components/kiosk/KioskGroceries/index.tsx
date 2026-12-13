@@ -19,6 +19,7 @@ import {
 } from "../../notifications";
 import { Modal } from "../../overlays";
 import { KioskGroceriesFallback } from "./Fallback";
+import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
 const undoMs = 8000;
@@ -97,7 +98,7 @@ function KioskGroceryList({ moreCount }: { moreCount: number }) {
         </IconButton>
       </div>
       <div
-        className={`${styles.contents} ${expanded ? styles.expanded : ""}`}
+        className={classes(styles.contents, expanded && styles.expanded)}
         id={itemsId}
         aria-hidden={!expanded}
         inert={!expanded}

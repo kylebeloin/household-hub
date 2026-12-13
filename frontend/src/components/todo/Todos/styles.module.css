@@ -1,8 +1,4 @@
 .card {
-  background: var(--color-surface);
-  border: var(--border-default);
-  border-radius: var(--radius-card);
-  padding: var(--card-padding);
   max-width: var(--card-max-width);
   margin-bottom: var(--space-6);
 }
@@ -31,7 +27,6 @@
   margin-bottom: var(--space-2);
 }
 
-.button,
 .select {
   font: inherit;
   padding: var(--control-padding);
@@ -39,15 +34,6 @@
   color: var(--color-primary);
   border: var(--border-control);
   border-radius: var(--radius-control);
-}
-
-.button {
-  cursor: pointer;
-}
-
-.button:disabled {
-  opacity: var(--opacity-disabled);
-  cursor: not-allowed;
 }
 
 .list {

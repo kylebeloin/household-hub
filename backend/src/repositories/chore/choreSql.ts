@@ -20,7 +20,7 @@ const occurrenceColumns = `o.id, o.chore_id, o.assignee_user_id,
 export const choreSql = {
   today: `SELECT to_char((now() AT TIME ZONE timezone)::date, 'YYYY-MM-DD') AS today
     FROM households WHERE id = $1`,
-  members: `SELECT id FROM users WHERE household_id = $1 AND id = ANY($2::uuid[])`,
+  members: `SELECT id FROM users WHERE household_id = $1 AND id = ANY($2::uuid[]) FOR UPDATE`,
   list: `SELECT ${choreColumns} FROM chores c
     WHERE c.household_id = $1 AND c.archived_at IS NULL
     ORDER BY lower(c.title), c.id`,
@@ -67,7 +67,9 @@ export const choreSql = {
     WHERE o.chore_id = $1 AND o.status <> 'open'
     ORDER BY o.resolved_at DESC, o.id DESC LIMIT 1`,
   reopen: `UPDATE chore_occurrences o SET status = 'open', resolved_at = NULL,
-      resolved_by = NULL, updated_at = now()
+      resolved_by = NULL, assignee_user_id = CASE WHEN EXISTS
+        (SELECT 1 FROM users u WHERE u.id = o.assignee_user_id AND u.household_id = $2)
+        THEN o.assignee_user_id ELSE NULL END, updated_at = now()
     WHERE o.id = $1 RETURNING ${occurrenceColumns}`,
   history: `SELECT ${occurrenceColumns} FROM chore_occurrences o
     JOIN chores c ON c.id = o.chore_id

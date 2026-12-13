@@ -10,9 +10,7 @@
   padding: 0;
   border: 0;
 }
-.reload {
-  composes: button from "../SubmitButton/styles.module.css";
-}
+.reload,
 .submitFallback {
   justify-self: start;
 }

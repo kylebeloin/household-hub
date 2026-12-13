@@ -1,4 +1,5 @@
 import { use } from "react";
+import { Button } from "../../actions/Button";
 import { NotificationContext } from "../controller/NotificationContext";
 import { NotificationBody } from "../NotificationBody";
 import styles from "./styles.module.css";
@@ -16,13 +17,15 @@ export function ErrorBanner() {
         {errors.map((notification) => (
           <li key={notification.id} className={styles.item}>
             <NotificationBody notification={notification} />
-            <button
+            <Button
               className={styles.dismiss}
+              variant="outline-transparent"
+              compact
               type="button"
               onClick={notification.close}
             >
               Dismiss
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

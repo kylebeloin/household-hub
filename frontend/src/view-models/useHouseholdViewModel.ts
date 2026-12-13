@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useHousehold, useHouseholdStore } from "../contexts/household";
 import { useSignedInUser, useUserStore } from "../contexts/user";
-import type { IHouseholdInput, IHouseholdMemberInput } from "../models";
+import type {
+  IHouseholdInput,
+  IHouseholdMemberInput,
+  IHouseholdMemberUpdate,
+} from "../models";
 import { StaleContextError } from "../services/errors";
 import { tryCatch } from "../utils/tryCatch";
 
@@ -37,6 +41,7 @@ export function useHouseholdViewModel() {
 
   return {
     household,
+    user,
     isAdmin,
     canManage,
     busy,
@@ -49,6 +54,24 @@ export function useHouseholdViewModel() {
       run(() => store.update(loadedId(), input), "Household updated."),
     addMember: (input: IHouseholdMemberInput) =>
       run(() => store.addMember(loadedId(), input), "Member added."),
+    updateMember: (id: string, input: IHouseholdMemberUpdate) =>
+      run(() => store.updateMember(loadedId(), id, input), "Member updated."),
+    resetMemberPassword: (id: string, password: string) =>
+      run(
+        () => store.resetMemberPassword(loadedId(), id, password),
+        "Password reset; their sessions were signed out.",
+      ),
+    removeMember: async (id: string): Promise<string | null> => {
+      const [, error] = await tryCatch(() =>
+        run(() => store.removeMember(loadedId(), id), "Member removed."),
+      );
+      if (!error) return null;
+      if (error instanceof StaleContextError) {
+        setChanged(true);
+        return "Your household changed, so the member was not removed.";
+      }
+      return "The member could not be removed. Check permissions and try again.";
+    },
     remove: async (): Promise<string | null> => {
       const [, error] = await tryCatch(() =>
         run(() => store.deleteHousehold(loadedId()), "Household deleted."),

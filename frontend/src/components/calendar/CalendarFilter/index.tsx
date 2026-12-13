@@ -1,4 +1,5 @@
 import type { ICalendar } from "../../../models";
+import { Button } from "../../actions/Button";
 import { ReadOnlyMark } from "../ReadOnlyMark";
 import styles from "./styles.module.css";
 
@@ -43,12 +44,12 @@ export function CalendarFilter({
       ))}
       {changed && (
         <span className={styles.actions}>
-          <button className={styles.save} type="button" onClick={onSave}>
+          <Button variant="primary" compact type="button" onClick={onSave}>
             {saving ? "Saving…" : "Save"}
-          </button>
-          <button className={styles.reset} type="button" onClick={onReset}>
+          </Button>
+          <Button compact type="button" onClick={onReset}>
             Reset
-          </button>
+          </Button>
         </span>
       )}
     </fieldset>

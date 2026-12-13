@@ -13,6 +13,7 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 - Components are presentational. Global data comes from a context (`useUser()`, `useHousehold()`); screen state comes from a view-model hook in the nearest stateful component.
 - Props interfaces are `IFooProps` (`I` prefix) and live in the component file unless shared.
 - **Established.** A form's field values type is `I{Component}FormInputs` in its own file beside the component (`Login/ILoginFormInputs.ts`), passed to `useFormInput<T>()`.
+- **Adopt.** An edit form sends only the fields the user changed, so a form opened before another user's edit cannot overwrite it; this matters most for privileged fields such as a member's `role` (`MemberManagement` includes `role` only when it differs).
 - **Established.** `Form`'s `action` throws for a failure (shown with `messages.failed` and a notification) and returns an `IFormOutcome` (`{ error }` or `{ message }`) for an expected result that is not an exception, such as a message from a view-model command.
 - `components/index.ts` is the public barrel. **Heavy or dev-only components are not exported from barrels**; import them by module path so they stay out of the main bundle (barrels are evaluated by it).
 
@@ -62,5 +63,8 @@ Shared values are CSS custom properties on `:root` in `src/global.css`. Styleshe
 - **Use an existing token before adding one.** Add a token when a value appears in two or more places, is clearly part of the palette, or belongs to a group that is likely to be reused (all buttons share padding, borders, disabled state); one-off values may stay literal in their own module.
 - Name tokens by role (`--color-border`), not by value (`--grey-300`). Add new ones to `global.css` only.
 - `index.html` and `manifest.webmanifest` cannot read CSS variables; keep their `theme-color` and `background_color` in step with `--color-primary` and `--color-background`.
+- **A surface panel is `Card`** (`content/Card`, a `section` by default, `as="div"` otherwise). It owns the background, border, radius and padding; pass a `className` for layout only (width, outer margin, responsive overrides). Do not redeclare those surface properties in a component module. Its styles use `:where()` so the consumer's class always wins.
+- **A page whose content sits in one card uses `PageCard`** (`content/PageCard`): the `Card`, labelled by its `PageTitle`. The feature component renders it outside its loading boundary, so the title stays while content loads, and passes a `className` for the page's width and responsive overrides.
+- **Use `actions/Button` for standard text actions.** Choose a `variant` for the appearance and use `compact` for smaller padding without reducing the touch target. Keep placement in the caller's `className`. `SubmitButton` wraps it for form submission; `IconButton` and `AddButton` handle icon-only and floating actions.
 - **Share rule sets between related components with CSS Modules `composes`** from the owning component's module (`MyTodosCard` composes `.card` and `.list` from `Todos`) instead of copying them.
-- **Adopt.** The card and button rule sets are still duplicated in `HealthCard` and `NotificationPlayground`. Extract one shared module the next time either changes.
+- **Combine class names with `classes()`** (`utils/styles/classes`), which drops falsy values: `classes(styles.dialog, wide && styles.wide, className)`. Enforced: ESLint flags a template literal or `.join()` in `className`.

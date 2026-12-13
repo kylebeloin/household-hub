@@ -5,8 +5,4 @@
 
 .card {
   max-width: var(--card-max-width);
-  padding: var(--card-padding);
-  background: var(--color-surface);
-  border: var(--border-default);
-  border-radius: var(--radius-card);
 }

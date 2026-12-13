@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { calendarEvents } from "../../../contexts/calendar";
 import { HouseholdResourceProvider } from "../../../contexts/household";
 import {
@@ -6,7 +5,9 @@ import {
   useCalendarViewModel,
 } from "../../../view-models/calendar";
 import { AddButton } from "../../actions/AddButton";
+import { Button } from "../../actions/Button";
 import { IconButton } from "../../actions/IconButton";
+import { PageCard } from "../../content/PageCard";
 import { LayersIcon } from "../../icons";
 import { Swipable } from "../../interaction/Swipable";
 import { useNotifyError } from "../../notifications";
@@ -27,7 +28,6 @@ import { MonthViewFallback } from "../MonthView/Fallback";
 import { TimeGrid } from "../TimeGrid";
 import { TimeGridFallback } from "../TimeGrid/Fallback";
 import { CalendarFallback } from "./Fallback";
-import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
 
 function CalendarWorkspace() {
@@ -51,7 +51,7 @@ function CalendarWorkspace() {
   );
   const shownCount = vm.calendars.filter((calendar) => calendar.visible).length;
   const manageButton = (
-    <button
+    <Button
       className={styles.manage}
       type="button"
       aria-haspopup="dialog"
@@ -62,7 +62,7 @@ function CalendarWorkspace() {
       }}
     >
       Manage calendars
-    </button>
+    </Button>
   );
 
   return (
@@ -190,13 +190,11 @@ function CalendarWorkspace() {
 }
 
 export function Calendar() {
-  const id = useId();
   return (
-    <section className={styles.card} aria-labelledby={id}>
-      <PageTitle id={id}>Calendar</PageTitle>
+    <PageCard className={styles.card} title="Calendar">
       <CalendarBoundary fallback={<CalendarFallback />}>
         <CalendarWorkspace />
       </CalendarBoundary>
-    </section>
+    </PageCard>
   );
 }

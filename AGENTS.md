@@ -11,13 +11,16 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 ## Commands
 
 - Start / stop: `npm run dev` / `npm run dev:down`
-- Dev data: `npm run seed` (`-- --reset` to replace it); sign in as `alex@household.test` / `household-hub-seed`
+- Dev data: `npm run seed` (`-- --reset` to replace it, `-- --if-missing` to skip when present); sign in as `alex@household.test` / `household-hub-seed`
 - Lint: `npm run lint` (repo root)
 - Format: `npm run format` writes, `npm run format:check` verifies (repo root)
-- Type-check: `npx tsc -b` in `frontend`; `npx tsc --noEmit -p .` in `backend`
-- Backend tests (in the container): `docker compose exec api npm test`
-- Frontend tests (Jest): `npm test` in `frontend`; tests are `{module}.test.ts`, colocated with the module
-- After changing dependencies, restart the container: `docker compose restart frontend` (or `api`)
+- Type-check: `npm run typecheck` (repo root; each package's own `tsc`)
+- Format, lint and type-check together: `npm run check` (repo root)
+- Backend tests (in the container): `npm run test:api` (repo root)
+- Frontend tests (Jest): `npm run test:web` (repo root, arguments pass through); tests are `{module}.test.ts`, colocated with the module
+- End-to-end tests (Playwright, `e2e/tests/*.spec.ts`): `npm run test:e2e` (repo root); it starts or refreshes the stack, seeds it if needed, then passes arguments to `playwright test`
+- All tests: `npm test` (repo root). VS Code tasks and launch configurations named `Household Hub: …` wrap these
+- After changing dependencies, or if the app serves stale modules, restart the container: `npm run dev:restart -- frontend` (or `api`)
 
 ## Rules that apply to everything
 
@@ -28,7 +31,8 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 5. Every `pages/` level has `Layout.tsx` and `routes.ts`.
 6. Read the environment through `EnvironmentService` (frontend) or `readConfig()` (backend).
 7. Pin dependencies exactly. Re-read a file before editing it.
-8. Run `npm run format`, `npm run lint` and the type-check before finishing.
+8. Run `npm run format`, then `npm run check`, before finishing.
+9. Before finishing, review the commands and scratch code you ran. Codify any command that was chained, needed non-default flags, ran inside a container or took several tries: make it a root `npm run` script (with `scripts/*.mjs` if it has steps) and a `Household Hub: …` task, or propose one. Move a throwaway test or probe that caught or confirmed a bug into the real test suite instead of deleting it.
 
 ## Detailed guidance
 

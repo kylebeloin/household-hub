@@ -1,0 +1,7 @@
+/* :where() keeps specificity at zero so a consumer's className always overrides the surface, whatever the stylesheet order. */
+:where(.card) {
+  padding: var(--card-padding);
+  background: var(--color-surface);
+  border: var(--border-default);
+  border-radius: var(--radius-card);
+}

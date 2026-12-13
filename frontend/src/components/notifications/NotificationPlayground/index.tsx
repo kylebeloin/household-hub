@@ -1,6 +1,8 @@
 import { NotificationType } from "../NotificationType";
 import type { INotification } from "../types";
 import { useNotification } from "../useNotification";
+import { Button } from "../../actions/Button";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 /** Development tool for previewing how each kind of notification appears. */
@@ -75,22 +77,17 @@ export function NotificationPlayground() {
   ];
 
   return (
-    <section className={styles.card} aria-labelledby="playground-heading">
+    <Card className={styles.card} aria-labelledby="playground-heading">
       <h2 className={styles.title} id="playground-heading">
         Notification playground
       </h2>
       <div className={styles.actions}>
         {scenarios.map(({ label, create }) => (
-          <button
-            key={label}
-            className={styles.button}
-            type="button"
-            onClick={() => notify(create())}
-          >
+          <Button key={label} type="button" onClick={() => notify(create())}>
             {label}
-          </button>
+          </Button>
         ))}
       </div>
-    </section>
+    </Card>
   );
 }

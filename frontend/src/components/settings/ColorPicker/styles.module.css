@@ -25,12 +25,3 @@
 .input:disabled {
   opacity: var(--opacity-disabled);
 }
-.reset {
-  padding: var(--control-padding);
-  border: var(--border-default);
-  border-radius: var(--radius-control);
-  cursor: pointer;
-}
-.reset:disabled {
-  opacity: var(--opacity-disabled);
-}

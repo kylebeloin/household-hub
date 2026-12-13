@@ -26,7 +26,8 @@ Enforced: ESLint `no-restricted-imports` per layer. A lower layer importing a hi
 - A service fetches, checks the status code against a **named constant** of accepted codes, validates the body, and returns typed data. It throws on failure.
 - **Validate every response** with `zodValidate(json, schema)` from `utils/validation`. It returns a `Result` and preserves the original object. Never trust `response.json()` as a type.
 - **Read a body with `readJson(response, schema)`**, which reads, validates and throws in one call. Use `zodValidate` directly only for a body read another way (an error body read with `.json().catch(() => null)`). Enforced: ESLint bans `zodValidate(await x.json(), ...)`.
-- Household-scoped requests go through `householdRequest` (`services/household`), which sets the headers, checks the status and turns a household-changed conflict into `HouseholdContextChangedError`.
+- Household-scoped requests go through `householdRequest` (`services/household`), which sets the headers, checks the status and turns a household-changed conflict into `HouseholdContextChangedError`. It turns a 401 into `SessionExpiredError`, a `StaleContextError`, so the controller reloads the user and an expired or revoked session reaches the login screen; components do not handle 401s.
+- Protected loaders outside `householdRequest` also throw `SessionExpiredError` on 401. Their resource owner rechecks the user on initial-load errors, `onRefreshError` (cached data can hide a rejection), and writes. Password changes return `false` only for the validated `INCORRECT_CURRENT_PASSWORD` code, not an ordinary session 401.
 - Accept an optional `AbortSignal` and pass it to `fetch`.
 - `EnvironmentService` is the only place that reads `import.meta.env`. Everything else asks it (`isProduction()`). Enforced: ESLint.
 

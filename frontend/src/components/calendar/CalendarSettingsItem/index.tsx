@@ -9,6 +9,7 @@ import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
+import { Button } from "../../actions/Button";
 import { ConfirmDialog } from "../../overlays/ConfirmDialog";
 import { MemberAvatar } from "../../user/MemberAvatar";
 import { CalendarFields, type ICalendarFormInputs } from "../CalendarFields";
@@ -90,15 +91,15 @@ export function CalendarSettingsItem({
         <FormMessages />
         <div className={styles.actions}>
           <SubmitButton label="Save" pendingLabel="Saving…" />
-          <button
-            className={styles.danger}
+          <Button
+            variant="danger-outline"
             type="button"
             disabled={!canDelete}
             aria-label={`Delete ${calendar.name}`}
             onClick={() => setConfirming(true)}
           >
             Delete
-          </button>
+          </Button>
         </div>
         {!canDelete && (
           <p className={styles.muted}>

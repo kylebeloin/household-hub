@@ -4,9 +4,11 @@ import {
   householdSchema,
   type IHouseholdInput,
   type IHouseholdMemberInput,
+  type IHouseholdMemberUpdate,
 } from "../../models";
 import { HttpStatus } from "../../utils/http";
 import { readJson } from "../../utils/validation";
+import { SessionExpiredError } from "../errors";
 import { householdRequest } from "./householdRequest";
 import type { IHouseholdData } from "./IHouseholdData";
 
@@ -20,6 +22,8 @@ export class HouseholdService {
       cache: "no-store",
     };
     const response = await fetch("/api/household", options);
+    if (response.status === HttpStatus.Unauthorized)
+      throw new SessionExpiredError("Session expired");
     if (response.status === HttpStatus.NotFound) return null;
     if (response.status !== HttpStatus.Ok)
       throw new Error("Household request failed");
@@ -29,6 +33,8 @@ export class HouseholdService {
       ...options,
       headers: { "X-Household-Id": household.id },
     });
+    if (membersResponse.status === HttpStatus.Unauthorized)
+      throw new SessionExpiredError("Session expired");
     if (membersResponse.status !== HttpStatus.Ok)
       throw new Error("Household members request failed");
     const members = await readJson(
@@ -82,6 +88,47 @@ export class HouseholdService {
       {
         method: "DELETE",
       },
+    );
+  }
+
+  static async updateMember(
+    householdId: string,
+    id: string,
+    input: IHouseholdMemberUpdate,
+  ): Promise<void> {
+    await householdRequest(
+      `/api/household/members/${encodeURIComponent(id)}`,
+      HttpStatus.NoContent,
+      householdId,
+      {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      },
+    );
+  }
+
+  static async resetMemberPassword(
+    householdId: string,
+    id: string,
+    password: string,
+  ): Promise<void> {
+    await householdRequest(
+      `/api/household/members/${encodeURIComponent(id)}/password`,
+      HttpStatus.NoContent,
+      householdId,
+      {
+        method: "POST",
+        body: JSON.stringify({ password }),
+      },
+    );
+  }
+
+  static async removeMember(householdId: string, id: string): Promise<void> {
+    await householdRequest(
+      `/api/household/members/${encodeURIComponent(id)}`,
+      HttpStatus.NoContent,
+      householdId,
+      { method: "DELETE" },
     );
   }
 }

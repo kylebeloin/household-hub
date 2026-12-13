@@ -5,6 +5,7 @@ import {
   type IEventPrefill,
 } from "../../../view-models/calendar";
 import { useFormInput } from "../../../view-models/useFormInput";
+import { Button } from "../../actions/Button";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
@@ -75,15 +76,14 @@ export function QuickCreate({
       <FormMessages />
       <div className={styles.actions}>
         <SubmitButton label="Save" pendingLabel="Saving…" />
-        <button
-          className={styles.secondary}
+        <Button
           type="button"
           onClick={() =>
             onMoreOptions({ ...values, title: values.title.trim() })
           }
         >
           More options
-        </button>
+        </Button>
       </div>
     </Form>
   );

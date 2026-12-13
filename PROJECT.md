@@ -31,10 +31,12 @@ are in [ROADMAP.md](ROADMAP.md).
 - No self-service sign-up. An admin creates accounts with a CLI
   (`npm run user:create`).
 - An admin without a household can create one. The owner or an admin can
-  rename it, set its IANA timezone, and add members with temporary
-  passwords. Only admins can delete a household, which detaches its members.
+  manage ordinary members and reset their passwords; only admins can manage
+  admin accounts and roles or delete a household.
 - Roles are `admin` and `member`.
-- Each user can set a personal color and timezone in Settings.
+- Each user can set a personal color and timezone, change their password, and
+  revoke all their sessions in Settings. A server operator can reset passwords
+  through the CLI if needed.
 
 ### Calendar (`/calendar`)
 

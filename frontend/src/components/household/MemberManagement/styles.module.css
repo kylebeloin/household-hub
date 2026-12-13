@@ -1,0 +1,18 @@
+.content {
+  display: grid;
+  gap: var(--space-4);
+}
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+.select {
+  padding: var(--control-padding);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-control);
+  border-radius: var(--radius-control);
+}
+.remove {
+  justify-self: start;
+}

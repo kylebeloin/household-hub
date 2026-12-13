@@ -12,11 +12,18 @@ const resetSql = {
 
 async function main(): Promise<void> {
   const reset = process.argv.includes("--reset");
+  // For scripts that need seed data but must not replace it, such as the end-to-end tests.
+  const ifMissing = process.argv.includes("--if-missing");
   const db = Database.connection;
   if (reset) {
     await db.query(resetSql.households, [seedEmailDomain]);
     await db.query(resetSql.users, [seedEmailDomain]);
   } else if ((await db.query(resetSql.existing, [seedEmailDomain])).rowCount) {
+    if (ifMissing) {
+      console.log("Seed data already exists; leaving it unchanged");
+      await Database.close();
+      return;
+    }
     throw new Error("Seed data already exists; run with --reset to replace it");
   }
   const container = createContainer();

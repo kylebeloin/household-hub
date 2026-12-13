@@ -56,6 +56,7 @@ export {
   type IHouseholdInput,
   type IHouseholdMember,
   type IHouseholdMemberInput,
+  type IHouseholdMemberUpdate,
 } from "./household";
 export {
   JobStatus,

@@ -33,3 +33,6 @@
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
+.manage {
+  margin-left: auto;
+}

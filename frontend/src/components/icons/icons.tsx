@@ -122,6 +122,15 @@ export function SearchIcon() {
   );
 }
 
+export function SettingsIcon() {
+  return (
+    <Icon>
+      <path d="M10.5 2h3L14 5l1.5.6L18 3.9 20.1 6l-1.7 2.5.6 1.5 3 .5v3l-3 .5-.6 1.5 1.7 2.5-2.1 2.1-2.5-1.7-1.5.6-.5 3h-3l-.5-3-1.5-.6L6 20.1 3.9 18l1.7-2.5L5 14l-3-.5v-3l3-.5.6-1.5L3.9 6 6 3.9l2.5 1.7L10 5Z" />
+      <circle cx="12" cy="12" r="3" />
+    </Icon>
+  );
+}
+
 export function ChevronLeftIcon() {
   return (
     <Icon>

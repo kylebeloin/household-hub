@@ -34,3 +34,24 @@ export function usePolling(
     };
   }, [intervalMs]);
 }
+
+/** Revalidates after a tab has been hidden long enough to make its data stale. */
+export function useRefreshOnVisible(refresh: () => void, minHiddenMs = 30_000) {
+  const onVisible = useEffectEvent(refresh);
+
+  useEffect(() => {
+    let hiddenAt = document.hidden ? Date.now() : null;
+    const onVisibility = () => {
+      if (document.hidden) {
+        hiddenAt ??= Date.now();
+        return;
+      }
+      if (hiddenAt === null) return;
+      const hiddenFor = Date.now() - hiddenAt;
+      hiddenAt = null;
+      if (hiddenFor >= minHiddenMs) onVisible();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [minHiddenMs]);
+}

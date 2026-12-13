@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Link } from "react-router";
 import type { IGroceryItem } from "../../../models";
 import { useGroceryListViewModel } from "../../../view-models/grocery";
+import { Button } from "../../actions/Button";
 import { AddButton } from "../../actions/AddButton";
 import { IconButton } from "../../actions/IconButton";
 import { EditIcon, TrashIcon } from "../../icons";
@@ -13,6 +14,7 @@ import { GroceryItem } from "../GroceryItem";
 import { GroceryListBoundary } from "../GroceryListBoundary";
 import { GroceryListFallback } from "./Fallback";
 import { PageTitle } from "../../navigation/PageTitle";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 const Confirm = { Complete: "complete", Delete: "delete" } as const;
@@ -95,26 +97,25 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
       <div className={styles.actions}>
         {vm.isCompleted ? (
           <>
-            <button
-              className={styles.primary}
+            <Button
+              variant="primary"
               type="button"
               disabled={vm.disabled}
               onClick={() => void act(vm.shopAgain)}
             >
               Shop again
-            </button>
-            <button
-              className={styles.button}
+            </Button>
+            <Button
               type="button"
               disabled={vm.disabled}
               onClick={() => void act(vm.reopen)}
             >
               Reopen
-            </button>
+            </Button>
           </>
         ) : (
-          <button
-            className={styles.primary}
+          <Button
+            variant="primary"
             type="button"
             disabled={vm.disabled}
             onClick={() =>
@@ -122,7 +123,7 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
             }
           >
             Complete trip
-          </button>
+          </Button>
         )}
         <span className={styles.end}>
           <IconButton
@@ -212,13 +213,13 @@ interface IGroceryListProps {
 export function GroceryList({ listId }: IGroceryListProps) {
   const id = useId();
   return (
-    <section className={styles.card} aria-labelledby={id}>
+    <Card className={styles.card} aria-labelledby={id}>
       <Link className={styles.back} to="/groceries">
         All grocery lists
       </Link>
       <GroceryListBoundary listId={listId} fallback={<GroceryListFallback />}>
         <GroceryListWorkspace headingId={id} />
       </GroceryListBoundary>
-    </section>
+    </Card>
   );
 }

@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { findContainerEngine, noEngineMessage } from "./containerEngine.mjs";
+import { devUrl, waitForReady } from "./waitForReady.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const args = process.argv.slice(2);
@@ -35,23 +35,12 @@ if (up.status !== 0) {
   process.exit(up.status || 1);
 }
 
-const deadline = Date.now() + 60_000;
-while (Date.now() < deadline) {
-  try {
-    const response = await fetch("http://127.0.0.1:5173/api/health", {
-      signal: AbortSignal.timeout(2000),
-    });
-    if (response.ok && (await response.json()).database === "ok") {
-      console.log("Household Hub is ready at http://localhost:5173");
-      console.log(
-        "Follow logs with npm run dev:logs; stop containers with npm run dev:down.",
-      );
-      process.exit(0);
-    }
-  } catch {
-    // The frontend or its API proxy may still be starting.
-  }
-  await delay(1000);
+if (await waitForReady()) {
+  console.log(`Household Hub is ready at ${devUrl}`);
+  console.log(
+    "Follow logs with npm run dev:logs; stop containers with npm run dev:down.",
+  );
+  process.exit(0);
 }
 
 console.error(

@@ -94,6 +94,12 @@ const noTextFallback = {
     "A fallback is the suspended component's Fallback, built from components/loading, not text or a bare element.",
 };
 
+const noManualClassNames = {
+  selector:
+    "JSXAttribute[name.name='className'] > JSXExpressionContainer > :matches(TemplateLiteral, CallExpression[callee.property.name='join'])",
+  message: "Combine class names with classes() from utils/styles/classes.",
+};
+
 const backendSourceRules = [
   noEnums,
   noExportAll,
@@ -155,6 +161,7 @@ export default tseslint.config(
         noDirectViteEnv,
         noInlineResponseParse,
         noTextFallback,
+        noManualClassNames,
       ],
     },
   },

@@ -1,5 +1,10 @@
-import type { IHouseholdInput, IHouseholdMemberInput } from "../../models";
-import { StaleContextError } from "../../services/errors";
+import { useEffect, useEffectEvent } from "react";
+import type {
+  IHouseholdInput,
+  IHouseholdMemberInput,
+  IHouseholdMemberUpdate,
+} from "../../models";
+import { SessionExpiredError, StaleContextError } from "../../services/errors";
 import { HouseholdService } from "../../services/household";
 import { useResource } from "../../utils/resource";
 import { tryCatch } from "../../utils/tryCatch";
@@ -9,9 +14,17 @@ import { useUserStore } from "../user";
 export function useHouseholdController() {
   // Creating or deleting a household changes the user's `householdId`.
   const { refresh: refreshUser } = useUserStore();
+  function onSessionError(error: unknown) {
+    if (error instanceof SessionExpiredError) refreshUser();
+  }
   const { promise, refresh, isRefreshing } = useResource(
     HouseholdService.getHousehold,
+    { onRefreshError: onSessionError },
   );
+  const onLoadError = useEffectEvent(onSessionError);
+  useEffect(() => {
+    promise.catch((error: unknown) => onLoadError(error));
+  }, [promise]);
 
   // Membership lives on the user, so a household change reloads both.
   function invalidate() {
@@ -38,6 +51,21 @@ export function useHouseholdController() {
       write(() => HouseholdService.update(householdId, input)),
     addMember: (householdId: string, input: IHouseholdMemberInput) =>
       write(() => HouseholdService.addMember(householdId, input)),
+    updateMember: (
+      householdId: string,
+      id: string,
+      input: IHouseholdMemberUpdate,
+    ) =>
+      write(
+        () => HouseholdService.updateMember(householdId, id, input),
+        invalidate,
+      ),
+    resetMemberPassword: (householdId: string, id: string, password: string) =>
+      write(() =>
+        HouseholdService.resetMemberPassword(householdId, id, password),
+      ),
+    removeMember: (householdId: string, id: string) =>
+      write(() => HouseholdService.removeMember(householdId, id)),
     deleteHousehold: (householdId: string) =>
       write(() => HouseholdService.delete(householdId), invalidate),
   };

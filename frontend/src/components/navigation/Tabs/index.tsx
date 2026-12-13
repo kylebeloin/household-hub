@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from "react";
+import { Button } from "../../actions/Button";
 import styles from "./styles.module.css";
 
 export interface ITab<T extends string> {
@@ -46,13 +47,13 @@ export function Tabs<T extends string>({
   return (
     <div className={styles.tabs} role="tablist" aria-label={label}>
       {tabs.map((tab, index) => (
-        <button
+        <Button
           key={tab.value}
           ref={(button) => {
             if (button) buttons.current.set(tab.value, button);
             else buttons.current.delete(tab.value);
           }}
-          className={styles.tab}
+          variant={value === tab.value ? "primary" : "outline"}
           id={`${idPrefix}-${tab.value}`}
           type="button"
           role="tab"
@@ -63,7 +64,7 @@ export function Tabs<T extends string>({
           onKeyDown={(event) => handleKeyDown(event, index)}
         >
           {tab.label}
-        </button>
+        </Button>
       ))}
     </div>
   );

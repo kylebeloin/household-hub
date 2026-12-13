@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { NavLink } from "react-router";
 import { useUser, useUserStore } from "../../../contexts/user";
 import { EnvironmentService } from "../../../services/environment";
 import { tryCatch } from "../../../utils/tryCatch";
+import { Button } from "../../actions/Button";
+import { SettingsIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { Popover } from "../../overlays";
 import { Avatar } from "../../user/Avatar";
@@ -10,13 +12,19 @@ import { AuthBoundary } from "../AuthBoundary";
 import { UserMenuFallback } from "./Fallback";
 import styles from "./styles.module.css";
 
-const links = [
+interface IAccountLink {
+  to: string;
+  label: string;
+  icon?: ReactNode;
+}
+
+const links: IAccountLink[] = [
   { to: "/household", label: "Household" },
-  { to: "/settings", label: "Settings" },
+  { to: "/settings", label: "Settings", icon: <SettingsIcon /> },
   { to: "/kiosk", label: "Kiosk mode" },
   ...(EnvironmentService.isProduction() ? [] : [{ to: "/dev", label: "Dev" }]),
 ];
-const adminLinks = [{ to: "/jobs", label: "Background jobs" }];
+const adminLinks: IAccountLink[] = [{ to: "/jobs", label: "Background jobs" }];
 
 function UserMenuContent() {
   const user = useUser();
@@ -68,24 +76,26 @@ function UserMenuContent() {
         <nav aria-label="Account">
           <ul className={styles.items}>
             {[...links, ...(user.role === "admin" ? adminLinks : [])].map(
-              ({ to, label }) => (
+              ({ to, label, icon }) => (
                 <li key={to}>
                   <NavLink className={styles.item} to={to} onClick={close}>
                     {label}
+                    {icon && <span className={styles.icon}>{icon}</span>}
                   </NavLink>
                 </li>
               ),
             )}
           </ul>
         </nav>
-        <button
+        <Button
           className={styles.signOut}
           type="button"
+          variant="outline-transparent"
           onClick={signOut}
           disabled={pending}
         >
           {pending ? "Signing out…" : "Sign out"}
-        </button>
+        </Button>
       </Popover>
     </>
   );

@@ -3,7 +3,12 @@ import { Writable } from "node:stream";
 import { parseArgs } from "node:util";
 import { createContainer } from "./container";
 import { Database } from "./db/Database";
-import { AuthService, createUserSchema } from "./services/auth";
+import {
+  AuthService,
+  createUserSchema,
+  emailSchema,
+  passwordSchema,
+} from "./services/auth";
 
 async function promptPassword(prompt: string): Promise<string> {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
@@ -40,12 +45,32 @@ async function main(): Promise<void> {
       "display-name": { type: "string" },
       role: { type: "string", default: "member" },
       "household-id": { type: "string" },
+      reset: { type: "boolean", default: false },
     },
     strict: true,
   });
   const password = await promptPassword("Password (at least 12 characters): ");
   const confirmation = await promptPassword("Confirm password: ");
   if (password !== confirmation) throw new Error("Passwords do not match");
+  if (values.reset) {
+    const email = emailSchema.safeParse(values.email);
+    if (!email.success || !passwordSchema.safeParse(password).success)
+      throw new Error("Invalid email or password");
+    const container = createContainer();
+    try {
+      if (
+        !(await container
+          .resolve(AuthService)
+          .resetPassword(email.data, password))
+      )
+        throw new Error("User not found");
+      console.log("Password reset; all sessions revoked");
+    } finally {
+      await container.dispose();
+      await Database.close();
+    }
+    return;
+  }
   const parsed = createUserSchema.safeParse({
     email: values.email,
     displayName: values["display-name"],

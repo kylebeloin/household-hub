@@ -5,8 +5,10 @@ import {
   useGrocerySearchViewModel,
 } from "../../../view-models/grocery";
 import { useFormInput } from "../../../view-models/useFormInput";
+import { Button } from "../../actions/Button";
 import { AddButton } from "../../actions/AddButton";
 import { IconButton } from "../../actions/IconButton";
+import { PageCard } from "../../content/PageCard";
 import { SearchIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { Modal } from "../../overlays";
@@ -15,7 +17,6 @@ import { GroceryOverviewBoundary } from "../GroceryOverviewBoundary";
 import { NewGroceryListForm } from "../NewGroceryListForm";
 import { GroceriesFallback } from "./Fallback";
 import type { IGrocerySearchFormInputs } from "./IGrocerySearchFormInputs";
-import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
 
 type Search = ReturnType<typeof useGrocerySearchViewModel>;
@@ -70,15 +71,14 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
             aria-label="Start from the last trip with a tag"
           >
             {vm.tags.map((tag) => (
-              <button
-                className={styles.button}
+              <Button
                 type="button"
                 key={tag}
                 disabled={vm.disabled}
                 onClick={() => void act(() => vm.startFromTag(tag))}
               >
                 Last {tag}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -118,15 +118,14 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
               {vm.completed.map((list) => (
                 <li className={styles.item} key={list.id}>
                   <GroceryListSummary list={list} />
-                  <button
-                    className={styles.button}
+                  <Button
                     type="button"
                     disabled={vm.disabled}
                     aria-label={`Shop again from ${list.name}`}
                     onClick={() => void act(() => vm.copy(list))}
                   >
                     Shop again
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -144,11 +143,9 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
 }
 
 export function Groceries() {
-  const id = useId();
   const search = useGrocerySearchViewModel();
   return (
-    <section className={styles.card} aria-labelledby={id}>
-      <PageTitle id={id}>Groceries</PageTitle>
+    <PageCard className={styles.card} title="Groceries">
       <GroceryOverviewBoundary
         query={search.query}
         fallback={<GroceriesFallback />}
@@ -156,6 +153,6 @@ export function Groceries() {
       >
         <GroceryWorkspace search={search} />
       </GroceryOverviewBoundary>
-    </section>
+    </PageCard>
   );
 }

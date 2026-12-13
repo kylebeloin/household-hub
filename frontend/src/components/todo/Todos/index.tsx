@@ -2,13 +2,13 @@ import { useId, useState } from "react";
 import { pageRefreshMs } from "../../../utils/resource";
 import { TodoStatus, useTodoViewModel } from "../../../view-models/todo";
 import { AddButton } from "../../actions/AddButton";
+import { PageCard } from "../../content/PageCard";
 import { Modal } from "../../overlays";
 import { AddTodoForm } from "../AddTodoForm";
 import { TodoBoundary } from "../TodoBoundary";
 import { TodoItem } from "../TodoItem";
 import { TodoTabs } from "../TodoTabs";
 import { TodosFallback } from "./Fallback";
-import { PageTitle } from "../../navigation/PageTitle";
 import styles from "./styles.module.css";
 
 function TodoWorkspace() {
@@ -72,13 +72,11 @@ function TodoWorkspace() {
 }
 
 export function Todos() {
-  const id = useId();
   return (
-    <section className={styles.card} aria-labelledby={id}>
-      <PageTitle id={id}>To-dos</PageTitle>
+    <PageCard className={styles.card} title="To-dos">
       <TodoBoundary fallback={<TodosFallback />} refreshEvery={pageRefreshMs}>
         <TodoWorkspace />
       </TodoBoundary>
-    </section>
+    </PageCard>
   );
 }

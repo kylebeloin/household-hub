@@ -6,6 +6,7 @@ import {
   HomeIcon,
   TodoIcon,
 } from "../../icons";
+import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
 const tabs = [
@@ -24,7 +25,7 @@ interface ITabBarProps {
 export function TabBar({ className }: ITabBarProps) {
   return (
     <nav
-      className={`${styles.tabs} ${className ?? ""}`}
+      className={classes(styles.tabs, className)}
       aria-label="Main navigation"
     >
       <ul className={styles.list}>

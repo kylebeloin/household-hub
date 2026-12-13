@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { IHouseholdMember, ITodoItem } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { useTodoItemViewModel } from "../../../view-models/todo";
+import { Button } from "../../actions/Button";
 import { CheckToggle } from "../../actions/CheckToggle";
 import { IconButton } from "../../actions/IconButton";
 import { Form, type IFormMessages } from "../../forms/Form";
@@ -124,13 +125,9 @@ export function TodoItem({ item, members }: ITodoItemProps) {
           <FormMessages />
           <div className={styles.controls}>
             <SubmitButton label="Save title" />
-            <button
-              className={styles.button}
-              type="button"
-              onClick={() => setEditing(false)}
-            >
+            <Button compact type="button" onClick={() => setEditing(false)}>
               Cancel
-            </button>
+            </Button>
           </div>
         </Form>
       )}

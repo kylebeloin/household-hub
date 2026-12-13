@@ -5,4 +5,5 @@ import type { IUser } from "./IUser";
 export interface IUserCredentials {
   user: IUser;
   passwordHash: string;
+  sessionVersion: number;
 }

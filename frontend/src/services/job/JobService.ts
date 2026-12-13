@@ -8,6 +8,7 @@ import {
 } from "../../models";
 import { HttpStatus } from "../../utils/http";
 import { readJson } from "../../utils/validation";
+import { SessionExpiredError } from "../errors";
 
 const jobListSchema = z.array(jobRecordSchema);
 
@@ -20,6 +21,8 @@ async function request(
     credentials: "same-origin",
     cache: "no-store",
   });
+  if (response.status === HttpStatus.Unauthorized)
+    throw new SessionExpiredError("Session expired");
   if (response.status !== HttpStatus.Ok) {
     throw new Error("Jobs request failed");
   }

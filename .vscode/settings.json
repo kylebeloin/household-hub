@@ -1,0 +1,4 @@
+{
+  "jest.rootPath": "frontend",
+  "jestrunner.nodeTestCommand": "node --import tsx"
+}

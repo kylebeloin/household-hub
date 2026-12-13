@@ -3,7 +3,6 @@
 }
 
 .view {
-  composes: button from "../CalendarBoundary/styles.module.css";
   display: inline-flex;
   align-items: center;
   justify-content: center;

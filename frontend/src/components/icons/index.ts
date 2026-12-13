@@ -16,6 +16,7 @@ export {
   MonthViewIcon,
   PlusIcon,
   SearchIcon,
+  SettingsIcon,
   ShrinkIcon,
   SkipIcon,
   StarIcon,

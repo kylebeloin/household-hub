@@ -319,7 +319,7 @@ export class PostgresChoreRepository implements IChoreRepository {
         await client.query(choreSql.deleteOpen, [row.chore_id]);
         const reopened = await client.query<IChoreOccurrenceRow>(
           choreSql.reopen,
-          [occurrenceId],
+          [occurrenceId, actor.householdId],
         );
         return [choreOccurrence(reopened.rows[0]), null];
       },

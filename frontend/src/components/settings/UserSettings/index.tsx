@@ -11,8 +11,10 @@ import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { Avatar, fallbackColor } from "../../user/Avatar";
 import { ColorPicker } from "../ColorPicker";
+import { AccountSecurity } from "../AccountSecurity";
 import type { IUserSettingsFormInputs } from "./IUserSettingsFormInputs";
 import { PageTitle } from "../../navigation/PageTitle";
+import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
 
 const messages: IFormMessages = {
@@ -61,7 +63,7 @@ function SettingsContent({ user }: ISettingsContentProps) {
   return (
     <div className={styles.container}>
       <PageTitle>Settings</PageTitle>
-      <div className={styles.card}>
+      <Card as="div">
         <Form action={save} messages={messages} validate={validate}>
           <ColorPicker
             color={values.color}
@@ -85,7 +87,8 @@ function SettingsContent({ user }: ISettingsContentProps) {
           <FormMessages />
           <SubmitButton label="Save settings" pendingLabel="Saving…" />
         </Form>
-      </div>
+      </Card>
+      <AccountSecurity user={user} />
     </div>
   );
 }
