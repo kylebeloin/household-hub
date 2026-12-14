@@ -73,6 +73,22 @@ export class TodoController {
     );
   }
 
+  @Patch("/lists/:id", [
+    validateHouseholdHeader,
+    validateParams(idParamsSchema),
+    validateBody(todoListInputSchema),
+  ])
+  async renameList(): Promise<ITodoList> {
+    return unwrap(
+      await this.todos.renameList(
+        this.current.user.id,
+        this.id,
+        this.current.validatedBody(),
+        this.current.expectedHouseholdId,
+      ),
+    );
+  }
+
   @Post("", [validateHouseholdHeader, validateBody(todoInputSchema)], {
     status: HttpStatus.Created,
   })

@@ -25,6 +25,12 @@ export interface ITodoRepository {
     data: ITodoListInput,
     expectedHouseholdId?: string,
   ): Promise<Result<ITodoList, DomainError>>;
+  renameList(
+    actorId: string,
+    id: string,
+    data: ITodoListInput,
+    expectedHouseholdId?: string,
+  ): Promise<Result<ITodoList, DomainError>>;
   create(
     actorId: string,
     id: string,

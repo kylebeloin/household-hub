@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { isUniqueViolation } from "../../db/postgresErrors";
 import { NotFoundError, type DomainError } from "../../errors";
 import type {
   ITodoItem,
@@ -8,9 +9,14 @@ import type {
   ITodoListInput,
 } from "../../models/todo";
 import type { ITodoListRow } from "./ITodoListRow";
+import { tryCatch } from "../../utils/tryCatch";
 import type { Result } from "../../utils/types";
 import { Access, withActor } from "../access";
-import { DuplicateTodoListNameError, InvalidAssigneeError } from "./errors";
+import {
+  DefaultTodoListError,
+  DuplicateTodoListNameError,
+  InvalidAssigneeError,
+} from "./errors";
 import type { ITodoRepository } from "./ITodoRepository";
 import type { ITodoRow } from "./ITodoRow";
 import {
@@ -89,6 +95,39 @@ export class PostgresTodoRepository implements ITodoRepository {
       },
       expectedHouseholdId,
     );
+  }
+
+  async renameList(
+    actorId: string,
+    id: string,
+    data: ITodoListInput,
+    expectedHouseholdId?: string,
+  ): Promise<Result<ITodoList, DomainError>> {
+    const [result, error] = await tryCatch(() =>
+      withActor<ITodoList>(
+        actorId,
+        Access.householdMember,
+        async (client, actor) => {
+          const existing = await client.query<Pick<ITodoListRow, "is_default">>(
+            todoSql.lockList,
+            [id, actor.householdId],
+          );
+          if (!existing.rowCount) return [null, new NotFoundError()];
+          if (existing.rows[0].is_default)
+            return [null, new DefaultTodoListError()];
+          const updated = await client.query<ITodoListRow>(todoSql.renameList, [
+            id,
+            data.name,
+          ]);
+          return [todoList(updated.rows[0]), null];
+        },
+        expectedHouseholdId,
+      ),
+    );
+    if (!error) return result;
+    if (isUniqueViolation(error, "todo_lists_household_name_idx"))
+      return [null, new DuplicateTodoListNameError()];
+    throw error;
   }
 
   async create(

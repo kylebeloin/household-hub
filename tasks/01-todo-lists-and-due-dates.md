@@ -20,6 +20,10 @@ Household list management is underway.
   and returns the new non-default list with status 201. Names are unique
   within a household ignoring case, including the reserved default name
   General. Conflicts return 409 with code `TODO_LIST_NAME_TAKEN`.
+- `PATCH /api/todos/lists/:id` accepts the same name rules and returns the
+  renamed list with status 200. Case-only changes are allowed. Renaming
+  General returns 409 (`DEFAULT_TODO_LIST`); missing or other-household
+  lists return 404.
 - Before removal, explain that all items will move to the default list.
   Cancelling changes nothing. Confirming moves open and completed items
   without losing their history, then removes the list. A failed removal

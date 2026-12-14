@@ -30,6 +30,15 @@ export class TodoService {
     );
   }
 
+  renameList(
+    actorId: string,
+    id: string,
+    input: ITodoListInput,
+    expectedHouseholdId?: string,
+  ) {
+    return this.repository.renameList(actorId, id, input, expectedHouseholdId);
+  }
+
   create(actorId: string, input: ITodoItemInput, expectedHouseholdId?: string) {
     return this.repository.create(
       actorId,

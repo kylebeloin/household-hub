@@ -25,6 +25,10 @@ export const todoSql = {
     VALUES ($1, $2, $3)
     ON CONFLICT (household_id, lower(name)) DO NOTHING
     RETURNING ${listColumns}`,
+  lockList: `SELECT is_default FROM todo_lists
+    WHERE id = $1 AND household_id = $2 FOR UPDATE`,
+  renameList: `UPDATE todo_lists SET name = $2, updated_at = now()
+    WHERE id = $1 RETURNING ${listColumns}`,
   create: `INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by)
     VALUES ($1, (SELECT id FROM todo_lists WHERE household_id = $2 AND is_default),
       $3, $4, $5) RETURNING ${todoColumns}`,

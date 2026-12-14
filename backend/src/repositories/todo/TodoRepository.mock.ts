@@ -14,7 +14,11 @@ import {
   type IAccessPolicy,
   type IActor,
 } from "../access";
-import { DuplicateTodoListNameError, InvalidAssigneeError } from "./errors";
+import {
+  DefaultTodoListError,
+  DuplicateTodoListNameError,
+  InvalidAssigneeError,
+} from "./errors";
 import type { ITodoRepository } from "./ITodoRepository";
 
 const recentlyCompletedMs = 24 * 60 * 60 * 1000;
@@ -118,6 +122,19 @@ export class MockTodoRepository implements ITodoRepository {
     );
   }
 
+  private nameTaken(householdId: string, name: string, exceptId?: string) {
+    this.defaultListFor(householdId);
+    for (const list of this.lists.values()) {
+      if (
+        list.householdId === householdId &&
+        list.id !== exceptId &&
+        list.name.toLowerCase() === name.toLowerCase()
+      )
+        return true;
+    }
+    return false;
+  }
+
   createList(
     actorId: string,
     id: string,
@@ -128,14 +145,8 @@ export class MockTodoRepository implements ITodoRepository {
       actorId,
       Access.householdMember,
       (householdId) => {
-        this.defaultListFor(householdId);
-        for (const list of this.lists.values()) {
-          if (
-            list.householdId === householdId &&
-            list.name.toLowerCase() === data.name.toLowerCase()
-          )
-            return [null, new DuplicateTodoListNameError()];
-        }
+        if (this.nameTaken(householdId, data.name))
+          return [null, new DuplicateTodoListNameError()];
         const now = new Date().toISOString();
         const list: ITodoList = {
           id,
@@ -146,6 +157,30 @@ export class MockTodoRepository implements ITodoRepository {
           updatedAt: now,
         };
         this.lists.set(id, list);
+        return [{ ...list }, null];
+      },
+      expectedHouseholdId,
+    );
+  }
+
+  renameList(
+    actorId: string,
+    id: string,
+    data: ITodoListInput,
+    expectedHouseholdId?: string,
+  ) {
+    return this.withActor<ITodoList>(
+      actorId,
+      Access.householdMember,
+      (householdId) => {
+        const list = this.lists.get(id);
+        if (!list || list.householdId !== householdId)
+          return [null, new NotFoundError()];
+        if (list.isDefault) return [null, new DefaultTodoListError()];
+        if (this.nameTaken(householdId, data.name, id))
+          return [null, new DuplicateTodoListNameError()];
+        list.name = data.name;
+        list.updatedAt = new Date().toISOString();
         return [{ ...list }, null];
       },
       expectedHouseholdId,

@@ -168,6 +168,41 @@ async function exerciseEndpoints(
       ],
     );
     assert.deepEqual(lists.at(-1), work);
+    const rename = (id: string, name: string, expected = householdId) =>
+      request(`/lists/${id}`, "PATCH", { name }, expected);
+    assert.equal((await rename("invalid", "Plans")).status, 400);
+    assert.equal((await rename(work.id, " ")).status, 400);
+    assert.equal((await rename(otherWork.id, "Plans")).status, 404);
+    assert.equal((await rename(work.id, "Plans", randomUUID())).status, 409);
+    const protectedList = await rename(lists[0].id, "Plans");
+    assert.equal(protectedList.status, 409);
+    assert.deepEqual(await protectedList.json(), {
+      error: "The default to-do list cannot be changed",
+      code: "DEFAULT_TODO_LIST",
+    });
+    const duplicateName = await rename(work.id, " GARDEN ");
+    assert.equal(duplicateName.status, 409);
+    assert.deepEqual(await duplicateName.json(), {
+      error: "A to-do list with that name already exists",
+      code: "TODO_LIST_NAME_TAKEN",
+    });
+    assert.deepEqual(await (await request("/lists")).json(), lists);
+    assert.equal((await rename(work.id, "WORK")).status, 200);
+    const renamedResponse = await rename(work.id, "  Art  ");
+    assert.equal(renamedResponse.status, 200);
+    const renamed = (await renamedResponse.json()) as ITodoList;
+    assert.deepEqual(renamed, {
+      ...work,
+      name: "Art",
+      updatedAt: renamed.updatedAt,
+    });
+    assert(!Number.isNaN(Date.parse(renamed.updatedAt)));
+    assert.deepEqual(await (await request("/lists")).json(), [
+      lists[0],
+      renamed,
+      lists[1],
+      lists[2],
+    ]);
     for (const list of lists) {
       assert.equal(list.householdId, householdId);
       assert(!Number.isNaN(Date.parse(list.createdAt)));
