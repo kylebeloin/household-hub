@@ -1,5 +1,13 @@
 import { z } from "zod";
-import type { ITodoItemInput, ITodoItemUpdate } from "../../models/todo";
+import type {
+  ITodoItemInput,
+  ITodoItemUpdate,
+  ITodoListInput,
+} from "../../models/todo";
+
+export const todoListInputSchema = z.strictObject({
+  name: z.string().trim().min(1).max(200),
+}) satisfies z.ZodType<ITodoListInput>;
 
 export const todoInputSchema = z
   .object({

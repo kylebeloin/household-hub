@@ -8,7 +8,7 @@ import { initialHouseholdsMigration } from "../src/db/migrations/001-households"
 import { usersMigration } from "../src/db/migrations/002-users";
 import { todoMigration } from "../src/db/migrations/006-todo";
 import { todoListsMigration } from "../src/db/migrations/015-todo-lists";
-import type { ITodoItem } from "../src/models/todo";
+import type { ITodoItem, ITodoList } from "../src/models/todo";
 import { PostgresHouseholdRepository } from "../src/repositories/household";
 import {
   PostgresTodoRepository,
@@ -111,6 +111,77 @@ async function exerciseEndpoints(
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     assert.equal((await fetch(base)).status, 401);
+    assert.equal((await fetch(`${base}/lists`)).status, 401);
+    assert.equal(
+      (await fetch(`${base}/lists`, { method: "POST" })).status,
+      401,
+    );
+    for (const body of [
+      { name: " " },
+      { name: "x".repeat(201) },
+      { name: "Work", isDefault: true },
+      { name: "Work", householdId: randomUUID() },
+    ]) {
+      assert.equal((await request("/lists", "POST", body)).status, 400);
+    }
+    assert.equal(
+      (await request("/lists", "POST", { name: "Work" }, randomUUID())).status,
+      409,
+    );
+    const created = await request(
+      "/lists",
+      "POST",
+      { name: "  Work  " },
+      householdId,
+    );
+    assert.equal(created.status, 201);
+    const work = (await created.json()) as ITodoList;
+    assert.equal(work.name, "Work");
+    assert.equal(work.householdId, householdId);
+    assert.equal(work.isDefault, false);
+    for (const name of [" work ", "GENERAL"]) {
+      const duplicate = await request("/lists", "POST", { name });
+      assert.equal(duplicate.status, 409);
+      assert.deepEqual(await duplicate.json(), {
+        error: "A to-do list with that name already exists",
+        code: "TODO_LIST_NAME_TAKEN",
+      });
+    }
+    const [otherWork, otherError] = await repository.createList(
+      outsiderId,
+      randomUUID(),
+      { name: "Work" },
+    );
+    assert.equal(otherError, null);
+    assert(otherWork);
+    assert.notEqual(otherWork.householdId, householdId);
+    const listResponse = await request("/lists", "GET", undefined, householdId);
+    assert.equal(listResponse.status, 200);
+    const lists = (await listResponse.json()) as ITodoList[];
+    assert.deepEqual(
+      lists.map(({ name, isDefault }) => [name, isDefault]),
+      [
+        ["General", true],
+        ["bills", false],
+        ["Garden", false],
+        ["Work", false],
+      ],
+    );
+    assert.deepEqual(lists.at(-1), work);
+    for (const list of lists) {
+      assert.equal(list.householdId, householdId);
+      assert(!Number.isNaN(Date.parse(list.createdAt)));
+      assert(!Number.isNaN(Date.parse(list.updatedAt)));
+    }
+    assert.equal(new Set(lists.map((list) => list.id)).size, lists.length);
+    assert.equal(
+      (await request("/lists", "GET", undefined, randomUUID())).status,
+      409,
+    );
+    assert.equal(
+      (await request("/lists", "GET", undefined, "invalid")).status,
+      400,
+    );
     assert.deepEqual(await (await request()).json(), []);
     for (const body of [
       { title: " " },
@@ -136,7 +207,7 @@ async function exerciseEndpoints(
     const item = (await response.json()) as ITodoItem;
     assert.deepEqual(item, {
       id: item.id,
-      listId: item.listId,
+      listId: lists[0].id,
       title: "Milk",
       assigneeUserId: actorId,
       createdBy: actorId,
@@ -231,6 +302,7 @@ async function exerciseEndpoints(
     assert.equal(await removed.text(), "");
     assert.equal((await request(`/${assigned.id}`, "DELETE")).status, 404);
     await moveActor(null);
+    assert.equal((await request("/lists")).status, 404);
     assert.equal((await request()).status, 404);
     assert.equal((await request("", "POST", { title: "X" })).status, 404);
     assert.equal(
@@ -302,6 +374,20 @@ test("todo endpoints with an in-memory repository enforce membership, recent com
   ]) {
     repository.users.set(id, { householdId: household, role: "member" });
   }
+  const now = new Date().toISOString();
+  for (const name of ["Garden", "bills"]) {
+    const id = randomUUID();
+    repository.lists.set(id, {
+      id,
+      householdId,
+      name,
+      isDefault: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+  const [otherLists] = await repository.listLists(outsiderId);
+  assert(otherLists?.length);
   await exerciseEndpoints(
     repository,
     actorId,
@@ -407,7 +493,7 @@ test(
       assert.equal(defaults.rowCount, 1);
       const listId = defaults.rows[0].id;
       await pool.query(
-        "INSERT INTO todo_lists (household_id, name) VALUES ($1, 'Garden')",
+        "INSERT INTO todo_lists (household_id, name) VALUES ($1, 'Garden'), ($1, 'bills')",
         [household.id],
       );
       for (const sql of [

@@ -1,7 +1,7 @@
 # To-do lists and due dates
 
-Status: scoped for discussion. First of three features. Each task below
-includes acceptance criteria. No implementation has started.
+Status: in progress. The default list and list retrieval are in place.
+Household list management is underway.
 
 ## 1. Establish the default list and support multiple lists
 
@@ -16,6 +16,10 @@ includes acceptance criteria. No implementation has started.
 ## 2. Manage household lists
 
 - Any household member can create, rename or remove a non-default list.
+- `POST /api/todos/lists` accepts a name (1-200 characters after trimming)
+  and returns the new non-default list with status 201. Names are unique
+  within a household ignoring case, including the reserved default name
+  General. Conflicts return 409 with code `TODO_LIST_NAME_TAKEN`.
 - Before removal, explain that all items will move to the default list.
   Cancelling changes nothing. Confirming moves open and completed items
   without losing their history, then removes the list. A failed removal
@@ -74,8 +78,6 @@ assignment and completion events, and reminders. Neither is required here.
 
 ## Remaining decisions
 
-- What fixed name should the default list use? Should list names be unique
-  within a household?
 - Where should personal shortcuts live, and should they show an open
   unassigned count? Are list colors needed?
 - How should the picker handle skipped or repeated local times during

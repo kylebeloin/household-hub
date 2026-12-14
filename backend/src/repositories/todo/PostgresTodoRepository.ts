@@ -5,11 +5,12 @@ import type {
   ITodoItemInput,
   ITodoItemUpdate,
   ITodoList,
+  ITodoListInput,
 } from "../../models/todo";
 import type { ITodoListRow } from "./ITodoListRow";
 import type { Result } from "../../utils/types";
 import { Access, withActor } from "../access";
-import { InvalidAssigneeError } from "./errors";
+import { DuplicateTodoListNameError, InvalidAssigneeError } from "./errors";
 import type { ITodoRepository } from "./ITodoRepository";
 import type { ITodoRow } from "./ITodoRow";
 import {
@@ -63,6 +64,28 @@ export class PostgresTodoRepository implements ITodoRepository {
           actor.householdId,
         ]);
         return [result.rows.map(todoList), null];
+      },
+      expectedHouseholdId,
+    );
+  }
+
+  async createList(
+    actorId: string,
+    id: string,
+    data: ITodoListInput,
+    expectedHouseholdId?: string,
+  ): Promise<Result<ITodoList, DomainError>> {
+    return withActor<ITodoList>(
+      actorId,
+      Access.householdMember,
+      async (client, actor) => {
+        const result = await client.query<ITodoListRow>(todoSql.createList, [
+          id,
+          actor.householdId,
+          data.name,
+        ]);
+        if (!result.rowCount) return [null, new DuplicateTodoListNameError()];
+        return [todoList(result.rows[0]), null];
       },
       expectedHouseholdId,
     );

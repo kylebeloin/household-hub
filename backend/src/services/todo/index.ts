@@ -1,2 +1,6 @@
 export { TodoService } from "./TodoService";
-export { todoInputSchema, todoUpdateSchema } from "./todoSchemas";
+export {
+  todoInputSchema,
+  todoListInputSchema,
+  todoUpdateSchema,
+} from "./todoSchemas";

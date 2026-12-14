@@ -8,6 +8,9 @@ export const recentlyCompletedWindow = "24 hours";
 export const todoColumns = `id, list_id, title, assignee_user_id, created_by,
   completed_at, completed_by, created_at, updated_at`;
 
+const listColumns =
+  "id, household_id, name, is_default, created_at, updated_at";
+
 export const todoSql = {
   assignee:
     "SELECT id FROM users WHERE id = $1 AND household_id = $2 FOR UPDATE",
@@ -15,10 +18,13 @@ export const todoSql = {
     WHERE list_id IN (SELECT id FROM todo_lists WHERE household_id = $1)
       AND (completed_at IS NULL OR completed_at > now() - $2::interval)
     ORDER BY created_at, id`,
-  listLists: `SELECT id, household_id, name, is_default, created_at, updated_at
-  FROM todo_lists
-  WHERE household_id = $1
-  ORDER BY is_default DESC, lower(name)`,
+  listLists: `SELECT ${listColumns} FROM todo_lists
+    WHERE household_id = $1
+    ORDER BY is_default DESC, lower(name)`,
+  createList: `INSERT INTO todo_lists (id, household_id, name)
+    VALUES ($1, $2, $3)
+    ON CONFLICT (household_id, lower(name)) DO NOTHING
+    RETURNING ${listColumns}`,
   create: `INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by)
     VALUES ($1, (SELECT id FROM todo_lists WHERE household_id = $2 AND is_default),
       $3, $4, $5) RETURNING ${todoColumns}`,

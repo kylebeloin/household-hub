@@ -3,6 +3,7 @@ import { ForbiddenError, NotFoundError, type DomainError } from "../../errors";
 import type {
   ITodoItem,
   ITodoList,
+  ITodoListInput,
   ITodoItemInput,
   ITodoItemUpdate,
 } from "../../models/todo";
@@ -13,7 +14,7 @@ import {
   type IAccessPolicy,
   type IActor,
 } from "../access";
-import { InvalidAssigneeError } from "./errors";
+import { DuplicateTodoListNameError, InvalidAssigneeError } from "./errors";
 import type { ITodoRepository } from "./ITodoRepository";
 
 const recentlyCompletedMs = 24 * 60 * 60 * 1000;
@@ -112,6 +113,40 @@ export class MockTodoRepository implements ITodoRepository {
           )
           .map((list) => ({ ...list }));
         return [lists, null];
+      },
+      expectedHouseholdId,
+    );
+  }
+
+  createList(
+    actorId: string,
+    id: string,
+    data: ITodoListInput,
+    expectedHouseholdId?: string,
+  ) {
+    return this.withActor<ITodoList>(
+      actorId,
+      Access.householdMember,
+      (householdId) => {
+        this.defaultListFor(householdId);
+        for (const list of this.lists.values()) {
+          if (
+            list.householdId === householdId &&
+            list.name.toLowerCase() === data.name.toLowerCase()
+          )
+            return [null, new DuplicateTodoListNameError()];
+        }
+        const now = new Date().toISOString();
+        const list: ITodoList = {
+          id,
+          householdId,
+          name: data.name,
+          isDefault: false,
+          createdAt: now,
+          updatedAt: now,
+        };
+        this.lists.set(id, list);
+        return [{ ...list }, null];
       },
       expectedHouseholdId,
     );
