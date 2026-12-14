@@ -6,7 +6,12 @@ import type {
 } from "../../models/todo";
 
 export const todoListInputSchema = z.strictObject({
-  name: z.string().trim().min(1).max(200),
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .refine((name) => !name.includes("\u0000")),
 }) satisfies z.ZodType<ITodoListInput>;
 
 export const todoInputSchema = z

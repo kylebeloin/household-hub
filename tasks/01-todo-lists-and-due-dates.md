@@ -20,6 +20,8 @@ Household list management is underway.
   and returns the new non-default list with status 201. Names are unique
   within a household ignoring case, including the reserved default name
   General. Conflicts return 409 with code `TODO_LIST_NAME_TAKEN`.
+  PostgreSQL's database collation determines Unicode case comparisons; use
+  PostgreSQL tests as the authority, since the in-memory mock may differ.
 - `PATCH /api/todos/lists/:id` accepts the same name rules and returns the
   renamed list with status 200. Case-only changes are allowed. Renaming
   General returns 409 (`DEFAULT_TODO_LIST`); missing or other-household

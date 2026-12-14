@@ -118,6 +118,9 @@ async function exerciseEndpoints(
     );
     for (const body of [
       { name: " " },
+      { name: "\u0000Garden" },
+      { name: "Garden\u0000tools" },
+      { name: "Garden\u0000" },
       { name: "x".repeat(201) },
       { name: "Work", isDefault: true },
       { name: "Work", householdId: randomUUID() },
@@ -172,6 +175,7 @@ async function exerciseEndpoints(
       request(`/lists/${id}`, "PATCH", { name }, expected);
     assert.equal((await rename("invalid", "Plans")).status, 400);
     assert.equal((await rename(work.id, " ")).status, 400);
+    assert.equal((await rename(work.id, "Plans\u0000now")).status, 400);
     assert.equal((await rename(otherWork.id, "Plans")).status, 404);
     assert.equal((await rename(work.id, "Plans", randomUUID())).status, 409);
     const protectedList = await rename(lists[0].id, "Plans");
@@ -573,6 +577,59 @@ test(
         },
       );
       const todos = new TodoService(new PostgresTodoRepository());
+      for (const [index, [first, second]] of [
+        ["Garden", "garden"],
+        ["Garden", "orchard"],
+        ["\u0130", "i"],
+        ["\u039f\u03a3", "\u03bf\u03c2"],
+        ["\u00c9", "\u00e9"],
+      ].entries()) {
+        const existingName = `${first} unicode ${index}`;
+        const otherName = `${second} unicode ${index}`;
+        const comparison = await pool.query<{ same: boolean }>(
+          "SELECT lower($1::text) = lower($2::text) AS same",
+          [existingName, otherName],
+        );
+        const same = comparison.rows[0].same;
+        const [existing, existingError] = await todos.createList(actor.id, {
+          name: existingName,
+        });
+        assert.equal(existingError, null);
+        assert(existing);
+        const [candidate, candidateError] = await todos.createList(actor.id, {
+          name: otherName,
+        });
+        if (same) {
+          assert.equal(candidateError?.code, "TODO_LIST_NAME_TAKEN");
+          assert.equal(candidate, null);
+        } else {
+          assert.equal(candidateError, null);
+          assert(candidate);
+          assert.deepEqual(await todos.deleteList(actor.id, candidate.id), [
+            null,
+            null,
+          ]);
+        }
+        const [target, targetError] = await todos.createList(actor.id, {
+          name: `Rename candidate ${index}`,
+        });
+        assert.equal(targetError, null);
+        assert(target);
+        const [renamed, renameError] = await todos.renameList(
+          actor.id,
+          target.id,
+          {
+            name: otherName,
+          },
+        );
+        if (same) {
+          assert.equal(renameError?.code, "TODO_LIST_NAME_TAKEN");
+          assert.equal(renamed, null);
+        } else {
+          assert.equal(renameError, null);
+          assert.equal(renamed?.name, otherName);
+        }
+      }
       const [garden] = (
         await pool.query<{ id: string }>(
           "SELECT id FROM todo_lists WHERE household_id = $1 AND name = 'Garden'",
