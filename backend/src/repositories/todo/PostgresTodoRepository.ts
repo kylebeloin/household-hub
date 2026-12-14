@@ -4,13 +4,20 @@ import type {
   ITodoItem,
   ITodoItemInput,
   ITodoItemUpdate,
+  ITodoList,
 } from "../../models/todo";
+import type { ITodoListRow } from "./ITodoListRow";
 import type { Result } from "../../utils/types";
 import { Access, withActor } from "../access";
 import { InvalidAssigneeError } from "./errors";
 import type { ITodoRepository } from "./ITodoRepository";
 import type { ITodoRow } from "./ITodoRow";
-import { recentlyCompletedWindow, todoItem, todoSql } from "./todoSql";
+import {
+  recentlyCompletedWindow,
+  todoItem,
+  todoList,
+  todoSql,
+} from "./todoSql";
 
 async function validateAssignee(
   client: PoolClient,
@@ -39,6 +46,23 @@ export class PostgresTodoRepository implements ITodoRepository {
           recentlyCompletedWindow,
         ]);
         return [result.rows.map(todoItem), null];
+      },
+      expectedHouseholdId,
+    );
+  }
+
+  async listLists(
+    actorId: string,
+    expectedHouseholdId?: string,
+  ): Promise<Result<ITodoList[], DomainError>> {
+    return withActor<ITodoList[]>(
+      actorId,
+      Access.householdMember,
+      async (client, actor) => {
+        const result = await client.query<ITodoListRow>(todoSql.listLists, [
+          actor.householdId,
+        ]);
+        return [result.rows.map(todoList), null];
       },
       expectedHouseholdId,
     );

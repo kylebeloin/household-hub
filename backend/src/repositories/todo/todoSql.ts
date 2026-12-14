@@ -1,5 +1,6 @@
-import type { ITodoItem } from "../../models/todo";
+import type { ITodoItem, ITodoList } from "../../models/todo";
 import type { ITodoRow } from "./ITodoRow";
+import type { ITodoListRow } from "./ITodoListRow";
 
 /** How long a completed item stays visible. */
 export const recentlyCompletedWindow = "24 hours";
@@ -14,6 +15,10 @@ export const todoSql = {
     WHERE list_id IN (SELECT id FROM todo_lists WHERE household_id = $1)
       AND (completed_at IS NULL OR completed_at > now() - $2::interval)
     ORDER BY created_at, id`,
+  listLists: `SELECT id, household_id, name, is_default, created_at, updated_at
+  FROM todo_lists
+  WHERE household_id = $1
+  ORDER BY is_default DESC, lower(name)`,
   create: `INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by)
     VALUES ($1, (SELECT id FROM todo_lists WHERE household_id = $2 AND is_default),
       $3, $4, $5) RETURNING ${todoColumns}`,
@@ -44,6 +49,17 @@ export function todoItem(row: ITodoRow): ITodoItem {
     createdBy: row.created_by,
     completedAt: row.completed_at?.toISOString() ?? null,
     completedBy: row.completed_by,
+    createdAt: row.created_at.toISOString(),
+    updatedAt: row.updated_at.toISOString(),
+  };
+}
+
+export function todoList(row: ITodoListRow): ITodoList {
+  return {
+    id: row.id,
+    householdId: row.household_id,
+    name: row.name,
+    isDefault: row.is_default,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
   };

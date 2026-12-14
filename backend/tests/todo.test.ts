@@ -242,6 +242,52 @@ async function exerciseEndpoints(
   });
 }
 
+test("mock lists are stable, ordered and scope item operations to the household", async () => {
+  const repository = new MockTodoRepository();
+  const householdId = randomUUID();
+  const actor = randomUUID();
+  const outsider = randomUUID();
+  repository.users.set(actor, { householdId, role: "member" });
+  repository.users.set(outsider, { householdId: randomUUID(), role: "member" });
+  const [initial] = await repository.listLists(actor);
+  assert(initial);
+  const general = initial[0];
+  const garden = randomUUID();
+  for (const [id, name] of [
+    [garden, "Garden"],
+    [randomUUID(), "bills"],
+  ]) {
+    repository.lists.set(id, { ...general, id, name, isDefault: false });
+  }
+  const [lists] = await repository.listLists(actor);
+  assert.deepEqual(
+    lists?.map((list) => list.name),
+    ["General", "bills", "Garden"],
+  );
+  assert.deepEqual(lists?.[0], general);
+  const [other] = await repository.listLists(outsider);
+  assert.equal(other?.length, 1);
+  assert.notEqual(other?.[0].id, general.id);
+
+  const id = randomUUID();
+  const [item] = await repository.create(actor, id, { title: "Water plants" });
+  assert(item);
+  assert.equal(item.listId, general.id);
+  repository.items.set(id, { ...item, listId: garden });
+  assert.deepEqual(await repository.list(outsider), [[], null]);
+  assert((await repository.update(outsider, id, { completed: true }))[1]);
+  assert((await repository.delete(outsider, id))[1]);
+  assert.deepEqual(await repository.list(actor), [
+    [{ ...item, listId: garden }],
+    null,
+  ]);
+  assert.equal(
+    (await repository.update(actor, id, { completed: true }))[1],
+    null,
+  );
+  assert.deepEqual(await repository.delete(actor, id), [null, null]);
+});
+
 test("todo endpoints with an in-memory repository enforce membership, recent completions and stale context", async () => {
   const repository = new MockTodoRepository();
   const householdId = randomUUID();

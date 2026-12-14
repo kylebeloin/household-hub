@@ -59,7 +59,6 @@ export class TodoController {
     return unwrap(
       await this.todos.create(
         this.current.user.id,
-        this.id,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),
