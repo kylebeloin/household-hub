@@ -31,6 +31,11 @@ export interface ITodoRepository {
     data: ITodoListInput,
     expectedHouseholdId?: string,
   ): Promise<Result<ITodoList, DomainError>>;
+  deleteList(
+    actorId: string,
+    id: string,
+    expectedHouseholdId?: string,
+  ): Promise<Result<null, DomainError>>;
   create(
     actorId: string,
     id: string,

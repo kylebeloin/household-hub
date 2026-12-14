@@ -39,6 +39,10 @@ export class TodoService {
     return this.repository.renameList(actorId, id, input, expectedHouseholdId);
   }
 
+  deleteList(actorId: string, id: string, expectedHouseholdId?: string) {
+    return this.repository.deleteList(actorId, id, expectedHouseholdId);
+  }
+
   create(actorId: string, input: ITodoItemInput, expectedHouseholdId?: string) {
     return this.repository.create(
       actorId,

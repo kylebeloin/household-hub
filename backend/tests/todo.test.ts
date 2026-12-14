@@ -203,6 +203,17 @@ async function exerciseEndpoints(
       lists[1],
       lists[2],
     ]);
+    const removeList = (id: string, expected = householdId) =>
+      request(`/lists/${id}`, "DELETE", undefined, expected);
+    assert.equal((await removeList("invalid")).status, 400);
+    assert.equal((await removeList(otherWork.id)).status, 404);
+    assert.equal((await removeList(lists[0].id)).status, 409);
+    assert.equal((await removeList(work.id, randomUUID())).status, 409);
+    const deleted = await removeList(work.id);
+    assert.equal(deleted.status, 204);
+    assert.equal(await deleted.text(), "");
+    assert.equal((await removeList(work.id)).status, 404);
+    assert.deepEqual(await (await request("/lists")).json(), lists.slice(0, 3));
     for (const list of lists) {
       assert.equal(list.householdId, householdId);
       assert(!Number.isNaN(Date.parse(list.createdAt)));
@@ -562,6 +573,46 @@ test(
         },
       );
       const todos = new TodoService(new PostgresTodoRepository());
+      const [garden] = (
+        await pool.query<{ id: string }>(
+          "SELECT id FROM todo_lists WHERE household_id = $1 AND name = 'Garden'",
+          [household.id],
+        )
+      ).rows;
+      await pool.query(
+        `INSERT INTO todo_items (id, list_id, title, created_by, assignee_user_id, completed_at, completed_by)
+         VALUES (gen_random_uuid(), $1, 'Open', $2, $2, NULL, NULL),
+                (gen_random_uuid(), $1, 'Old', $2, $2, now() - interval '3 days', $2)`,
+        [garden.id, actor.id],
+      );
+      const history = async () =>
+        (
+          await pool.query(
+            `SELECT id, list_id, title, created_by, assignee_user_id, created_at, completed_at, completed_by
+         FROM todo_items ORDER BY id`,
+          )
+        ).rows;
+      const before = await history();
+      // Force the final DELETE to fail after items have already moved.
+      await pool.query(
+        "CREATE TABLE list_reference (list_id uuid REFERENCES todo_lists(id))",
+      );
+      await pool.query("INSERT INTO list_reference VALUES ($1)", [garden.id]);
+      await assert.rejects(todos.deleteList(member.id, garden.id), {
+        code: "23503",
+      });
+      assert.deepEqual(await history(), before);
+      await pool.query("DELETE FROM list_reference");
+      assert.deepEqual(await todos.deleteList(member.id, garden.id), [
+        null,
+        null,
+      ]);
+      assert.deepEqual(
+        await history(),
+        before.map((row) =>
+          row.list_id === garden.id ? { ...row, list_id: listId } : row,
+        ),
+      );
       const [item, itemError] = await todos.create(actor.id, {
         title: "Assigned",
         assigneeUserId: member.id,

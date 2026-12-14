@@ -9,4 +9,5 @@ export type ITodoService = Pick<
   | "listLists"
   | "createList"
   | "renameList"
+  | "deleteList"
 >;

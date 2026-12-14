@@ -24,6 +24,9 @@ Household list management is underway.
   renamed list with status 200. Case-only changes are allowed. Renaming
   General returns 409 (`DEFAULT_TODO_LIST`); missing or other-household
   lists return 404.
+- `DELETE /api/todos/lists/:id` moves all items to General and removes the
+  list in one transaction, returning 204. General returns 409; missing or
+  other-household lists return 404.
 - Before removal, explain that all items will move to the default list.
   Cancelling changes nothing. Confirming moves open and completed items
   without losing their history, then removes the list. A failed removal

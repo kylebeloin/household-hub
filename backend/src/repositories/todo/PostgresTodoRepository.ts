@@ -97,6 +97,19 @@ export class PostgresTodoRepository implements ITodoRepository {
     );
   }
 
+  private async lockEditableList(
+    client: PoolClient,
+    id: string,
+    householdId: string | null,
+  ): Promise<DomainError | null> {
+    const existing = await client.query<Pick<ITodoListRow, "is_default">>(
+      todoSql.lockList,
+      [id, householdId],
+    );
+    if (!existing.rowCount) return new NotFoundError();
+    return existing.rows[0].is_default ? new DefaultTodoListError() : null;
+  }
+
   async renameList(
     actorId: string,
     id: string,
@@ -108,13 +121,12 @@ export class PostgresTodoRepository implements ITodoRepository {
         actorId,
         Access.householdMember,
         async (client, actor) => {
-          const existing = await client.query<Pick<ITodoListRow, "is_default">>(
-            todoSql.lockList,
-            [id, actor.householdId],
+          const denied = await this.lockEditableList(
+            client,
+            id,
+            actor.householdId,
           );
-          if (!existing.rowCount) return [null, new NotFoundError()];
-          if (existing.rows[0].is_default)
-            return [null, new DefaultTodoListError()];
+          if (denied) return [null, denied];
           const updated = await client.query<ITodoListRow>(todoSql.renameList, [
             id,
             data.name,
@@ -128,6 +140,32 @@ export class PostgresTodoRepository implements ITodoRepository {
     if (isUniqueViolation(error, "todo_lists_household_name_idx"))
       return [null, new DuplicateTodoListNameError()];
     throw error;
+  }
+
+  async deleteList(
+    actorId: string,
+    id: string,
+    expectedHouseholdId?: string,
+  ): Promise<Result<null, DomainError>> {
+    return withActor<null>(
+      actorId,
+      Access.householdMember,
+      async (client, actor) => {
+        const denied = await this.lockEditableList(
+          client,
+          id,
+          actor.householdId,
+        );
+        if (denied) return [null, denied];
+        const params = [id, actor.householdId];
+        await client.query(todoSql.moveToDefault, params);
+        const removed = await client.query(todoSql.deleteList, params);
+        if (removed.rowCount !== 1)
+          throw new Error("Locked to-do list was not removed");
+        return [null, null];
+      },
+      expectedHouseholdId,
+    );
   }
 
   async create(

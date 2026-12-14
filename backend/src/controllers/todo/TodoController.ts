@@ -89,6 +89,20 @@ export class TodoController {
     );
   }
 
+  @Delete("/lists/:id", [
+    validateHouseholdHeader,
+    validateParams(idParamsSchema),
+  ])
+  async deleteList(): Promise<void> {
+    unwrap(
+      await this.todos.deleteList(
+        this.current.user.id,
+        this.id,
+        this.current.expectedHouseholdId,
+      ),
+    );
+  }
+
   @Post("", [validateHouseholdHeader, validateBody(todoInputSchema)], {
     status: HttpStatus.Created,
   })

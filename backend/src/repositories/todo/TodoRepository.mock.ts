@@ -187,6 +187,29 @@ export class MockTodoRepository implements ITodoRepository {
     );
   }
 
+  deleteList(actorId: string, id: string, expectedHouseholdId?: string) {
+    return this.withActor<null>(
+      actorId,
+      Access.householdMember,
+      (householdId) => {
+        const list = this.lists.get(id);
+        if (!list || list.householdId !== householdId)
+          return [null, new NotFoundError()];
+        if (list.isDefault) return [null, new DefaultTodoListError()];
+        const general = this.defaultListFor(householdId);
+        const now = new Date().toISOString();
+        for (const item of this.items.values()) {
+          if (item.listId !== id) continue;
+          item.listId = general.id;
+          item.updatedAt = now;
+        }
+        this.lists.delete(id);
+        return [null, null];
+      },
+      expectedHouseholdId,
+    );
+  }
+
   create(
     actorId: string,
     id: string,
