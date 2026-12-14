@@ -14,7 +14,7 @@ import {
   validateParams,
   type IdParams,
 } from "../../middleware";
-import type { ITodoItem } from "../../models/todo";
+import type { ITodoItem, ITodoList } from "../../models/todo";
 import { todoInputSchema, todoUpdateSchema } from "../../services/todo";
 import { unwrap } from "../../utils/unwrap";
 import type { ITodoService } from "./types";
@@ -42,6 +42,16 @@ export class TodoController {
     );
   }
 
+  @Get("/lists", [validateHouseholdHeader])
+  async listLists(): Promise<ITodoList[]> {
+    return unwrap(
+      await this.todos.listLists(
+        this.current.user.id,
+        this.current.expectedHouseholdId,
+      ),
+    );
+  }
+
   @Post("", [validateHouseholdHeader, validateBody(todoInputSchema)], {
     status: HttpStatus.Created,
   })
@@ -49,6 +59,7 @@ export class TodoController {
     return unwrap(
       await this.todos.create(
         this.current.user.id,
+        this.id,
         this.current.validatedBody(),
         this.current.expectedHouseholdId,
       ),

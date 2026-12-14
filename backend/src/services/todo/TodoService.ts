@@ -9,6 +9,10 @@ export class TodoService {
     return this.repository.list(actorId, expectedHouseholdId);
   }
 
+  listLists(actorId: string, expectedHouseholdId?: string) {
+    return this.repository.listLists(actorId, expectedHouseholdId);
+  }
+
   create(actorId: string, input: ITodoItemInput, expectedHouseholdId?: string) {
     return this.repository.create(
       actorId,
