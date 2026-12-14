@@ -4,6 +4,10 @@ import { test } from "node:test";
 import { createApp } from "../src/app";
 import { Tokens } from "../src/container";
 import { migrate } from "../src/db/migrate";
+import { initialHouseholdsMigration } from "../src/db/migrations/001-households";
+import { usersMigration } from "../src/db/migrations/002-users";
+import { todoMigration } from "../src/db/migrations/006-todo";
+import { todoListsMigration } from "../src/db/migrations/015-todo-lists";
 import type { ITodoItem } from "../src/models/todo";
 import { PostgresHouseholdRepository } from "../src/repositories/household";
 import {
@@ -270,7 +274,44 @@ test("todo endpoints with an in-memory repository enforce membership, recent com
 });
 
 test(
-  "PostgreSQL todo lists are created lazily and repositories enforce household isolation",
+  "migration preserves completed items and fills households without lists",
+  { skip: !connectionString },
+  () =>
+    withTestSchema("todo_upgrade", async (pool) => {
+      await pool.query(initialHouseholdsMigration.sql);
+      await pool.query(usersMigration.sql);
+      await pool.query(todoMigration.sql);
+      await pool.query(`
+        INSERT INTO households (id, name, timezone)
+          VALUES (gen_random_uuid(), 'Home', 'UTC'), (gen_random_uuid(), 'Empty', 'UTC');
+        INSERT INTO users (id, household_id, email, password_hash, display_name, role)
+          SELECT gen_random_uuid(), id, 'test@example.com', 'unused', 'Test', 'member'
+          FROM households WHERE name = 'Home';
+        INSERT INTO todo_lists (household_id) SELECT household_id FROM users;
+        INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by, completed_at, completed_by)
+          SELECT gen_random_uuid(), l.id, 'Done', u.id, u.id, now(), u.id
+          FROM todo_lists l JOIN users u USING (household_id);
+      `);
+      const before = await pool.query("SELECT * FROM todo_items");
+      assert.equal(before.rowCount, 1);
+      await pool.query(todoListsMigration.sql);
+      assert.deepEqual(
+        (await pool.query("SELECT * FROM todo_items")).rows,
+        before.rows,
+      );
+      assert.equal(
+        (
+          await pool.query(
+            "SELECT DISTINCT household_id FROM todo_lists WHERE is_default AND name = 'General'",
+          )
+        ).rowCount,
+        2,
+      );
+    }),
+);
+
+test(
+  "PostgreSQL supports multiple household lists and enforces household isolation",
   { skip: !connectionString },
   () =>
     withTestSchema("todo", async (pool) => {
@@ -313,15 +354,27 @@ test(
         "member",
         household.id,
       );
-      assert.equal(
-        (
-          await pool.query(
-            "SELECT id FROM todo_lists WHERE household_id = $1",
-            [household.id],
-          )
-        ).rowCount,
-        0,
+      const defaults = await pool.query<{ id: string }>(
+        "SELECT id FROM todo_lists WHERE household_id = $1 AND is_default AND name = 'General'",
+        [household.id],
       );
+      assert.equal(defaults.rowCount, 1);
+      const listId = defaults.rows[0].id;
+      await pool.query(
+        "INSERT INTO todo_lists (household_id, name) VALUES ($1, 'Garden')",
+        [household.id],
+      );
+      for (const sql of [
+        "INSERT INTO todo_lists (household_id, name) VALUES ($1, 'garden')",
+        "INSERT INTO todo_lists (household_id, name, is_default) VALUES ($1, 'General', true)",
+        "UPDATE todo_lists SET name = 'Other' WHERE household_id = $1 AND is_default",
+        "UPDATE todo_lists SET is_default = false WHERE household_id = $1 AND is_default",
+        "DELETE FROM todo_lists WHERE household_id = $1 AND is_default",
+      ]) {
+        await assert.rejects(pool.query(sql, [household.id]), {
+          code: /^235(05|14)$/,
+        });
+      }
       await exerciseEndpoints(
         new PostgresTodoRepository(),
         actor.id,
@@ -341,17 +394,6 @@ test(
           );
         },
       );
-      const listId = (
-        await pool.query<{ id: string }>(
-          "SELECT id FROM todo_lists WHERE household_id = $1",
-          [household.id],
-        )
-      ).rows[0].id;
-      await assert.rejects(
-        pool.query("INSERT INTO todo_lists (household_id) VALUES ($1)", [
-          household.id,
-        ]),
-      );
       const todos = new TodoService(new PostgresTodoRepository());
       const [item, itemError] = await todos.create(actor.id, {
         title: "Assigned",
@@ -359,6 +401,7 @@ test(
       });
       assert.equal(itemError, null);
       assert(item);
+      assert.equal(item.listId, listId);
       await pool.query("DELETE FROM users WHERE id = $1", [member.id]);
       assert.equal(
         (

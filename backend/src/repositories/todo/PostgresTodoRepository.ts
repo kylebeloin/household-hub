@@ -60,12 +60,9 @@ export class PostgresTodoRepository implements ITodoRepository {
           data.assigneeUserId,
         );
         if (invalid) return [null, invalid];
-        const list = await client.query<{ id: string }>(todoSql.ensureList, [
-          actor.householdId,
-        ]);
         const result = await client.query<ITodoRow>(todoSql.create, [
           id,
-          list.rows[0].id,
+          actor.householdId,
           data.title,
           data.assigneeUserId ?? null,
           actorId,

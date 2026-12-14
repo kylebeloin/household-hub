@@ -62,6 +62,7 @@ test(
         { version: 12, name: "calendar-subscriptions" },
         { version: 13, name: "calendar-subscription-attendees" },
         { version: 14, name: "account-security" },
+        { version: 15, name: "todo-lists" },
       ]);
 
       const id = randomUUID();

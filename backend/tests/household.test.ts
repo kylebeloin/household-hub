@@ -517,7 +517,7 @@ test(
           event = randomUUID(),
           subscription = randomUUID();
         await pool.query(
-          "INSERT INTO todo_lists (id, household_id) VALUES ($1, $2)",
+          "INSERT INTO todo_lists (id, household_id, name) VALUES ($1, $2, 'Garden')",
           [list, household.id],
         );
         await pool.query(
