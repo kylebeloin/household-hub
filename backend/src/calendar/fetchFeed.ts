@@ -4,8 +4,11 @@ import { BlockList, isIP, type LookupFunction } from "node:net";
 import { FeedError } from "./FeedError";
 
 const maxRedirects = 3;
-const maxBytes = 5 * 1024 * 1024;
-const timeoutMs = 15_000;
+// Google's feeds carry the calendar's whole history, often tens of megabytes.
+const maxBytes = 32 * 1024 * 1024;
+const idleTimeoutMs = 20_000;
+const totalTimeoutMs = 90_000;
+const tooSlow = "The calendar server took too long to answer.";
 
 // Loopback, private, link-local, carrier-grade NAT (including Tailscale), multicast and reserved ranges.
 const blocked = new BlockList();
@@ -67,6 +70,17 @@ interface IResponse {
 
 function get(url: URL, signal: AbortSignal): Promise<IResponse> {
   return new Promise((resolve, reject) => {
+    let idle = false;
+    const fail = (error: unknown) =>
+      reject(
+        error instanceof FeedError
+          ? error
+          : new FeedError(
+              idle || signal.aborted
+                ? tooSlow
+                : "The calendar server could not be reached.",
+            ),
+      );
     const outgoing = request(
       url,
       {
@@ -95,23 +109,17 @@ function get(url: URL, signal: AbortSignal): Promise<IResponse> {
           }
           chunks.push(chunk);
         });
-        response.on("error", reject);
+        response.on("error", fail);
         response.on("end", () =>
           resolve({ status, body: Buffer.concat(chunks).toString("utf8") }),
         );
       },
     );
-    outgoing.on("error", (error) =>
-      reject(
-        error instanceof FeedError
-          ? error
-          : new FeedError(
-              signal.aborted
-                ? "The calendar server took too long to answer."
-                : "The calendar server could not be reached.",
-            ),
-      ),
-    );
+    outgoing.setTimeout(idleTimeoutMs, () => {
+      idle = true;
+      outgoing.destroy(new FeedError(tooSlow));
+    });
+    outgoing.on("error", fail);
     outgoing.end();
   });
 }
@@ -130,7 +138,7 @@ export function feedUrl(address: string): URL | null {
 
 /** Downloads an iCalendar feed over HTTPS from a public address only. */
 export async function fetchFeed(url: URL): Promise<string> {
-  const signal = AbortSignal.timeout(timeoutMs);
+  const signal = AbortSignal.timeout(totalTimeoutMs);
   let current = url;
   for (let redirects = 0; ; redirects++) {
     if (current.protocol !== "https:") {
