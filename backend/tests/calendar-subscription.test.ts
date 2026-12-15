@@ -163,6 +163,51 @@ test("parseIcs rejects text that is not a calendar", () => {
   }
 });
 
+test("parseIcs skips history outside the range but keeps anything that reaches it", () => {
+  const event = (...lines: string[]) => [
+    "BEGIN:VEVENT",
+    ...lines,
+    "SUMMARY:Kept",
+    "END:VEVENT",
+  ];
+  const feed = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    ...event("UID:old", "DTSTART:20200101T090000Z", "DTEND:20200101T100000Z"),
+    ...event(
+      "UID:ended",
+      "DTSTART:20200101T090000Z",
+      "DTEND:20200101T100000Z",
+      "RRULE:FREQ=DAILY;UNTIL=20210101T000000Z",
+    ),
+    ...event(
+      "UID:spanning",
+      "DTSTART;VALUE=DATE:20200101",
+      "DTEND;VALUE=DATE:20300101",
+    ),
+    ...event(
+      "UID:open",
+      "DTSTART:20200101T090000Z",
+      "DTEND:20200101T100000Z",
+      "RRULE:FREQ=YEARLY",
+    ),
+    ...event(
+      "UID:folded",
+      "DTSTART;TZID=Europe/Lon",
+      " don:20261214T090000",
+      "DTEND;TZID=Europe/London:20261214T100000",
+    ),
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const ids = parseIcs(feed, range, "UTC").map((item) => item.remoteId);
+  assert.deepEqual(ids.sort(), [
+    "folded",
+    "open/2027-01-01T09:00:00Z",
+    "spanning",
+  ]);
+});
+
 test("feed addresses must be public https", async () => {
   assert.equal(
     feedUrl("webcal://outlook.office365.com/owa/calendar/x/reachcalendar.ics")

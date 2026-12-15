@@ -95,6 +95,44 @@ function toImported(
   return { remoteId, title, location, allDay: false, startsAt, endsAt };
 }
 
+// Covers the widest UTC offsets, since a floating or zoned date is read before its zone is known.
+const prefilterMarginMs = 2 * 24 * 60 * 60_000;
+const veventBlock = /BEGIN:VEVENT\r?\n[\s\S]*?END:VEVENT(\r?\n)?/g;
+const datedLine = /^(DTSTART|DTEND|RECURRENCE-ID)[;:].*$/gm;
+
+function compactDate(date: Date): string {
+  return date.toISOString().slice(0, 10).replaceAll("-", "");
+}
+
+/**
+ * Drops events that certainly lie outside `range` before ical.js builds the
+ * whole feed in memory; Google feeds hold years of history. Anything recurring
+ * or unclear is kept for the real parse.
+ */
+function withoutDistantEvents(text: string, range: IImportRange): string {
+  const lo = compactDate(new Date(range.from.getTime() - prefilterMarginMs));
+  const hi = compactDate(new Date(range.to.getTime() + prefilterMarginMs));
+  const unfolded = text.replace(/\r?\n[ \t]/g, "");
+  return unfolded.replace(veventBlock, (block) => {
+    if (/^(RDATE|DURATION)[;:]/m.test(block)) return block;
+    const dates = [...block.matchAll(datedLine)].map(([line]) =>
+      line.slice(line.lastIndexOf(":") + 1, line.lastIndexOf(":") + 9),
+    );
+    const rule = /^RRULE[;:].*$/m.exec(block)?.[0];
+    if (rule) {
+      const until = /UNTIL=(\d{8})/.exec(rule)?.[1];
+      if (!until) return block;
+      dates.push(until);
+    }
+    if (!dates.length || dates.some((date) => !/^\d{8}$/.test(date))) {
+      return block;
+    }
+    const outside =
+      dates.every((date) => date < lo) || dates.every((date) => date > hi);
+    return outside ? "" : block;
+  });
+}
+
 function overlaps(event: IImportedEvent, range: IImportRange): boolean {
   if (event.allDay) {
     const from = range.from.toISOString().slice(0, 10);
@@ -114,7 +152,9 @@ export function parseIcs(
   range: IImportRange,
   fallbackZone: string,
 ): IImportedEvent[] {
-  const [root, error] = tryCatch(() => new ICAL.Component(ICAL.parse(text)));
+  const [root, error] = tryCatch(
+    () => new ICAL.Component(ICAL.parse(withoutDistantEvents(text, range))),
+  );
   if (error || root.name !== "vcalendar") {
     throw new FeedError("The calendar could not be read.");
   }
