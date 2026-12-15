@@ -1,7 +1,8 @@
 # To-do lists and due dates
 
-Status: in progress. The default list and list retrieval are in place.
-Household list management is underway.
+Status: in progress. The default list, household list management and choosing
+or changing a to-do's list are in place. Browsing, shortcuts and due dates
+remain; the open-list default will follow list browsing.
 
 ## 1. Establish the default list and support multiple lists
 
@@ -36,6 +37,9 @@ Household list management is underway.
 
 ## 3. Choose and change a to-do's list
 
+- `POST /api/todos` accepts an optional `listId`; omitting it uses General.
+  `PATCH /api/todos/:id` accepts `listId` to move an item. A missing or
+  other-household list returns 404.
 - Start with the open list, otherwise the household default. Allow switching
   lists or creating one inline without losing the draft.
 - Editing can move an item without changing its identity, assignee, deadline

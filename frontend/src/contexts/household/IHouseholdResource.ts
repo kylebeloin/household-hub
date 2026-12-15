@@ -11,6 +11,7 @@ export type HouseholdWrite = (
 export interface IHouseholdResourceScope {
   household: IHouseholdData;
   write: HouseholdWrite;
+  refresh: () => void;
 }
 
 export type HouseholdResourceStore<T, C> = IResourceStore<T> & C;

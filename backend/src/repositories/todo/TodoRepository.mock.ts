@@ -220,12 +220,17 @@ export class MockTodoRepository implements ITodoRepository {
       actorId,
       Access.householdMember,
       (householdId) => {
+        if (
+          data.listId !== undefined &&
+          this.lists.get(data.listId)?.householdId !== householdId
+        )
+          return [null, new NotFoundError()];
         const invalid = this.validateAssignee(actorId, data.assigneeUserId);
         if (invalid) return [null, invalid];
         const now = new Date().toISOString();
         const item: ITodoItem = {
           id,
-          listId: this.defaultListFor(householdId).id,
+          listId: data.listId ?? this.defaultListFor(householdId).id,
           title: data.title,
           assigneeUserId: data.assigneeUserId ?? null,
           createdBy: actorId,
@@ -254,9 +259,15 @@ export class MockTodoRepository implements ITodoRepository {
         const item = this.items.get(id);
         if (!item || this.lists.get(item.listId)?.householdId !== householdId)
           return [null, new NotFoundError()];
+        if (
+          data.listId !== undefined &&
+          this.lists.get(data.listId)?.householdId !== householdId
+        )
+          return [null, new NotFoundError()];
         const invalid = this.validateAssignee(actorId, data.assigneeUserId);
         if (invalid) return [null, invalid];
         if (data.title !== undefined) item.title = data.title;
+        if (data.listId !== undefined) item.listId = data.listId;
         if (data.assigneeUserId !== undefined)
           item.assigneeUserId = data.assigneeUserId;
         if (data.completed !== undefined) {

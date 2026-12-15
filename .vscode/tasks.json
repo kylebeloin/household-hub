@@ -138,12 +138,28 @@
       "group": "test"
     },
     {
+      "label": "Household Hub: View e2e trace",
+      "detail": "Open a Playwright trace from the workspace",
+      "type": "process",
+      "command": "npm",
+      "args": ["run", "test:e2e:trace", "--", "${input:playwrightTrace}"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
       "label": "Household Hub: Test all",
       "detail": "Dev script, frontend, backend and e2e tests",
       "type": "npm",
       "script": "test",
       "problemMatcher": [],
       "group": "test"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "playwrightTrace",
+      "type": "promptString",
+      "description": "Path to a Playwright trace ZIP, relative to the workspace"
     }
   ]
 }

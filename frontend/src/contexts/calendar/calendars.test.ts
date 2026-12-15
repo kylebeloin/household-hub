@@ -16,7 +16,10 @@ function scope() {
   const write = jest.fn(async (work: () => Promise<unknown>) => {
     await work();
   });
-  return { write, commands: calendars.commands({ household, write }) };
+  return {
+    write,
+    commands: calendars.commands({ household, write, refresh: jest.fn() }),
+  };
 }
 
 describe("calendars", () => {
@@ -69,6 +72,7 @@ describe("calendars", () => {
     const error = new Error("blocked");
     const commands = calendars.commands({
       household,
+      refresh: jest.fn(),
       write: () => Promise.reject(error),
     });
 

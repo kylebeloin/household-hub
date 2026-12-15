@@ -39,6 +39,16 @@ async function validateAssignee(
   return result.rowCount ? null : new InvalidAssigneeError();
 }
 
+async function validateList(
+  client: PoolClient,
+  householdId: string | null,
+  listId: string | undefined,
+): Promise<NotFoundError | null> {
+  if (listId === undefined) return null;
+  const result = await client.query(todoSql.lockList, [listId, householdId]);
+  return result.rowCount ? null : new NotFoundError();
+}
+
 export class PostgresTodoRepository implements ITodoRepository {
   async list(
     actorId: string,
@@ -178,6 +188,12 @@ export class PostgresTodoRepository implements ITodoRepository {
       actorId,
       Access.householdMember,
       async (client, actor) => {
+        const invalidList = await validateList(
+          client,
+          actor.householdId,
+          data.listId,
+        );
+        if (invalidList) return [null, invalidList];
         const invalid = await validateAssignee(
           client,
           actor.householdId,
@@ -190,6 +206,7 @@ export class PostgresTodoRepository implements ITodoRepository {
           data.title,
           data.assigneeUserId ?? null,
           actorId,
+          data.listId ?? null,
         ]);
         return [todoItem(result.rows[0]), null];
       },
@@ -207,6 +224,12 @@ export class PostgresTodoRepository implements ITodoRepository {
       actorId,
       Access.householdMember,
       async (client, actor) => {
+        const invalidList = await validateList(
+          client,
+          actor.householdId,
+          data.listId,
+        );
+        if (invalidList) return [null, invalidList];
         const existing = await client.query(todoSql.lockItem, [
           id,
           actor.householdId,
@@ -226,6 +249,7 @@ export class PostgresTodoRepository implements ITodoRepository {
           data.completed ?? null,
           actorId,
           actor.householdId,
+          data.listId ?? null,
         ]);
         return [todoItem(result.rows[0]), null];
       },

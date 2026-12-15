@@ -27,11 +27,13 @@ export interface ITodoItem {
 
 export interface ITodoInput {
   title: string;
+  listId?: string;
   assigneeUserId?: string | null;
 }
 
 export interface ITodoUpdate {
   title?: string;
+  listId?: string;
   assigneeUserId?: string | null;
   completed?: boolean;
 }

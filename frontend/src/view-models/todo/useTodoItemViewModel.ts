@@ -1,6 +1,6 @@
 import { useResourceStore } from "../../contexts/household";
 import { todos } from "../../contexts/todo";
-import type { ITodoItem } from "../../models";
+import type { ITodoItem, ITodoUpdate } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { useSubmission } from "../useSubmission";
 
@@ -36,5 +36,6 @@ export function useTodoItemViewModel(item: ITodoItem) {
       act(() => store.update(item.id, { assigneeUserId })),
     remove: () => act(() => store.remove(item.id)),
     rename: (title: string) => act(() => store.update(item.id, { title })),
+    edit: (input: ITodoUpdate) => act(() => store.update(item.id, input)),
   };
 }

@@ -13,7 +13,7 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 - Components are presentational. Global data comes from a context (`useUser()`, `useHousehold()`); screen state comes from a view-model hook in the nearest stateful component.
 - Props interfaces are `IFooProps` (`I` prefix) and live in the component file unless shared.
 - **Established.** A form's field values type is `I{Component}FormInputs` in its own file beside the component (`Login/ILoginFormInputs.ts`), passed to `useFormInput<T>()`.
-- **Adopt.** An edit form sends only the fields the user changed, so a form opened before another user's edit cannot overwrite it; this matters most for privileged fields such as a member's `role` (`MemberManagement` includes `role` only when it differs).
+- **Adopt.** An edit form compares against values captured when editing began and sends only changed fields, so a refresh cannot turn another user's edit into an unintended overwrite. Enforced: concurrent-edit tests, not lint.
 - **Established.** `Form`'s `action` throws for a failure (shown with `messages.failed` and a notification) and returns an `IFormOutcome` (`{ error }` or `{ message }`) for an expected result that is not an exception, such as a message from a view-model command.
 - `components/index.ts` is the public barrel. **Heavy or dev-only components are not exported from barrels**; import them by module path so they stay out of the main bundle (barrels are evaluated by it).
 

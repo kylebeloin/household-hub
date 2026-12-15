@@ -111,6 +111,10 @@ Open <http://localhost:5173> for the PWA shell or
 see what's left to buy, or **+** to add an item without opening the list.
 Tasks keep open items first, followed by chores completed today and recently
 completed to-dos. Tap a checked task to reopen it.
+On the To-dos page, **Manage lists** lets household members create and rename
+lists. Deleting a list moves its to-dos to General after confirmation; General
+cannot be renamed or deleted. Choose or create a list when adding a to-do, or
+move an existing to-do by editing it. New to-dos default to General.
 Task reordering uses a contained view transition where supported, keeping row
 snapshots clipped to the checklist; iPadOS 17 uses immediate reordering.
 Checkbox feedback and grocery disclosure motion work without view transitions
@@ -150,6 +154,7 @@ Run these from the repository root (VS Code has matching tasks under
 | `npm run test:web`  | Frontend Jest tests on the host; arguments pass through to Jest |
 | `npm run test:api`  | API tests, including PostgreSQL, in the api container           |
 | `npm run test:e2e`  | End-to-end Playwright tests (see below)                         |
+| `npm run test:e2e:trace -- <trace.zip>` | Open a Playwright trace in the local viewer |
 | `npm test`          | All of the above test suites in turn                            |
 
 Use Node.js 26 outside Compose (run `nvm use` from the repository root).
@@ -175,6 +180,10 @@ installs the e2e packages and Chromium. Arguments pass through to
 without touching the stack. The tests sign in as the seeded
 `riley@household.test` and sign out all of that account's sessions, so they
 never sign out `alex@household.test`.
+Failed tests retain traces under `e2e/test-results`. Open one with
+`npm run test:e2e:trace -- e2e/test-results/<test>/trace.zip` or the
+**Household Hub: View e2e trace** task. Traces can contain private test data;
+keep them local.
 
 To debug tests with breakpoints, use the **Household Hub: Frontend tests** and
 **Household Hub: E2E tests** launch configurations; the

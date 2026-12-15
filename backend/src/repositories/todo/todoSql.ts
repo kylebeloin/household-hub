@@ -35,12 +35,13 @@ export const todoSql = {
     WHERE list_id = $1`,
   deleteList: `DELETE FROM todo_lists WHERE id = $1 AND household_id = $2 AND NOT is_default`,
   create: `INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by)
-    VALUES ($1, (SELECT id FROM todo_lists WHERE household_id = $2 AND is_default),
+    VALUES ($1, COALESCE($6::uuid, (SELECT id FROM todo_lists WHERE household_id = $2 AND is_default)),
       $3, $4, $5) RETURNING ${todoColumns}`,
   lockItem: `SELECT id FROM todo_items WHERE id = $1
     AND list_id IN (SELECT id FROM todo_lists WHERE household_id = $2) FOR UPDATE`,
   update: `UPDATE todo_items SET
     title = COALESCE($2, title),
+    list_id = COALESCE($8::uuid, list_id),
     assignee_user_id = CASE WHEN $3 THEN $4::uuid
       WHEN $5::boolean = false AND NOT EXISTS
         (SELECT 1 FROM users u WHERE u.id = todo_items.assignee_user_id AND u.household_id = $7)

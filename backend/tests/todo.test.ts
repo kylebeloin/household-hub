@@ -28,7 +28,7 @@ import { createTestContainer } from "./testContainer";
 import { connectionString, withTestSchema } from "./testDatabase";
 import { withServer } from "./testServer";
 
-test("todo schemas validate trimmed titles, UUID assignees and nonempty partial updates", () => {
+test("todo schemas validate trimmed titles, UUIDs and nonempty partial updates", () => {
   assert.deepEqual(todoInputSchema.parse({ title: " Buy milk " }), {
     title: "Buy milk",
   });
@@ -36,11 +36,19 @@ test("todo schemas validate trimmed titles, UUID assignees and nonempty partial 
     todoInputSchema.safeParse({ title: "x".repeat(200), assigneeUserId: null })
       .success,
   );
+  const listId = randomUUID();
+  assert.equal(
+    todoInputSchema.parse({ title: "X", listId: listId.toUpperCase() }).listId,
+    listId,
+  );
+  assert.equal(todoUpdateSchema.parse({ listId }).listId, listId);
   for (const body of [
     { title: "" },
     { title: " " },
     { title: "x".repeat(201) },
     { title: "X", assigneeUserId: "bad" },
+    { title: "X", listId: "bad" },
+    { title: "X", listId: null },
     { title: "X", completed: true },
   ]) {
     assert(!todoInputSchema.safeParse(body).success);
@@ -49,6 +57,7 @@ test("todo schemas validate trimmed titles, UUID assignees and nonempty partial 
     {},
     { title: null },
     { completed: "yes" },
+    { listId: null },
     { createdBy: randomUUID() },
   ]) {
     assert(!todoUpdateSchema.safeParse(body).success);
@@ -247,6 +256,20 @@ async function exerciseEndpoints(
         422,
       );
     }
+    for (const listId of [otherWork.id, randomUUID()]) {
+      assert.equal(
+        (await request("", "POST", { title: "X", listId })).status,
+        404,
+      );
+    }
+    const explicit = await request("", "POST", {
+      title: "Plants",
+      listId: lists[2].id.toUpperCase(),
+    });
+    assert.equal(explicit.status, 201);
+    const explicitItem = (await explicit.json()) as ITodoItem;
+    assert.equal(explicitItem.listId, lists[2].id);
+    assert.equal((await request(`/${explicitItem.id}`, "DELETE")).status, 204);
     const response = await request(
       "",
       "POST",
@@ -312,6 +335,26 @@ async function exerciseEndpoints(
       await request(`/${item.id}`, "PATCH", { completed: true })
     ).json()) as ITodoItem;
     assert.equal(repeated.completedAt, changed.completedAt);
+    for (const listId of [otherWork.id, randomUUID()]) {
+      assert.equal(
+        (await request(`/${item.id}`, "PATCH", { listId })).status,
+        404,
+      );
+    }
+    const moveResponse = await request(`/${item.id}`, "PATCH", {
+      listId: lists[2].id.toUpperCase(),
+    });
+    assert.equal(moveResponse.status, 200);
+    const moved = (await moveResponse.json()) as ITodoItem;
+    assert.deepEqual(moved, {
+      ...repeated,
+      listId: lists[2].id,
+      updatedAt: moved.updatedAt,
+    });
+    assert.equal(
+      (await request(`/${item.id}`, "PATCH", { listId: "bad" })).status,
+      400,
+    );
     await backdateCompletion(item.id);
     assert.deepEqual(await ids(), [unassigned.id, assigned.id].sort());
     changed = (await (

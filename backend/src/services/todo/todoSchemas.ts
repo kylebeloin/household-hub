@@ -17,6 +17,10 @@ export const todoListInputSchema = z.strictObject({
 export const todoInputSchema = z
   .object({
     title: z.string().trim().min(1).max(200),
+    listId: z
+      .uuid()
+      .transform((id) => id.toLowerCase())
+      .optional(),
     assigneeUserId: z
       .uuid()
       .transform((id) => id.toLowerCase())
