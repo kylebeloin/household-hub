@@ -129,6 +129,14 @@
       "group": "test"
     },
     {
+      "label": "Household Hub: Test to-do lists",
+      "detail": "Only the to-do list e2e spec, with the same stack preparation",
+      "type": "npm",
+      "script": "test:e2e:todos",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
       "label": "Household Hub: Test e2e (UI)",
       "detail": "Playwright UI mode",
       "type": "shell",

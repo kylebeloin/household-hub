@@ -132,12 +132,15 @@ does not update the existing PostgreSQL user. Stop with `docker compose down`;
 ## Development data
 
 Fill the dev database with a full household (four members, calendars with
-recurring events, to-dos, chores and grocery lists) with `npm run seed`. Add
-`-- --reset` to replace earlier seed data, or `-- --if-missing` to add it only
-when it is not there yet. Every seeded user has an
+recurring events including a moved and a cancelled occurrence, a calendar Sam
+hides, to-dos across General, Home upkeep and Travel, chores and grocery lists)
+with `npm run seed`. Add `-- --reset` to replace earlier seed
+data, or `-- --if-missing` to add it only when it is not there yet. Every seeded
+user has an
 `@household.test` email and the password `household-hub-seed`; sign in as
 `alex@household.test` for the admin. The seed script is left out of production
-builds.
+builds. A PostgreSQL test seeds an empty schema and fails if any table stays
+empty, so a new feature table needs seed data or an exemption with a reason.
 
 ## Migrations and checks
 
@@ -154,6 +157,7 @@ Run these from the repository root (VS Code has matching tasks under
 | `npm run test:web`  | Frontend Jest tests on the host; arguments pass through to Jest |
 | `npm run test:api`  | API tests, including PostgreSQL, in the api container           |
 | `npm run test:e2e`  | End-to-end Playwright tests (see below)                         |
+| `npm run test:e2e:todos` | Only the to-do list end-to-end tests; arguments pass through |
 | `npm run test:e2e:trace -- <trace.zip>` | Open a Playwright trace in the local viewer |
 | `npm test`          | All of the above test suites in turn                            |
 

@@ -2,12 +2,22 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { createApp } from "../src/app";
+import { Tokens } from "../src/container";
 import { migrate } from "../src/db/migrate";
 import { PostgresUserRepository } from "../src/repositories/user";
+import { seedHousehold } from "../src/seed/seedHousehold";
 import { AuthService } from "../src/services/auth";
 import { createTestContainer } from "./testContainer";
 import { connectionString, withTestSchema } from "./testDatabase";
 import { withServer } from "./testServer";
+
+/** Tables the development seed leaves empty on purpose, with the reason. */
+const seedExemptTables: Record<string, string> = {
+  schema_migrations: "migration bookkeeping, not feature data",
+  jobs: "worker queue state, created at runtime",
+  calendar_subscriptions: "needs a real external iCalendar feed URL",
+  calendar_subscription_attendees: "belongs to calendar_subscriptions",
+};
 
 test(
   "PostgreSQL migration and health smoke test",
@@ -132,5 +142,63 @@ test(
           database: "ok",
         });
       });
+    }),
+);
+
+test(
+  "development seed fills every feature table and the to-do lists",
+  { skip: !connectionString },
+  () =>
+    withTestSchema("seed", async (pool, schema) => {
+      await migrate(pool);
+      const container = createTestContainer();
+      try {
+        await seedHousehold({
+          auth: container.resolve(AuthService),
+          households: container.resolve(Tokens.households),
+          userSettings: container.resolve(Tokens.userSettings),
+          calendars: container.resolve(Tokens.calendars),
+          calendarEvents: container.resolve(Tokens.calendarEvents),
+          todos: container.resolve(Tokens.todos),
+          groceries: container.resolve(Tokens.groceries),
+          chores: container.resolve(Tokens.chores),
+          db: pool,
+        });
+
+        const { rows } = await pool.query<{
+          name: string;
+          is_default: boolean;
+        }>(
+          `SELECT l.name, l.is_default
+           FROM todo_lists l JOIN todo_items i ON i.list_id = l.id
+           GROUP BY l.id
+           ORDER BY l.is_default DESC, l.name`,
+        );
+        assert.deepEqual(rows, [
+          { name: "General", is_default: true },
+          { name: "Home upkeep", is_default: false },
+          { name: "Travel", is_default: false },
+        ]);
+
+        const tables = await pool.query<{ table_name: string }>(
+          "SELECT table_name FROM information_schema.tables WHERE table_schema = $1 ORDER BY table_name",
+          [schema],
+        );
+        const empty: string[] = [];
+        for (const { table_name: table } of tables.rows) {
+          if (table in seedExemptTables) continue;
+          const { rows: found } = await pool.query(
+            `SELECT 1 FROM "${table}" LIMIT 1`,
+          );
+          if (found.length === 0) empty.push(table);
+        }
+        assert.deepEqual(
+          empty,
+          [],
+          "Seed these tables in seedHousehold.ts or add them to seedExemptTables with a reason",
+        );
+      } finally {
+        await container.dispose();
+      }
     }),
 );
