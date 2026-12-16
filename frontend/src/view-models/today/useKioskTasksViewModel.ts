@@ -4,7 +4,7 @@ import {
   useResourceStore,
   useResourceValue,
 } from "../../contexts/household";
-import { todos } from "../../contexts/todo";
+import { useTodos, useTodosStore } from "../../contexts/todo";
 import { ChoreOccurrenceStatus } from "../../models";
 import { Temporal } from "../../utils/time";
 import { dueChoreRows } from "../chore/choreDescriptions";
@@ -15,8 +15,8 @@ export function useKioskTasksViewModel(personId: string | null) {
   const household = useCurrentHousehold();
   const due = useResourceValue(dueChoresWithCompletions);
   const choreStore = useResourceStore(dueChoresWithCompletions);
-  const todoItemsForHousehold = useResourceValue(todos);
-  const todoStore = useResourceStore(todos);
+  const todoItemsForHousehold = useTodos();
+  const todoStore = useTodosStore();
   const isVisible = (assigneeUserId: string | null) =>
     !personId || !assigneeUserId || assigneeUserId === personId;
   const visibleChores = due.filter(

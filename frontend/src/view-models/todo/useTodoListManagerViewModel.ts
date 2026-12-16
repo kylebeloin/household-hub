@@ -1,17 +1,15 @@
-import { useResourceStore, useResourceValue } from "../../contexts/household";
-import { todoLists, todos } from "../../contexts/todo";
+import { useTodoLists, useTodoListsStore } from "../../contexts/todo";
 import type { ITodoListInput } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { useSubmission } from "../useSubmission";
 
 export function useTodoListManagerViewModel() {
-  const lists = useResourceValue(todoLists);
-  const store = useResourceStore(todoLists);
-  const items = useResourceStore(todos);
+  const lists = useTodoLists();
+  const store = useTodoListsStore();
   const { isPending, submit, reset } = useSubmission<void>();
 
   async function remove(id: string): Promise<string | null> {
-    const result = await submit(() => store.remove(id, items.refresh));
+    const result = await submit(() => store.remove(id));
     if (!result) return "Another action is in progress. Please try again.";
     const [, error] = result;
     if (!error) return null;

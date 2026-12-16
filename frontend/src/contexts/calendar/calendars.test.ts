@@ -18,7 +18,7 @@ function scope() {
   });
   return {
     write,
-    commands: calendars.commands({ household, write, refresh: jest.fn() }),
+    commands: calendars.commands({ household, write }),
   };
 }
 
@@ -72,7 +72,6 @@ describe("calendars", () => {
     const error = new Error("blocked");
     const commands = calendars.commands({
       household,
-      refresh: jest.fn(),
       write: () => Promise.reject(error),
     });
 

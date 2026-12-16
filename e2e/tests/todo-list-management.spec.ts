@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test as base } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 
 const test = base.extend<{
   createdListIds: string[];
@@ -23,6 +23,14 @@ const test = base.extend<{
     }
   },
 });
+
+async function signIn(page: Page) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill("riley@household.test");
+  await page.getByLabel("Password").fill("household-hub-seed");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).not.toHaveURL(/\/login/);
+}
 
 test("household members manage lists and confirm deletion", async ({
   page,
@@ -214,4 +222,199 @@ test("chooses a list without losing a draft and moves a completed to-do", async 
     completedAt: completed.completedAt,
     completedBy: completed.completedBy,
   });
+});
+
+test("deleting a populated list moves its visible to-do to General", async ({
+  page,
+  createdListIds,
+  createdTodoIds,
+}) => {
+  await signIn(page);
+  const suffix = randomUUID();
+  const listName = `List ${suffix}`;
+  const title = `Task ${suffix}`;
+  const listResponse = await page.request.post("/api/todos/lists", {
+    data: { name: listName },
+  });
+  expect(listResponse.status()).toBe(201);
+  const { id: listId } = (await listResponse.json()) as { id: string };
+  createdListIds.push(listId);
+  const todoResponse = await page.request.post("/api/todos", {
+    data: { title, listId },
+  });
+  expect(todoResponse.status()).toBe(201);
+  const { id: todoId } = (await todoResponse.json()) as { id: string };
+  createdTodoIds.push(todoId);
+
+  await page.goto("/todos");
+  await page.getByRole("tab", { name: "Everyone" }).click();
+  await expect(page.getByText(title, { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Manage lists" }).click();
+  const manager = page.getByRole("dialog", { name: "Manage to-do lists" });
+  await manager.getByRole("button", { name: `Delete ${listName}` }).click();
+  await page
+    .getByRole("dialog", { name: `Delete “${listName}”?` })
+    .getByRole("button", { name: "Delete list" })
+    .click();
+  await expect(manager.getByText(listName, { exact: true })).toHaveCount(0);
+  await manager.getByRole("button", { name: "Close" }).first().click();
+
+  await expect(page.getByText(title, { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: `Edit ${title}` }).click();
+  const selection = page
+    .getByRole("dialog", { name: "Edit to-do" })
+    .getByLabel("List", { exact: true });
+  await expect(selection.locator("option:checked")).toHaveText("General");
+});
+
+for (const resource of [
+  { path: "**/api/todos", failure: "Unable to load to-dos." },
+  { path: "**/api/todos/lists", failure: "Unable to load to-do lists." },
+]) {
+  test(`recovers after the initial ${resource.path} load fails`, async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.route(resource.path, (route) =>
+      route.request().method() === "GET"
+        ? route.fulfill({ status: 500 })
+        : route.continue(),
+    );
+    await page.goto("/todos");
+    await expect(
+      page.getByText(resource.failure, { exact: true }),
+    ).toBeVisible();
+    await page.unroute(resource.path);
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(
+      page.getByRole("button", { name: "Add a to-do" }),
+    ).toBeVisible();
+    await expect(page.getByText(resource.failure, { exact: true })).toHaveCount(
+      0,
+    );
+  });
+}
+
+test("a household change replaces both to-do and list data", async ({
+  page,
+  createdListIds,
+  createdTodoIds,
+}) => {
+  await signIn(page);
+  const suffix = randomUUID();
+  const originalTitle = `Original task ${suffix}`;
+  const nextTitle = `New task ${suffix}`;
+  const originalList = `Original list ${suffix}`;
+  const nextList = `New list ${suffix}`;
+  const meResponse = await page.request.get("/api/auth/me");
+  expect(meResponse.status()).toBe(200);
+  const me = (await meResponse.json()) as { id: string };
+  const householdResponse = await page.request.get("/api/household");
+  expect(householdResponse.status()).toBe(200);
+  const household = (await householdResponse.json()) as Record<string, unknown>;
+  const listResponse = await page.request.post("/api/todos/lists", {
+    data: { name: originalList },
+  });
+  expect(listResponse.status()).toBe(201);
+  const list = (await listResponse.json()) as Record<string, unknown> & {
+    id: string;
+  };
+  createdListIds.push(list.id);
+  const todoResponse = await page.request.post("/api/todos", {
+    data: { title: originalTitle, listId: list.id, assigneeUserId: me.id },
+  });
+  expect(todoResponse.status()).toBe(201);
+  const todo = (await todoResponse.json()) as Record<string, unknown> & {
+    id: string;
+  };
+  createdTodoIds.push(todo.id);
+
+  const nextHouseholdId = randomUUID();
+  const nextDefaultId = randomUUID();
+  const nextTodoId = randomUUID();
+  const nextListId = randomUUID();
+  let switched = false;
+  await page.route("**/api/household", (route) =>
+    switched
+      ? route.fulfill({ json: { ...household, id: nextHouseholdId } })
+      : route.continue(),
+  );
+  await page.route("**/api/household/members", (route) =>
+    switched ? route.fulfill({ json: [] }) : route.continue(),
+  );
+  await page.route("**/api/todos", (route) =>
+    route.request().headers()["x-household-id"] === nextHouseholdId
+      ? route.fulfill({
+          json: [
+            {
+              ...todo,
+              id: nextTodoId,
+              title: nextTitle,
+              listId: nextDefaultId,
+            },
+          ],
+        })
+      : route.continue(),
+  );
+  await page.route("**/api/todos/lists", (route) =>
+    route.request().headers()["x-household-id"] === nextHouseholdId
+      ? route.fulfill({
+          json: [
+            {
+              ...list,
+              id: nextDefaultId,
+              householdId: nextHouseholdId,
+              name: "General",
+              isDefault: true,
+            },
+            {
+              ...list,
+              id: nextListId,
+              householdId: nextHouseholdId,
+              name: nextList,
+            },
+          ],
+        })
+      : route.continue(),
+  );
+  await page.route(`**/api/todos/${todo.id}`, (route) => {
+    switched = true;
+    return route.fulfill({
+      status: 409,
+      json: { code: "HOUSEHOLD_CONTEXT_CHANGED" },
+    });
+  });
+
+  await page.goto("/todos");
+  await expect(page.getByText(originalTitle, { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Manage lists" }).click();
+  const manager = page.getByRole("dialog", { name: "Manage to-do lists" });
+  await expect(manager.getByText(originalList, { exact: true })).toBeVisible();
+  await manager.getByRole("button", { name: "Close" }).first().click();
+  await page.getByText(originalTitle, { exact: true }).click();
+  await expect(page.getByText(nextTitle, { exact: true })).toBeVisible();
+  await expect(page.getByText(originalTitle, { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Manage lists" }).click();
+  await expect(manager.getByText(nextList, { exact: true })).toBeVisible();
+  await expect(manager.getByText(originalList, { exact: true })).toHaveCount(0);
+});
+
+test("the home checklist completes and reopens a to-do", async ({
+  page,
+  createdTodoIds,
+}) => {
+  await signIn(page);
+  const title = `Home task ${randomUUID()}`;
+  const response = await page.request.post("/api/todos", { data: { title } });
+  expect(response.status()).toBe(201);
+  const { id } = (await response.json()) as { id: string };
+  createdTodoIds.push(id);
+
+  await page.goto("/");
+  const checkbox = page.getByRole("checkbox", { name: title, exact: true });
+  await expect(checkbox).not.toBeChecked();
+  await page.getByText(title, { exact: true }).click();
+  await expect(checkbox).toBeChecked();
+  await page.getByText(title, { exact: true }).click();
+  await expect(checkbox).not.toBeChecked();
 });

@@ -1,12 +1,12 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react";
 import { createElement, type ContextType, type ReactNode } from "react";
-import { todos } from "../../contexts/todo";
+import { TodosStoreContext } from "../../contexts/todo/TodosContext";
 import type { ITodoItem } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { useTodoItemViewModel } from "./useTodoItemViewModel";
 
-type TodoStore = NonNullable<ContextType<typeof todos.storeContext>>;
+type TodoStore = NonNullable<ContextType<typeof TodosStoreContext>>;
 
 const todo = (completedAt: string | null = null): ITodoItem => ({
   id: "t1",
@@ -32,7 +32,7 @@ function storeOf(fields: Partial<TodoStore> = {}) {
 function render(item: ITodoItem, store: Partial<TodoStore>) {
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(
-      todos.storeContext.Provider,
+      TodosStoreContext.Provider,
       { value: store as TodoStore },
       children,
     );

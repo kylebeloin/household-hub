@@ -1,12 +1,18 @@
 import type { ITodoList, ITodoListInput } from "../../models";
 import { TodoService } from "../../services/todo";
-import { defineHouseholdResource } from "../household";
+import { useHouseholdResource } from "../household";
+import { useTodosStore } from "./useTodosStore";
 
-export const todoLists = defineHouseholdResource({
-  name: "todo-lists",
-  load: (household, signal): Promise<ITodoList[]> =>
-    TodoService.listLists(household.id, signal),
-  commands: ({ household, write, refresh }) => ({
+export function useTodoListsController() {
+  const { refresh: refreshItems } = useTodosStore();
+  const { household, promise, refresh, isRefreshing, write } =
+    useHouseholdResource("todo-lists", (current, signal) =>
+      TodoService.listLists(current.id, signal),
+    );
+  return {
+    promise,
+    refresh,
+    isRefreshing,
     create: (input: ITodoListInput, onCreated?: (list: ITodoList) => void) =>
       write(async () => {
         const list = await TodoService.createList(household.id, input);
@@ -14,7 +20,7 @@ export const todoLists = defineHouseholdResource({
       }),
     rename: (id: string, input: ITodoListInput) =>
       write(() => TodoService.renameList(household.id, id, input)),
-    remove: (id: string, refreshItems: () => void) =>
+    remove: (id: string) =>
       write(
         () => TodoService.removeList(household.id, id),
         () => {
@@ -22,5 +28,7 @@ export const todoLists = defineHouseholdResource({
           refreshItems();
         },
       ),
-  }),
-});
+  };
+}
+
+export type TodoListsStore = ReturnType<typeof useTodoListsController>;

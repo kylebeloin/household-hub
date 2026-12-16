@@ -1,15 +1,16 @@
 import { useId, useState } from "react";
 import {
-  HouseholdResourceProvider,
-  useResourceValue,
-} from "../../../contexts/household";
-import { todoLists } from "../../../contexts/todo";
+  ResolveTodoLists,
+  TodoListsProvider,
+  useTodoLists,
+  useTodoListsStore,
+} from "../../../contexts/todo";
 import { pageRefreshMs } from "../../../utils/resource";
 import { TodoStatus, useTodoViewModel } from "../../../view-models/todo";
 import { AddButton } from "../../actions/AddButton";
 import { Button } from "../../actions/Button";
 import { PageCard } from "../../content/PageCard";
-import { HouseholdResourceLoadBoundary } from "../../household/HouseholdResourceLoadBoundary";
+import { ResourceBoundary } from "../../errors/ResourceBoundary";
 import { Modal } from "../../overlays";
 import { AddTodoForm } from "../AddTodoForm";
 import { TodoBoundary } from "../TodoBoundary";
@@ -21,7 +22,7 @@ import styles from "./styles.module.css";
 
 function TodoWorkspace() {
   const vm = useTodoViewModel();
-  const lists = useResourceValue(todoLists);
+  const lists = useTodoLists();
   const defaultList = lists.find((list) => list.isDefault);
   if (!defaultList) throw new Error("The household has no default to-do list");
   const id = useId();
@@ -104,23 +105,32 @@ function TodoWorkspace() {
   );
 }
 
+function TodoListsLoadBoundary() {
+  const store = useTodoListsStore();
+  return (
+    <ResourceBoundary
+      store={store}
+      fallback={<TodosFallback />}
+      failure="Unable to load to-do lists."
+      notification={{
+        key: "todo-lists-unavailable",
+        message: "We couldn't load your to-do lists. Please try again.",
+      }}
+    >
+      <ResolveTodoLists>
+        <TodoWorkspace />
+      </ResolveTodoLists>
+    </ResourceBoundary>
+  );
+}
+
 export function Todos() {
   return (
     <PageCard className={styles.card} title="To-dos">
       <TodoBoundary fallback={<TodosFallback />} refreshEvery={pageRefreshMs}>
-        <HouseholdResourceProvider resource={todoLists}>
-          <HouseholdResourceLoadBoundary
-            resource={todoLists}
-            fallback={<TodosFallback />}
-            failure="Unable to load to-do lists."
-            notification={{
-              key: "todo-lists-unavailable",
-              message: "We couldn't load your to-do lists. Please try again.",
-            }}
-          >
-            <TodoWorkspace />
-          </HouseholdResourceLoadBoundary>
-        </HouseholdResourceProvider>
+        <TodoListsProvider>
+          <TodoListsLoadBoundary />
+        </TodoListsProvider>
       </TodoBoundary>
     </PageCard>
   );

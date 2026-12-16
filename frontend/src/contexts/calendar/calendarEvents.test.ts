@@ -24,7 +24,7 @@ function scope() {
   });
   return {
     write,
-    commands: calendarEvents.commands({ household, write, refresh: jest.fn() }),
+    commands: calendarEvents.commands({ household, write }),
   };
 }
 

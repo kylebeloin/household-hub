@@ -1,12 +1,11 @@
-import { useResourceStore } from "../../contexts/household";
-import { todos } from "../../contexts/todo";
+import { useTodosStore } from "../../contexts/todo";
 import type { ITodoItem, ITodoUpdate } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { useSubmission } from "../useSubmission";
 
 /** Commands for one to-do row. Each resolves to an error message, or `null` when it succeeded or did not run. */
 export function useTodoItemViewModel(item: ITodoItem) {
-  const store = useResourceStore(todos);
+  const store = useTodosStore();
   const { state, isPending, submit, reset } = useSubmission<void>();
   const isDone = item.completedAt !== null;
 

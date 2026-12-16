@@ -31,7 +31,7 @@ export function HouseholdResourceProvider<T, C, A = void>({
     promise,
     refresh,
     isRefreshing,
-    ...resource.commands({ household, write, refresh }),
+    ...resource.commands({ household, write }),
   };
   return <StoreContext value={store}>{children}</StoreContext>;
 }

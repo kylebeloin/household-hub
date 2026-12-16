@@ -1,6 +1,6 @@
 import { dueChoresWithCompletions } from "../../contexts/chore";
 import { useResourceStore, useResourceValue } from "../../contexts/household";
-import { todos as todoResource } from "../../contexts/todo";
+import { useTodos, useTodosStore } from "../../contexts/todo";
 import { ChoreOccurrenceStatus } from "../../models";
 import { useSignedInUser } from "../../contexts/user";
 import type { ICheckItem } from "./ICheckItem";
@@ -10,8 +10,8 @@ export function useMyTasksViewModel() {
   const user = useSignedInUser();
   const choresDue = useResourceValue(dueChoresWithCompletions);
   const choreStore = useResourceStore(dueChoresWithCompletions);
-  const todos = useResourceValue(todoResource);
-  const todoStore = useResourceStore(todoResource);
+  const todos = useTodos();
+  const todoStore = useTodosStore();
   const isMine = (assigneeUserId: string | null) =>
     assigneeUserId === null || assigneeUserId === user.id;
 

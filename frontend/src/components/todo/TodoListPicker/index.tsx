@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
-import { useResourceStore } from "../../../contexts/household";
-import { todoLists } from "../../../contexts/todo";
+import { useTodoListsStore } from "../../../contexts/todo";
 import type { ITodoList } from "../../../models";
 import { StaleContextError } from "../../../services/errors";
 import { useSubmission } from "../../../view-models/useSubmission";
@@ -23,7 +22,7 @@ export function TodoListPicker({
   onCreatingChange,
 }: ITodoListPickerProps) {
   const id = useId();
-  const store = useResourceStore(todoLists);
+  const store = useTodoListsStore();
   const notifyError = useNotifyError();
   const { isPending, submit, reset } = useSubmission<void>();
   const [adding, setAdding] = useState(false);

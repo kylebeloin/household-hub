@@ -7,13 +7,16 @@ import {
   type ReactNode,
 } from "react";
 import { CurrentHouseholdContext } from "../../contexts/household";
-import { todos } from "../../contexts/todo";
+import {
+  TodosContext,
+  TodosStoreContext,
+} from "../../contexts/todo/TodosContext";
 import { SignedInUserContext } from "../../contexts/user";
 import type { IHouseholdMember, ITodoItem, IUser } from "../../models";
 import type { IHouseholdData } from "../../services/household";
 import { useMyTodosViewModel } from "./useMyTodosViewModel";
 
-type TodoStore = NonNullable<ContextType<typeof todos.storeContext>>;
+type TodoStore = NonNullable<ContextType<typeof TodosStoreContext>>;
 
 const settings = {
   color: null,
@@ -84,8 +87,8 @@ function wrapperOf(store: Partial<TodoStore> = {}) {
   const layers = [
     provide(SignedInUserContext, user),
     provide(CurrentHouseholdContext, household),
-    provide(todos.valueContext, { value: items }),
-    provide(todos.storeContext, store),
+    provide(TodosContext, { value: items }),
+    provide(TodosStoreContext, store),
   ];
   return ({ children }: { children: ReactNode }) =>
     layers.reduceRight<ReactNode>((inner, layer) => layer(inner), children);

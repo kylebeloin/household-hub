@@ -1,10 +1,6 @@
 import { useState } from "react";
-import {
-  useCurrentHousehold,
-  useResourceStore,
-  useResourceValue,
-} from "../../contexts/household";
-import { todos as todoResource } from "../../contexts/todo";
+import { useCurrentHousehold } from "../../contexts/household";
+import { useTodos, useTodosStore } from "../../contexts/todo";
 import { useSignedInUser } from "../../contexts/user";
 import type { ITodoInput } from "../../models";
 import { TodoStatus } from "./TodoStatus";
@@ -14,8 +10,8 @@ import { TodoTab } from "./TodoTab";
 export function useTodoViewModel() {
   const user = useSignedInUser();
   const household = useCurrentHousehold();
-  const todos = useResourceValue(todoResource);
-  const store = useResourceStore(todoResource);
+  const todos = useTodos();
+  const store = useTodosStore();
   const [tab, setTab] = useState<TodoTab>(TodoTab.Mine);
   const [status, setStatus] = useState<TodoStatus>(TodoStatus.Open);
 

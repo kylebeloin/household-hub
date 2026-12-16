@@ -8,7 +8,10 @@ import {
 } from "react";
 import { dueChoresWithCompletions } from "../../contexts/chore";
 import { CurrentHouseholdContext } from "../../contexts/household";
-import { todos } from "../../contexts/todo";
+import {
+  TodosContext,
+  TodosStoreContext,
+} from "../../contexts/todo/TodosContext";
 import {
   ChoreOccurrenceStatus,
   type IDueChore,
@@ -19,7 +22,7 @@ import type { IHouseholdData } from "../../services/household";
 import { Temporal } from "../../utils/time";
 import { useKioskTasksViewModel } from "./useKioskTasksViewModel";
 
-type TodoStore = NonNullable<ContextType<typeof todos.storeContext>>;
+type TodoStore = NonNullable<ContextType<typeof TodosStoreContext>>;
 type ChoreStore = NonNullable<
   ContextType<typeof dueChoresWithCompletions.storeContext>
 >;
@@ -136,8 +139,8 @@ function wrapper() {
     provide(CurrentHouseholdContext, household),
     provide(dueChoresWithCompletions.valueContext, { value: due }),
     provide(dueChoresWithCompletions.storeContext, choreStore),
-    provide(todos.valueContext, { value: todoItems }),
-    provide(todos.storeContext, todoStore),
+    provide(TodosContext, { value: todoItems }),
+    provide(TodosStoreContext, todoStore),
   ];
   return ({ children }: { children: ReactNode }) =>
     layers.reduceRight<ReactNode>((inner, layer) => layer(inner), children);
