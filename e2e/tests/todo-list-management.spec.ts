@@ -224,7 +224,7 @@ test("chooses a list without losing a draft and moves a completed to-do", async 
   });
 });
 
-test("deleting a populated list moves its visible to-do to General", async ({
+test("browses a list and falls back to all lists when it is deleted", async ({
   page,
   createdListIds,
   createdTodoIds,
@@ -248,7 +248,22 @@ test("deleting a populated list moves its visible to-do to General", async ({
 
   await page.goto("/todos");
   await page.getByRole("tab", { name: "Everyone" }).click();
-  await expect(page.getByText(title, { exact: true })).toBeVisible();
+  const filter = page.getByRole("combobox", { name: "Filter by list" });
+  const group = page.getByRole("region", { name: listName, exact: true });
+  await expect(
+    group.getByRole("checkbox", { name: title, exact: true }),
+  ).toBeVisible();
+  await filter.selectOption({ label: "General" });
+  await expect(group).toHaveCount(0);
+  await filter.selectOption(listId);
+  await expect(
+    group.getByRole("checkbox", { name: title, exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Add a to-do" }).click();
+  const add = page.getByRole("dialog", { name: "Add a to-do" });
+  await expect(add.getByLabel("List", { exact: true })).toHaveValue(listId);
+  await add.getByRole("button", { name: "Close" }).click();
+
   await page.getByRole("button", { name: "Manage lists" }).click();
   const manager = page.getByRole("dialog", { name: "Manage to-do lists" });
   await manager.getByRole("button", { name: `Delete ${listName}` }).click();
@@ -259,7 +274,12 @@ test("deleting a populated list moves its visible to-do to General", async ({
   await expect(manager.getByText(listName, { exact: true })).toHaveCount(0);
   await manager.getByRole("button", { name: "Close" }).first().click();
 
-  await expect(page.getByText(title, { exact: true })).toBeVisible();
+  await expect(filter).toHaveValue("");
+  await expect(
+    page
+      .getByRole("region", { name: "General", exact: true })
+      .getByRole("checkbox", { name: title, exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: `Edit ${title}` }).click();
   const selection = page
     .getByRole("dialog", { name: "Edit to-do" })

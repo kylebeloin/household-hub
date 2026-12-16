@@ -2,7 +2,6 @@ import { useId, useState } from "react";
 import {
   ResolveTodoLists,
   TodoListsProvider,
-  useTodoLists,
   useTodoListsStore,
 } from "../../../contexts/todo";
 import { pageRefreshMs } from "../../../utils/resource";
@@ -22,9 +21,6 @@ import styles from "./styles.module.css";
 
 function TodoWorkspace() {
   const vm = useTodoViewModel();
-  const lists = useTodoLists();
-  const defaultList = lists.find((list) => list.isDefault);
-  if (!defaultList) throw new Error("The household has no default to-do list");
   const id = useId();
   const panelId = `${id}-panel`;
   const [adding, setAdding] = useState(false);
@@ -54,6 +50,19 @@ function TodoWorkspace() {
           <option value={TodoStatus.Open}>Open</option>
           <option value={TodoStatus.Done}>Completed today</option>
         </select>
+        <select
+          className={styles.select}
+          aria-label="Filter by list"
+          value={vm.listId}
+          onChange={(event) => vm.setListId(event.target.value)}
+        >
+          <option value="">All lists</option>
+          {vm.lists.map((list) => (
+            <option key={list.id} value={list.id}>
+              {list.name}
+            </option>
+          ))}
+        </select>
       </div>
       <Button
         type="button"
@@ -68,17 +77,28 @@ function TodoWorkspace() {
         aria-labelledby={`${id}-${vm.tab}`}
         tabIndex={0}
       >
-        {vm.items.length ? (
-          <ul className={styles.list}>
-            {vm.items.map((item) => (
-              <TodoItem
-                key={item.id}
-                item={item}
-                members={vm.members}
-                lists={lists}
-              />
-            ))}
-          </ul>
+        {vm.groups.length ? (
+          vm.groups.map((group) => (
+            <section
+              key={group.id}
+              className={styles.group}
+              aria-labelledby={`${id}-list-${group.id}`}
+            >
+              <h2 className={styles.groupHeading} id={`${id}-list-${group.id}`}>
+                {group.name}
+              </h2>
+              <ul className={styles.list}>
+                {group.items.map((item) => (
+                  <TodoItem
+                    key={item.id}
+                    item={item}
+                    members={vm.members}
+                    lists={vm.lists}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))
         ) : (
           <p className={styles.empty}>{vm.emptyMessage}</p>
         )}
@@ -87,8 +107,8 @@ function TodoWorkspace() {
       <Modal open={adding} title="Add a to-do" onClose={() => setAdding(false)}>
         <AddTodoForm
           members={vm.members}
-          lists={lists}
-          defaultListId={defaultList.id}
+          lists={vm.lists}
+          defaultListId={vm.defaultListId}
           defaultAssigneeId={vm.defaultAssigneeId}
           onAdd={vm.add}
           onAdded={() => setAdding(false)}

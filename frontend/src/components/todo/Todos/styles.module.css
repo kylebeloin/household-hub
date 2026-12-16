@@ -28,12 +28,29 @@
 }
 
 .select {
+  max-width: 100%;
   font: inherit;
   padding: var(--control-padding);
   background: var(--color-surface);
   color: var(--color-primary);
   border: var(--border-control);
   border-radius: var(--radius-control);
+}
+
+@media (pointer: coarse) {
+  .select {
+    min-height: var(--tap-target);
+  }
+}
+
+.group {
+  margin-top: var(--space-4);
+}
+
+.groupHeading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
 }
 
 .list {

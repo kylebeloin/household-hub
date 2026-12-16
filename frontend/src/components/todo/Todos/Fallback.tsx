@@ -13,19 +13,26 @@ export function TodosFallback() {
           <Skeleton shape="control" width="5.75rem" />
         </div>
         <Skeleton shape="control" width="5.5rem" />
+        <Skeleton shape="control" width="6.5rem" />
       </div>
-      <ul className={styles.list}>
-        {["60%", "45%", "70%"].map((width) => (
-          <li className={itemStyles.item} key={width}>
-            <div className={itemStyles.row}>
-              <CheckToggleFallback width={width} />
-              <div className={itemStyles.controls}>
-                <Skeleton shape="control-sm" width="7rem" />
+      <Skeleton shape="control" width="7rem" />
+      <div className={styles.group}>
+        <div className={styles.groupHeading}>
+          <Skeleton width="5rem" />
+        </div>
+        <ul className={styles.list}>
+          {["60%", "45%", "70%"].map((width) => (
+            <li className={itemStyles.item} key={width}>
+              <div className={itemStyles.row}>
+                <CheckToggleFallback width={width} />
+                <div className={itemStyles.controls}>
+                  <Skeleton shape="control-sm" width="7rem" />
+                </div>
               </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
     </LoadingRegion>
   );
 }

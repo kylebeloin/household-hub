@@ -1,8 +1,8 @@
 # To-do lists and due dates
 
-Status: in progress. The default list, household list management and choosing
-or changing a to-do's list are in place. Browsing, shortcuts and due dates
-remain; the open-list default will follow list browsing.
+Status: in progress. The default list, household list management, browsing and
+choosing or changing a to-do's list are in place. Personal shortcuts and due
+dates remain.
 
 ## 1. Establish the default list and support multiple lists
 
@@ -50,7 +50,9 @@ remain; the open-list default will follow list browsing.
 ## 4. Browse lists and add personal shortcuts
 
 - Support grouping and filtering by list alongside Mine/Everyone and
-  Open/Done. Preserve the existing 24-hour completed-item view.
+  Open/Done. All lists groups matching to-dos by list; selecting a list
+  narrows the view and makes it the initial selection for new to-dos.
+  Preserve the existing 24-hour completed-item view.
 - Members join and leave lists for themselves. Joining adds a personal
   shortcut to the full list, including other people's and unassigned items.
   Leaving removes the shortcut, not access or assignments.
