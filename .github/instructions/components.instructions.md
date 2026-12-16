@@ -39,6 +39,7 @@ The main device is a phone or a tablet in kiosk mode. Design for touch first.
 - Under `@media (pointer: coarse)`, give anything tappable at least `var(--tap-target)` (or 1.75rem for dense calendar chips). Keep `:hover` styles inside `@media (hover: hover)`.
 - Use `useMediaQuery(compactQuery)` from `utils/media` when a layout changes on small screens, such as collapsing a filter behind a button.
 - **The document never scrolls.** `pages/Layout.tsx` is a `100dvh` grid: `AppBar` on top, `main` (the only scroller) and `TabBar` at the bottom, which becomes a side rail on wide screens. Do not rely on window scroll; pad fixed chrome with `env(safe-area-inset-*)`.
+- **Established.** View-transition snapshots paint above the whole page and ignore `overflow`, so a scroller that holds animated items is a named `view-transition-group: contain` group with `animation: none` and clipped `::view-transition-group-children` (`app-main` on `main`, `kiosk-tasks`; see `global.css`). Otherwise moving items cover the app bar and tab bar. Enforced: `e2e/tests/home-checklist-transitions.spec.ts`.
 
 ## Notifications (`components/notifications`)
 
