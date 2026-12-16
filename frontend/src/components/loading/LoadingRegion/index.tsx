@@ -1,4 +1,5 @@
 import type { PropsWithChildren } from "react";
+import { LoadingContext } from "./LoadingContext";
 import styles from "./styles.module.css";
 
 interface ILoadingRegionProps extends PropsWithChildren {
@@ -18,7 +19,7 @@ export function LoadingRegion({
     <div role="status" aria-busy="true">
       <span className={styles.label}>{label}</span>
       <div className={className} aria-hidden="true">
-        {children}
+        <LoadingContext value={true}>{children}</LoadingContext>
       </div>
     </div>
   );
