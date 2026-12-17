@@ -1,4 +1,5 @@
 export { OfflineCache, type IOfflineReadPolicy } from "./OfflineCache";
+export { type IUserSession } from "./IUserSession";
 export {
   cache,
   cached,

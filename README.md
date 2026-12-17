@@ -158,7 +158,7 @@ Run these from the repository root (VS Code has matching tasks under
 | `npm run test:web:offline` | Jest tests for offline caching and service cache lifecycle |
 | `npm run test:api`  | API tests, including PostgreSQL, in the api container           |
 | `npm run test:e2e`  | End-to-end Playwright tests (see below)                         |
-| `npm run test:e2e:offline` | Calendar cache end-to-end tests; arguments pass through |
+| `npm run test:e2e:offline` | Calendar cache and production offline launch tests; arguments pass through |
 | `npm run test:e2e:todos` | Only the to-do list end-to-end tests; arguments pass through |
 | `npm run test:e2e:trace -- <trace.zip>` | Open a Playwright trace in the local viewer |
 | `npm test`          | All of the above test suites in turn                            |
@@ -241,15 +241,20 @@ Back up the database regularly, for example with
 
 ## PWA limitations
 
-The manifest, icons, and service worker provide an installable shell. While
-the app is open and signed in, previously loaded calendar metadata and event
-ranges are saved in user-scoped IndexedDB and can be shown after those requests
-fail; an offline banner includes the latest saved-read time. The service worker
-does not cache navigation documents, so a cold launch or deep link still needs
-a connection. Each page's code loads on demand; after the first page renders
-the others are fetched in the background, and once the service worker controls
-the app it caches them, so pages not yet visited still open offline. Other
-household data and offline writes are not supported. Push
+The manifest, icons, and service worker provide an installable shell. After an
+online visit completes the production service worker's installation, a fresh
+tab or deep link can open without network access. The worker installs one
+version of the app shell and its page assets together; online navigations
+still fetch the latest document and the worker never caches API responses.
+
+On a network failure, the app can restore the last validated user before
+their server-issued session expiry, along with saved household details and
+previously loaded calendar metadata and event ranges from IndexedDB. No
+credentials or session tokens are saved in IndexedDB. A rejected session or
+successful sign-out clears these snapshots; a remote revocation can't be
+detected without reaching the server. An offline banner shows the latest
+saved-read time. You still need a connection for the first visit, unsaved
+calendar ranges, and writes. Push
 subscriptions and notifications are not implemented. On
 iPhone, installation and Web Push require HTTPS and an app installed to the
 home screen (and a supported iOS version). Browsers also permit service workers on localhost

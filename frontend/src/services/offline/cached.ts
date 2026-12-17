@@ -1,4 +1,5 @@
 import { getMethodValidation } from "../../utils/validation";
+import type { IUserSession } from "./IUserSession";
 import { OfflineCache } from "./OfflineCache";
 
 type AsyncMethod<TThis, TArgs extends unknown[], TResult> = (
@@ -6,14 +7,15 @@ type AsyncMethod<TThis, TArgs extends unknown[], TResult> = (
   ...args: TArgs
 ) => Promise<TResult>;
 
-interface ICachedOptions<TArgs extends unknown[]> {
+interface ICachedOptions<TArgs extends unknown[], TResult> {
   key: (...args: TArgs) => string;
+  matches?: (result: TResult, ...args: TArgs) => boolean;
   version?: number;
 }
 
-interface IOfflineUserOptions<TArgs extends unknown[], TResult> {
+interface IOfflineUserOptions<TArgs extends unknown[]> {
   signal: (...args: TArgs) => AbortSignal | undefined;
-  shouldUpdate?: (result: TResult) => boolean;
+  restore?: boolean;
 }
 
 const cacheNamespace = Symbol("offlineCacheNamespace");
@@ -41,17 +43,17 @@ function resourceName(service: object, method: string | symbol): string {
 }
 
 /** Caches a service method. Place directly above @validate with an output schema. */
-export function cached<TArgs extends unknown[]>(
-  options: ICachedOptions<TArgs>,
+export function cached<TArgs extends unknown[], TResult = unknown>(
+  options: ICachedOptions<TArgs, TResult>,
   offlineCache: OfflineCache = OfflineCache.instance,
 ) {
-  return function <TThis extends object, TResult>(
-    load: AsyncMethod<TThis, TArgs, TResult>,
+  return function <TThis extends object, TMethodResult extends TResult>(
+    load: AsyncMethod<TThis, TArgs, TMethodResult>,
     context: ClassMethodDecoratorContext<
       TThis,
-      AsyncMethod<TThis, TArgs, TResult>
+      AsyncMethod<TThis, TArgs, TMethodResult>
     >,
-  ): AsyncMethod<TThis, TArgs, TResult> {
+  ): AsyncMethod<TThis, TArgs, TMethodResult> {
     const validation = getMethodValidation(load);
     if (!validation?.outputSchema)
       throw new TypeError(
@@ -67,6 +69,7 @@ export function cached<TArgs extends unknown[]>(
           version: options.version ?? 1,
           schema: outputSchema,
           key: options.key,
+          matches: options.matches,
         },
         args,
         () => loadWithValidatedOutput.apply(this, args),
@@ -95,22 +98,19 @@ export function invalidate<TThis, TArgs extends unknown[], TResult>(
   };
 }
 
-/** Updates the authenticated cache scope after a successful user lookup. */
-export function setsOfflineUser<TArgs extends unknown[], TResult>(
-  getUserId: (result: TResult) => string | null,
-  options: IOfflineUserOptions<TArgs, TResult>,
+/** Records a live session. Only a current-user lookup may restore it offline. */
+export function setsOfflineUser<TArgs extends unknown[]>(
+  options: IOfflineUserOptions<TArgs>,
 ) {
   return function <TThis extends object>(
-    load: AsyncMethod<TThis, TArgs, TResult>,
-  ): AsyncMethod<TThis, TArgs, TResult> {
+    load: AsyncMethod<TThis, TArgs, IUserSession | null>,
+  ): AsyncMethod<TThis, TArgs, IUserSession | null> {
     return async function (this: TThis, ...args: TArgs) {
-      const updateUser = OfflineCache.instance.beginUserLookup(
+      return OfflineCache.instance.readSession(
+        () => load.apply(this, args),
         options.signal(...args),
+        options.restore ?? false,
       );
-      const result = await load.apply(this, args);
-      if (!options.shouldUpdate || options.shouldUpdate(result))
-        updateUser(getUserId(result));
-      return result;
     };
   };
 }

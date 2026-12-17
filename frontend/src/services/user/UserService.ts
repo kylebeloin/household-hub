@@ -1,16 +1,36 @@
 import { userSchema, type IUser } from "../../models";
 import { HttpStatus } from "../../utils/http";
 import { readJson, zodValidate } from "../../utils/validation";
-import { SessionExpiredError, StaleContextError } from "../errors";
-import { endsOfflineSession, setsOfflineUser } from "../offline";
+import {
+  fetchWithNetworkError,
+  SessionExpiredError,
+  StaleContextError,
+} from "../errors";
+import {
+  endsOfflineSession,
+  setsOfflineUser,
+  type IUserSession,
+} from "../offline";
 import { incorrectPasswordSchema } from "./userSchemas";
 
+async function readSession(response: Response): Promise<IUserSession> {
+  const expiry = Number(response.headers.get("X-Session-Expires-At"));
+  return {
+    user: await readJson(response, userSchema),
+    expiresAt: Number.isSafeInteger(expiry) && expiry > 0 ? expiry : null,
+  };
+}
+
 export class UserService {
-  @setsOfflineUser((user: IUser | null) => user?.id ?? null, {
-    signal: (signal?: AbortSignal) => signal,
-  })
   static async getCurrentUser(signal?: AbortSignal): Promise<IUser | null> {
-    const response = await fetch("/api/auth/me", {
+    return (await UserService.lookupSession(signal))?.user ?? null;
+  }
+
+  @setsOfflineUser({ signal: (signal?: AbortSignal) => signal, restore: true })
+  private static async lookupSession(
+    signal?: AbortSignal,
+  ): Promise<IUserSession | null> {
+    const response = await fetchWithNetworkError("/api/auth/me", {
       signal,
       cache: "no-store",
       credentials: "same-origin",
@@ -18,18 +38,27 @@ export class UserService {
     if (response.status === HttpStatus.Unauthorized) return null;
     if (response.status !== HttpStatus.Ok)
       throw new Error("Session request failed");
-    return readJson(response, userSchema);
+    return readSession(response);
   }
 
-  @setsOfflineUser((user: IUser | null) => user?.id ?? null, {
-    signal: (_email: string, _password: string, signal?: AbortSignal) => signal,
-    shouldUpdate: (user) => user !== null,
-  })
   static async login(
     email: string,
     password: string,
     signal?: AbortSignal,
   ): Promise<IUser | null> {
+    return (
+      (await UserService.createSession(email, password, signal))?.user ?? null
+    );
+  }
+
+  @setsOfflineUser({
+    signal: (_email: string, _password: string, signal?: AbortSignal) => signal,
+  })
+  private static async createSession(
+    email: string,
+    password: string,
+    signal?: AbortSignal,
+  ): Promise<IUserSession | null> {
     const bytes = new TextEncoder().encode(`${email}:${password}`);
     const credentials = btoa(
       Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""),
@@ -44,7 +73,7 @@ export class UserService {
     if (response.status === HttpStatus.Unauthorized) return null;
     if (response.status !== HttpStatus.Ok)
       throw new Error("Login request failed");
-    return readJson(response, userSchema);
+    return readSession(response);
   }
 
   @endsOfflineSession()

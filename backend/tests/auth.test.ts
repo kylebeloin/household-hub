@@ -75,7 +75,10 @@ test("auth creates public users, hashes passwords and validates signed sessions 
   assert.equal(await auth.login(user.email, "wrong password"), null);
   const login = await auth.login(user.email, password);
   assert(login);
-  assert.deepEqual(await auth.currentUser(login.token), user);
+  assert.deepEqual(await auth.currentSession(login.token), {
+    user,
+    expiresAt: login.expiresAt,
+  });
   repository.lookups = 0;
   const bad = [
     "",
@@ -92,7 +95,7 @@ test("auth creates public users, hashes passwords and validates signed sessions 
     ),
     signed(JSON.stringify({ id: randomUUID(), exp: "tomorrow" })),
   ];
-  for (const token of bad) assert.equal(await auth.currentUser(token), null);
+  for (const token of bad) assert.equal(await auth.currentSession(token), null);
   assert.equal(repository.lookups, 0);
 });
 
@@ -142,9 +145,13 @@ test("auth HTTP contract, UTF-8 credentials, cookie security, and generic errors
     assert.match(cookie, /SameSite=Lax/);
     assert.match(cookie, /Secure/);
     const session = cookie.split(";")[0];
+    const [payload] = session.slice("session=".length).split(".");
+    const { exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
+    assert.equal(response.headers.get("x-session-expires-at"), String(exp));
     const current = await fetch(`${base}/api/auth/me`, {
       headers: { cookie: session },
     });
+    assert.equal(current.headers.get("x-session-expires-at"), String(exp));
     assert.deepEqual(await current.json(), user);
     assert.equal(
       (
@@ -223,7 +230,7 @@ test("password changes and logout-all revoke copied cookies and check stale user
       error: "Current password is incorrect",
       code: "INCORRECT_CURRENT_PASSWORD",
     });
-    assert(await auth.currentUser(login.token));
+    assert(await auth.currentSession(login.token));
     assert.equal(
       (
         await request("password", login.token, {
@@ -242,7 +249,7 @@ test("password changes and logout-all revoke copied cookies and check stale user
       ).status,
       204,
     );
-    assert.equal(await auth.currentUser(login.token), null);
+    assert.equal(await auth.currentSession(login.token), null);
     const expired = await request("password", login.token, {
       currentPassword: password,
       newPassword,
@@ -253,13 +260,13 @@ test("password changes and logout-all revoke copied cookies and check stale user
     const next = await auth.login(user.email, newPassword);
     assert(next);
     assert.equal((await request("logout-all", next.token)).status, 204);
-    assert.equal(await auth.currentUser(next.token), null);
+    assert.equal(await auth.currentSession(next.token), null);
     const last = await auth.login(user.email, newPassword);
     assert(last);
     assert(
       await auth.resetPassword(user.email.toUpperCase(), "reset password here"),
     );
-    assert.equal(await auth.currentUser(last.token), null);
+    assert.equal(await auth.currentSession(last.token), null);
     assert(await auth.login(user.email, "reset password here"));
     assert.equal(
       await auth.resetPassword("missing@example.com", "reset password here"),

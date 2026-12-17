@@ -12,6 +12,8 @@ import { tryCatch } from "../../utils/tryCatch";
 import { credentialsSchema, passwordChangeSchema } from "./schemas";
 import { ICredentials } from "./types";
 
+const sessionExpiryHeader = "X-Session-Expires-At";
+
 function basicCredentials(header: string | undefined): ICredentials | null {
   const match = /^Basic ([A-Za-z0-9+/]+={0,2})$/i.exec(header ?? "");
   if (!match || match[1].length > 4096) return null;
@@ -60,13 +62,16 @@ export class AuthController {
       ...this.cookieOptions,
       maxAge: sessionSeconds * 1000,
     });
+    response.set(sessionExpiryHeader, String(result.expiresAt));
     return result.user;
   }
 
   @Get("/me")
   @Protected()
   me(): IUser {
-    return RequestContext.current.user;
+    const { response, session } = RequestContext.current;
+    response.set(sessionExpiryHeader, String(session.expiresAt));
+    return session.user;
   }
 
   @Post("/password", (controller: AuthController) => [

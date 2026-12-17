@@ -7,14 +7,27 @@ import {
   type IHouseholdMemberUpdate,
 } from "../../models";
 import { HttpStatus } from "../../utils/http";
-import { readJson } from "../../utils/validation";
-import { SessionExpiredError } from "../errors";
-import { clearsOfflineCache } from "../offline";
+import { readJson, validate } from "../../utils/validation";
+import { fetchWithNetworkError, SessionExpiredError } from "../errors";
+import { cache, cached, clearsOfflineCache } from "../offline";
 import { householdRequest } from "./householdRequest";
-import type { IHouseholdData } from "./IHouseholdData";
+import { householdDataSchema, type IHouseholdData } from "./IHouseholdData";
 
-export class HouseholdService {
-  static async getHousehold(
+const householdReadInputSchema = z.tuple([
+  z.string().nullable(),
+  z.instanceof(AbortSignal).optional(),
+]);
+
+@cache("household")
+class HouseholdService {
+  @cached({
+    key: (householdId: string | null) => JSON.stringify(householdId),
+    matches: (household: IHouseholdData | null, householdId) =>
+      (household?.id ?? null) === householdId,
+  })
+  @validate([householdReadInputSchema, householdDataSchema.nullable()])
+  async getHousehold(
+    _householdId: string | null,
     signal?: AbortSignal,
   ): Promise<IHouseholdData | null> {
     const options: RequestInit = {
@@ -22,7 +35,7 @@ export class HouseholdService {
       credentials: "same-origin",
       cache: "no-store",
     };
-    const response = await fetch("/api/household", options);
+    const response = await fetchWithNetworkError("/api/household", options);
     if (response.status === HttpStatus.Unauthorized)
       throw new SessionExpiredError("Session expired");
     if (response.status === HttpStatus.NotFound) return null;
@@ -30,10 +43,13 @@ export class HouseholdService {
       throw new Error("Household request failed");
     const household = await readJson(response, householdSchema);
 
-    const membersResponse = await fetch("/api/household/members", {
-      ...options,
-      headers: { "X-Household-Id": household.id },
-    });
+    const membersResponse = await fetchWithNetworkError(
+      "/api/household/members",
+      {
+        ...options,
+        headers: { "X-Household-Id": household.id },
+      },
+    );
     if (membersResponse.status === HttpStatus.Unauthorized)
       throw new SessionExpiredError("Session expired");
     if (membersResponse.status !== HttpStatus.Ok)
@@ -46,7 +62,7 @@ export class HouseholdService {
   }
 
   @clearsOfflineCache
-  static async create(input: IHouseholdInput): Promise<void> {
+  async create(input: IHouseholdInput): Promise<void> {
     const response = await householdRequest(
       "/api/household",
       HttpStatus.Created,
@@ -56,10 +72,7 @@ export class HouseholdService {
     await readJson(response, householdSchema);
   }
 
-  static async update(
-    householdId: string,
-    input: IHouseholdInput,
-  ): Promise<void> {
+  async update(householdId: string, input: IHouseholdInput): Promise<void> {
     const response = await householdRequest(
       "/api/household",
       HttpStatus.Ok,
@@ -69,7 +82,7 @@ export class HouseholdService {
     await readJson(response, householdSchema);
   }
 
-  static async addMember(
+  async addMember(
     householdId: string,
     input: IHouseholdMemberInput,
   ): Promise<void> {
@@ -83,7 +96,7 @@ export class HouseholdService {
   }
 
   @clearsOfflineCache
-  static async delete(householdId: string): Promise<void> {
+  async delete(householdId: string): Promise<void> {
     await householdRequest(
       "/api/household",
       HttpStatus.NoContent,
@@ -94,7 +107,7 @@ export class HouseholdService {
     );
   }
 
-  static async updateMember(
+  async updateMember(
     householdId: string,
     id: string,
     input: IHouseholdMemberUpdate,
@@ -110,7 +123,7 @@ export class HouseholdService {
     );
   }
 
-  static async resetMemberPassword(
+  async resetMemberPassword(
     householdId: string,
     id: string,
     password: string,
@@ -126,7 +139,7 @@ export class HouseholdService {
     );
   }
 
-  static async removeMember(householdId: string, id: string): Promise<void> {
+  async removeMember(householdId: string, id: string): Promise<void> {
     await householdRequest(
       `/api/household/members/${encodeURIComponent(id)}`,
       HttpStatus.NoContent,
@@ -135,3 +148,5 @@ export class HouseholdService {
     );
   }
 }
+
+export const householdService = new HouseholdService();

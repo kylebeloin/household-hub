@@ -28,7 +28,8 @@ pages/
 ## Lazy pages
 
 - **Established.** Every app page is `lazyPage(() => import("./FooPage").then((module) => module.FooPage))` from `utils/routing`, so the first screen downloads only the shell and its own page. Layouts stay eager. Enforced: ESLint `no-restricted-imports` in `pages/**/routes.ts` rejects a value import of `./*Page`.
-- The root `Layout` renders `PageOutlet` (`components/navigation/PageOutlet`) instead of `Outlet`: it shows `PageFallback` while a page loads and, once the first page has rendered, `preloadPages()` fetches the others one at a time in idle time. In production the service worker caches those chunks, so pages not yet visited still open offline. Enforced: `e2e/tests/page-loading.spec.ts`.
+- The root `Layout` renders `PageOutlet` (`components/navigation/PageOutlet`) instead of `Outlet`: it shows `PageFallback` while a page loads and, once the first page has rendered, `preloadPages()` fetches the others one at a time in idle time. Enforced: `e2e/tests/page-loading.spec.ts`.
+- **Keep the offline shell on one build revision.** The production service worker installs the matching HTML and app chunks together and only falls back to that shell when a navigation can't reach the server. It never handles API requests. Enforced: `e2e/tests/offline-shell.spec.ts` opens a deep link in a new tab with the network disabled.
 
 ## Dev-only pages
 

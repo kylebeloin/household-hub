@@ -1,24 +1,39 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
+import type { IUser } from "../../models";
 import { SessionExpiredError, StaleContextError } from "../../services/errors";
 import {
   HouseholdService,
   type IHouseholdData,
 } from "../../services/household";
 import { UserContext } from "../user/UserContext";
-import type { UserStore } from "../user";
+import { SignedInUserContext, type UserStore } from "../user";
 import { useHouseholdController } from "./useHouseholdController";
 
-const household: IHouseholdData = {
+const household = {
   id: "h1",
   name: "Home",
   timezone: "America/New_York",
   ownerUserId: "u1",
   members: [],
-};
+} satisfies IHouseholdData;
 
 const input = { name: "Home", timezone: "Europe/London" };
+const user: IUser = {
+  id: household.ownerUserId,
+  householdId: household.id,
+  role: "admin",
+  email: "owner@household.test",
+  displayName: "Owner",
+  createdAt: "2026-01-05T10:00:00.000Z",
+  settings: {
+    color: null,
+    avatarUrl: null,
+    timezone: null,
+    hiddenCalendarIds: [],
+  },
+};
 
 describe("useHouseholdController", () => {
   let getHousehold: jest.SpiedFunction<typeof HouseholdService.getHousehold>;
@@ -32,7 +47,11 @@ describe("useHouseholdController", () => {
     refreshUser = jest.fn();
     const userStore = { refresh: refreshUser } as unknown as UserStore;
     wrapper = ({ children }) =>
-      createElement(UserContext, { value: userStore }, children);
+      createElement(
+        UserContext,
+        { value: userStore },
+        createElement(SignedInUserContext, { value: user }, children),
+      );
   });
 
   async function run(command: () => Promise<void>) {

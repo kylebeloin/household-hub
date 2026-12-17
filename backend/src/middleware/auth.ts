@@ -12,12 +12,12 @@ function sessionToken(request: Request): string {
 
 export function requireAuth(auth: IAuthService): RequestHandler {
   return async (request, _response, next) => {
-    const user = await auth.currentUser(sessionToken(request));
-    if (!user) {
+    const session = await auth.currentSession(sessionToken(request));
+    if (!session) {
       next(new HttpUnauthorized());
       return;
     }
-    RequestContext.current.user = user;
+    RequestContext.current.session = session;
     next();
   };
 }

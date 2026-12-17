@@ -28,6 +28,12 @@ function respond(status: number, body?: unknown): Response {
   });
 }
 
+function respondWithSession(expiresAt = Math.floor(Date.now() / 1000) + 60) {
+  return new Response(JSON.stringify(user), {
+    headers: { "X-Session-Expires-At": String(expiresAt) },
+  });
+}
+
 function stubFetch(response: Response) {
   return jest.spyOn(globalThis, "fetch").mockResolvedValue(response);
 }
@@ -73,13 +79,47 @@ describe("UserService.getCurrentUser", () => {
   });
 
   it("returns null when nobody is signed in", async () => {
-    stubFetch(respond(401));
+    const fetch = stubFetch(respondWithSession());
+    await UserService.getCurrentUser();
     const cache = OfflineCache.instance;
-    cache.setUser(user.id);
     await cache.read(cachePolicy, [], async () => "saved");
 
+    fetch.mockResolvedValue(respond(401));
     await expect(UserService.getCurrentUser()).resolves.toBeNull();
     await expect(readOffline()).rejects.toBe(offline);
+    fetch.mockRejectedValue(new TypeError("disconnected"));
+    await expect(UserService.getCurrentUser()).rejects.toBeInstanceOf(
+      NetworkError,
+    );
+  });
+
+  it("restores a saved identity and its reads only on a network failure", async () => {
+    const fetch = stubFetch(respondWithSession());
+    await UserService.getCurrentUser();
+    const cache = OfflineCache.instance;
+    await cache.read(cachePolicy, [], async () => "saved");
+    cache.setUser(null);
+
+    fetch.mockRejectedValue(new TypeError("disconnected"));
+    await expect(UserService.getCurrentUser()).resolves.toEqual(user);
+    await expect(readOffline()).resolves.toBe("saved");
+
+    fetch.mockResolvedValue(respond(500));
+    await expect(UserService.getCurrentUser()).rejects.toThrow(
+      "Session request failed",
+    );
+  });
+
+  it("does not restore an expired saved identity", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const fetch = stubFetch(respondWithSession(now + 60));
+    await UserService.getCurrentUser();
+    jest.spyOn(Date, "now").mockReturnValue((now + 60) * 1000);
+    fetch.mockRejectedValue(new TypeError("disconnected"));
+
+    await expect(UserService.getCurrentUser()).rejects.toBeInstanceOf(
+      NetworkError,
+    );
   });
 
   it("rejects other failures", async () => {
@@ -209,7 +249,6 @@ describe("UserService.logout", () => {
   });
 
   it("does not restore the old cache scope when a session lookup finishes after logout", async () => {
-    const cache = OfflineCache.instance;
     let resolveLookup!: (response: Response) => void;
     const lookup = new Promise<Response>((resolve) => {
       resolveLookup = resolve;
@@ -221,12 +260,19 @@ describe("UserService.logout", () => {
 
     const pending = UserService.getCurrentUser();
     await UserService.logout();
-    resolveLookup(respond(200, user));
+    resolveLookup(respondWithSession());
     await pending;
 
+    const cache = OfflineCache.instance;
     await cache.read(cachePolicy, [], async () => "must not be saved");
     cache.setUser(user.id);
     await expect(readOffline()).rejects.toBe(offline);
+    jest
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new TypeError("disconnected"));
+    await expect(UserService.getCurrentUser()).rejects.toBeInstanceOf(
+      NetworkError,
+    );
   });
 
   it("reports failed cache cleanup without rejecting a successful sign-out", async () => {

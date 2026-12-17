@@ -1,7 +1,10 @@
 import type { IOfflineEntry, IOfflineStore } from "./IOfflineStore";
+import type { IUserSession } from "./IUserSession";
 
 const databaseName = "household-hub-offline";
 const storeName = "reads";
+const sessionStoreName = "session";
+const sessionKey = "current";
 
 /** Persistent cache entries shared across page reloads. */
 export class IndexedDbOfflineStore implements IOfflineStore {
@@ -9,11 +12,31 @@ export class IndexedDbOfflineStore implements IOfflineStore {
 
   private open(): Promise<IDBDatabase> {
     return (this.database ??= new Promise((resolve, reject) => {
-      const request = indexedDB.open(databaseName, 1);
-      request.onupgradeneeded = () => {
-        request.result.createObjectStore(storeName);
+      const request = indexedDB.open(databaseName, 2);
+      let blocked = false;
+      request.onupgradeneeded = (event) => {
+        if (event.oldVersion === 0) request.result.createObjectStore(storeName);
+        request.result.createObjectStore(sessionStoreName);
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onblocked = () => {
+        blocked = true;
+        reject(
+          new Error("Close older Household Hub tabs to update offline storage"),
+        );
+      };
+      request.onsuccess = () => {
+        const database = request.result;
+        if (blocked) {
+          database.close();
+          this.database = undefined;
+          return;
+        }
+        database.onversionchange = () => {
+          database.close();
+          this.database = undefined;
+        };
+        resolve(database);
+      };
       request.onerror = () => reject(request.error);
     }));
   }
@@ -21,11 +44,12 @@ export class IndexedDbOfflineStore implements IOfflineStore {
   private async request<T>(
     mode: IDBTransactionMode,
     action: (store: IDBObjectStore) => IDBRequest<T>,
+    name = storeName,
   ): Promise<T> {
     const database = await this.open();
     return new Promise<T>((resolve, reject) => {
-      const transaction = database.transaction(storeName, mode);
-      const request = action(transaction.objectStore(storeName));
+      const transaction = database.transaction(name, mode);
+      const request = action(transaction.objectStore(name));
       transaction.oncomplete = () => resolve(request.result);
       transaction.onerror = () => reject(transaction.error);
       transaction.onabort = () => reject(transaction.error);
@@ -42,5 +66,28 @@ export class IndexedDbOfflineStore implements IOfflineStore {
 
   async clear(): Promise<void> {
     await this.request("readwrite", (store) => store.clear());
+  }
+
+  getSession(): Promise<unknown> {
+    return this.request(
+      "readonly",
+      (store) => store.get(sessionKey),
+      sessionStoreName,
+    );
+  }
+
+  async setSession(session: IUserSession | null): Promise<void> {
+    if (session)
+      await this.request(
+        "readwrite",
+        (store) => store.put(session, sessionKey),
+        sessionStoreName,
+      );
+    else
+      await this.request(
+        "readwrite",
+        (store) => store.delete(sessionKey),
+        sessionStoreName,
+      );
   }
 }

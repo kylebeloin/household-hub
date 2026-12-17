@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from "react";
+import { useCallback, useEffect, useEffectEvent } from "react";
 import type {
   IHouseholdInput,
   IHouseholdMemberInput,
@@ -8,19 +8,23 @@ import { SessionExpiredError, StaleContextError } from "../../services/errors";
 import { HouseholdService } from "../../services/household";
 import { useResource } from "../../utils/resource";
 import { tryCatch } from "../../utils/tryCatch";
-import { useUserStore } from "../user";
+import { useSignedInUser, useUserStore } from "../user";
 
 /** Owns the signed-in user's household resource and the writes that change it. */
 export function useHouseholdController() {
   // Creating or deleting a household changes the user's `householdId`.
   const { refresh: refreshUser } = useUserStore();
+  const { householdId } = useSignedInUser();
+  const loadHousehold = useCallback(
+    (signal: AbortSignal) => HouseholdService.getHousehold(householdId, signal),
+    [householdId],
+  );
   function onSessionError(error: unknown) {
     if (error instanceof SessionExpiredError) refreshUser();
   }
-  const { promise, refresh, isRefreshing } = useResource(
-    HouseholdService.getHousehold,
-    { onRefreshError: onSessionError },
-  );
+  const { promise, refresh, isRefreshing } = useResource(loadHousehold, {
+    onRefreshError: onSessionError,
+  });
   const onLoadError = useEffectEvent(onSessionError);
   useEffect(() => {
     promise.catch((error: unknown) => onLoadError(error));

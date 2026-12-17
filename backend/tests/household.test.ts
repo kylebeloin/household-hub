@@ -469,7 +469,7 @@ test(
           ).status,
           204,
         );
-        assert.equal(await auth.currentUser(login.token), null);
+        assert.equal(await auth.currentSession(login.token), null);
         const promoted = await auth.login(member.email, password);
         assert(promoted);
         await pool.query("UPDATE users SET role = 'member' WHERE id = $1", [
@@ -498,7 +498,7 @@ test(
           ).status,
           204,
         );
-        assert.equal(await auth.currentUser(promoted.token), null);
+        assert.equal(await auth.currentSession(promoted.token), null);
         assert.equal(await auth.login(member.email, password), null);
         const resetLogin = await auth.login(
           member.email,
@@ -578,7 +578,7 @@ test(
           "CREATE TRIGGER reject_calendar_clear BEFORE UPDATE ON calendars FOR EACH ROW EXECUTE FUNCTION reject_calendar_clear()",
         );
         assert.equal((await request(member.id, "DELETE")).status, 500);
-        assert(await auth.currentUser(resetLogin.token));
+        assert(await auth.currentSession(resetLogin.token));
         assert.equal(
           (await users.findById(member.id))?.householdId,
           household.id,
@@ -594,7 +594,7 @@ test(
         );
         await pool.query("DROP TRIGGER reject_calendar_clear ON calendars");
         assert.equal((await request(member.id, "DELETE")).status, 204);
-        assert.equal(await auth.currentUser(resetLogin.token), null);
+        assert.equal(await auth.currentSession(resetLogin.token), null);
         assert.equal((await users.findById(member.id))?.householdId, null);
         assert.equal(
           (

@@ -24,8 +24,8 @@ createRoot(document.getElementById("root")!).render(
 
 if (EnvironmentService.isProduction() && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {
-      // The application remains usable without offline support.
+    navigator.serviceWorker.register("/sw.js").catch((error: unknown) => {
+      console.warn("Could not register the offline shell", error);
     });
   });
 }

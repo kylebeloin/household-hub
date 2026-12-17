@@ -4,6 +4,7 @@ import { NetworkError } from "../errors";
 import { OfflineStatusService } from "../offline-status";
 import { IndexedDbOfflineStore } from "./IndexedDbOfflineStore";
 import type { IOfflineStore } from "./IOfflineStore";
+import { userSessionSchema, type IUserSession } from "./IUserSession";
 import { MemoryOfflineStore } from "./MemoryOfflineStore";
 
 /** How one service read is cached: under which key, and how to trust what comes back. */
@@ -16,6 +17,8 @@ export interface IOfflineReadPolicy<TArgs extends unknown[], TResult> {
   schema: ZodType<TResult>;
   /** Every argument that changes the result (household, range, filters); never the signal. */
   key: (...args: TArgs) => string;
+  /** Guards reads whose live result can be newer than their request scope. */
+  matches?: (value: TResult, ...args: TArgs) => boolean;
 }
 
 /**
@@ -33,6 +36,7 @@ export class OfflineCache {
   // A read started before `clear()` must not write its result back afterwards.
   private generation = 0;
   private sessionRevision = 0;
+  private lookupRevision = 0;
   private userId: string | null = null;
 
   private readonly store: IOfflineStore;
@@ -47,24 +51,78 @@ export class OfflineCache {
     this.updateUserScope(userId);
   }
 
-  /** Applies a session lookup only if it has not been aborted or superseded. */
-  beginUserLookup(signal?: AbortSignal): (userId: string | null) => void {
+  /** Restores the last confirmed identity only while its session is unexpired. */
+  async readSession(
+    load: () => Promise<IUserSession | null>,
+    signal: AbortSignal | undefined,
+    restore: boolean,
+  ): Promise<IUserSession | null> {
     const revision = this.sessionRevision;
-    return (userId) => {
-      if (!signal?.aborted && revision === this.sessionRevision)
-        this.setUser(userId);
-    };
+    const lookup = restore ? ++this.lookupRevision : undefined;
+    const isCurrent = () =>
+      !signal?.aborted &&
+      revision === this.sessionRevision &&
+      (lookup === undefined || lookup === this.lookupRevision);
+
+    let session: IUserSession | null;
+    try {
+      session = await load();
+    } catch (error) {
+      if (!restore || !(error instanceof NetworkError) || !isCurrent())
+        throw error;
+      OfflineStatusService.markOffline();
+      const saved = await this.store
+        .getSession()
+        .catch((storageError: unknown) => {
+          console.warn("Could not read the offline session", storageError);
+          throw error;
+        });
+      const [value, invalid] = zodValidate(saved, userSessionSchema);
+      if (
+        invalid ||
+        value.expiresAt === null ||
+        value.expiresAt * 1000 <= Date.now() ||
+        !isCurrent()
+      )
+        throw error;
+      this.updateUserScope(value.user.id);
+      return value;
+    }
+
+    if (!isCurrent()) return session;
+    if (!session) {
+      if (restore) {
+        this.updateUserScope(null);
+        await this.forgetSession();
+      }
+      return null;
+    }
+    if (restore) this.updateUserScope(session.user.id);
+    else this.setUser(session.user.id);
+    OfflineStatusService.markOnline();
+    await this.store
+      .setSession(session.expiresAt === null ? null : session)
+      .catch((error: unknown) =>
+        console.warn("Could not save the offline session", error),
+      );
+    return session;
   }
 
   /** Drops the signed-out scope even if storage cleanup fails. */
   async endSession(): Promise<void> {
     this.setUser(null);
-    await this.clear().catch((error: unknown) => {
-      console.warn(
-        "Could not clear offline reads after ending the session",
-        error,
-      );
-    });
+    await this.forgetSession();
+  }
+
+  private async forgetSession(): Promise<void> {
+    await Promise.all([this.store.setSession(null), this.clear()]).catch(
+      (error: unknown) => {
+        console.warn(
+          "Could not clear offline reads after ending the session",
+          error,
+        );
+      },
+    );
   }
 
   private updateUserScope(userId: string | null): void {
@@ -85,7 +143,11 @@ export class OfflineCache {
     try {
       const value = await load();
       OfflineStatusService.markOnline();
-      if (userId && generation === this.generation) {
+      if (
+        userId &&
+        generation === this.generation &&
+        (!policy.matches || policy.matches(value, ...args))
+      ) {
         const savedAt = new Date().toISOString();
         await this.store
           .set(key, { version: policy.version, savedAt, value })
@@ -106,7 +168,8 @@ export class OfflineCache {
       if (generation !== this.generation) throw error;
       if (entry?.version !== policy.version) throw error;
       const [value, invalid] = zodValidate(entry.value, policy.schema);
-      if (invalid) throw error;
+      if (invalid || (policy.matches && !policy.matches(value, ...args)))
+        throw error;
       OfflineStatusService.markOffline(entry.savedAt);
       return value;
     }

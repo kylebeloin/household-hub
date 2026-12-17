@@ -1,5 +1,5 @@
 import { assertHouseholdUnchanged } from "./assertHouseholdUnchanged";
-import { NetworkError, SessionExpiredError } from "../errors";
+import { fetchWithNetworkError, SessionExpiredError } from "../errors";
 import { HttpStatus } from "../../utils/http";
 
 /**
@@ -12,22 +12,15 @@ export async function householdRequest(
   householdId?: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  let response: Response;
-  try {
-    response = await fetch(path, {
-      ...init,
-      headers: {
-        ...(init.body ? { "Content-Type": "application/json" } : {}),
-        ...(householdId ? { "X-Household-Id": householdId } : {}),
-      },
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-  } catch (error) {
-    if (error instanceof TypeError && !init.signal?.aborted)
-      throw new NetworkError(`Could not connect to ${path}`, { cause: error });
-    throw error;
-  }
+  const response = await fetchWithNetworkError(path, {
+    ...init,
+    headers: {
+      ...(init.body ? { "Content-Type": "application/json" } : {}),
+      ...(householdId ? { "X-Household-Id": householdId } : {}),
+    },
+    credentials: "same-origin",
+    cache: "no-store",
+  });
   if (response.status === HttpStatus.Unauthorized)
     throw new SessionExpiredError("Session expired");
   const accepted: readonly number[] = Array.isArray(status) ? status : [status];

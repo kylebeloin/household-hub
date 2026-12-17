@@ -136,7 +136,8 @@
       "group": "test"
     },
     {
-      "label": "Household Hub: Test offline calendar",
+      "label": "Household Hub: Test offline support",
+      "detail": "Tests saved calendar reads and offline launch from the production preview",
       "type": "npm",
       "script": "test:e2e:offline",
       "problemMatcher": [],

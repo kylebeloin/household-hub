@@ -89,7 +89,8 @@ async function exerciseEndpoints(
   };
   const auth = new MockAuthService({
     login: async () => null,
-    currentUser: async (token) => (token === "actor" ? user : null),
+    currentSession: async (token) =>
+      token === "actor" ? { user, expiresAt: 2_000_000_000 } : null,
     changePassword: async () => {
       throw new Error("Unexpected password change");
     },

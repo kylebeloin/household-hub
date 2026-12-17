@@ -89,11 +89,7 @@ test("shows offline status when calendar data has never been saved", async ({
   );
   await page.goto(calendarUrl);
 
-  await expect(
-    page.getByText(
-      "Offline. Some data may be unavailable until this device reconnects.",
-    ),
-  ).toBeVisible();
+  await expect(page.getByText(/^Offline\./)).toBeVisible();
   await expect(
     page.getByText("We couldn't load your calendars. Please try again."),
   ).toBeVisible();
