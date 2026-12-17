@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { Outlet, useMatch } from "react-router";
-import {
-  AppBar,
-  ErrorBanner,
-  NotificationToasts,
-  PageTitleSlot,
-  RequireUser,
-  SkipLink,
-  TabBar,
-} from "../components";
+import { useMatch } from "react-router";
+import { RequireUser } from "../components/auth/AuthenticatedRoute";
+import { AppBar } from "../components/navigation/AppBar";
+import { PageOutlet } from "../components/navigation/PageOutlet";
+import { PageTitleSlot } from "../components/navigation/PageTitle/PageTitleSlot";
+import { SkipLink } from "../components/navigation/SkipLink";
+import { TabBar } from "../components/navigation/TabBar";
+import { ErrorBanner, NotificationToasts } from "../components/notifications";
+import { OfflineBanner } from "../components/offline/OfflineBanner";
 import styles from "./styles.module.css";
 
 const MAIN_ID = "main";
@@ -21,9 +20,10 @@ export function Layout() {
   if (isKiosk)
     return (
       <>
+        <OfflineBanner />
         <ErrorBanner />
         <RequireUser>
-          <Outlet />
+          <PageOutlet />
         </RequireUser>
         <NotificationToasts />
       </>
@@ -31,9 +31,10 @@ export function Layout() {
   if (isLogin)
     return (
       <>
+        <OfflineBanner />
         <ErrorBanner />
         <main id={MAIN_ID} className={styles.bare}>
-          <Outlet />
+          <PageOutlet />
         </main>
         <NotificationToasts />
       </>
@@ -43,12 +44,13 @@ export function Layout() {
       <SkipLink targetId={MAIN_ID} />
       <AppBar className={styles.bar} titleSlot={setTitleSlot} />
       <div className={styles.alerts}>
+        <OfflineBanner />
         <ErrorBanner />
       </div>
       <PageTitleSlot value={titleSlot}>
         <main id={MAIN_ID} className={styles.main}>
           <RequireUser>
-            <Outlet />
+            <PageOutlet />
           </RequireUser>
         </main>
       </PageTitleSlot>

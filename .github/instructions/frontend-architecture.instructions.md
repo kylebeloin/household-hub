@@ -60,7 +60,7 @@ Global server state that many screens need: who the user is, which household the
 
 ## Utils (`utils/`)
 
-- `utils/types` holds shared types (`Result`). `utils/validation` holds validation helpers (`zodValidate`, `readJson`). `utils/resource` holds `useResource`, the promise-and-refresh hook (see data-fetching). Each folder has an `index.ts` barrel. Utils import nothing from other layers.
+- `utils/types` holds shared types (`Result`). `utils/validation` holds validation helpers (`zodValidate`, `readJson`). `utils/resource` holds `useResource`, the promise-and-refresh hook (see data-fetching). `utils/routing` holds `lazyPage` and `preloadPages` (see pages-routing). Each folder has an `index.ts` barrel. Utils import nothing from other layers.
 
 ## Known trade-off
 

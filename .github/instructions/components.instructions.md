@@ -15,7 +15,7 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 - **Established.** A form's field values type is `I{Component}FormInputs` in its own file beside the component (`Login/ILoginFormInputs.ts`), passed to `useFormInput<T>()`.
 - **Adopt.** An edit form compares against values captured when editing began and sends only changed fields, so a refresh cannot turn another user's edit into an unintended overwrite. Enforced: concurrent-edit tests, not lint.
 - **Established.** `Form`'s `action` throws for a failure (shown with `messages.failed` and a notification) and returns an `IFormOutcome` (`{ error }` or `{ message }`) for an expected result that is not an exception, such as a message from a view-model command.
-- `components/index.ts` is the public barrel. **Heavy or dev-only components are not exported from barrels**; import them by module path so they stay out of the main bundle (barrels are evaluated by it).
+- **Established.** There is no root `components` barrel. Import a domain's folder (`components/calendar`) or a component's module path (`components/navigation/AppBar`), so a page or the app shell loads only the components it uses; in development each module is a separate request, and a root barrel would pull every feature into the first screen. **Heavy or dev-only components are not exported from domain barrels either**; import them by module path. Enforced: the barrel is deleted, and the page-loading end-to-end test fails if the first screen waits on another page.
 
 ## Accessibility (required)
 

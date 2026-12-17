@@ -1,4 +1,5 @@
-import { PageTitle, TodayCard } from "../components";
+import { PageTitle } from "../components/navigation/PageTitle";
+import { TodayCard } from "../components/today";
 
 export function HomePage() {
   return (

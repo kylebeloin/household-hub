@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import "./global.css";
 import { App } from "./App.tsx";
+import { OfflineStatusProvider } from "./contexts/offline";
 import { UserProvider } from "./contexts/user";
 import { NotificationProvider } from "./components/notifications";
 import { EnvironmentService } from "./services/environment";
@@ -11,9 +12,11 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
       <NotificationProvider>
-        <UserProvider>
-          <App />
-        </UserProvider>
+        <OfflineStatusProvider>
+          <UserProvider>
+            <App />
+          </UserProvider>
+        </OfflineStatusProvider>
       </NotificationProvider>
     </BrowserRouter>
   </StrictMode>,

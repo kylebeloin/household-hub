@@ -25,11 +25,16 @@ pages/
 - Pages are named `FooPage`, composed from components, and hold no data logic.
 - There are no barrels in `pages/`.
 
+## Lazy pages
+
+- **Established.** Every app page is `lazyPage(() => import("./FooPage").then((module) => module.FooPage))` from `utils/routing`, so the first screen downloads only the shell and its own page. Layouts stay eager. Enforced: ESLint `no-restricted-imports` in `pages/**/routes.ts` rejects a value import of `./*Page`.
+- The root `Layout` renders `PageOutlet` (`components/navigation/PageOutlet`) instead of `Outlet`: it shows `PageFallback` while a page loads and, once the first page has rendered, `preloadPages()` fetches the others one at a time in idle time. In production the service worker caches those chunks, so pages not yet visited still open offline. Enforced: `e2e/tests/page-loading.spec.ts`.
+
 ## Dev-only pages
 
 - Live in `pages/dev/` and are mounted at `/dev`. `dev/routes.ts` keeps the list of pages (path, title, description, lazy component); `DevPage` receives it as a prop and renders the links.
 - The root `routes.ts` includes `dev` only when `!EnvironmentService.isProduction()`. The account menu's "Dev" link follows the same check. Unknown `/dev/...` paths in production hit the 404 page.
-- **Dev pages are `React.lazy`**, and `dev/Layout.tsx` wraps the `Outlet` in `Suspense` with `PageFallback`. React Router's `lazy` route option needs a data router, which this app does not use.
+- **Dev pages, `DevPage` included, use `React.lazy`, not `lazyPage`**, so production never preloads them. `dev/Layout.tsx` wraps the `Outlet` in `Suspense` with `PageFallback`. React Router's `lazy` route option needs a data router, which this app does not use.
 - A dev page imports its dev-only components **by module path**, never through a barrel, so they stay in the lazy chunk. Check with a throwaway `vite build --outDir /tmp/x` and look at the emitted chunks.
 
 ## Routing

@@ -1,4 +1,5 @@
-import { PageIntro, RouteList } from "../../components";
+import { PageIntro } from "../../components/content/PageIntro";
+import { RouteList } from "../../components/navigation/RouteList";
 
 export interface IDevPageSummary {
   path: string;

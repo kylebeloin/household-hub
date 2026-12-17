@@ -241,9 +241,16 @@ Back up the database regularly, for example with
 
 ## PWA limitations
 
-The manifest, icons, and service worker provide an installable shell, but
-offline navigation and household data are not supported. Push subscriptions
-and notifications are not implemented. On
+The manifest, icons, and service worker provide an installable shell. While
+the app is open and signed in, previously loaded calendar metadata and event
+ranges are saved in user-scoped IndexedDB and can be shown after those requests
+fail; an offline banner includes the latest saved-read time. The service worker
+does not cache navigation documents, so a cold launch or deep link still needs
+a connection. Each page's code loads on demand; after the first page renders
+the others are fetched in the background, and once the service worker controls
+the app it caches them, so pages not yet visited still open offline. Other
+household data and offline writes are not supported. Push
+subscriptions and notifications are not implemented. On
 iPhone, installation and Web Push require HTTPS and an app installed to the
 home screen (and a supported iOS version). Browsers also permit service workers on localhost
 for development, but a phone accessing a plain HTTP LAN address does not get

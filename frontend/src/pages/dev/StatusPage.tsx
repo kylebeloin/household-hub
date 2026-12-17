@@ -1,4 +1,4 @@
-import { PageIntro } from "../../components";
+import { PageIntro } from "../../components/content/PageIntro";
 import { HealthCard } from "../../components/health/HealthCard";
 
 export function StatusPage() {

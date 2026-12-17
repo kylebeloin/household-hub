@@ -16,7 +16,11 @@ const frontendLayers = [
   "pages",
 ];
 
-function frontendLayerRestrictions(layer) {
+function frontendLayerRestrictions(
+  layer,
+  files = [`frontend/src/${layer}/**/${sourceFiles}`],
+  extraPatterns = [],
+) {
   const index = frontendLayers.indexOf(layer);
   const patterns = frontendLayers.slice(index + 1).map((name) => ({
     group: [`**/${name}`, `**/${name}/**`],
@@ -29,12 +33,29 @@ function frontendLayerRestrictions(layer) {
     });
   }
   return {
-    files: [`frontend/src/${layer}/**/${sourceFiles}`],
+    files,
     rules: {
-      "no-restricted-imports": ["error", { patterns }],
+      "no-restricted-imports": [
+        "error",
+        { patterns: [...patterns, ...extraPatterns] },
+      ],
     },
   };
 }
+
+// A page imported eagerly by routes.ts would load with the first screen; use lazyPage.
+const lazyPageRoutes = frontendLayerRestrictions(
+  "pages",
+  [`frontend/src/pages/**/routes.ts`],
+  [
+    {
+      regex: "^\\./\\w+Page$",
+      allowTypeImports: true,
+      message:
+        "Load pages with lazyPage(() => import(...)) so they do not block the first render.",
+    },
+  ],
+);
 
 const noEnums = {
   selector: "TSEnumDeclaration",
@@ -179,7 +200,8 @@ export default tseslint.config(
       ],
     },
   },
-  ...frontendLayers.map(frontendLayerRestrictions),
+  ...frontendLayers.map((layer) => frontendLayerRestrictions(layer)),
+  lazyPageRoutes,
 
   // Backend
   {

@@ -1,6 +1,10 @@
 import type { RouteObject } from "react-router";
-import { CalendarPage } from "./CalendarPage";
+import { lazyPage } from "../../utils/routing";
 import { Layout } from "./Layout";
+
+const CalendarPage = lazyPage(() =>
+  import("./CalendarPage").then((module) => module.CalendarPage),
+);
 
 export const routes: RouteObject = {
   path: "calendar",

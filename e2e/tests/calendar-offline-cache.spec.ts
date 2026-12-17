@@ -69,6 +69,9 @@ async function openCachedCalendar(page: Page) {
   offline.events = true;
   await page.reload();
   await expect(appointment).toBeVisible();
+  await expect(
+    page.getByText(/^Offline\. Showing data last saved /),
+  ).toBeVisible();
   return {
     appointment,
     allowCalendarRequests: () => {
@@ -76,6 +79,51 @@ async function openCachedCalendar(page: Page) {
     },
   };
 }
+
+test("shows offline status when calendar data has never been saved", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.route("**/api/calendars", (route) =>
+    route.abort("internetdisconnected"),
+  );
+  await page.goto(calendarUrl);
+
+  await expect(
+    page.getByText(
+      "Offline. Some data may be unavailable until this device reconnects.",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("We couldn't load your calendars. Please try again."),
+  ).toBeVisible();
+});
+
+test("keeps offline status until the API answers after the network interface returns", async ({
+  page,
+  context,
+}) => {
+  await signIn(page);
+  await page.goto(calendarUrl);
+  const banner = page.getByText(/^Offline\./);
+  let apiReachable = false;
+  await page.route("**/api/health", (route) =>
+    apiReachable ? route.continue() : route.abort("internetdisconnected"),
+  );
+
+  await context.setOffline(true);
+  await expect(banner).toBeVisible();
+  const healthFailed = page.waitForEvent("requestfailed", (request) =>
+    request.url().endsWith("/api/health"),
+  );
+  await context.setOffline(false);
+  await healthFailed;
+  await expect(banner).toBeVisible();
+
+  apiReachable = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(banner).toBeHidden();
+});
 
 test("signing out clears saved calendar events for the next sign-in", async ({
   page,
@@ -109,4 +157,29 @@ test("an incorrect current password preserves saved calendar events", async ({
 
   await page.goto(calendarUrl);
   await expect(appointment).toBeVisible();
+});
+
+test("requests an unsaved range once while offline, then on each retry", async ({
+  page,
+}) => {
+  await openCachedCalendar(page);
+  let requests = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/api/events?")) requests += 1;
+  });
+  const failure = page.getByText("Unable to load events.", { exact: true });
+
+  await page.getByRole("button", { name: /^Next / }).click();
+  await expect(failure).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Dec 22, 2026 – Jan 4, 2027" }),
+  ).toBeVisible();
+  // Waits for repeated requests, which arrive within milliseconds when they occur.
+  await page.waitForTimeout(1_000);
+  expect(requests).toBe(1);
+
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(failure).toBeVisible();
+  await page.waitForTimeout(1_000);
+  expect(requests).toBe(2);
 });

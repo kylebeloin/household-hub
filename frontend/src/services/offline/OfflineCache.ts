@@ -1,6 +1,7 @@
 import type { ZodType } from "zod";
 import { zodValidate } from "../../utils/validation";
 import { NetworkError } from "../errors";
+import { OfflineStatusService } from "../offline-status";
 import { IndexedDbOfflineStore } from "./IndexedDbOfflineStore";
 import type { IOfflineStore } from "./IOfflineStore";
 import { MemoryOfflineStore } from "./MemoryOfflineStore";
@@ -70,6 +71,7 @@ export class OfflineCache {
     if (this.userId === userId) return;
     this.userId = userId;
     this.generation += 1;
+    OfflineStatusService.clearSavedReadTime();
   }
 
   async read<TArgs extends unknown[], TResult>(
@@ -82,24 +84,21 @@ export class OfflineCache {
     const generation = this.generation;
     try {
       const value = await load();
-      if (userId && generation === this.generation)
+      OfflineStatusService.markOnline();
+      if (userId && generation === this.generation) {
+        const savedAt = new Date().toISOString();
         await this.store
-          .set(key, {
-            version: policy.version,
-            savedAt: new Date().toISOString(),
-            value,
-          })
+          .set(key, { version: policy.version, savedAt, value })
+          .then(() => OfflineStatusService.recordSavedRead(savedAt))
           .catch((error: unknown) => {
             console.warn("Could not save an offline read", error);
           });
+      }
       return value;
     } catch (error) {
-      if (
-        !(error instanceof NetworkError) ||
-        !userId ||
-        generation !== this.generation
-      )
-        throw error;
+      if (!(error instanceof NetworkError)) throw error;
+      OfflineStatusService.markOffline();
+      if (!userId || generation !== this.generation) throw error;
       const entry = await this.store.get(key).catch((storageError: unknown) => {
         console.warn("Could not read the offline cache", storageError);
         throw error;
@@ -108,6 +107,7 @@ export class OfflineCache {
       if (entry?.version !== policy.version) throw error;
       const [value, invalid] = zodValidate(entry.value, policy.schema);
       if (invalid) throw error;
+      OfflineStatusService.markOffline(entry.savedAt);
       return value;
     }
   }
@@ -115,6 +115,7 @@ export class OfflineCache {
   /** Forgets every cached read: on sign-out and when the household changes. */
   async clear(): Promise<void> {
     this.generation += 1;
+    OfflineStatusService.clearSavedReadTime();
     await this.store.clear();
   }
 }

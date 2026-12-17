@@ -41,6 +41,22 @@ describe("useResource", () => {
     expect(onRefreshError).toHaveBeenCalledWith(error);
   });
 
+  it("shares a failed load with a render that has not committed, instead of requesting again", async () => {
+    const error = new Error("offline");
+    const load = jest
+      .fn<(signal: AbortSignal) => Promise<string>>()
+      .mockRejectedValue(error);
+    const first = renderHook(() => useResource(load));
+    const failed = first.result.current.promise;
+    await expect(failed).rejects.toBe(error);
+
+    // React retries an uncommitted render from scratch, like a new consumer.
+    const retry = renderHook(() => useResource(load));
+
+    expect(retry.result.current.promise).toBe(failed);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
   it("still rejects a failed first load and retries it", async () => {
     const load = jest
       .fn<(signal: AbortSignal) => Promise<string>>()

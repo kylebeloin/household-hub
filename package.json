@@ -15,7 +15,7 @@
     "prod:user:create": "node scripts/compose.mjs -f compose.prod.yaml --env-file .env.production exec api node dist/userCli.js",
     "test:dev": "node --test scripts/dev.test.mjs",
     "test:web": "npm --prefix frontend test --",
-    "test:web:offline": "npm run test:web -- services/offline services/user/UserService.test.ts services/calendar/CalendarService.test.ts services/calendar/CalendarEventService.test.ts services/calendar/CalendarSubscriptionService.test.ts services/household/HouseholdService.test.ts",
+    "test:web:offline": "npm run test:web -- services/offline services/offline-status services/user/UserService.test.ts services/calendar/CalendarService.test.ts services/calendar/CalendarEventService.test.ts services/calendar/CalendarSubscriptionService.test.ts services/household/HouseholdService.test.ts",
     "test:api": "node scripts/compose.mjs exec -T api npm test",
     "test:e2e": "node scripts/e2e.mjs",
     "test:e2e:offline": "node scripts/e2e.mjs tests/calendar-offline-cache.spec.ts",

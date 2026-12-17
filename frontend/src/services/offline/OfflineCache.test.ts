@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { z } from "zod";
 import { NetworkError } from "../errors";
+import { OfflineStatusService } from "../offline-status";
 import { MemoryOfflineStore } from "./MemoryOfflineStore";
 import { OfflineCache, type IOfflineReadPolicy } from "./OfflineCache";
 
@@ -33,6 +34,48 @@ describe("OfflineCache", () => {
     await expect(cache.read(policy, ["range"], fail)).rejects.toBe(offline);
     cache.setUser(null);
     await expect(cache.read(policy, ["range"], fail)).rejects.toBe(offline);
+  });
+
+  it("reports the saved timestamp when falling back after a network failure", async () => {
+    const { cache } = setup();
+    OfflineStatusService.markOnline();
+    OfflineStatusService.clearSavedReadTime();
+    await cache.read(policy, ["range"], async () => "loaded");
+    const savedAt = OfflineStatusService.getSnapshot().lastUpdatedAt;
+    const fail = async (): Promise<string> => {
+      throw offline;
+    };
+
+    await expect(cache.read(policy, ["range"], fail)).resolves.toBe("loaded");
+    expect(OfflineStatusService.getSnapshot()).toEqual({
+      isOffline: true,
+      lastUpdatedAt: savedAt,
+    });
+  });
+
+  it("stays offline on cache hits and recovers only after a live response", async () => {
+    const { cache } = setup();
+    await cache.read(policy, ["range"], async () => "loaded");
+    const fail = async (): Promise<string> => {
+      throw offline;
+    };
+    OfflineStatusService.markOffline();
+
+    await expect(cache.read(policy, ["range"], fail)).resolves.toBe("loaded");
+    expect(OfflineStatusService.getSnapshot().isOffline).toBe(true);
+
+    await cache.read(policy, ["range"], async () => "live");
+    expect(OfflineStatusService.getSnapshot().isOffline).toBe(false);
+  });
+
+  it("clears the displayed saved timestamp when cached reads are cleared", async () => {
+    const { cache } = setup();
+    await cache.read(policy, ["range"], async () => "loaded");
+    expect(OfflineStatusService.getSnapshot().lastUpdatedAt).not.toBeNull();
+
+    await cache.clear();
+
+    expect(OfflineStatusService.getSnapshot().lastUpdatedAt).toBeNull();
   });
 
   it("ignores outdated or invalid entries", async () => {

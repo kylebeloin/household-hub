@@ -1,6 +1,10 @@
 import type { RouteObject } from "react-router";
+import { lazyPage } from "../../utils/routing";
 import { Layout } from "./Layout";
-import { TodosPage } from "./TodosPage";
+
+const TodosPage = lazyPage(() =>
+  import("./TodosPage").then((module) => module.TodosPage),
+);
 
 export const routes: RouteObject = {
   path: "todos",

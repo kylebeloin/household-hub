@@ -1,0 +1,10 @@
+.banner {
+  background: var(--color-primary);
+  border-bottom: var(--border-default);
+  color: var(--color-on-primary);
+  padding: var(--space-2) var(--page-gutter);
+  text-align: center;
+}
+.banner:empty {
+  display: none;
+}
