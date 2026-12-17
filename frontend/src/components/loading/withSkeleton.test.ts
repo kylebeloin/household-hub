@@ -8,30 +8,30 @@ function Content({ value }: { value: string }) {
   return createElement("p", null, value);
 }
 
-function Placeholder() {
-  return createElement("p", null, "Loading");
+function Placeholder({ "aria-hidden": ariaHidden }: { "aria-hidden": true }) {
+  return createElement("p", { "aria-hidden": ariaHidden }, "Loading");
 }
 
 const ContentWithSkeleton = withSkeleton(Content, Placeholder, "value");
 
+function RenderContent({ loading }: { loading: boolean }) {
+  return createElement(LoadingContext.Provider, {
+    value: loading,
+    children: createElement(
+      ContentWithSkeleton,
+      loading ? {} : { value: "Calendar" },
+    ),
+  });
+}
+
 describe("withSkeleton", () => {
   it("uses loading context without requiring content props", () => {
     const { rerender } = render(
-      createElement(
-        LoadingContext,
-        { value: true },
-        createElement(ContentWithSkeleton),
-      ),
+      createElement(RenderContent, { loading: true }),
     );
 
     expect(screen.getByText("Loading").textContent).toBe("Loading");
-    rerender(
-      createElement(
-        LoadingContext,
-        { value: false },
-        createElement(ContentWithSkeleton, { value: "Calendar" }),
-      ),
-    );
+    rerender(createElement(RenderContent, { loading: false }));
     expect(screen.getByText("Calendar").textContent).toBe("Calendar");
     expect(screen.queryByText("Loading")).toBeNull();
   });

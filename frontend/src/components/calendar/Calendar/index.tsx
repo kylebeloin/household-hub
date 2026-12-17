@@ -28,6 +28,7 @@ import { MonthViewFallback } from "../MonthView/Fallback";
 import { TimeGrid } from "../TimeGrid";
 import { TimeGridFallback } from "../TimeGrid/Fallback";
 import { CalendarFallback } from "./Fallback";
+import { CalendarLoadingFallback } from "./LoadingFallback";
 import styles from "./styles.module.css";
 
 function CalendarWorkspace() {
@@ -172,7 +173,15 @@ function CalendarWorkspace() {
               />
             </CalendarEventsBoundary>
           ) : (
-            <CalendarEventsBoundary fallback={<AgendaViewFallback />}>
+            <CalendarEventsBoundary
+              fallback={
+                <AgendaViewFallback
+                  start={vm.start}
+                  days={vm.days}
+                  timeZone={vm.timeZone}
+                />
+              }
+            >
               <AgendaView
                 timeZone={vm.timeZone}
                 start={vm.start}
@@ -192,7 +201,10 @@ function CalendarWorkspace() {
 export function Calendar() {
   return (
     <PageCard className={styles.card} title="Calendar">
-      <CalendarBoundary fallback={<CalendarFallback />}>
+      <CalendarBoundary
+        fallback={<CalendarLoadingFallback />}
+        householdFallback={<CalendarFallback />}
+      >
         <CalendarWorkspace />
       </CalendarBoundary>
     </PageCard>

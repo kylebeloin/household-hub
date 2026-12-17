@@ -14,6 +14,13 @@
   margin-bottom: var(--space-4);
 }
 
+.filterTriggerFallback {
+  composes: button from "../../actions/IconButton/styles.module.css";
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
 .unsaved {
   position: absolute;
   top: var(--space-1);

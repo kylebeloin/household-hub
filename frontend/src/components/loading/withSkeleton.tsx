@@ -16,11 +16,11 @@ function hasContentProps<P extends object>(
 /** Allows a prop-free placeholder inside a LoadingRegion and requires real props elsewhere. */
 export function withSkeleton<P extends object>(
   Content: ComponentType<P>,
-  Placeholder: ComponentType,
+  Placeholder: ComponentType<{ "aria-hidden": true }>,
   requiredProp: RequiredProp<P>,
 ) {
   return function WithSkeleton(props: P | EmptyProps<P>) {
-    if (useContext(LoadingContext)) return <Placeholder />;
+    if (useContext(LoadingContext)) return <Placeholder aria-hidden={true} />;
     if (!hasContentProps<P>(props, requiredProp)) {
       throw new Error(
         `Missing "${String(requiredProp)}" prop outside a LoadingRegion.`,

@@ -1,6 +1,8 @@
 import { Link } from "react-router";
+import { withSkeleton } from "../../loading";
 import type { IGroceryList } from "../../../models";
 import { groceryPath } from "../../../view-models/grocery";
+import { GroceryListSummarySkeleton } from "./Skeleton";
 import styles from "./styles.module.css";
 
 interface IGroceryListSummaryProps {
@@ -8,7 +10,7 @@ interface IGroceryListSummaryProps {
 }
 
 /** A link to a list with its tag and how many items are checked. */
-export function GroceryListSummary({ list }: IGroceryListSummaryProps) {
+function GroceryListSummaryContent({ list }: IGroceryListSummaryProps) {
   return (
     <span className={styles.summary}>
       <Link className={styles.name} to={groceryPath(list.id)}>
@@ -28,3 +30,9 @@ export function GroceryListSummary({ list }: IGroceryListSummaryProps) {
     </span>
   );
 }
+
+export const GroceryListSummary = withSkeleton(
+  GroceryListSummaryContent,
+  GroceryListSummarySkeleton,
+  "list",
+);

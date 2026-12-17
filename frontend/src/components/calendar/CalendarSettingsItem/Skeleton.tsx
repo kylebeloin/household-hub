@@ -2,9 +2,13 @@ import { Skeleton } from "../../loading";
 import fieldStyles from "../CalendarFields/styles.module.css";
 import styles from "./styles.module.css";
 
-export function CalendarSettingsItemSkeleton() {
+export function CalendarSettingsItemSkeleton({
+  "aria-hidden": ariaHidden,
+}: {
+  "aria-hidden": true;
+}) {
   return (
-    <li className={styles.item}>
+    <li className={styles.item} aria-hidden={ariaHidden}>
       <p className={styles.summary}>
         <span className={styles.swatch} />
         <span className={styles.name}>

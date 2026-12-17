@@ -16,6 +16,7 @@ import { UserContext } from "../../contexts/user/UserContext";
 import type { ICalendar, IUser, IUserSettingsInput } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { CalendarView } from "./calendarLayout";
+import { useCalendarNavigationViewModel } from "./useCalendarNavigationViewModel";
 import { useCalendarViewModel } from "./useCalendarViewModel";
 
 type CalendarStore = NonNullable<
@@ -147,6 +148,7 @@ describe("useCalendarViewModel", () => {
       stepLabel: "two weeks",
       compact: false,
     });
+
     expect(vm.range).toEqual({
       from: "2026-12-07T05:00:00Z",
       to: "2026-12-23T05:00:00Z",
@@ -312,5 +314,31 @@ describe("useCalendarViewModel", () => {
     expect(result.current.vm.isFiltering).toBe(true);
     act(() => result.current.vm.toggleManaging());
     expect(result.current.vm.isManaging).toBe(false);
+  });
+});
+
+describe("useCalendarNavigationViewModel", () => {
+  it("navigates with household context before calendars have loaded", () => {
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(
+        MemoryRouter,
+        null,
+        createElement(
+          SignedInUserContext.Provider,
+          { value: userWith(null) },
+          createElement(
+            CurrentHouseholdContext.Provider,
+            { value: household },
+            children,
+          ),
+        ),
+      );
+    const { result } = renderHook(() => useCalendarNavigationViewModel(), {
+      wrapper,
+    });
+
+    expect(result.current.start).toBe("2026-12-08");
+    act(() => result.current.next());
+    expect(result.current.start).toBe("2026-12-22");
   });
 });
