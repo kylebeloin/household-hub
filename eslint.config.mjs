@@ -17,19 +17,21 @@ const frontendLayers = [
 ];
 
 function frontendLayerRestrictions(layer) {
-  const higher = frontendLayers.slice(frontendLayers.indexOf(layer) + 1);
+  const index = frontendLayers.indexOf(layer);
+  const patterns = frontendLayers.slice(index + 1).map((name) => ({
+    group: [`**/${name}`, `**/${name}/**`],
+    message: `${layer} must not import from ${name} (dependencies flow ${frontendLayers.join(" <- ")}).`,
+  }));
+  if (index > frontendLayers.indexOf("services")) {
+    patterns.push({
+      group: ["**/services/offline", "**/services/offline/**"],
+      message: "Call a service instead of importing offline cache internals.",
+    });
+  }
   return {
     files: [`frontend/src/${layer}/**/${sourceFiles}`],
     rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: higher.map((name) => ({
-            group: [`**/${name}`, `**/${name}/**`],
-            message: `${layer} must not import from ${name} (dependencies flow ${frontendLayers.join(" <- ")}).`,
-          })),
-        },
-      ],
+      "no-restricted-imports": ["error", { patterns }],
     },
   };
 }

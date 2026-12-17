@@ -1,17 +1,21 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("calendar events survive a reload when the event request loses the network", async ({
-  page,
-}) => {
+const password = "household-hub-seed";
+const date = "2026-12-08";
+const calendarUrl = `/calendar?date=${date}`;
+
+async function signIn(page: Page) {
   await page.goto("/login");
   await page.getByLabel("Email").fill("riley@household.test");
-  await page.getByLabel("Password").fill("household-hub-seed");
+  await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).not.toHaveURL(/\/login/);
+}
 
+async function openCachedCalendar(page: Page) {
+  await signIn(page);
   const calendarId = randomUUID();
-  const date = "2026-12-08";
   const stamp = "2026-12-08T17:00:00Z";
   await page.route("**/api/calendars", (route) =>
     route.fulfill({
@@ -56,10 +60,44 @@ test("calendar events survive a reload when the event request loses the network"
         }),
   );
 
-  await page.goto(`/calendar?date=${date}`);
+  await page.goto(calendarUrl);
   const appointment = page.getByRole("button", { name: /Offline dentist/ });
   await expect(appointment).toBeVisible();
   offline = true;
   await page.reload();
+  await expect(appointment).toBeVisible();
+  return appointment;
+}
+
+test("signing out clears saved calendar events for the next sign-in", async ({
+  page,
+}) => {
+  const appointment = await openCachedCalendar(page);
+
+  await page.getByRole("button", { name: /^Account menu for / }).click();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await signIn(page);
+  await page.goto(calendarUrl);
+
+  await expect(
+    page.getByText("Unable to load events.", { exact: true }),
+  ).toBeVisible();
+  await expect(appointment).toHaveCount(0);
+});
+
+test("an incorrect current password preserves saved calendar events", async ({
+  page,
+}) => {
+  const appointment = await openCachedCalendar(page);
+
+  await page.goto("/settings");
+  await page.getByLabel("Current password").fill("incorrect password");
+  await page.getByLabel("New password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm new password").fill(password);
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("Current password is incorrect.")).toBeVisible();
+
+  await page.goto(calendarUrl);
   await expect(appointment).toBeVisible();
 });

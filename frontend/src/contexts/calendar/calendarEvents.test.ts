@@ -30,9 +30,7 @@ function scope() {
 
 describe("calendarEvents", () => {
   it("loads the occurrences in the provider's range", async () => {
-    const list = jest
-      .spyOn(CalendarEventService, "list")
-      .mockResolvedValue([]);
+    const list = jest.spyOn(CalendarEventService, "list").mockResolvedValue([]);
     const signal = new AbortController().signal;
     const range = { from: "2026-12-01", to: "2026-12-31" };
 

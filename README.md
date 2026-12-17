@@ -155,8 +155,10 @@ Run these from the repository root (VS Code has matching tasks under
 | `npm run typecheck` | Type-checks `frontend`, `backend` and `e2e` with their own `tsc` |
 | `npm run test:dev`  | Startup script checks                                           |
 | `npm run test:web`  | Frontend Jest tests on the host; arguments pass through to Jest |
+| `npm run test:web:offline` | Jest tests for offline caching and service cache lifecycle |
 | `npm run test:api`  | API tests, including PostgreSQL, in the api container           |
 | `npm run test:e2e`  | End-to-end Playwright tests (see below)                         |
+| `npm run test:e2e:offline` | Calendar cache end-to-end tests; arguments pass through |
 | `npm run test:e2e:todos` | Only the to-do list end-to-end tests; arguments pass through |
 | `npm run test:e2e:trace -- <trace.zip>` | Open a Playwright trace in the local viewer |
 | `npm test`          | All of the above test suites in turn                            |
