@@ -6,30 +6,33 @@ import {
   type ICalendarUpdate,
 } from "../../models";
 import { HttpStatus } from "../../utils/http";
-import { readJson } from "../../utils/validation";
+import { readJson, validate } from "../../utils/validation";
 import { householdRequest } from "../household";
+import { cache, cached, clearsOfflineCache } from "../offline";
 
 const calendarListSchema = z.array(calendarSchema);
+const calendarListInputSchema = z.tuple([
+  z.string(),
+  z.instanceof(AbortSignal).optional(),
+]);
 
-export class CalendarService {
+@cache("calendars")
+class CalendarService {
   /** The household's calendars, oldest first; the first read creates a default one. */
-  static async list(
-    householdId: string,
-    signal?: AbortSignal,
-  ): Promise<ICalendar[]> {
+  @cached({ key: (householdId: string) => householdId })
+  @validate([calendarListInputSchema, calendarListSchema])
+  async list(householdId: string, signal?: AbortSignal): Promise<ICalendar[]> {
     const response = await householdRequest(
       "/api/calendars",
       HttpStatus.Ok,
       householdId,
       { signal },
     );
-    return readJson(response, calendarListSchema);
+    return response.json();
   }
 
-  static async create(
-    householdId: string,
-    input: ICalendarInput,
-  ): Promise<ICalendar> {
+  @clearsOfflineCache
+  async create(householdId: string, input: ICalendarInput): Promise<ICalendar> {
     return readJson(
       await householdRequest(
         "/api/calendars",
@@ -41,7 +44,8 @@ export class CalendarService {
     );
   }
 
-  static async update(
+  @clearsOfflineCache
+  async update(
     householdId: string,
     id: string,
     input: ICalendarUpdate,
@@ -58,7 +62,8 @@ export class CalendarService {
   }
 
   /** Deletes the calendar and all of its events. */
-  static async remove(householdId: string, id: string): Promise<void> {
+  @clearsOfflineCache
+  async remove(householdId: string, id: string): Promise<void> {
     await householdRequest(
       `/api/calendars/${encodeURIComponent(id)}`,
       HttpStatus.NoContent,
@@ -67,3 +72,5 @@ export class CalendarService {
     );
   }
 }
+
+export const calendarService = new CalendarService();

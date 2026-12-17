@@ -17,26 +17,28 @@ async function openCachedCalendar(page: Page) {
   await signIn(page);
   const calendarId = randomUUID();
   const stamp = "2026-12-08T17:00:00Z";
+  const offline = { calendars: false, events: false };
   await page.route("**/api/calendars", (route) =>
-    route.fulfill({
-      json: [
-        {
-          id: calendarId,
-          householdId: route.request().headers()["x-household-id"],
-          name: "Family",
-          ownerUserId: null,
-          color: "#7fc4b5",
-          source: "local",
-          readOnly: false,
-          createdAt: stamp,
-          updatedAt: stamp,
-        },
-      ],
-    }),
+    offline.calendars
+      ? route.abort("internetdisconnected")
+      : route.fulfill({
+          json: [
+            {
+              id: calendarId,
+              householdId: route.request().headers()["x-household-id"],
+              name: "Family",
+              ownerUserId: null,
+              color: "#7fc4b5",
+              source: "local",
+              readOnly: false,
+              createdAt: stamp,
+              updatedAt: stamp,
+            },
+          ],
+        }),
   );
-  let offline = false;
   await page.route("**/api/events?*", (route) =>
-    offline
+    offline.events
       ? route.abort("internetdisconnected")
       : route.fulfill({
           json: [
@@ -63,21 +65,28 @@ async function openCachedCalendar(page: Page) {
   await page.goto(calendarUrl);
   const appointment = page.getByRole("button", { name: /Offline dentist/ });
   await expect(appointment).toBeVisible();
-  offline = true;
+  offline.calendars = true;
+  offline.events = true;
   await page.reload();
   await expect(appointment).toBeVisible();
-  return appointment;
+  return {
+    appointment,
+    allowCalendarRequests: () => {
+      offline.calendars = false;
+    },
+  };
 }
 
 test("signing out clears saved calendar events for the next sign-in", async ({
   page,
 }) => {
-  const appointment = await openCachedCalendar(page);
+  const { appointment, allowCalendarRequests } = await openCachedCalendar(page);
 
   await page.getByRole("button", { name: /^Account menu for / }).click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   await signIn(page);
+  allowCalendarRequests();
   await page.goto(calendarUrl);
 
   await expect(
@@ -89,7 +98,7 @@ test("signing out clears saved calendar events for the next sign-in", async ({
 test("an incorrect current password preserves saved calendar events", async ({
   page,
 }) => {
-  const appointment = await openCachedCalendar(page);
+  const { appointment } = await openCachedCalendar(page);
 
   await page.goto("/settings");
   await page.getByLabel("Current password").fill("incorrect password");

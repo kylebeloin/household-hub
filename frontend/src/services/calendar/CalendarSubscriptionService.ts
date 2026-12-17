@@ -9,6 +9,7 @@ import {
 import { HttpStatus } from "../../utils/http";
 import { readJson, zodValidate } from "../../utils/validation";
 import { householdRequest } from "../household";
+import { clearsOfflineCache } from "../offline";
 import { FeedUnavailableError } from "./errors";
 
 const subscriptionListSchema = z.array(calendarSubscriptionSchema);
@@ -42,6 +43,7 @@ export class CalendarSubscriptionService {
   }
 
   /** Reads the feed and creates a read-only calendar from it; throws `FeedUnavailableError` when it cannot be read. */
+  @clearsOfflineCache
   static async create(
     householdId: string,
     input: ICalendarSubscriptionInput,
@@ -62,6 +64,7 @@ export class CalendarSubscriptionService {
   }
 
   /** Reads the feed now; a failure is reported in `lastError`, not thrown. */
+  @clearsOfflineCache
   static async sync(
     householdId: string,
     id: string,
@@ -78,6 +81,7 @@ export class CalendarSubscriptionService {
   }
 
   /** Sets who the calendar is for; the server applies it to every imported event. */
+  @clearsOfflineCache
   static async setAttendees(
     householdId: string,
     id: string,
