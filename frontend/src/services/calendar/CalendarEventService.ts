@@ -9,18 +9,36 @@ import {
   type OccurrenceInput,
 } from "../../models";
 import { HttpStatus } from "../../utils/http";
-import { readJson } from "../../utils/validation";
+import { readJson, validate } from "../../utils/validation";
 import { householdRequest } from "../household";
+import { cache, cached, clearsOfflineCache } from "../offline";
+import { calendarEventRangeKey } from "./calendarEventRangeKey";
 
 const occurrenceListSchema = z.array(calendarEventOccurrenceSchema);
+const eventRangeSchema = z.object({
+  from: z.string(),
+  to: z.string(),
+  calendarIds: z.array(z.string()).optional(),
+}) satisfies z.ZodType<ICalendarEventRange>;
+const eventListInputSchema = z.tuple([
+  z.string(),
+  eventRangeSchema,
+  z.instanceof(AbortSignal).optional(),
+]);
 
 function eventPath(id: string, ...rest: string[]): string {
   return `/api/events/${[id, ...rest].map(encodeURIComponent).join("/")}`;
 }
 
-export class CalendarEventService {
+@cache("calendar-events")
+class CalendarEventService {
   /** Occurrences overlapping the range, with exceptions applied, in start order. */
-  static async list(
+  @cached({
+    key: (householdId: string, range: ICalendarEventRange) =>
+      `${householdId}/${calendarEventRangeKey(range)}`,
+  })
+  @validate([eventListInputSchema, occurrenceListSchema])
+  async list(
     householdId: string,
     range: ICalendarEventRange,
     signal?: AbortSignal,
@@ -34,18 +52,19 @@ export class CalendarEventService {
       householdId,
       { signal },
     );
-    return readJson(response, occurrenceListSchema);
+    return response.json();
   }
 
   /** The stored series, starting at its first occurrence. */
-  static async get(householdId: string, id: string): Promise<CalendarEvent> {
+  async get(householdId: string, id: string): Promise<CalendarEvent> {
     return readJson(
       await householdRequest(eventPath(id), HttpStatus.Ok, householdId),
       calendarEventSchema,
     );
   }
 
-  static async create(
+  @clearsOfflineCache
+  async create(
     householdId: string,
     input: CalendarEventInput,
   ): Promise<CalendarEvent> {
@@ -59,7 +78,8 @@ export class CalendarEventService {
   }
 
   /** Replaces the whole event or series. */
-  static async replace(
+  @clearsOfflineCache
+  async replace(
     householdId: string,
     id: string,
     input: CalendarEventInput,
@@ -73,13 +93,15 @@ export class CalendarEventService {
     );
   }
 
-  static async remove(householdId: string, id: string): Promise<void> {
+  @clearsOfflineCache
+  async remove(householdId: string, id: string): Promise<void> {
     await householdRequest(eventPath(id), HttpStatus.NoContent, householdId, {
       method: "DELETE",
     });
   }
 
-  static async updateOccurrence(
+  @clearsOfflineCache
+  async updateOccurrence(
     householdId: string,
     id: string,
     originalStart: string,
@@ -96,7 +118,8 @@ export class CalendarEventService {
     );
   }
 
-  static async cancelOccurrence(
+  @clearsOfflineCache
+  async cancelOccurrence(
     householdId: string,
     id: string,
     originalStart: string,
@@ -110,7 +133,8 @@ export class CalendarEventService {
   }
 
   /** Ends the series before `originalStart` and starts `input` as a new series from there. */
-  static async replaceFollowing(
+  @clearsOfflineCache
+  async replaceFollowing(
     householdId: string,
     id: string,
     originalStart: string,
@@ -127,7 +151,8 @@ export class CalendarEventService {
     );
   }
 
-  static async deleteFollowing(
+  @clearsOfflineCache
+  async deleteFollowing(
     householdId: string,
     id: string,
     originalStart: string,
@@ -140,3 +165,5 @@ export class CalendarEventService {
     );
   }
 }
+
+export const calendarEventService = new CalendarEventService();

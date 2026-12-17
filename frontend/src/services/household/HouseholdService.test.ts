@@ -4,6 +4,7 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { ZodError } from "zod";
 import { SessionExpiredError } from "../errors";
+import { OfflineCache } from "../offline";
 import { HouseholdContextChangedError } from "./errors";
 import { HouseholdService } from "./HouseholdService";
 
@@ -118,8 +119,10 @@ describe("HouseholdService writes", () => {
 
   it("creates a household without a household header", async () => {
     const fetchSpy = stubFetch(respond(201, household));
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
 
     await expect(HouseholdService.create(input)).resolves.toBeUndefined();
+    expect(clear).toHaveBeenCalledTimes(1);
 
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/household",
@@ -133,8 +136,10 @@ describe("HouseholdService writes", () => {
 
   it("updates the household scoped to its id", async () => {
     const fetchSpy = stubFetch(respond(200, household));
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
 
     await HouseholdService.update(householdId, input);
+    expect(clear).not.toHaveBeenCalled();
 
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/household",
@@ -170,8 +175,10 @@ describe("HouseholdService writes", () => {
 
   it("deletes the household", async () => {
     const fetchSpy = stubFetch(respond(204));
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
 
     await expect(HouseholdService.delete(householdId)).resolves.toBeUndefined();
+    expect(clear).toHaveBeenCalledTimes(1);
 
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/household",
@@ -210,9 +217,11 @@ describe("HouseholdService writes", () => {
 
   it("reports a changed household", async () => {
     stubFetch(respond(409, { code: "HOUSEHOLD_CONTEXT_CHANGED" }));
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
 
     await expect(HouseholdService.delete(householdId)).rejects.toBeInstanceOf(
       HouseholdContextChangedError,
     );
+    expect(clear).not.toHaveBeenCalled();
   });
 });

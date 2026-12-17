@@ -4,6 +4,7 @@ export default {
   roots: ["<rootDir>/src"],
   testMatch: ["**/*.test.ts"],
   setupFiles: ["<rootDir>/jest.setup.js"],
+  setupFilesAfterEnv: ["<rootDir>/jest.offline.setup.js"],
   transform: {
     "^.+\\.(t|j)sx?$": [
       "@swc/jest",

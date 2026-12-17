@@ -2,7 +2,11 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest } from "@jest/globals";
-import { SessionExpiredError, StaleContextError } from "../errors";
+import {
+  NetworkError,
+  SessionExpiredError,
+  StaleContextError,
+} from "../errors";
 import { HouseholdContextChangedError } from "./errors";
 import { householdRequest } from "./householdRequest";
 
@@ -63,6 +67,22 @@ describe("householdRequest", () => {
     await householdRequest("/api/things", 200, householdId, { signal });
 
     expect(fetchSpy.mock.calls[0]?.[1]?.signal).toBe(signal);
+  });
+
+  it("distinguishes a connection failure from an aborted request", async () => {
+    jest.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("offline"));
+
+    await expect(
+      householdRequest("/api/things", 200, householdId),
+    ).rejects.toBeInstanceOf(NetworkError);
+
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      householdRequest("/api/things", 200, householdId, {
+        signal: controller.signal,
+      }),
+    ).rejects.toThrow(TypeError);
   });
 
   it("names the method and path when the status is unexpected", async () => {

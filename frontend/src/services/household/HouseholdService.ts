@@ -9,6 +9,7 @@ import {
 import { HttpStatus } from "../../utils/http";
 import { readJson } from "../../utils/validation";
 import { SessionExpiredError } from "../errors";
+import { clearsOfflineCache } from "../offline";
 import { householdRequest } from "./householdRequest";
 import type { IHouseholdData } from "./IHouseholdData";
 
@@ -44,6 +45,7 @@ export class HouseholdService {
     return { ...household, members };
   }
 
+  @clearsOfflineCache
   static async create(input: IHouseholdInput): Promise<void> {
     const response = await householdRequest(
       "/api/household",
@@ -80,6 +82,7 @@ export class HouseholdService {
     await readJson(response, householdMemberSchema);
   }
 
+  @clearsOfflineCache
   static async delete(householdId: string): Promise<void> {
     await householdRequest(
       "/api/household",

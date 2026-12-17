@@ -2,8 +2,9 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest } from "@jest/globals";
-import { ZodError } from "zod";
-import { SessionExpiredError } from "../errors";
+import { z, ZodError } from "zod";
+import { NetworkError, SessionExpiredError } from "../errors";
+import { OfflineCache } from "../offline";
 import { UserService } from "./UserService";
 
 const user = {
@@ -31,6 +32,20 @@ function stubFetch(response: Response) {
   return jest.spyOn(globalThis, "fetch").mockResolvedValue(response);
 }
 
+const cachePolicy = {
+  resource: "session-test",
+  version: 1,
+  schema: z.string(),
+  key: () => "key",
+};
+const offline = new NetworkError("offline");
+
+function readOffline() {
+  return OfflineCache.instance.read(cachePolicy, [], async () => {
+    throw offline;
+  });
+}
+
 function basicCredentials(init: RequestInit | undefined): string {
   const headers = init?.headers as Record<string, string>;
   const [scheme, encoded] = headers.Authorization.split(" ");
@@ -43,8 +58,13 @@ describe("UserService.getCurrentUser", () => {
   it("returns the signed-in user", async () => {
     const fetchSpy = stubFetch(respond(200, user));
     const { signal } = new AbortController();
+    const cache = OfflineCache.instance;
+    cache.setUser(user.id);
+    await cache.read(cachePolicy, [], async () => "saved");
+    cache.setUser(null);
 
     await expect(UserService.getCurrentUser(signal)).resolves.toEqual(user);
+    await expect(readOffline()).resolves.toBe("saved");
     expect(fetchSpy).toHaveBeenCalledWith("/api/auth/me", {
       signal,
       cache: "no-store",
@@ -54,8 +74,12 @@ describe("UserService.getCurrentUser", () => {
 
   it("returns null when nobody is signed in", async () => {
     stubFetch(respond(401));
+    const cache = OfflineCache.instance;
+    cache.setUser(user.id);
+    await cache.read(cachePolicy, [], async () => "saved");
 
     await expect(UserService.getCurrentUser()).resolves.toBeNull();
+    await expect(readOffline()).rejects.toBe(offline);
   });
 
   it("rejects other failures", async () => {
@@ -77,10 +101,15 @@ describe("UserService.login", () => {
   it("posts basic credentials and returns the user", async () => {
     const fetchSpy = stubFetch(respond(200, user));
     const { signal } = new AbortController();
+    const cache = OfflineCache.instance;
+    cache.setUser(user.id);
+    await cache.read(cachePolicy, [], async () => "saved");
+    cache.setUser(null);
 
     await expect(
       UserService.login("alex@household.test", "pass:word", signal),
     ).resolves.toEqual(user);
+    await expect(readOffline()).resolves.toBe("saved");
 
     const [url, init] = fetchSpy.mock.calls[0] ?? [];
     expect(url).toBe("/api/auth/login");
@@ -105,8 +134,35 @@ describe("UserService.login", () => {
 
   it("returns null for wrong credentials", async () => {
     stubFetch(respond(401));
+    const cache = OfflineCache.instance;
+    cache.setUser(user.id);
+    await cache.read(cachePolicy, [], async () => "saved");
 
     await expect(UserService.login("a@b.test", "nope")).resolves.toBeNull();
+    await expect(readOffline()).resolves.toBe("saved");
+  });
+
+  it("does not restore an older lookup's scope after a successful login", async () => {
+    const cache = OfflineCache.instance;
+    cache.setUser(user.id);
+    await cache.read(cachePolicy, [], async () => "saved");
+    cache.setUser(null);
+
+    let resolveLookup!: (response: Response) => void;
+    const lookup = new Promise<Response>((resolve) => {
+      resolveLookup = resolve;
+    });
+    jest
+      .spyOn(globalThis, "fetch")
+      .mockReturnValueOnce(lookup)
+      .mockResolvedValueOnce(respond(200, user));
+
+    const pending = UserService.getCurrentUser();
+    await UserService.login("alex@household.test", "password");
+    resolveLookup(respond(200, { ...user, id: "another-user" }));
+    await pending;
+
+    await expect(readOffline()).resolves.toBe("saved");
   });
 
   it("rejects other failures", async () => {
@@ -146,19 +202,78 @@ describe("UserService.logout", () => {
 
   it("rejects a failed logout", async () => {
     stubFetch(respond(500));
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
 
     await expect(UserService.logout()).rejects.toThrow("Logout request failed");
+    expect(clear).not.toHaveBeenCalled();
+  });
+
+  it("does not restore the old cache scope when a session lookup finishes after logout", async () => {
+    const cache = OfflineCache.instance;
+    let resolveLookup!: (response: Response) => void;
+    const lookup = new Promise<Response>((resolve) => {
+      resolveLookup = resolve;
+    });
+    jest
+      .spyOn(globalThis, "fetch")
+      .mockReturnValueOnce(lookup)
+      .mockResolvedValueOnce(respond(204));
+
+    const pending = UserService.getCurrentUser();
+    await UserService.logout();
+    resolveLookup(respond(200, user));
+    await pending;
+
+    await cache.read(cachePolicy, [], async () => "must not be saved");
+    cache.setUser(user.id);
+    await expect(readOffline()).rejects.toBe(offline);
+  });
+
+  it("reports failed cache cleanup without rejecting a successful sign-out", async () => {
+    stubFetch(respond(204));
+    const error = new Error("storage unavailable");
+    jest.spyOn(OfflineCache.instance, "clear").mockRejectedValue(error);
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    await expect(UserService.logout()).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith(
+      "Could not clear offline reads after ending the session",
+      error,
+    );
   });
 });
 
 describe("account security", () => {
+  it.each([
+    ["logout", () => UserService.logout()],
+    ["logout all", () => UserService.logoutAll(user.id)],
+    [
+      "password change",
+      () => UserService.changePassword(user.id, "old password", "new password"),
+    ],
+  ])(
+    "removes the cache scope and saved reads after %s",
+    async (_, endSession) => {
+      stubFetch(respond(204));
+      const clear = jest.spyOn(OfflineCache.instance, "clear");
+      const setUser = jest.spyOn(OfflineCache.instance, "setUser");
+
+      await endSession();
+
+      expect(setUser).toHaveBeenCalledWith(null);
+      expect(clear).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it("sends a password change with the expected user and handles incorrect credentials", async () => {
     const fetchSpy = stubFetch(
       respond(401, { code: "INCORRECT_CURRENT_PASSWORD" }),
     );
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
     await expect(
       UserService.changePassword(user.id, "old password", "new password"),
     ).resolves.toBe(false);
+    expect(clear).not.toHaveBeenCalled();
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/auth/password",
       expect.objectContaining({

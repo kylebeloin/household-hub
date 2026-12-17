@@ -1,6 +1,7 @@
 import type { ZodType } from "zod";
 import { zodValidate } from "../../utils/validation";
 import { NetworkError } from "../errors";
+import { IndexedDbOfflineStore } from "./IndexedDbOfflineStore";
 import type { IOfflineStore } from "./IOfflineStore";
 import { MemoryOfflineStore } from "./MemoryOfflineStore";
 
@@ -22,10 +23,16 @@ export interface IOfflineReadPolicy<TArgs extends unknown[], TResult> {
  * household change, invalid data) propagates unchanged.
  */
 export class OfflineCache {
-  static readonly instance = new OfflineCache(new MemoryOfflineStore());
+  static readonly instance = new OfflineCache(
+    typeof indexedDB === "undefined"
+      ? new MemoryOfflineStore()
+      : new IndexedDbOfflineStore(),
+  );
 
   // A read started before `clear()` must not write its result back afterwards.
   private generation = 0;
+  private sessionRevision = 0;
+  private userId: string | null = null;
 
   private readonly store: IOfflineStore;
 
@@ -33,28 +40,71 @@ export class OfflineCache {
     this.store = store;
   }
 
+  /** Sets the authenticated scope and invalidates pending session lookups. */
+  setUser(userId: string | null): void {
+    this.sessionRevision += 1;
+    this.updateUserScope(userId);
+  }
+
+  /** Applies a session lookup only if it has not been aborted or superseded. */
+  beginUserLookup(signal?: AbortSignal): (userId: string | null) => void {
+    const revision = this.sessionRevision;
+    return (userId) => {
+      if (!signal?.aborted && revision === this.sessionRevision)
+        this.setUser(userId);
+    };
+  }
+
+  /** Drops the signed-out scope even if storage cleanup fails. */
+  async endSession(): Promise<void> {
+    this.setUser(null);
+    await this.clear().catch((error: unknown) => {
+      console.warn(
+        "Could not clear offline reads after ending the session",
+        error,
+      );
+    });
+  }
+
+  private updateUserScope(userId: string | null): void {
+    if (this.userId === userId) return;
+    this.userId = userId;
+    this.generation += 1;
+  }
+
   async read<TArgs extends unknown[], TResult>(
     policy: IOfflineReadPolicy<TArgs, TResult>,
     args: TArgs,
     load: () => Promise<TResult>,
   ): Promise<TResult> {
-    const key = `${policy.resource}:${policy.key(...args)}`;
+    const userId = this.userId;
+    const key = JSON.stringify([userId, policy.resource, policy.key(...args)]);
     const generation = this.generation;
     try {
       const value = await load();
-      if (generation === this.generation)
-        // Storage failures (quota, private mode) never fail the read.
+      if (userId && generation === this.generation)
         await this.store
           .set(key, {
             version: policy.version,
             savedAt: new Date().toISOString(),
             value,
           })
-          .catch(() => undefined);
+          .catch((error: unknown) => {
+            console.warn("Could not save an offline read", error);
+          });
       return value;
     } catch (error) {
-      if (!(error instanceof NetworkError)) throw error;
-      const entry = await this.store.get(key).catch(() => undefined);
+      if (
+        !(error instanceof NetworkError) ||
+        !userId ||
+        generation !== this.generation
+      )
+        throw error;
+      const entry = await this.store.get(key).catch((storageError: unknown) => {
+        console.warn("Could not read the offline cache", storageError);
+        throw error;
+      });
+      if (generation !== this.generation) throw error;
       if (entry?.version !== policy.version) throw error;
       const [value, invalid] = zodValidate(entry.value, policy.schema);
       if (invalid) throw error;

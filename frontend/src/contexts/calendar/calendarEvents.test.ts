@@ -30,7 +30,9 @@ function scope() {
 
 describe("calendarEvents", () => {
   it("loads the occurrences in the provider's range", async () => {
-    const list = jest.spyOn(CalendarEventService, "list").mockResolvedValue([]);
+    const list = jest
+      .spyOn(CalendarEventService, "list")
+      .mockResolvedValue([]);
     const signal = new AbortController().signal;
     const range = { from: "2026-12-01", to: "2026-12-31" };
 
@@ -54,6 +56,26 @@ describe("calendarEvents", () => {
     ).not.toBe(december);
     expect(
       calendarEvents.key({ from: "2026-11-30", to: "2026-12-31" }),
+    ).not.toBe(december);
+    expect(
+      calendarEvents.key({
+        from: "2026-12-01",
+        to: "2026-12-31",
+        calendarIds: ["c2", "c1"],
+      }),
+    ).toBe(
+      calendarEvents.key({
+        from: "2026-12-01",
+        to: "2026-12-31",
+        calendarIds: ["c1", "c2"],
+      }),
+    );
+    expect(
+      calendarEvents.key({
+        from: "2026-12-01",
+        to: "2026-12-31",
+        calendarIds: ["c1"],
+      }),
     ).not.toBe(december);
   });
 
