@@ -45,6 +45,9 @@ are in [ROADMAP.md](ROADMAP.md).
 - Month, week/day time grid and agenda views.
 - Timed and all-day events with location, timezone and attendees.
 - Quick create and a full event editor.
+- When creating an event, changing a date or time that would make the range
+  invalid moves the opposite endpoint one hour away for timed events, or to the
+  same date for all-day events.
 - Recurring events use a supported RRULE subset. You can edit or delete one
   occurrence, this and following occurrences, or the whole series.
 - Calendars can be marked read-only. The API rejects writes to them and the

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ChangeEvent } from "react";
 import type { IHouseholdMember } from "../../../models";
 import {
   EditScope,
@@ -44,6 +44,14 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
   const id = useId();
   const { values, bind, set, patch } = useFormInput<IEventDraft>(vm.initial);
   const locked = vm.seriesFieldsLocked;
+
+  function bindInterval(name: Parameters<typeof vm.changeInterval>[1]) {
+    return {
+      ...bind(name),
+      onChange: (event: ChangeEvent<HTMLInputElement>) =>
+        patch(vm.changeInterval(values, name, event.target.value)),
+    };
+  }
 
   return (
     <Form
@@ -103,25 +111,30 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
           label="Start date"
           type="date"
           required
-          {...bind("startDate")}
+          {...bindInterval("startDate")}
         />
         {!values.allDay && (
           <TextField
             label="Start time"
             type="time"
             required
-            {...bind("startTime")}
+            {...bindInterval("startTime")}
           />
         )}
       </div>
       <div className={styles.row}>
-        <TextField label="End date" type="date" required {...bind("endDate")} />
+        <TextField
+          label="End date"
+          type="date"
+          required
+          {...bindInterval("endDate")}
+        />
         {!values.allDay && (
           <TextField
             label="End time"
             type="time"
             required
-            {...bind("endTime")}
+            {...bindInterval("endTime")}
           />
         )}
       </div>

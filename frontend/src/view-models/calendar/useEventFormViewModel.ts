@@ -6,11 +6,13 @@ import { parseDate } from "./calendarTime";
 import { EditScope } from "./EditScope";
 import type { EventEditorState } from "./EventEditorState";
 import {
+  changeDraftInterval,
   draftInput,
   draftOccurrenceInput,
   newEventDraft,
   occurrenceDraft,
   shiftToSeries,
+  type EventIntervalField,
   type IEventDraft,
 } from "./eventDraft";
 import { RepeatOption, repeatLabel } from "./recurrence";
@@ -80,6 +82,14 @@ export function useEventFormViewModel({
   return {
     initial,
     isNew: !occurrence,
+    changeInterval: (
+      draft: IEventDraft,
+      field: EventIntervalField,
+      value: string,
+    ) =>
+      occurrence
+        ? { [field]: value }
+        : changeDraftInterval(draft, field, value, zone),
     isRecurring,
     readOnly,
     scope,

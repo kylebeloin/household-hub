@@ -162,6 +162,92 @@ describe("useEventFormViewModel", () => {
       });
     });
 
+    it("moves the end one hour after a late start, across midnight", async () => {
+      const { result, create } = render({ mode: "create", date: "2026-12-31" });
+      const { initial, changeInterval, save } = result.current;
+      const change = changeInterval(initial, "startTime", "23:30");
+      expect(change).toEqual({
+        startTime: "23:30",
+        endDate: "2027-01-01",
+        endTime: "00:30",
+      });
+      await save({ ...initial, ...change, title: "Swim" });
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          startsAt: "2027-01-01T04:30:00Z",
+          endsAt: "2027-01-01T05:30:00Z",
+        }),
+      );
+    });
+
+    it("moves the start one hour before an early end, to the previous day", () => {
+      const { result } = render({ mode: "create", date: "2026-12-08" });
+      const { initial, changeInterval } = result.current;
+      expect(changeInterval(initial, "endTime", "00:30")).toEqual({
+        startDate: "2026-12-07",
+        startTime: "23:30",
+        endTime: "00:30",
+      });
+    });
+
+    it("repairs a range when a date edit makes the endpoints equal", () => {
+      const { result } = render({
+        mode: "create",
+        date: "2026-12-08",
+        time: "23:30",
+      });
+      const { initial, changeInterval } = result.current;
+      expect(
+        changeInterval(
+          { ...initial, endTime: "23:30" },
+          "endDate",
+          "2026-12-08",
+        ),
+      ).toEqual({
+        startDate: "2026-12-08",
+        startTime: "22:30",
+        endDate: "2026-12-08",
+      });
+    });
+
+    it("keeps the other endpoint for a valid range or an incomplete entry", () => {
+      const { result } = render({ mode: "create", date: "2026-12-08" });
+      const { initial, changeInterval } = result.current;
+      expect(changeInterval(initial, "startTime", "09:30")).toEqual({
+        startTime: "09:30",
+      });
+      expect(changeInterval(initial, "endDate", "")).toEqual({ endDate: "" });
+    });
+
+    it("aligns reversed all-day dates without changing the hidden times", () => {
+      const { result } = render({ mode: "create", date: "2026-12-08" });
+      const { initial, changeInterval } = result.current;
+      expect(
+        changeInterval({ ...initial, allDay: true }, "startDate", "2026-12-09"),
+      ).toEqual({ startDate: "2026-12-09", endDate: "2026-12-09" });
+    });
+
+    it.each([
+      ["2026-03-08", "02:30", "04:30", "07:30", "08:30"],
+      ["2026-11-01", "01:30", "02:30", "05:30", "07:30"],
+    ])(
+      "repairs a timed range on the clock change of %s",
+      async (date, startTime, endTime, utcStart, utcEnd) => {
+        const { result, create } = render({ mode: "create", date });
+        const { initial, changeInterval, save } = result.current;
+        const draft = { ...initial, endTime: "00:30", title: "Swim" };
+        const change = changeInterval(draft, "startTime", startTime);
+        expect(change).toMatchObject({ startTime, endTime });
+        await save({ ...draft, ...change });
+        expect(create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            startsAt: `${date}T${utcStart}:00Z`,
+            endsAt: `${date}T${utcEnd}:00Z`,
+          }),
+        );
+      },
+    );
+
     it("creates the event in the viewer's zone", async () => {
       const { result, create } = render(
         { mode: "create", date: "2026-12-08" },
@@ -186,6 +272,14 @@ describe("useEventFormViewModel", () => {
   });
 
   describe("editing a one-off event", () => {
+    it("does not shift the opposite endpoint when editing a saved event", () => {
+      const { result } = render({ mode: "edit", occurrence });
+      const { initial, changeInterval } = result.current;
+      expect(changeInterval(initial, "startTime", "12:00")).toEqual({
+        startTime: "12:00",
+      });
+    });
+
     it("reads the occurrence and replaces it in its own zone", async () => {
       const { result, replace } = render(
         { mode: "edit", occurrence },

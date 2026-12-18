@@ -109,6 +109,51 @@ function zoned(
   return value;
 }
 
+export type EventIntervalField =
+  "startDate" | "startTime" | "endDate" | "endTime";
+
+/** Applies a date or time edit, moving the opposite endpoint only if the range would be reversed or empty. */
+export function changeDraftInterval(
+  draft: IEventDraft,
+  field: EventIntervalField,
+  value: string,
+  zone: string,
+): Partial<IEventDraft> {
+  const change = { [field]: value };
+  const { startDate, startTime, endDate, endTime } = { ...draft, ...change };
+  const changedStart = field === "startDate" || field === "startTime";
+  const otherDate = changedStart ? "endDate" : "startDate";
+
+  if (draft.allDay) {
+    const start = parseDate(startDate);
+    const end = parseDate(endDate);
+    return start && end && Temporal.PlainDate.compare(start, end) > 0
+      ? { ...change, [otherDate]: changedStart ? startDate : endDate }
+      : change;
+  }
+
+  const start = zoned(startDate, startTime, zone);
+  const end = zoned(endDate, endTime, zone);
+  if (!start || !end || Temporal.ZonedDateTime.compare(start, end) < 0)
+    return change;
+
+  const anchor = changedStart ? start : end;
+  const shifted = anchor.add({ hours: changedStart ? 1 : -1 });
+  const displayed = shifted.toPlainDateTime().toZonedDateTime(zone);
+  // The form reads repeated times as the earlier occurrence; move past the overlap if that would undo the repair.
+  const other =
+    changedStart && Temporal.ZonedDateTime.compare(displayed, anchor) <= 0
+      ? shifted.add({
+          nanoseconds: displayed.offsetNanoseconds - shifted.offsetNanoseconds,
+        })
+      : shifted;
+  return {
+    ...change,
+    [otherDate]: other.toPlainDate().toString(),
+    [changedStart ? "endTime" : "startTime"]: hhmm(other),
+  };
+}
+
 /** The draft's times as API values, or why they are not valid. */
 export function draftTimes(
   draft: IEventDraft,
