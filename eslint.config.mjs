@@ -57,6 +57,19 @@ const lazyPageRoutes = frontendLayerRestrictions(
   ],
 );
 
+const scopedCalendarCache = frontendLayerRestrictions(
+  "services",
+  [`frontend/src/services/calendar/${sourceFiles}`],
+  [
+    {
+      group: ["**/offline", "**/offline/**"],
+      importNames: ["clearsOfflineCache"],
+      message:
+        "Use invalidatesOfflineReads for calendar writes to preserve unrelated offline data.",
+    },
+  ],
+);
+
 const noEnums = {
   selector: "TSEnumDeclaration",
   message:
@@ -202,6 +215,7 @@ export default tseslint.config(
   },
   ...frontendLayers.map((layer) => frontendLayerRestrictions(layer)),
   lazyPageRoutes,
+  scopedCalendarCache,
 
   // Backend
   {

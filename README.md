@@ -158,6 +158,7 @@ Run these from the repository root (VS Code has matching tasks under
 | `npm run test:web:offline` | Jest tests for offline caching and service cache lifecycle |
 | `npm run test:api`  | API tests, including PostgreSQL, in the api container           |
 | `npm run test:e2e`  | End-to-end Playwright tests (see below)                         |
+| `npm run test:e2e:loading` | Route recovery, calendar agenda, and grocery loading tests; arguments pass through |
 | `npm run test:e2e:offline` | Calendar cache and production offline launch tests; arguments pass through |
 | `npm run test:e2e:todos` | Only the to-do list end-to-end tests; arguments pass through |
 | `npm run test:e2e:trace -- <trace.zip>` | Open a Playwright trace in the local viewer |
@@ -244,8 +245,10 @@ Back up the database regularly, for example with
 The manifest, icons, and service worker provide an installable shell. After an
 online visit completes the production service worker's installation, a fresh
 tab or deep link can open without network access. The worker installs one
-version of the app shell and its page assets together; online navigations
-still fetch the latest document and the worker never caches API responses.
+version of the app shell and its page assets together. Controlled tabs use
+that version for navigation even when online. Close all app tabs to let a
+waiting update activate, then reopen the app. The worker never handles API
+requests.
 
 On a network failure, the app can restore the last validated user before
 their server-issued session expiry, along with saved household details and

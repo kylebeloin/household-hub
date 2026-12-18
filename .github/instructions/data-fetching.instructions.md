@@ -32,8 +32,9 @@ HealthCard            owns the promise (useHealthViewModel -> useResource)
 - **`ErrorBoundary` is our own class component** (`components/errors/ErrorBoundary`): `fallback` (node or function), `resetKeys`, `onError`. Do not add a boundary library.
 - **Use `ResourceBoundary` for a context resource** (`components/errors/ResourceBoundary`): given the store, a `fallback`, failure text and a notification, it renders the `ErrorBoundary` (reset by the promise), the retry and `Suspense`. For a controller-owned household resource, compose it with the feature provider and resolver inside `HouseholdScope` (`TodoBoundary`). Existing declarative resources use the wrappers in `components/household`: `HouseholdResourceBoundary` or, when the provider is mounted higher because something outside the boundary writes to it, `HouseholdResourceLoadBoundary` (`CalendarEventsBoundary`).
 - **Reset by key.** Pass the promise in `resetKeys` so a refresh clears a previous error.
-- **Joining independently refreshed resources tolerates mismatched snapshots.** When a view-model combines two resources (to-do items and their lists), a record whose partner is missing stays visible under a neutral group ("List unavailable") instead of disappearing, and a selection absent from the latest data falls back to the unfiltered view. Enforced: `useTodoViewModel.test.ts`, not lint.
-- **Report to the user, not only inline.** Use the boundary's `onError` to queue an error notification with a stable `key`, so repeated failures show one banner.
+- **Poll resources displayed together on one tick.** Refresh both stores in one `usePolling` callback (to-do items and lists) so shared metadata stays current. Enforced: `e2e/tests/todo-list-management.spec.ts`.
+- **Tolerate mismatched snapshots even when polling together.** Keep records with missing partners visible in a neutral group ("List unavailable"), and fall back to the unfiltered view when a filter selection disappears. For editable selections, see [components](components.instructions.md). Enforced: `useTodoViewModel.test.ts`.
+- **Report resource failures to the user, not only inline.** Use the resource boundary's `onError` to queue an error notification with a stable `key`, so repeated failures show one banner. See [pages-routing](pages-routing.instructions.md#lazy-pages) for route chunk recovery.
 
 ## Fallbacks
 

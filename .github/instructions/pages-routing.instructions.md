@@ -1,6 +1,6 @@
 ---
-description: "Page and route structure: Layout.tsx and routes.ts at every level, dev-only pages, lazy loading. Use when adding a page or route, changing navigation, or touching App.tsx or anything under frontend/src/pages."
-applyTo: "frontend/src/{pages/**,App.tsx,main.tsx}"
+description: "Page and route structure: Layout.tsx and routes.ts at every level, dev-only pages, lazy loading and chunk recovery, and service worker app-shell updates. Use when changing a route, PageOutlet, or the offline build and navigation."
+applyTo: "{frontend/src/pages/**,frontend/src/App.tsx,frontend/src/main.tsx,frontend/src/components/navigation/PageOutlet/**,frontend/sw.js,frontend/vite.config.ts}"
 ---
 
 # Pages and routing
@@ -29,7 +29,8 @@ pages/
 
 - **Established.** Every app page is `lazyPage(() => import("./FooPage").then((module) => module.FooPage))` from `utils/routing`, so the first screen downloads only the shell and its own page. Layouts stay eager. Enforced: ESLint `no-restricted-imports` in `pages/**/routes.ts` rejects a value import of `./*Page`.
 - The root `Layout` renders `PageOutlet` (`components/navigation/PageOutlet`) instead of `Outlet`: it shows `PageFallback` while a page loads and, once the first page has rendered, `preloadPages()` fetches the others one at a time in idle time. Enforced: `e2e/tests/page-loading.spec.ts`.
-- **Keep the offline shell on one build revision.** The production service worker installs the matching HTML and app chunks together and only falls back to that shell when a navigation can't reach the server. It never handles API requests. Enforced: `e2e/tests/offline-shell.spec.ts` opens a deep link in a new tab with the network disabled.
+- **Recover rejected route imports at the outlet.** Keep an `ErrorBoundary` outside the route's `Suspense` boundary, reset it when the path changes, and offer a page reload: resetting the boundary alone does not retry a rejected React lazy import. Enforced: `e2e/tests/page-loading.spec.ts` blocks the login chunk and verifies reload recovery.
+- **Keep the offline shell on one build revision.** The production worker serves its own precached HTML and chunks for controlled navigations, online or offline, until the next worker activates. A waiting worker does not take over live tabs. The worker never handles API requests. Enforced: `e2e/tests/offline-shell.spec.ts` verifies offline deep links and the waiting-worker update case.
 
 ## Dev-only pages
 

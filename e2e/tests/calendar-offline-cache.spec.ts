@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 const password = "household-hub-seed";
 const date = "2026-12-08";
 const calendarUrl = `/calendar?date=${date}`;
+const eventListUrl = "**/api/events?*";
 
 async function signIn(page: Page) {
   await page.goto("/login");
@@ -17,6 +18,22 @@ async function openCachedCalendar(page: Page) {
   await signIn(page);
   const calendarId = randomUUID();
   const stamp = "2026-12-08T17:00:00Z";
+  const event = {
+    id: randomUUID(),
+    calendarId,
+    title: "Offline dentist",
+    location: null,
+    timezone: "UTC",
+    rrule: null,
+    attendeeUserIds: [],
+    createdBy: null,
+    createdAt: stamp,
+    updatedAt: stamp,
+    allDay: true,
+    startDate: date,
+    endDate: "2026-12-09",
+    originalStart: date,
+  };
   const offline = { calendars: false, events: false };
   await page.route("**/api/calendars", (route) =>
     offline.calendars
@@ -37,29 +54,10 @@ async function openCachedCalendar(page: Page) {
           ],
         }),
   );
-  await page.route("**/api/events?*", (route) =>
+  await page.route(eventListUrl, (route) =>
     offline.events
       ? route.abort("internetdisconnected")
-      : route.fulfill({
-          json: [
-            {
-              id: randomUUID(),
-              calendarId,
-              title: "Offline dentist",
-              location: null,
-              timezone: "UTC",
-              rrule: null,
-              attendeeUserIds: [],
-              createdBy: null,
-              createdAt: stamp,
-              updatedAt: stamp,
-              allDay: true,
-              startDate: date,
-              endDate: "2026-12-09",
-              originalStart: date,
-            },
-          ],
-        }),
+      : route.fulfill({ json: [event] }),
   );
 
   await page.goto(calendarUrl);
@@ -74,6 +72,7 @@ async function openCachedCalendar(page: Page) {
   ).toBeVisible();
   return {
     appointment,
+    event,
     allowCalendarRequests: () => {
       offline.calendars = false;
     },
@@ -153,6 +152,46 @@ test("an incorrect current password preserves saved calendar events", async ({
 
   await page.goto(calendarUrl);
   await expect(appointment).toBeVisible();
+});
+
+test("deleting an event preserves the offline household and calendar metadata", async ({
+  page,
+}) => {
+  const { appointment, event } = await openCachedCalendar(page);
+  await page.route("**/api/household", (route) =>
+    route.abort("internetdisconnected"),
+  );
+  await page.reload();
+  await expect(appointment).toBeVisible();
+
+  const remaining = { ...event, id: randomUUID(), title: "Offline checkup" };
+  let serveUpdatedEvents = false;
+  await page.route(eventListUrl, (route) =>
+    serveUpdatedEvents
+      ? route.fulfill({ json: [remaining] })
+      : route.fallback(),
+  );
+  await page.route(`**/api/events/${event.id}`, (route) => {
+    if (route.request().method() !== "DELETE") return route.fallback();
+    serveUpdatedEvents = true;
+    return route.fulfill({ status: 204 });
+  });
+
+  await appointment.click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Delete", exact: true })
+    .click();
+
+  const checkup = page.getByRole("button", { name: /Offline checkup/ });
+  await expect(checkup).toBeVisible();
+  await expect(appointment).toHaveCount(0);
+
+  serveUpdatedEvents = false;
+  await page.reload();
+  await expect(checkup).toBeVisible();
+  await expect(appointment).toHaveCount(0);
 });
 
 test("requests an unsaved range once while offline, then on each retry", async ({

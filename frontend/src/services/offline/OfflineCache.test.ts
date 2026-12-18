@@ -134,7 +134,7 @@ describe("OfflineCache", () => {
     ).rejects.toBe(offline);
   });
 
-  it("invalidates only matching household reads and lets unrelated loads finish", async () => {
+  it("drops matching snapshots without re-saving a late result", async () => {
     const { cache } = setup();
     const householdPolicy: IOfflineReadPolicy<[string], string> = {
       ...policy,
@@ -157,14 +157,15 @@ describe("OfflineCache", () => {
       async () => "saved events",
     );
 
-    let finish!: (value: string) => void;
-    const pendingHousehold = cache.read(
-      householdPolicy,
-      ["household-1"],
-      () =>
-        new Promise<string>((resolve) => {
-          finish = resolve;
-        }),
+    let finishLoads!: () => void;
+    const finished = new Promise<void>((resolve) => {
+      finishLoads = resolve;
+    });
+    const pendingHousehold = cache.read(householdPolicy, ["household-1"], () =>
+      finished.then(() => "refreshed household"),
+    );
+    const pendingEvents = cache.read(eventPolicy, ["household-1/range"], () =>
+      finished.then(() => "stale events"),
     );
     await cache.invalidate([
       {
@@ -172,8 +173,9 @@ describe("OfflineCache", () => {
         keyPrefix: "household-1/",
       },
     ]);
-    finish("refreshed household");
+    finishLoads();
     await expect(pendingHousehold).resolves.toBe("refreshed household");
+    await expect(pendingEvents).resolves.toBe("stale events");
 
     await expect(
       cache.read(householdPolicy, ["household-1"], async () => {

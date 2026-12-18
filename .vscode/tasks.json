@@ -136,6 +136,14 @@
       "group": "test"
     },
     {
+      "label": "Household Hub: Test loading behavior",
+      "detail": "Tests route loading and recovery, calendar agenda loading, and grocery loading",
+      "type": "npm",
+      "script": "test:e2e:loading",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
       "label": "Household Hub: Test offline support",
       "detail": "Tests saved calendar reads and offline launch from the production preview",
       "type": "npm",
