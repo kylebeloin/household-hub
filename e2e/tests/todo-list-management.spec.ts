@@ -32,6 +32,59 @@ async function signIn(page: Page) {
   await expect(page).not.toHaveURL(/\/login/);
 }
 
+test("mobile to-do filters stay compact and manage lists from the filter sheet", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/todos");
+  await page.setViewportSize({ width: 320, height: 844 });
+
+  const tabs = page.getByRole("tablist", { name: "To-do assignee" });
+  const filterButton = page.getByRole("button", {
+    name: "Filters",
+    exact: true,
+  });
+  await expect(tabs).toBeVisible();
+  await expect(filterButton).toBeVisible();
+  await expect(page.getByLabel("Status")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Manage lists" })).toHaveCount(
+    0,
+  );
+  const tabsBox = await tabs.boundingBox();
+  const filtersBox = await filterButton.boundingBox();
+  expect(tabsBox).not.toBeNull();
+  expect(filtersBox).not.toBeNull();
+  expect(Math.abs((tabsBox?.y ?? 0) - (filtersBox?.y ?? 0))).toBeLessThan(4);
+  expect((filtersBox?.x ?? 0) + (filtersBox?.width ?? 0)).toBeLessThanOrEqual(
+    320,
+  );
+
+  await filterButton.click();
+  const filters = page.getByRole("dialog", { name: "Filters" });
+  await filters.getByLabel("Status").selectOption("done");
+  await expect(
+    page.getByRole("button", { name: "Filters, 1 active", exact: true }),
+  ).toBeVisible();
+  await filters.getByLabel("Filter by list").selectOption({ label: "Travel" });
+  await expect(
+    page.getByRole("button", { name: "Filters, 2 active", exact: true }),
+  ).toBeVisible();
+  await filters.getByRole("button", { name: "Clear filters" }).click();
+  await expect(filters.getByLabel("Status")).toHaveValue("open");
+  await expect(filters.getByLabel("Filter by list")).toHaveValue("");
+  await expect(
+    page.getByRole("button", { name: "Filters", exact: true }),
+  ).toBeVisible();
+
+  await filters.getByRole("button", { name: "Manage lists" }).click();
+  const manager = page.getByRole("dialog", { name: "Manage to-do lists" });
+  await expect(manager).toBeVisible();
+  await manager.getByRole("button", { name: "Close" }).click();
+  await expect(filters).toBeVisible();
+  await filters.getByRole("button", { name: "Done" }).click();
+  await expect(filters).toHaveCount(0);
+});
+
 test("household members manage lists and confirm deletion", async ({
   page,
   createdListIds,

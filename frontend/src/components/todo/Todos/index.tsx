@@ -5,6 +5,7 @@ import {
   useTodoListsStore,
   useTodosStore,
 } from "../../../contexts/todo";
+import { compactQuery, useMediaQuery } from "../../../utils/media";
 import { pageRefreshMs, usePolling } from "../../../utils/resource";
 import { TodoStatus, useTodoViewModel } from "../../../view-models/todo";
 import { AddButton } from "../../actions/AddButton";
@@ -34,8 +35,12 @@ function TodoWorkspace() {
   const vm = useTodoViewModel();
   const id = useId();
   const panelId = `${id}-panel`;
+  const compact = useMediaQuery(compactQuery);
   const [adding, setAdding] = useState(false);
+  const [filtering, setFiltering] = useState(false);
   const [managing, setManaging] = useState(false);
+  const activeFilterCount =
+    Number(vm.status !== TodoStatus.Open) + Number(vm.listId !== "");
 
   return (
     <>
@@ -46,42 +51,64 @@ function TodoWorkspace() {
           value={vm.tab}
           onChange={vm.setTab}
         />
-        <select
-          className={styles.select}
-          aria-label="Status"
-          value={vm.status}
-          onChange={(event) =>
-            vm.setStatus(
-              event.target.value === TodoStatus.Done
-                ? TodoStatus.Done
-                : TodoStatus.Open,
-            )
-          }
-        >
-          <option value={TodoStatus.Open}>Open</option>
-          <option value={TodoStatus.Done}>Completed today</option>
-        </select>
-        <select
-          className={styles.select}
-          aria-label="Filter by list"
-          value={vm.listId}
-          onChange={(event) => vm.setListId(event.target.value)}
-        >
-          <option value="">All lists</option>
-          {vm.lists.map((list) => (
-            <option key={list.id} value={list.id}>
-              {list.name}
-            </option>
-          ))}
-        </select>
+        {compact ? (
+          <Button
+            type="button"
+            className={styles.filterButton}
+            aria-label={`Filters${
+              activeFilterCount > 0 ? `, ${activeFilterCount} active` : ""
+            }`}
+            aria-haspopup="dialog"
+            aria-expanded={filtering}
+            onClick={() => setFiltering(true)}
+          >
+            Filters
+            {activeFilterCount > 0 && (
+              <span aria-hidden="true"> ({activeFilterCount})</span>
+            )}
+          </Button>
+        ) : (
+          <>
+            <select
+              className={styles.select}
+              aria-label="Status"
+              value={vm.status}
+              onChange={(event) =>
+                vm.setStatus(
+                  event.target.value === TodoStatus.Done
+                    ? TodoStatus.Done
+                    : TodoStatus.Open,
+                )
+              }
+            >
+              <option value={TodoStatus.Open}>Open</option>
+              <option value={TodoStatus.Done}>Completed today</option>
+            </select>
+            <select
+              className={styles.select}
+              aria-label="Filter by list"
+              value={vm.listId}
+              onChange={(event) => vm.setListId(event.target.value)}
+            >
+              <option value="">All lists</option>
+              {vm.lists.map((list) => (
+                <option key={list.id} value={list.id}>
+                  {list.name}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
       </div>
-      <Button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => setManaging(true)}
-      >
-        Manage lists
-      </Button>
+      {!compact && (
+        <Button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setManaging(true)}
+        >
+          Manage lists
+        </Button>
+      )}
       <div
         id={panelId}
         role="tabpanel"
@@ -124,6 +151,79 @@ function TodoWorkspace() {
           onAdd={vm.add}
           onAdded={() => setAdding(false)}
         />
+      </Modal>
+      <Modal
+        open={filtering}
+        title="Filters"
+        onClose={() => setFiltering(false)}
+      >
+        <div className={styles.filterSheet}>
+          <label className={styles.filterField}>
+            <span className={styles.filterLabel}>Status</span>
+            <select
+              className={styles.select}
+              aria-label="Status"
+              value={vm.status}
+              onChange={(event) =>
+                vm.setStatus(
+                  event.target.value === TodoStatus.Done
+                    ? TodoStatus.Done
+                    : TodoStatus.Open,
+                )
+              }
+            >
+              <option value={TodoStatus.Open}>Open</option>
+              <option value={TodoStatus.Done}>Completed today</option>
+            </select>
+          </label>
+          <div className={styles.filterField}>
+            <div className={styles.filterFieldHeader}>
+              <span className={styles.filterLabel}>List</span>
+              <Button
+                type="button"
+                variant="plain"
+                compact
+                aria-haspopup="dialog"
+                onClick={() => setManaging(true)}
+              >
+                Manage lists
+              </Button>
+            </div>
+            <select
+              className={styles.select}
+              aria-label="Filter by list"
+              value={vm.listId}
+              onChange={(event) => vm.setListId(event.target.value)}
+            >
+              <option value="">All lists</option>
+              {vm.lists.map((list) => (
+                <option key={list.id} value={list.id}>
+                  {list.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className={styles.filterActions}>
+            <Button
+              type="button"
+              variant="plain"
+              disabled={activeFilterCount === 0}
+              onClick={() => {
+                vm.setStatus(TodoStatus.Open);
+                vm.setListId("");
+              }}
+            >
+              Clear filters
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => setFiltering(false)}
+            >
+              Done
+            </Button>
+          </div>
+        </div>
       </Modal>
       <Modal
         open={managing}
