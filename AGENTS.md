@@ -21,6 +21,7 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 - End-to-end tests (Playwright, `e2e/tests/*.spec.ts`): `npm run test:e2e` (repo root); it starts or refreshes the stack, seeds it if needed, then passes arguments to `playwright test`. `npm run test:e2e:todos` runs only the to-do list spec the same way
 - Loading tests: `npm run test:e2e:loading` runs the route, calendar agenda, and grocery loading specs
 - Offline tests: `npm run test:web:offline` runs the focused Jest suites; `npm run test:e2e:offline` runs the calendar cache and production offline launch specs
+- Production: `npm run prod:deploy` (backup, then rebuild, migrate, start), `npm run prod:backup`, `npm run prod:restore -- <file>`
 - Inspect a Playwright trace: `npm run test:e2e:trace -- <trace.zip>` or **Household Hub: View e2e trace**
 - All tests: `npm test` (repo root). VS Code tasks and launch configurations named `Household Hub: …` wrap these
 - After changing dependencies, or if the app serves stale modules, restart the container: `npm run dev:restart -- frontend` (or `api`)

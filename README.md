@@ -221,8 +221,9 @@ published service; it serves `index.html` for client-side routes, forwards
    `CREDENTIALS_KEY` encrypts saved calendar feed addresses; changing it
    means those subscriptions have to be added again.
 3. Start it with `npm run prod:up`; follow logs with `npm run prod:logs`;
-   stop with `npm run prod:down`. Rerun `npm run prod:up` after pulling
-   changes; it rebuilds the images and applies new migrations.
+   stop with `npm run prod:down`. After pulling changes, run
+   `npm run prod:deploy`: it backs up the database, then rebuilds the images,
+   applies new migrations and restarts.
 4. Create the first account:
    `npm run prod:user:create -- --email person@example.com --display-name "Person" --role admin`.
 
@@ -237,8 +238,15 @@ proxy, so set `TRUST_PROXY` to the number of proxies in front of it (Caddy
 alone is 1). Behind a tunnel, Caddy sees the tunnel's address unless its
 `trusted_proxies` option is configured, so failures are counted together.
 
-Back up the database regularly, for example with
-`docker compose -f compose.prod.yaml --env-file .env.production exec db pg_dump -U household_hub household_hub > backup.sql`.
+`npm run prod:backup` writes a compressed `pg_dump` to
+`backups/household-hub-<timestamp>.dump` (readable only by you, not
+committed). Copy backups off the server. To roll back, check out the code
+version that matches the backup, then run
+`npm run prod:restore -- backups/<file>.dump`. After confirmation it backs up
+the current database, stops the API, restores in a single transaction (a
+failure leaves the database unchanged), then rebuilds and restarts the stack.
+VS Code tasks **Household Hub: Production backup**, **deploy** and **restore**
+wrap these.
 
 ## PWA limitations
 

@@ -2,6 +2,7 @@ node_modules/
 dist/
 .env
 .env.production
+backups/
 coverage/
 test-results/
 playwright-report/

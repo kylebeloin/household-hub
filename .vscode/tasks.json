@@ -55,6 +55,28 @@
       "problemMatcher": []
     },
     {
+      "label": "Household Hub: Production backup",
+      "detail": "Dump the production database to backups/",
+      "type": "npm",
+      "script": "prod:backup",
+      "problemMatcher": []
+    },
+    {
+      "label": "Household Hub: Production deploy",
+      "detail": "Back up, then rebuild, migrate and start the production stack",
+      "type": "npm",
+      "script": "prod:deploy",
+      "problemMatcher": []
+    },
+    {
+      "label": "Household Hub: Production restore",
+      "detail": "Back up, then replace the production database with a backup (asks to confirm)",
+      "type": "process",
+      "command": "npm",
+      "args": ["run", "prod:restore", "--", "${input:productionBackup}"],
+      "problemMatcher": []
+    },
+    {
       "label": "Household Hub: Lint",
       "type": "npm",
       "script": "lint",
@@ -187,6 +209,11 @@
     }
   ],
   "inputs": [
+    {
+      "id": "productionBackup",
+      "type": "promptString",
+      "description": "Backup to restore, relative to the workspace (e.g. backups/household-hub-….dump)"
+    },
     {
       "id": "playwrightTrace",
       "type": "promptString",
