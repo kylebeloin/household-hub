@@ -11,6 +11,7 @@ export interface IOfflineEntry {
 export interface IOfflineStore {
   get(key: string): Promise<IOfflineEntry | undefined>;
   set(key: string, entry: IOfflineEntry): Promise<void>;
+  deleteMatching(matches: (key: string) => boolean): Promise<void>;
   clear(): Promise<void>;
   getSession(): Promise<unknown>;
   setSession(session: IUserSession | null): Promise<void>;

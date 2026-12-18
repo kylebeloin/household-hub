@@ -8,7 +8,7 @@ import {
 import { HttpStatus } from "../../utils/http";
 import { readJson, validate } from "../../utils/validation";
 import { householdRequest } from "../household";
-import { cache, cached, clearsOfflineCache } from "../offline";
+import { cache, cached, invalidatesOfflineReads } from "../offline";
 
 const calendarListSchema = z.array(calendarSchema);
 const calendarListInputSchema = z.tuple([
@@ -31,7 +31,10 @@ class CalendarService {
     return response.json();
   }
 
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendars:list", keyPrefix: householdId },
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async create(householdId: string, input: ICalendarInput): Promise<ICalendar> {
     return readJson(
       await householdRequest(
@@ -44,7 +47,10 @@ class CalendarService {
     );
   }
 
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendars:list", keyPrefix: householdId },
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async update(
     householdId: string,
     id: string,
@@ -62,7 +68,10 @@ class CalendarService {
   }
 
   /** Deletes the calendar and all of its events. */
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendars:list", keyPrefix: householdId },
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async remove(householdId: string, id: string): Promise<void> {
     await householdRequest(
       `/api/calendars/${encodeURIComponent(id)}`,

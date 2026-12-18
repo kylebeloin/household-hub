@@ -149,7 +149,7 @@ test("chooses a list without losing a draft and moves a completed to-do", async 
       response.url().endsWith("/api/todos/lists") &&
       response.request().method() === "POST",
   );
-  await add.getByRole("button", { name: "Create list", exact: true }).click();
+  await add.getByLabel("New list name").press("Enter");
   const listResponse = await createdList;
   expect(listResponse.status()).toBe(201);
   const listId = ((await listResponse.json()) as { id: string }).id;
@@ -192,6 +192,7 @@ test("chooses a list without losing a draft and moves a completed to-do", async 
   const changed = await page.request.patch(`/api/todos/${todo.id}`, {
     data: { title: changedTitle },
   });
+
   expect(changed.status()).toBe(200);
   const refreshed = page.waitForResponse(
     (response) =>
@@ -222,6 +223,78 @@ test("chooses a list without losing a draft and moves a completed to-do", async 
     completedAt: completed.completedAt,
     completedBy: completed.completedBy,
   });
+});
+
+test("refreshes list data with to-dos and guards a deleted list selection", async ({
+  page,
+  createdListIds,
+}) => {
+  await signIn(page);
+  await page.goto("/todos");
+  const filter = page.getByRole("combobox", { name: "Filter by list" });
+  await expect(filter).toBeVisible();
+
+  const listName = `List ${randomUUID()}`;
+  const response = await page.request.post("/api/todos/lists", {
+    data: { name: listName },
+  });
+  expect(response.status()).toBe(201);
+  const { id } = (await response.json()) as { id: string };
+  createdListIds.push(id);
+
+  const refreshedLists = page.waitForResponse(
+    (result) =>
+      result.url().endsWith("/api/todos/lists") &&
+      result.request().method() === "GET",
+  );
+  const refreshedTodos = page.waitForResponse(
+    (result) =>
+      result.url().endsWith("/api/todos") &&
+      result.request().method() === "GET",
+  );
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  expect((await refreshedLists).status()).toBe(200);
+  expect((await refreshedTodos).status()).toBe(200);
+  await expect(
+    filter.locator("option").filter({ hasText: listName }),
+  ).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Add a to-do" }).click();
+  const add = page.getByRole("dialog", { name: "Add a to-do" });
+  const selectedList = add.getByLabel("List", { exact: true });
+  await selectedList.selectOption(id);
+  await add.getByLabel("Title").fill(`Task ${randomUUID()}`);
+
+  const deleted = await page.request.delete(`/api/todos/lists/${id}`);
+  expect(deleted.status()).toBe(204);
+  const listsAfterDelete = page.waitForResponse(
+    (result) =>
+      result.url().endsWith("/api/todos/lists") &&
+      result.request().method() === "GET",
+  );
+  const todosAfterDelete = page.waitForResponse(
+    (result) =>
+      result.url().endsWith("/api/todos") &&
+      result.request().method() === "GET",
+  );
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange")),
+  );
+  await Promise.all([listsAfterDelete, todosAfterDelete]);
+  await expect(selectedList.locator("option:checked")).toHaveText(
+    "List no longer available",
+  );
+
+  let todoCreates = 0;
+  await page.route("**/api/todos", async (route) => {
+    if (route.request().method() === "POST") todoCreates += 1;
+    await route.continue();
+  });
+  await add.getByRole("button", { name: "Add to-do" }).click();
+  await expect(add.getByText("Select an available list.")).toBeVisible();
+  expect(todoCreates).toBe(0);
 });
 
 test("browses a list and falls back to all lists when it is deleted", async ({

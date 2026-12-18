@@ -1,6 +1,6 @@
 import { getMethodValidation } from "../../utils/validation";
 import type { IUserSession } from "./IUserSession";
-import { OfflineCache } from "./OfflineCache";
+import { OfflineCache, type IOfflineInvalidation } from "./OfflineCache";
 
 type AsyncMethod<TThis, TArgs extends unknown[], TResult> = (
   this: TThis,
@@ -95,6 +95,36 @@ export function invalidate<TThis, TArgs extends unknown[], TResult>(
       );
     });
     return result;
+  };
+}
+
+/** Invalidates reads for the household after a successful write. */
+export function invalidatesOfflineReads(
+  select: (householdId: string) => readonly IOfflineInvalidation[],
+) {
+  return function <
+    TThis,
+    TArgs extends [householdId: string, ...rest: unknown[]],
+    TResult,
+  >(
+    write: AsyncMethod<TThis, TArgs, TResult>,
+    context: ClassMethodDecoratorContext<
+      TThis,
+      AsyncMethod<TThis, TArgs, TResult>
+    >,
+  ): AsyncMethod<TThis, TArgs, TResult> {
+    return async function (this: TThis, ...args: TArgs) {
+      const result = await write.apply(this, args);
+      await OfflineCache.instance
+        .invalidate(select(args[0]))
+        .catch((error: unknown) => {
+          console.warn(
+            `Could not invalidate offline reads after ${String(context.name)}`,
+            error,
+          );
+        });
+      return result;
+    };
   };
 }
 

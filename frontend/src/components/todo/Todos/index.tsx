@@ -3,8 +3,9 @@ import {
   ResolveTodoLists,
   TodoListsProvider,
   useTodoListsStore,
+  useTodosStore,
 } from "../../../contexts/todo";
-import { pageRefreshMs } from "../../../utils/resource";
+import { pageRefreshMs, usePolling } from "../../../utils/resource";
 import { TodoStatus, useTodoViewModel } from "../../../view-models/todo";
 import { AddButton } from "../../actions/AddButton";
 import { Button } from "../../actions/Button";
@@ -18,6 +19,16 @@ import { TodoListManager } from "../TodoListManager";
 import { TodoTabs } from "../TodoTabs";
 import { TodosFallback } from "./Fallback";
 import styles from "./styles.module.css";
+
+function TodoWorkspaceRefresh() {
+  const todos = useTodosStore();
+  const lists = useTodoListsStore();
+  usePolling(() => {
+    todos.refresh();
+    lists.refresh();
+  }, pageRefreshMs);
+  return <TodoWorkspace />;
+}
 
 function TodoWorkspace() {
   const vm = useTodoViewModel();
@@ -138,7 +149,7 @@ function TodoListsLoadBoundary() {
       }}
     >
       <ResolveTodoLists>
-        <TodoWorkspace />
+        <TodoWorkspaceRefresh />
       </ResolveTodoLists>
     </ResourceBoundary>
   );
@@ -147,7 +158,7 @@ function TodoListsLoadBoundary() {
 export function Todos() {
   return (
     <PageCard className={styles.card} title="To-dos">
-      <TodoBoundary fallback={<TodosFallback />} refreshEvery={pageRefreshMs}>
+      <TodoBoundary fallback={<TodosFallback />}>
         <TodoListsProvider>
           <TodoListsLoadBoundary />
         </TodoListsProvider>

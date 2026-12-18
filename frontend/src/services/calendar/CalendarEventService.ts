@@ -11,7 +11,7 @@ import {
 import { HttpStatus } from "../../utils/http";
 import { readJson, validate } from "../../utils/validation";
 import { householdRequest } from "../household";
-import { cache, cached, clearsOfflineCache } from "../offline";
+import { cache, cached, invalidatesOfflineReads } from "../offline";
 import { calendarEventRangeKey } from "./calendarEventRangeKey";
 
 const occurrenceListSchema = z.array(calendarEventOccurrenceSchema);
@@ -63,7 +63,9 @@ class CalendarEventService {
     );
   }
 
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async create(
     householdId: string,
     input: CalendarEventInput,
@@ -78,7 +80,9 @@ class CalendarEventService {
   }
 
   /** Replaces the whole event or series. */
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async replace(
     householdId: string,
     id: string,
@@ -93,14 +97,18 @@ class CalendarEventService {
     );
   }
 
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async remove(householdId: string, id: string): Promise<void> {
     await householdRequest(eventPath(id), HttpStatus.NoContent, householdId, {
       method: "DELETE",
     });
   }
 
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async updateOccurrence(
     householdId: string,
     id: string,
@@ -118,7 +126,9 @@ class CalendarEventService {
     );
   }
 
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async cancelOccurrence(
     householdId: string,
     id: string,
@@ -133,7 +143,9 @@ class CalendarEventService {
   }
 
   /** Ends the series before `originalStart` and starts `input` as a new series from there. */
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async replaceFollowing(
     householdId: string,
     id: string,
@@ -151,7 +163,9 @@ class CalendarEventService {
     );
   }
 
-  @clearsOfflineCache
+  @invalidatesOfflineReads((householdId: string) => [
+    { resource: "calendar-events:list", keyPrefix: `${householdId}/` },
+  ])
   async deleteFollowing(
     householdId: string,
     id: string,

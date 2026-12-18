@@ -97,6 +97,12 @@ export function TodoListPicker({
             maxLength={200}
             value={name}
             onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.nativeEvent.isComposing)
+                return;
+              event.preventDefault();
+              if (!isPending) void create();
+            }}
           />
           <p className={styles.error} role="alert">
             {error}

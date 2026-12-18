@@ -134,6 +134,59 @@ describe("OfflineCache", () => {
     ).rejects.toBe(offline);
   });
 
+  it("invalidates only matching household reads and lets unrelated loads finish", async () => {
+    const { cache } = setup();
+    const householdPolicy: IOfflineReadPolicy<[string], string> = {
+      ...policy,
+      resource: "household:current",
+      key: (householdId) => householdId,
+    };
+    const eventPolicy: IOfflineReadPolicy<[string], string> = {
+      ...policy,
+      resource: "calendar-events:list",
+      key: (key) => key,
+    };
+    await cache.read(
+      householdPolicy,
+      ["household-1"],
+      async () => "saved household",
+    );
+    await cache.read(
+      eventPolicy,
+      ["household-1/range"],
+      async () => "saved events",
+    );
+
+    let finish!: (value: string) => void;
+    const pendingHousehold = cache.read(
+      householdPolicy,
+      ["household-1"],
+      () =>
+        new Promise<string>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    await cache.invalidate([
+      {
+        resource: "calendar-events:list",
+        keyPrefix: "household-1/",
+      },
+    ]);
+    finish("refreshed household");
+    await expect(pendingHousehold).resolves.toBe("refreshed household");
+
+    await expect(
+      cache.read(householdPolicy, ["household-1"], async () => {
+        throw offline;
+      }),
+    ).resolves.toBe("refreshed household");
+    await expect(
+      cache.read(eventPolicy, ["household-1/range"], async () => {
+        throw offline;
+      }),
+    ).rejects.toBe(offline);
+  });
+
   it("does not return a previous user's entry after the user changes mid-request", async () => {
     const { cache } = setup();
     await cache.read(policy, ["range"], async () => "private");

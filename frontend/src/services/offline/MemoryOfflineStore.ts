@@ -14,6 +14,12 @@ export class MemoryOfflineStore implements IOfflineStore {
     this.entries.set(key, entry);
   }
 
+  async deleteMatching(matches: (key: string) => boolean): Promise<void> {
+    for (const key of this.entries.keys()) {
+      if (matches(key)) this.entries.delete(key);
+    }
+  }
+
   async clear(): Promise<void> {
     this.entries.clear();
   }

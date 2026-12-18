@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 const calendarUrl = "/calendar?date=2026-12-08";
@@ -62,4 +64,81 @@ test("opens a saved calendar deep link in a new tab without network access", asy
   await expect(
     signedOut.getByRole("button", { name: /Plumber visit/ }),
   ).toHaveCount(0);
+});
+
+test("keeps a controlled tab on the shell cached by its active worker", async ({
+  page,
+  context,
+}) => {
+  const worker = await readFile(
+    new URL("../../frontend/sw.js", import.meta.url),
+    "utf8",
+  );
+  let release = 1;
+  const server = createServer((request, response) => {
+    const path = new URL(request.url ?? "/", "http://localhost").pathname;
+    if (path === "/sw.js") {
+      response.setHeader("content-type", "text/javascript");
+      response.end(
+        `const revision = '${release}'; const shell = '/shell-${release}.html'; const assets = ['/page-${release}.js'];\n${worker}`,
+      );
+    } else if (path === `/page-${release}.js`) {
+      response.setHeader("content-type", "text/javascript");
+      response.end(`export const release = ${release}`);
+    } else if (path === "/" || path === `/shell-${release}.html`) {
+      response.setHeader("content-type", "text/html");
+      response.end(`<body data-release="${release}">Release ${release}</body>`);
+    } else {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  if (!address || typeof address === "string")
+    throw new Error("The offline shell test server did not start");
+  const origin = `http://127.0.0.1:${address.port}`;
+
+  try {
+    await page.goto(origin);
+    await page.evaluate(() => navigator.serviceWorker.register("/sw.js"));
+    await expect
+      .poll(() =>
+        page.evaluate(() => Boolean(navigator.serviceWorker.controller)),
+      )
+      .toBe(true);
+
+    release = 2;
+    const next = await context.newPage();
+    await next.goto(origin);
+    await next.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (!registration) throw new Error("Service worker registration missing");
+      await registration.update();
+    });
+    await expect
+      .poll(() =>
+        next.evaluate(async () =>
+          Boolean((await navigator.serviceWorker.getRegistration())?.waiting),
+        ),
+      )
+      .toBe(true);
+    await context.setOffline(true);
+
+    await expect
+      .poll(() =>
+        next.evaluate(async () => ({
+          shellRelease: document.body.dataset.release,
+          oldAssetCached: Boolean(await caches.match("/page-1.js")),
+        })),
+      )
+      .toEqual({ shellRelease: "1", oldAssetCached: true });
+  } finally {
+    await context.close();
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => (error ? reject(error) : resolve()));
+    });
+  }
 });

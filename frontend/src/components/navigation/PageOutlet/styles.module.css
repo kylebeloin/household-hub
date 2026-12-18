@@ -1,0 +1,16 @@
+.error {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: var(--card-max-width);
+  margin: 0 auto;
+  padding: var(--card-padding);
+  border: var(--border-error);
+  border-radius: var(--radius-card);
+  background: var(--color-error-surface);
+  color: var(--color-error-text);
+}
+
+.error p {
+  margin: 0;
+}

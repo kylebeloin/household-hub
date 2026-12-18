@@ -168,10 +168,17 @@ describe("CalendarEventService", () => {
     "$name sends $method $path",
     async ({ call, path, method, status, body, result }) => {
       const fetchSpy = stubFetch(respond(status, result));
-      const clear = jest.spyOn(OfflineCache.instance, "clear");
+      const invalidate = jest.spyOn(OfflineCache.instance, "invalidate");
 
       await expect(call()).resolves.toEqual(result);
-      expect(clear).toHaveBeenCalledTimes(method === "GET" ? 0 : 1);
+      expect(invalidate).toHaveBeenCalledTimes(method === "GET" ? 0 : 1);
+      if (method !== "GET")
+        expect(invalidate).toHaveBeenCalledWith([
+          {
+            resource: "calendar-events:list",
+            keyPrefix: `${householdId}/`,
+          },
+        ]);
 
       const [url, init] = fetchSpy.mock.calls[0] ?? [];
       expect(url).toBe(path);
@@ -190,10 +197,10 @@ describe("CalendarEventService", () => {
     "$name rejects an unexpected status",
     async ({ call, status }) => {
       stubFetch(respond(status === 200 ? 201 : 200, timedEvent));
-      const clear = jest.spyOn(OfflineCache.instance, "clear");
+      const invalidate = jest.spyOn(OfflineCache.instance, "invalidate");
 
       await expect(call()).rejects.toThrow(/failed$/);
-      expect(clear).not.toHaveBeenCalled();
+      expect(invalidate).not.toHaveBeenCalled();
     },
   );
 
@@ -217,17 +224,17 @@ describe("CalendarEventService", () => {
     );
   });
 
-  it("reports a cache cleanup failure without rejecting a saved event", async () => {
+  it("reports an invalidation failure without rejecting a saved event", async () => {
     stubFetch(respond(201, timedEvent));
     const error = new Error("storage unavailable");
-    jest.spyOn(OfflineCache.instance, "clear").mockRejectedValue(error);
+    jest.spyOn(OfflineCache.instance, "invalidate").mockRejectedValue(error);
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
 
     await expect(
       CalendarEventService.create(householdId, eventInput),
     ).resolves.toEqual(timedEvent);
     expect(warn).toHaveBeenCalledWith(
-      "Could not clear offline reads after create",
+      "Could not invalidate offline reads after create",
       error,
     );
   });

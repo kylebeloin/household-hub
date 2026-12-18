@@ -17,3 +17,19 @@ test("renders the first page without waiting for other pages, then preloads them
   await expect(page.getByLabel("Email")).toBeVisible();
   await expect.poll(() => kioskRequested).toBe(true);
 });
+
+test("shows a recovery action when a route chunk fails to load", async ({
+  page,
+}) => {
+  const loginChunk = (url: URL) => url.pathname.includes("LoginPage");
+  await page.route(loginChunk, (route) => route.abort("failed"));
+
+  await page.goto("/login");
+
+  await expect(page.getByRole("alert")).toHaveText("Couldn't load this page.");
+  await expect(page.getByRole("button", { name: "Reload page" })).toBeVisible();
+
+  await page.unroute(loginChunk);
+  await page.getByRole("button", { name: "Reload page" }).click();
+  await expect(page.getByLabel("Email")).toBeVisible();
+});

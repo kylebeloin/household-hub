@@ -57,7 +57,12 @@ export function AddTodoForm({
       }
       messages={messages}
       disabled={creatingList}
-      validate={() => (values.title.trim() ? null : "Enter a title.")}
+      validate={() => {
+        if (!values.title.trim()) return "Enter a title.";
+        if (!lists.some((list) => list.id === values.listId))
+          return "Select an available list.";
+        return null;
+      }}
       onSuccess={() => {
         reset();
         onAdded?.();

@@ -35,14 +35,8 @@ self.addEventListener("activate", (event) => {
 });
 
 async function navigate(request) {
-  try {
-    return await fetch(request);
-  } catch (error) {
-    const cache = await caches.open(cacheName);
-    const saved = await cache.match(shell);
-    if (!saved) throw error;
-    return saved;
-  }
+  const cache = await caches.open(cacheName);
+  return (await cache.match(shell)) ?? fetch(request);
 }
 
 self.addEventListener("fetch", (event) => {

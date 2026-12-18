@@ -64,6 +64,24 @@ export class IndexedDbOfflineStore implements IOfflineStore {
     await this.request("readwrite", (store) => store.put(entry, key));
   }
 
+  async deleteMatching(matches: (key: string) => boolean): Promise<void> {
+    const database = await this.open();
+    await new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(storeName, "readwrite");
+      const request = transaction.objectStore(storeName).openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        if (typeof cursor.key === "string" && matches(cursor.key))
+          cursor.delete();
+        cursor.continue();
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
   async clear(): Promise<void> {
     await this.request("readwrite", (store) => store.clear());
   }
