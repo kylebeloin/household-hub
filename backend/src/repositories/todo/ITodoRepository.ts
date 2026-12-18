@@ -3,6 +3,8 @@ import type {
   ITodoItem,
   ITodoItemInput,
   ITodoItemUpdate,
+  ITodoList,
+  ITodoListInput,
 } from "../../models/todo";
 import type { Result } from "../../utils/types";
 
@@ -12,6 +14,28 @@ export interface ITodoRepository {
     actorId: string,
     expectedHouseholdId?: string,
   ): Promise<Result<ITodoItem[], DomainError>>;
+  /** Lists all todo lists for the household. */
+  listLists(
+    actorId: string,
+    expectedHouseholdId?: string,
+  ): Promise<Result<ITodoList[], DomainError>>;
+  createList(
+    actorId: string,
+    id: string,
+    data: ITodoListInput,
+    expectedHouseholdId?: string,
+  ): Promise<Result<ITodoList, DomainError>>;
+  renameList(
+    actorId: string,
+    id: string,
+    data: ITodoListInput,
+    expectedHouseholdId?: string,
+  ): Promise<Result<ITodoList, DomainError>>;
+  deleteList(
+    actorId: string,
+    id: string,
+    expectedHouseholdId?: string,
+  ): Promise<Result<null, DomainError>>;
   create(
     actorId: string,
     id: string,

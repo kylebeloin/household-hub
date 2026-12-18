@@ -11,10 +11,10 @@ export class MockAuthService implements IAuthService {
     return this.auth.login(email, password);
   }
 
-  async currentUser(token: string): Promise<IUser | null> {
+  async currentSession(token: string) {
     return this.staleSession?.token === token
-      ? this.staleSession.user
-      : this.auth.currentUser(token);
+      ? { user: this.staleSession.user, expiresAt: 2_000_000_000 }
+      : this.auth.currentSession(token);
   }
 
   changePassword(id: string, currentPassword: string, newPassword: string) {

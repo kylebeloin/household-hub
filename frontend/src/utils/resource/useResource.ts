@@ -63,17 +63,17 @@ function createResource<T>(
 /**
  * Shares one request per loader between renders of a component that never
  * committed (Suspense throttling and StrictMode discard their state), so each
- * retry reads the same promise instead of fetching again. A mounted consumer
- * releases it on unmount, and a failed load is never reused.
+ * retry reads the same promise instead of fetching again. That includes a
+ * failure: React retries an uncommitted render after a rejection, and a new
+ * request there would suspend again instead of reaching the ErrorBoundary,
+ * looping while offline. A mounted consumer releases it on unmount or a new
+ * loader, and `refresh` replaces it.
  */
 function acquireResource<T>(load: Loader<T>): IResource<T> {
   const existing = inFlight.get(load) as IResource<T> | undefined;
   if (existing) return existing;
   const resource = createResource(load);
   inFlight.set(load, resource);
-  resource.promise.catch(() => {
-    if (inFlight.get(load) === resource) inFlight.delete(load);
-  });
   return resource;
 }
 

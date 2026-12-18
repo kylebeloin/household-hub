@@ -9,7 +9,11 @@ import type {
 } from "../controllers";
 import type { IDatabaseConnection } from "../db/Database";
 import type { AuthService } from "../services/auth";
-import { calendarEventInputSchema } from "../services/calendar";
+import {
+  calendarEventInputSchema,
+  occurrenceInputSchema,
+  occurrenceKeySchema,
+} from "../services/calendar";
 import { choreInputSchema } from "../services/chore";
 import { unwrap } from "../utils/unwrap";
 
@@ -228,9 +232,14 @@ export async function seedHousehold(services: ISeedServices) {
       startsAt: start.toString(),
       endsAt: start.add({ minutes: spec.length }).toString(),
     });
-    unwrap(await services.calendarEvents.create(admin.id, input));
+    const event = unwrap(await services.calendarEvents.create(admin.id, input));
     eventCount++;
+    return event;
   }
+  const at = (date: Temporal.PlainDate, time: string) =>
+    date
+      .toZonedDateTime({ timeZone, plainTime: Temporal.PlainTime.from(time) })
+      .toInstant();
   async function allDay(spec: IAllDaySpec) {
     const input = calendarEventInputSchema.parse({
       allDay: true,
@@ -258,7 +267,7 @@ export async function seedHousehold(services: ISeedServices) {
     who: ["sam"],
     rrule: "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",
   });
-  await timed({
+  const soccer = await timed({
     calendar: "Kids",
     title: "Soccer practice",
     date: onOrBefore(past, 2),
@@ -268,7 +277,7 @@ export async function seedHousehold(services: ISeedServices) {
     location: "Riverside Park, field 3",
     rrule: "FREQ=WEEKLY;BYDAY=TU,TH",
   });
-  await timed({
+  const piano = await timed({
     calendar: "Kids",
     title: "Piano lesson",
     date: onOrBefore(past, 3),
@@ -318,6 +327,38 @@ export async function seedHousehold(services: ISeedServices) {
     who: ["jordan"],
     rrule: "FREQ=YEARLY",
   });
+
+  // Recurrence exceptions in the coming fortnight: one moved, one cancelled.
+  const movedSoccer = onOrBefore(day(9), 4);
+  const movedStart = at(movedSoccer, "18:00");
+  unwrap(
+    await services.calendarEvents.updateOccurrence(
+      admin.id,
+      soccer.id,
+      occurrenceKeySchema.parse(at(movedSoccer, "17:00").toString()),
+      occurrenceInputSchema.parse({
+        allDay: false,
+        title: "Soccer practice (indoors)",
+        location: "Riverside rec centre gym",
+        startsAt: movedStart.toString(),
+        endsAt: movedStart.add({ minutes: 90 }).toString(),
+      }),
+    ),
+  );
+  unwrap(
+    await services.calendarEvents.cancelOccurrence(
+      admin.id,
+      piano.id,
+      occurrenceKeySchema.parse(at(onOrBefore(day(13), 3), "16:00").toString()),
+    ),
+  );
+
+  // A member who hides a shared calendar from their own view.
+  unwrap(
+    await services.userSettings.update(ids.sam, {
+      hiddenCalendarIds: [calendarId("School")],
+    }),
+  );
 
   // Edge cases: multi-day, spanning today, past midnight, overlapping and another zone.
   await allDay({
@@ -417,12 +458,18 @@ export async function seedHousehold(services: ISeedServices) {
     eventCount++;
   }
 
+  const travel = unwrap(
+    await services.todos.createList(admin.id, { name: "Travel" }),
+  );
+  const homeUpkeep = unwrap(
+    await services.todos.createList(admin.id, { name: "Home upkeep" }),
+  );
   // To-dos: assigned, unassigned, long, and some completed today.
-  const todoSpecs: [string, Person | null, boolean][] = [
-    ["Book flights for the holidays", "alex", false],
-    ["Renew passport", "sam", false],
+  const todoSpecs: [string, Person | null, boolean, string?][] = [
+    ["Book flights for the holidays", "alex", false, travel.id],
+    ["Renew passport", "sam", false, travel.id],
     ["Call the insurance company about the claim", "alex", false],
-    ["Fix the squeaky hinge on the back door", "jordan", false],
+    ["Fix the squeaky hinge on the back door", "jordan", false, homeUpkeep.id],
     ["Return library books", "riley", false],
     [
       "Schedule annual physicals for everyone before the end of the year",
@@ -431,17 +478,18 @@ export async function seedHousehold(services: ISeedServices) {
     ],
     ["Order birthday present for Jordan", "sam", false],
     ["Sign permission slip", "riley", false],
-    ["Replace smoke detector batteries", null, false],
-    ["Sort the donation pile in the garage", "jordan", false],
-    ["Pay the water bill", "alex", true],
+    ["Replace smoke detector batteries", null, false, homeUpkeep.id],
+    ["Sort the donation pile in the garage", "jordan", false, homeUpkeep.id],
+    ["Pay the water bill", "alex", true, homeUpkeep.id],
     ["Pick up dry cleaning", "sam", true],
     ["Practice spelling words", "riley", true],
     ["Email the landlord", null, false],
   ];
-  for (const [title, assignee, done] of todoSpecs) {
+  for (const [title, assignee, done, listId] of todoSpecs) {
     const item = unwrap(
       await services.todos.create(admin.id, {
         title,
+        listId,
         assigneeUserId: assignee ? ids[assignee] : null,
       }),
     );

@@ -113,6 +113,13 @@
       "group": { "kind": "test", "isDefault": true }
     },
     {
+      "label": "Household Hub: Test offline services",
+      "type": "npm",
+      "script": "test:web:offline",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
       "label": "Household Hub: Test backend",
       "detail": "Runs in the api container against PostgreSQL",
       "type": "npm",
@@ -129,6 +136,30 @@
       "group": "test"
     },
     {
+      "label": "Household Hub: Test loading behavior",
+      "detail": "Tests route loading and recovery, calendar agenda loading, and grocery loading",
+      "type": "npm",
+      "script": "test:e2e:loading",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Household Hub: Test offline support",
+      "detail": "Tests saved calendar reads and offline launch from the production preview",
+      "type": "npm",
+      "script": "test:e2e:offline",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Household Hub: Test to-do lists",
+      "detail": "Only the to-do list e2e spec, with the same stack preparation",
+      "type": "npm",
+      "script": "test:e2e:todos",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
       "label": "Household Hub: Test e2e (UI)",
       "detail": "Playwright UI mode",
       "type": "shell",
@@ -138,12 +169,28 @@
       "group": "test"
     },
     {
+      "label": "Household Hub: View e2e trace",
+      "detail": "Open a Playwright trace from the workspace",
+      "type": "process",
+      "command": "npm",
+      "args": ["run", "test:e2e:trace", "--", "${input:playwrightTrace}"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
       "label": "Household Hub: Test all",
       "detail": "Dev script, frontend, backend and e2e tests",
       "type": "npm",
       "script": "test",
       "problemMatcher": [],
       "group": "test"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "playwrightTrace",
+      "type": "promptString",
+      "description": "Path to a Playwright trace ZIP, relative to the workspace"
     }
   ]
 }

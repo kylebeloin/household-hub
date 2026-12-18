@@ -13,9 +13,11 @@ applyTo: "frontend/src/{components/**,**/*.css}"
 - Components are presentational. Global data comes from a context (`useUser()`, `useHousehold()`); screen state comes from a view-model hook in the nearest stateful component.
 - Props interfaces are `IFooProps` (`I` prefix) and live in the component file unless shared.
 - **Established.** A form's field values type is `I{Component}FormInputs` in its own file beside the component (`Login/ILoginFormInputs.ts`), passed to `useFormInput<T>()`.
-- **Adopt.** An edit form sends only the fields the user changed, so a form opened before another user's edit cannot overwrite it; this matters most for privileged fields such as a member's `role` (`MemberManagement` includes `role` only when it differs).
+- **Adopt.** An edit form compares against values captured when editing began and sends only changed fields, so a refresh cannot turn another user's edit into an unintended overwrite. Enforced: concurrent-edit tests, not lint.
 - **Established.** `Form`'s `action` throws for a failure (shown with `messages.failed` and a notification) and returns an `IFormOutcome` (`{ error }` or `{ message }`) for an expected result that is not an exception, such as a message from a view-model command.
-- `components/index.ts` is the public barrel. **Heavy or dev-only components are not exported from barrels**; import them by module path so they stay out of the main bundle (barrels are evaluated by it).
+- **An inline create field owns Enter.** When not composing text, prevent the field's Enter default and run the same guarded action as its create button, not the parent form's submit. Enforced: `e2e/tests/todo-list-management.spec.ts`.
+- **Preserve drafts when a selected option is deleted.** Show the choice is unavailable and validate it against the latest options before saving. Require a new choice rather than silently switching the draft to another target. Enforced: `e2e/tests/todo-list-management.spec.ts`.
+- **Established.** There is no root `components` barrel. Import a domain's folder (`components/calendar`) or a component's module path (`components/navigation/AppBar`), so a page or the app shell loads only the components it uses; in development each module is a separate request, and a root barrel would pull every feature into the first screen. **Heavy or dev-only components are not exported from domain barrels either**; import them by module path. Enforced: the barrel is deleted, and the page-loading end-to-end test fails if the first screen waits on another page.
 
 ## Accessibility (required)
 
@@ -39,6 +41,7 @@ The main device is a phone or a tablet in kiosk mode. Design for touch first.
 - Under `@media (pointer: coarse)`, give anything tappable at least `var(--tap-target)` (or 1.75rem for dense calendar chips). Keep `:hover` styles inside `@media (hover: hover)`.
 - Use `useMediaQuery(compactQuery)` from `utils/media` when a layout changes on small screens, such as collapsing a filter behind a button.
 - **The document never scrolls.** `pages/Layout.tsx` is a `100dvh` grid: `AppBar` on top, `main` (the only scroller) and `TabBar` at the bottom, which becomes a side rail on wide screens. Do not rely on window scroll; pad fixed chrome with `env(safe-area-inset-*)`.
+- **Established.** View-transition snapshots paint above the whole page and ignore `overflow`, so a scroller that holds animated items is a named `view-transition-group: contain` group with `animation: none` and clipped `::view-transition-group-children` (`app-main` on `main`, `kiosk-tasks`; see `global.css`). Otherwise moving items cover the app bar and tab bar. Enforced: `e2e/tests/home-checklist-transitions.spec.ts`.
 
 ## Notifications (`components/notifications`)
 

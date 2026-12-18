@@ -1,4 +1,5 @@
 {
   "jest.rootPath": "frontend",
+  "jest.jestCommandLine": "npm test -- --config ./jest.config.js",
   "jestrunner.nodeTestCommand": "node --import tsx"
 }

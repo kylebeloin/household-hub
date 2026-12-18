@@ -1,7 +1,12 @@
 import { createElement, lazy } from "react";
 import type { RouteObject } from "react-router";
-import { DevPage, type IDevPageSummary } from "./DevPage";
+import type { IDevPageSummary } from "./DevPage";
 import { Layout } from "./Layout";
+
+// Dev pages use React.lazy, not lazyPage, so production never preloads them.
+const DevPage = lazy(() =>
+  import("./DevPage").then((module) => ({ default: module.DevPage })),
+);
 
 /** Pages are lazy so their code is only fetched when visited. */
 const pages: (IDevPageSummary & Pick<RouteObject, "Component">)[] = [

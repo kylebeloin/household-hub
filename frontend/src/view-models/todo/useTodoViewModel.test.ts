@@ -7,15 +7,24 @@ import {
   type ReactNode,
 } from "react";
 import { CurrentHouseholdContext } from "../../contexts/household";
-import { todos } from "../../contexts/todo";
+import { TodoListsContext } from "../../contexts/todo/TodoListsContext";
+import {
+  TodosContext,
+  TodosStoreContext,
+} from "../../contexts/todo/TodosContext";
 import { SignedInUserContext } from "../../contexts/user";
-import type { IHouseholdMember, ITodoItem, IUser } from "../../models";
+import type {
+  IHouseholdMember,
+  ITodoItem,
+  ITodoList,
+  IUser,
+} from "../../models";
 import type { IHouseholdData } from "../../services/household";
 import { TodoStatus } from "./TodoStatus";
 import { TodoTab } from "./TodoTab";
 import { useTodoViewModel } from "./useTodoViewModel";
 
-type TodoStore = NonNullable<ContextType<typeof todos.storeContext>>;
+type TodoStore = NonNullable<ContextType<typeof TodosStoreContext>>;
 
 const settings = {
   color: null,
@@ -67,13 +76,28 @@ const todo = (
 });
 
 const done = "2026-12-08T09:00:00Z";
+const gardenId = "list-2";
+const general: ITodoList = {
+  id: "list-1",
+  householdId: household.id,
+  name: "General",
+  isDefault: true,
+  createdAt: done,
+  updatedAt: done,
+};
+const garden: ITodoList = {
+  ...general,
+  id: gardenId,
+  name: "Garden",
+  isDefault: false,
+};
 
 const items = [
   todo("mine", "alex"),
-  todo("sams", "sam"),
+  { ...todo("sams", "sam"), listId: gardenId },
   todo("anyone", null),
   todo("former", "gone"),
-  todo("mine-done", "alex", done),
+  { ...todo("mine-done", "alex", done), listId: gardenId },
   todo("sams-done", "sam", done),
 ];
 
@@ -82,18 +106,23 @@ function provide<T>(context: Context<T | null>, value: Partial<T>) {
     createElement(context.Provider, { value: value as T }, children);
 }
 
-function wrapperOf(store: Partial<TodoStore> = {}) {
+function wrapperOf(store: Partial<TodoStore> = {}, todos = items) {
   const layers = [
     provide(SignedInUserContext, user),
     provide(CurrentHouseholdContext, household),
-    provide(todos.valueContext, { value: items }),
-    provide(todos.storeContext, store),
+    provide(TodosContext, { value: todos }),
+    provide(TodoListsContext, { value: [general, garden] }),
+    provide(TodosStoreContext, store),
   ];
   return ({ children }: { children: ReactNode }) =>
     layers.reduceRight<ReactNode>((inner, layer) => layer(inner), children);
 }
 
 const ids = (list: { id: string }[]) => list.map((item) => item.id);
+
+function visibleIds({ groups }: ReturnType<typeof useTodoViewModel>) {
+  return groups.flatMap((group) => ids(group.items));
+}
 
 describe("useTodoViewModel", () => {
   it("starts on my open to-dos, assigning new ones to me", () => {
@@ -103,7 +132,7 @@ describe("useTodoViewModel", () => {
 
     expect(result.current.tab).toBe(TodoTab.Mine);
     expect(result.current.status).toBe(TodoStatus.Open);
-    expect(ids(result.current.items)).toEqual(["mine"]);
+    expect(visibleIds(result.current)).toEqual(["mine"]);
     expect(result.current.defaultAssigneeId).toBe("alex");
     expect(result.current.emptyMessage).toBe("You have no open to-dos.");
     expect(result.current.members).toBe(household.members);
@@ -116,11 +145,14 @@ describe("useTodoViewModel", () => {
 
     act(() => result.current.setTab(TodoTab.Everyone));
 
-    expect(ids(result.current.items)).toEqual([
-      "mine",
-      "sams",
-      "anyone",
-      "former",
+    expect(
+      result.current.groups.map(({ name, items: groupItems }) => [
+        name,
+        ids(groupItems),
+      ]),
+    ).toEqual([
+      ["General", ["mine", "anyone", "former"]],
+      ["Garden", ["sams"]],
     ]);
     expect(result.current.defaultAssigneeId).toBeNull();
     expect(result.current.emptyMessage).toBe(
@@ -134,13 +166,38 @@ describe("useTodoViewModel", () => {
     });
 
     act(() => result.current.setStatus(TodoStatus.Done));
-    expect(ids(result.current.items)).toEqual(["mine-done"]);
+    expect(visibleIds(result.current)).toEqual(["mine-done"]);
     expect(result.current.emptyMessage).toBe(
       "Nothing completed in the last day.",
     );
 
     act(() => result.current.setTab(TodoTab.Everyone));
-    expect(ids(result.current.items)).toEqual(["mine-done", "sams-done"]);
+    expect(visibleIds(result.current)).toEqual(["sams-done", "mine-done"]);
+  });
+
+  it("combines the list, assignee and status filters", () => {
+    const { result } = renderHook(() => useTodoViewModel(), {
+      wrapper: wrapperOf(),
+    });
+
+    act(() => result.current.setListId(gardenId));
+    expect(visibleIds(result.current)).toEqual([]);
+    expect(result.current.defaultListId).toBe(gardenId);
+
+    act(() => result.current.setTab(TodoTab.Everyone));
+    expect(visibleIds(result.current)).toEqual(["sams"]);
+
+    act(() => result.current.setStatus(TodoStatus.Done));
+    expect(visibleIds(result.current)).toEqual(["mine-done"]);
+  });
+
+  it("keeps a visible item when its list is not in the current snapshot", () => {
+    const moved = { ...todo("moved", "alex"), listId: "not-loaded" };
+    const { result } = renderHook(() => useTodoViewModel(), {
+      wrapper: wrapperOf({}, [moved]),
+    });
+
+    expect(visibleIds(result.current)).toEqual(["moved"]);
   });
 
   it("adds through the store", async () => {

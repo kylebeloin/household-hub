@@ -24,6 +24,7 @@ export {
   type IAgendaItem,
 } from "./useAgendaViewModel";
 export { useCalendarViewModel } from "./useCalendarViewModel";
+export { useCalendarNavigationViewModel } from "./useCalendarNavigationViewModel";
 export {
   calendarPalette,
   useCalendarManagerViewModel,

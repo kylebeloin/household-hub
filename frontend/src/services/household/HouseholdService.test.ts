@@ -3,9 +3,10 @@
  */
 import { describe, expect, it, jest } from "@jest/globals";
 import { ZodError } from "zod";
-import { SessionExpiredError } from "../errors";
+import { NetworkError, SessionExpiredError } from "../errors";
+import { OfflineCache } from "../offline";
+import { HouseholdService } from ".";
 import { HouseholdContextChangedError } from "./errors";
-import { HouseholdService } from "./HouseholdService";
 
 const householdId = "00000000-0000-4000-8000-000000000001";
 
@@ -46,7 +47,9 @@ describe("HouseholdService.getHousehold", () => {
     const fetchSpy = stubFetch(respond(200, household), respond(200, [member]));
     const { signal } = new AbortController();
 
-    await expect(HouseholdService.getHousehold(signal)).resolves.toEqual({
+    await expect(
+      HouseholdService.getHousehold(householdId, signal),
+    ).resolves.toEqual({
       ...household,
       members: [member],
     });
@@ -66,14 +69,14 @@ describe("HouseholdService.getHousehold", () => {
   it("returns null without loading members when the user has no household", async () => {
     const fetchSpy = stubFetch(respond(404));
 
-    await expect(HouseholdService.getHousehold()).resolves.toBeNull();
+    await expect(HouseholdService.getHousehold(null)).resolves.toBeNull();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it("rejects when the household request fails", async () => {
     stubFetch(respond(500));
 
-    await expect(HouseholdService.getHousehold()).rejects.toThrow(
+    await expect(HouseholdService.getHousehold(householdId)).rejects.toThrow(
       "Household request failed",
     );
   });
@@ -81,7 +84,7 @@ describe("HouseholdService.getHousehold", () => {
   it("rejects when the members request fails", async () => {
     stubFetch(respond(200, household), respond(403));
 
-    await expect(HouseholdService.getHousehold()).rejects.toThrow(
+    await expect(HouseholdService.getHousehold(householdId)).rejects.toThrow(
       "Household members request failed",
     );
   });
@@ -90,16 +93,18 @@ describe("HouseholdService.getHousehold", () => {
     "reports an expired session when loading household data (members: %s)",
     async (members) => {
       stubFetch(...(members ? [respond(200, household)] : []), respond(401));
-      await expect(HouseholdService.getHousehold()).rejects.toBeInstanceOf(
-        SessionExpiredError,
-      );
+      await expect(
+        HouseholdService.getHousehold(householdId),
+      ).rejects.toBeInstanceOf(SessionExpiredError);
     },
   );
 
   it("rejects a household that does not match the schema", async () => {
     const fetchSpy = stubFetch(respond(200, { ...household, name: 1 }));
 
-    await expect(HouseholdService.getHousehold()).rejects.toThrow(ZodError);
+    await expect(HouseholdService.getHousehold(householdId)).rejects.toThrow(
+      ZodError,
+    );
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -109,7 +114,24 @@ describe("HouseholdService.getHousehold", () => {
       respond(200, [{ ...member, role: "owner" }]),
     );
 
-    await expect(HouseholdService.getHousehold()).rejects.toThrow(ZodError);
+    await expect(HouseholdService.getHousehold(householdId)).rejects.toThrow(
+      ZodError,
+    );
+  });
+
+  it("does not restore household data for a different membership", async () => {
+    OfflineCache.instance.setUser(member.id);
+    const fetch = stubFetch(respond(200, household), respond(200, [member]));
+    await HouseholdService.getHousehold(householdId);
+    fetch.mockRejectedValue(new TypeError("disconnected"));
+
+    await expect(HouseholdService.getHousehold(null)).rejects.toBeInstanceOf(
+      NetworkError,
+    );
+    await expect(HouseholdService.getHousehold(householdId)).resolves.toEqual({
+      ...household,
+      members: [member],
+    });
   });
 });
 
@@ -118,8 +140,10 @@ describe("HouseholdService writes", () => {
 
   it("creates a household without a household header", async () => {
     const fetchSpy = stubFetch(respond(201, household));
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
 
     await expect(HouseholdService.create(input)).resolves.toBeUndefined();
+    expect(clear).toHaveBeenCalledTimes(1);
 
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/household",
@@ -133,8 +157,10 @@ describe("HouseholdService writes", () => {
 
   it("updates the household scoped to its id", async () => {
     const fetchSpy = stubFetch(respond(200, household));
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
 
     await HouseholdService.update(householdId, input);
+    expect(clear).not.toHaveBeenCalled();
 
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/household",
@@ -170,8 +196,10 @@ describe("HouseholdService writes", () => {
 
   it("deletes the household", async () => {
     const fetchSpy = stubFetch(respond(204));
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
 
     await expect(HouseholdService.delete(householdId)).resolves.toBeUndefined();
+    expect(clear).toHaveBeenCalledTimes(1);
 
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/household",
@@ -210,9 +238,11 @@ describe("HouseholdService writes", () => {
 
   it("reports a changed household", async () => {
     stubFetch(respond(409, { code: "HOUSEHOLD_CONTEXT_CHANGED" }));
+    const clear = jest.spyOn(OfflineCache.instance, "clear");
 
     await expect(HouseholdService.delete(householdId)).rejects.toBeInstanceOf(
       HouseholdContextChangedError,
     );
+    expect(clear).not.toHaveBeenCalled();
   });
 });

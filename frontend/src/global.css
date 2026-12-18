@@ -174,13 +174,17 @@ button:focus-visible {
 ::view-transition-new(.task-checklist),
 ::view-transition-group(kiosk-tasks),
 ::view-transition-old(kiosk-tasks),
-::view-transition-new(kiosk-tasks) {
+::view-transition-new(kiosk-tasks),
+::view-transition-group(app-main),
+::view-transition-old(app-main),
+::view-transition-new(app-main) {
   animation: none;
 }
 
-/* Keep reordered task snapshots clipped to their checklist and the kiosk panel that scrolls it. */
+/* Keep reordered task snapshots clipped to their checklist and to the panel that scrolls it. */
 ::view-transition-group-children(.task-checklist),
-::view-transition-group-children(kiosk-tasks) {
+::view-transition-group-children(kiosk-tasks),
+::view-transition-group-children(app-main) {
   overflow: clip;
 }
 

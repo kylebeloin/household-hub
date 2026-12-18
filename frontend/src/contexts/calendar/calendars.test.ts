@@ -16,7 +16,10 @@ function scope() {
   const write = jest.fn(async (work: () => Promise<unknown>) => {
     await work();
   });
-  return { write, commands: calendars.commands({ household, write }) };
+  return {
+    write,
+    commands: calendars.commands({ household, write }),
+  };
 }
 
 describe("calendars", () => {

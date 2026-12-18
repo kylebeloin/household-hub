@@ -1,5 +1,5 @@
 import { assertHouseholdUnchanged } from "./assertHouseholdUnchanged";
-import { SessionExpiredError } from "../errors";
+import { fetchWithNetworkError, SessionExpiredError } from "../errors";
 import { HttpStatus } from "../../utils/http";
 
 /**
@@ -12,7 +12,7 @@ export async function householdRequest(
   householdId?: string,
   init: RequestInit = {},
 ): Promise<Response> {
-  const response = await fetch(path, {
+  const response = await fetchWithNetworkError(path, {
     ...init,
     headers: {
       ...(init.body ? { "Content-Type": "application/json" } : {}),

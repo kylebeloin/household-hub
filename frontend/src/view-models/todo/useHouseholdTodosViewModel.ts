@@ -1,8 +1,5 @@
-import {
-  useCurrentHousehold,
-  useResourceValue,
-} from "../../contexts/household";
-import { todos as todoResource } from "../../contexts/todo";
+import { useCurrentHousehold } from "../../contexts/household";
+import { useTodos } from "../../contexts/todo";
 import type { IHouseholdMember, ITodoItem } from "../../models";
 
 export interface IHouseholdTodo {
@@ -14,7 +11,7 @@ export interface IHouseholdTodo {
 /** Every open to-do in the household with who it is for; `personId` narrows them to that member's and unassigned ones. */
 export function useHouseholdTodosViewModel(personId: string | null = null) {
   const household = useCurrentHousehold();
-  const todos = useResourceValue(todoResource);
+  const todos = useTodos();
   return {
     items: todos
       .filter(

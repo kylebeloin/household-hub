@@ -5,7 +5,8 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { ZodError } from "zod";
 import type { CalendarEventInput, OccurrenceInput } from "../../models";
 import { HouseholdContextChangedError } from "../household";
-import { CalendarEventService } from "./CalendarEventService";
+import { OfflineCache } from "../offline";
+import { CalendarEventService } from "./index";
 
 const householdId = "00000000-0000-4000-8000-000000000001";
 const calendarId = "00000000-0000-4000-8000-000000000005";
@@ -167,8 +168,17 @@ describe("CalendarEventService", () => {
     "$name sends $method $path",
     async ({ call, path, method, status, body, result }) => {
       const fetchSpy = stubFetch(respond(status, result));
+      const invalidate = jest.spyOn(OfflineCache.instance, "invalidate");
 
       await expect(call()).resolves.toEqual(result);
+      expect(invalidate).toHaveBeenCalledTimes(method === "GET" ? 0 : 1);
+      if (method !== "GET")
+        expect(invalidate).toHaveBeenCalledWith([
+          {
+            resource: "calendar-events:list",
+            keyPrefix: `${householdId}/`,
+          },
+        ]);
 
       const [url, init] = fetchSpy.mock.calls[0] ?? [];
       expect(url).toBe(path);
@@ -187,8 +197,10 @@ describe("CalendarEventService", () => {
     "$name rejects an unexpected status",
     async ({ call, status }) => {
       stubFetch(respond(status === 200 ? 201 : 200, timedEvent));
+      const invalidate = jest.spyOn(OfflineCache.instance, "invalidate");
 
       await expect(call()).rejects.toThrow(/failed$/);
+      expect(invalidate).not.toHaveBeenCalled();
     },
   );
 
@@ -212,6 +224,21 @@ describe("CalendarEventService", () => {
     );
   });
 
+  it("reports an invalidation failure without rejecting a saved event", async () => {
+    stubFetch(respond(201, timedEvent));
+    const error = new Error("storage unavailable");
+    jest.spyOn(OfflineCache.instance, "invalidate").mockRejectedValue(error);
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+
+    await expect(
+      CalendarEventService.create(householdId, eventInput),
+    ).resolves.toEqual(timedEvent);
+    expect(warn).toHaveBeenCalledWith(
+      "Could not invalidate offline reads after create",
+      error,
+    );
+  });
+
   it("rejects an event that does not match its all-day variant", async () => {
     stubFetch(respond(200, { ...timedEvent, allDay: true }));
 
@@ -222,6 +249,65 @@ describe("CalendarEventService", () => {
 });
 
 describe("CalendarEventService.list", () => {
+  it("rejects a null range before building the cache key or fetching", async () => {
+    const fetchSpy = jest.spyOn(globalThis, "fetch");
+
+    await expect(
+      CalendarEventService.list(householdId, null as never),
+    ).rejects.toThrow(ZodError);
+
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("uses the last valid range when the request cannot connect", async () => {
+    OfflineCache.instance.setUser("calendar-user");
+    await OfflineCache.instance.clear();
+    const range = {
+      from: "2026-03-01",
+      to: "2026-03-31",
+      calendarIds: [calendarId],
+    };
+    const fetchSpy = stubFetch(respond(200, [timedOccurrence]));
+    try {
+      await CalendarEventService.list(householdId, range);
+      fetchSpy.mockRejectedValue(new TypeError("offline"));
+      await expect(
+        CalendarEventService.list(householdId, {
+          ...range,
+          calendarIds: [...range.calendarIds],
+        }),
+      ).resolves.toEqual([timedOccurrence]);
+      await expect(
+        CalendarEventService.list(householdId, {
+          ...range,
+          calendarIds: [],
+        }),
+      ).rejects.toThrow("Could not connect");
+    } finally {
+      await OfflineCache.instance.clear();
+      OfflineCache.instance.setUser(null);
+    }
+  });
+
+  it("does not restore a saved event range after deleting an event", async () => {
+    OfflineCache.instance.setUser("calendar-user");
+    const range = { from: "2026-03-01", to: "2026-03-31" };
+    const fetchSpy = jest
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(respond(200, [timedOccurrence]))
+      .mockResolvedValueOnce(respond(204))
+      .mockRejectedValue(new TypeError("offline"));
+
+    await expect(
+      CalendarEventService.list(householdId, range),
+    ).resolves.toEqual([timedOccurrence]);
+    await CalendarEventService.remove(householdId, eventId);
+    await expect(CalendarEventService.list(householdId, range)).rejects.toThrow(
+      "Could not connect",
+    );
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+  });
+
   it("queries the range and passes the signal through", async () => {
     const fetchSpy = stubFetch(
       respond(200, [timedOccurrence, allDayOccurrence]),

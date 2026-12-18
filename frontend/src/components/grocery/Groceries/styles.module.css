@@ -24,6 +24,10 @@
   border-bottom: var(--border-subtle);
 }
 
+.shopAgainSkeleton {
+  display: inline-flex;
+}
+
 .empty {
   composes: empty from "../../todo/Todos/styles.module.css";
 }
@@ -58,4 +62,10 @@
 
 .pending {
   opacity: var(--opacity-disabled);
+}
+
+@media (pointer: coarse) {
+  .shopAgainSkeleton {
+    min-height: var(--tap-target);
+  }
 }

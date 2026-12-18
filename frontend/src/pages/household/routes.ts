@@ -1,6 +1,10 @@
 import type { RouteObject } from "react-router";
-import { HouseholdPage } from "./HouseholdPage";
+import { lazyPage } from "../../utils/routing";
 import { Layout } from "./Layout";
+
+const HouseholdPage = lazyPage(() =>
+  import("./HouseholdPage").then((module) => module.HouseholdPage),
+);
 
 export const routes: RouteObject = {
   path: "household",

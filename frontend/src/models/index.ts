@@ -68,8 +68,11 @@ export {
 export { userSchema, type IUser } from "./user";
 export {
   todoItemSchema,
+  todoListSchema,
   type ITodoItem,
   type ITodoInput,
+  type ITodoList,
+  type ITodoListInput,
   type ITodoUpdate,
 } from "./todo";
 export {

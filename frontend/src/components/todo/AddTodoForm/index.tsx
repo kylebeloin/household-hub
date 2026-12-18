@@ -1,10 +1,12 @@
-import type { IHouseholdMember, ITodoInput } from "../../../models";
+import { useState } from "react";
+import type { IHouseholdMember, ITodoInput, ITodoList } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { AssigneeSelect } from "../AssigneeSelect";
+import { TodoListPicker } from "../TodoListPicker";
 import type { IAddTodoFormInputs } from "./IAddTodoFormInputs";
 
 const messages: IFormMessages = {
@@ -22,6 +24,8 @@ const messages: IFormMessages = {
 interface IAddTodoFormProps {
   members: IHouseholdMember[];
   defaultAssigneeId: string | null;
+  defaultListId: string;
+  lists: ITodoList[];
   onAdd: (input: ITodoInput) => Promise<void>;
   /** Called after a successful add. */
   onAdded?: () => void;
@@ -30,11 +34,15 @@ interface IAddTodoFormProps {
 export function AddTodoForm({
   members,
   defaultAssigneeId,
+  defaultListId,
+  lists,
   onAdd,
   onAdded,
 }: IAddTodoFormProps) {
+  const [creatingList, setCreatingList] = useState(false);
   const { values, bind, set, reset } = useFormInput<IAddTodoFormInputs>({
     title: "",
+    listId: defaultListId,
     assigneeUserId: defaultAssigneeId,
   });
 
@@ -43,11 +51,18 @@ export function AddTodoForm({
       action={() =>
         onAdd({
           title: values.title.trim(),
+          listId: values.listId,
           assigneeUserId: values.assigneeUserId,
         })
       }
       messages={messages}
-      validate={() => (values.title.trim() ? null : "Enter a title.")}
+      disabled={creatingList}
+      validate={() => {
+        if (!values.title.trim()) return "Enter a title.";
+        if (!lists.some((list) => list.id === values.listId))
+          return "Select an available list.";
+        return null;
+      }}
       onSuccess={() => {
         reset();
         onAdded?.();
@@ -56,6 +71,12 @@ export function AddTodoForm({
       onStale={() => {}}
     >
       <TextField label="Title" required maxLength={200} {...bind("title")} />
+      <TodoListPicker
+        lists={lists}
+        value={values.listId}
+        onChange={(value) => set("listId", value)}
+        onCreatingChange={setCreatingList}
+      />
       <AssigneeSelect
         members={members}
         value={values.assigneeUserId}

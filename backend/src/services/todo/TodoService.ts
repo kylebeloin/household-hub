@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { ITodoItemInput, ITodoItemUpdate } from "../../models/todo";
+import type {
+  ITodoItemInput,
+  ITodoItemUpdate,
+  ITodoListInput,
+} from "../../models/todo";
 import type { ITodoRepository } from "../../repositories/todo";
 
 export class TodoService {
@@ -7,6 +11,36 @@ export class TodoService {
 
   list(actorId: string, expectedHouseholdId?: string) {
     return this.repository.list(actorId, expectedHouseholdId);
+  }
+
+  listLists(actorId: string, expectedHouseholdId?: string) {
+    return this.repository.listLists(actorId, expectedHouseholdId);
+  }
+
+  createList(
+    actorId: string,
+    input: ITodoListInput,
+    expectedHouseholdId?: string,
+  ) {
+    return this.repository.createList(
+      actorId,
+      randomUUID(),
+      input,
+      expectedHouseholdId,
+    );
+  }
+
+  renameList(
+    actorId: string,
+    id: string,
+    input: ITodoListInput,
+    expectedHouseholdId?: string,
+  ) {
+    return this.repository.renameList(actorId, id, input, expectedHouseholdId);
+  }
+
+  deleteList(actorId: string, id: string, expectedHouseholdId?: string) {
+    return this.repository.deleteList(actorId, id, expectedHouseholdId);
   }
 
   create(actorId: string, input: ITodoItemInput, expectedHouseholdId?: string) {

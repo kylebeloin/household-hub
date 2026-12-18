@@ -40,7 +40,7 @@ erDiagram
   HOUSEHOLD ||--o{ DEVICE : pairs
   HOUSEHOLD ||--o{ CALENDAR : owns
   HOUSEHOLD ||--o{ CHORE : has
-  HOUSEHOLD ||--o| TODO_LIST : owns
+  HOUSEHOLD ||--|{ TODO_LIST : owns
   TODO_LIST ||--o{ TODO_ITEM : contains
   USER |o--o{ TODO_ITEM : "assigned to"
   USER ||--o{ TODO_ITEM : creates
@@ -99,7 +99,9 @@ erDiagram
     string avatar_blob_key "nullable"
     string avatar_content_type "nullable" }
   TODO_LIST { uuid id PK
-    uuid household_id FK, UK
+    uuid household_id FK
+    string name "unique per household, ignoring case"
+    boolean is_default "one General list per household"
     timestamptz created_at
     timestamptz updated_at }
   TODO_ITEM { uuid id PK

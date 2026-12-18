@@ -1,4 +1,4 @@
-import { Chores } from "../../components";
+import { Chores } from "../../components/chore";
 
 export function ChoresPage() {
   return <Chores />;

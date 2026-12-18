@@ -1,4 +1,4 @@
-import { JobDashboard } from "../../components";
+import { JobDashboard } from "../../components/job";
 
 export function JobsPage() {
   return <JobDashboard />;

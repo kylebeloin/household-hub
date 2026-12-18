@@ -3,8 +3,10 @@
  */
 import { describe, expect, it, jest } from "@jest/globals";
 import { ZodError } from "zod";
+import { NetworkError } from "../errors";
 import { HouseholdContextChangedError } from "../household";
-import { CalendarService } from "./CalendarService";
+import { OfflineCache } from "../offline";
+import { CalendarService } from "./index";
 
 const householdId = "00000000-0000-4000-8000-000000000001";
 const calendarId = "00000000-0000-4000-8000-000000000005";
@@ -136,5 +138,42 @@ describe("CalendarService", () => {
     stubFetch(respond(200, [{ ...calendar, source: "google" }]));
 
     await expect(CalendarService.list(householdId)).rejects.toThrow(ZodError);
+  });
+
+  it("uses the last good calendar list after a network failure", async () => {
+    OfflineCache.instance.setUser("00000000-0000-4000-8000-000000000002");
+    jest
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(respond(200, [calendar]))
+      .mockRejectedValue(new TypeError("fetch failed"));
+
+    await expect(CalendarService.list(householdId)).resolves.toEqual([
+      calendar,
+    ]);
+    await expect(CalendarService.list(householdId)).resolves.toEqual([
+      calendar,
+    ]);
+    await expect(
+      CalendarService.list("00000000-0000-4000-8000-000000000099"),
+    ).rejects.toBeInstanceOf(NetworkError);
+  });
+
+  it("clears cached calendar metadata after a successful mutation", async () => {
+    OfflineCache.instance.setUser("00000000-0000-4000-8000-000000000002");
+    jest
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(respond(200, [calendar]))
+      .mockResolvedValueOnce(respond(201, calendar))
+      .mockRejectedValue(new TypeError("fetch failed"));
+
+    await CalendarService.list(householdId);
+    await CalendarService.create(householdId, {
+      name: "Family",
+      color: "#3366ff",
+    });
+
+    await expect(CalendarService.list(householdId)).rejects.toBeInstanceOf(
+      NetworkError,
+    );
   });
 });

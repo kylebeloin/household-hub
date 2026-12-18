@@ -14,8 +14,12 @@ import {
   validateParams,
   type IdParams,
 } from "../../middleware";
-import type { ITodoItem } from "../../models/todo";
-import { todoInputSchema, todoUpdateSchema } from "../../services/todo";
+import type { ITodoItem, ITodoList } from "../../models/todo";
+import {
+  todoInputSchema,
+  todoListInputSchema,
+  todoUpdateSchema,
+} from "../../services/todo";
 import { unwrap } from "../../utils/unwrap";
 import type { ITodoService } from "./types";
 
@@ -37,6 +41,63 @@ export class TodoController {
     return unwrap(
       await this.todos.list(
         this.current.user.id,
+        this.current.expectedHouseholdId,
+      ),
+    );
+  }
+
+  @Get("/lists", [validateHouseholdHeader])
+  async listLists(): Promise<ITodoList[]> {
+    return unwrap(
+      await this.todos.listLists(
+        this.current.user.id,
+        this.current.expectedHouseholdId,
+      ),
+    );
+  }
+
+  @Post(
+    "/lists",
+    [validateHouseholdHeader, validateBody(todoListInputSchema)],
+    {
+      status: HttpStatus.Created,
+    },
+  )
+  async createList(): Promise<ITodoList> {
+    return unwrap(
+      await this.todos.createList(
+        this.current.user.id,
+        this.current.validatedBody(),
+        this.current.expectedHouseholdId,
+      ),
+    );
+  }
+
+  @Patch("/lists/:id", [
+    validateHouseholdHeader,
+    validateParams(idParamsSchema),
+    validateBody(todoListInputSchema),
+  ])
+  async renameList(): Promise<ITodoList> {
+    return unwrap(
+      await this.todos.renameList(
+        this.current.user.id,
+        this.id,
+        this.current.validatedBody(),
+        this.current.expectedHouseholdId,
+      ),
+    );
+  }
+
+  @Delete("/lists/:id", [
+    validateHouseholdHeader,
+    validateParams(idParamsSchema),
+  ])
+  async deleteList(): Promise<void> {
+    unwrap(
+      await this.todos.deleteList(
+        this.current.user.id,
+        this.id,
         this.current.expectedHouseholdId,
       ),
     );

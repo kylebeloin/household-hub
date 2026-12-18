@@ -6,4 +6,5 @@ export {
 } from "./useHouseholdTodosViewModel";
 export { useMyTodosViewModel } from "./useMyTodosViewModel";
 export { useTodoItemViewModel } from "./useTodoItemViewModel";
+export { useTodoListManagerViewModel } from "./useTodoListManagerViewModel";
 export { useTodoViewModel } from "./useTodoViewModel";

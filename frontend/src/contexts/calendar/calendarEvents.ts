@@ -4,7 +4,10 @@ import type {
   ICalendarEventRange,
   OccurrenceInput,
 } from "../../models";
-import { CalendarEventService } from "../../services/calendar";
+import {
+  CalendarEventService,
+  calendarEventRangeKey,
+} from "../../services/calendar";
 import { defineHouseholdResource } from "../household";
 
 /** The occurrences in one range and the event writes, which reload it. */
@@ -16,7 +19,7 @@ export const calendarEvents = defineHouseholdResource({
     range: ICalendarEventRange,
   ): Promise<CalendarEventOccurrence[]> =>
     CalendarEventService.list(household.id, range, signal),
-  key: (range) => `${range.from}/${range.to}`,
+  key: calendarEventRangeKey,
   commands: ({ household, write }) => {
     const id = household.id;
     return {

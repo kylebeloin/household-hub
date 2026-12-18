@@ -1,5 +1,10 @@
 import type { CalendarEventOccurrence, ICalendar } from "../../../models";
-import { useAgendaViewModel } from "../../../view-models/calendar";
+import {
+  useAgendaViewModel,
+  type IAgendaItem,
+} from "../../../view-models/calendar";
+import { withSkeleton } from "../../loading";
+import { AgendaItemSkeleton } from "./Skeleton";
 import styles from "./styles.module.css";
 
 interface IAgendaViewProps {
@@ -10,6 +15,44 @@ interface IAgendaViewProps {
   hiddenCalendarIds: string[];
   onSelect: (occurrence: CalendarEventOccurrence, anchor: Element) => void;
 }
+
+interface IAgendaItemProps {
+  item: IAgendaItem;
+  onSelect: (occurrence: CalendarEventOccurrence, anchor: Element) => void;
+}
+
+function AgendaItemContent({ item, onSelect }: IAgendaItemProps) {
+  return (
+    <li className={styles.entry}>
+      <button
+        className={styles.item}
+        type="button"
+        onClick={(event) => onSelect(item.occurrence, event.currentTarget)}
+      >
+        <span
+          className={styles.swatch}
+          style={{ backgroundColor: item.color }}
+          aria-hidden="true"
+        />
+        <span className={styles.time}>{item.timeLabel}</span>
+        <span className={styles.body}>
+          <span className={styles.title}>{item.title}</span>
+          <span className={styles.details}>
+            {[item.location, item.calendarName, item.recurrence]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+export const AgendaItem = withSkeleton(
+  AgendaItemContent,
+  AgendaItemSkeleton,
+  "item",
+);
 
 /** The range's occurrences as a list of days. Suspends until they load. */
 export function AgendaView({ onSelect, ...options }: IAgendaViewProps) {
@@ -26,30 +69,7 @@ export function AgendaView({ onSelect, ...options }: IAgendaViewProps) {
           </h3>
           <ul className={styles.items}>
             {day.items.map((item) => (
-              <li className={styles.entry} key={item.key}>
-                <button
-                  className={styles.item}
-                  type="button"
-                  onClick={(event) =>
-                    onSelect(item.occurrence, event.currentTarget)
-                  }
-                >
-                  <span
-                    className={styles.swatch}
-                    style={{ backgroundColor: item.color }}
-                    aria-hidden="true"
-                  />
-                  <span className={styles.time}>{item.timeLabel}</span>
-                  <span className={styles.body}>
-                    <span className={styles.title}>{item.title}</span>
-                    <span className={styles.details}>
-                      {[item.location, item.calendarName, item.recurrence]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </span>
-                </button>
-              </li>
+              <AgendaItem key={item.key} item={item} onSelect={onSelect} />
             ))}
           </ul>
         </li>

@@ -1,21 +1,41 @@
 import { useId, useState } from "react";
-import { pageRefreshMs } from "../../../utils/resource";
+import {
+  ResolveTodoLists,
+  TodoListsProvider,
+  useTodoListsStore,
+  useTodosStore,
+} from "../../../contexts/todo";
+import { pageRefreshMs, usePolling } from "../../../utils/resource";
 import { TodoStatus, useTodoViewModel } from "../../../view-models/todo";
 import { AddButton } from "../../actions/AddButton";
+import { Button } from "../../actions/Button";
 import { PageCard } from "../../content/PageCard";
+import { ResourceBoundary } from "../../errors/ResourceBoundary";
 import { Modal } from "../../overlays";
 import { AddTodoForm } from "../AddTodoForm";
 import { TodoBoundary } from "../TodoBoundary";
 import { TodoItem } from "../TodoItem";
+import { TodoListManager } from "../TodoListManager";
 import { TodoTabs } from "../TodoTabs";
 import { TodosFallback } from "./Fallback";
 import styles from "./styles.module.css";
+
+function TodoWorkspaceRefresh() {
+  const todos = useTodosStore();
+  const lists = useTodoListsStore();
+  usePolling(() => {
+    todos.refresh();
+    lists.refresh();
+  }, pageRefreshMs);
+  return <TodoWorkspace />;
+}
 
 function TodoWorkspace() {
   const vm = useTodoViewModel();
   const id = useId();
   const panelId = `${id}-panel`;
   const [adding, setAdding] = useState(false);
+  const [managing, setManaging] = useState(false);
 
   return (
     <>
@@ -41,19 +61,55 @@ function TodoWorkspace() {
           <option value={TodoStatus.Open}>Open</option>
           <option value={TodoStatus.Done}>Completed today</option>
         </select>
+        <select
+          className={styles.select}
+          aria-label="Filter by list"
+          value={vm.listId}
+          onChange={(event) => vm.setListId(event.target.value)}
+        >
+          <option value="">All lists</option>
+          {vm.lists.map((list) => (
+            <option key={list.id} value={list.id}>
+              {list.name}
+            </option>
+          ))}
+        </select>
       </div>
+      <Button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => setManaging(true)}
+      >
+        Manage lists
+      </Button>
       <div
         id={panelId}
         role="tabpanel"
         aria-labelledby={`${id}-${vm.tab}`}
         tabIndex={0}
       >
-        {vm.items.length ? (
-          <ul className={styles.list}>
-            {vm.items.map((item) => (
-              <TodoItem key={item.id} item={item} members={vm.members} />
-            ))}
-          </ul>
+        {vm.groups.length ? (
+          vm.groups.map((group) => (
+            <section
+              key={group.id}
+              className={styles.group}
+              aria-labelledby={`${id}-list-${group.id}`}
+            >
+              <h2 className={styles.groupHeading} id={`${id}-list-${group.id}`}>
+                {group.name}
+              </h2>
+              <ul className={styles.list}>
+                {group.items.map((item) => (
+                  <TodoItem
+                    key={item.id}
+                    item={item}
+                    members={vm.members}
+                    lists={vm.lists}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))
         ) : (
           <p className={styles.empty}>{vm.emptyMessage}</p>
         )}
@@ -62,20 +118,50 @@ function TodoWorkspace() {
       <Modal open={adding} title="Add a to-do" onClose={() => setAdding(false)}>
         <AddTodoForm
           members={vm.members}
+          lists={vm.lists}
+          defaultListId={vm.defaultListId}
           defaultAssigneeId={vm.defaultAssigneeId}
           onAdd={vm.add}
           onAdded={() => setAdding(false)}
         />
       </Modal>
+      <Modal
+        open={managing}
+        title="Manage to-do lists"
+        onClose={() => setManaging(false)}
+      >
+        <TodoListManager />
+      </Modal>
     </>
+  );
+}
+
+function TodoListsLoadBoundary() {
+  const store = useTodoListsStore();
+  return (
+    <ResourceBoundary
+      store={store}
+      fallback={<TodosFallback />}
+      failure="Unable to load to-do lists."
+      notification={{
+        key: "todo-lists-unavailable",
+        message: "We couldn't load your to-do lists. Please try again.",
+      }}
+    >
+      <ResolveTodoLists>
+        <TodoWorkspaceRefresh />
+      </ResolveTodoLists>
+    </ResourceBoundary>
   );
 }
 
 export function Todos() {
   return (
     <PageCard className={styles.card} title="To-dos">
-      <TodoBoundary fallback={<TodosFallback />} refreshEvery={pageRefreshMs}>
-        <TodoWorkspace />
+      <TodoBoundary fallback={<TodosFallback />}>
+        <TodoListsProvider>
+          <TodoListsLoadBoundary />
+        </TodoListsProvider>
       </TodoBoundary>
     </PageCard>
   );

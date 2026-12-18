@@ -21,6 +21,15 @@ const todo = {
   updatedAt: "2026-01-05T10:00:00.000Z",
 };
 
+const list = {
+  id: todo.listId,
+  householdId,
+  name: "Garden",
+  isDefault: false,
+  createdAt: todo.createdAt,
+  updatedAt: todo.updatedAt,
+};
+
 function respond(status: number, body?: unknown): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {
     status,
@@ -42,6 +51,40 @@ interface IRequestCase {
 }
 
 const cases: IRequestCase[] = [
+  {
+    name: "listLists",
+    call: () => TodoService.listLists(householdId),
+    path: "/api/todos/lists",
+    method: "GET",
+    status: 200,
+    result: [list],
+  },
+  {
+    name: "createList",
+    call: () => TodoService.createList(householdId, { name: "Garden" }),
+    path: "/api/todos/lists",
+    method: "POST",
+    status: 201,
+    body: { name: "Garden" },
+    result: list,
+  },
+  {
+    name: "renameList",
+    call: () =>
+      TodoService.renameList(householdId, list.id, { name: "Garden" }),
+    path: `/api/todos/lists/${list.id}`,
+    method: "PATCH",
+    status: 200,
+    body: { name: "Garden" },
+    result: list,
+  },
+  {
+    name: "removeList",
+    call: () => TodoService.removeList(householdId, list.id),
+    path: `/api/todos/lists/${list.id}`,
+    method: "DELETE",
+    status: 204,
+  },
   {
     name: "list",
     call: () => TodoService.list(householdId),
@@ -122,6 +165,13 @@ describe("TodoService", () => {
     expect(fetchSpy.mock.calls[0]?.[1]?.signal).toBe(signal);
   });
 
+  it("passes the abort signal through for list requests", async () => {
+    const fetchSpy = stubFetch(respond(200, [list]));
+    const { signal } = new AbortController();
+    await TodoService.listLists(householdId, signal);
+    expect(fetchSpy.mock.calls[0]?.[1]?.signal).toBe(signal);
+  });
+
   it("encodes the id into the path", async () => {
     const fetchSpy = stubFetch(respond(204));
 
@@ -134,5 +184,45 @@ describe("TodoService", () => {
     stubFetch(respond(200, [{ ...todo, completedAt: "yesterday" }]));
 
     await expect(TodoService.list(householdId)).rejects.toThrow(ZodError);
+  });
+
+  it.each([
+    [
+      "listLists",
+      () => TodoService.listLists(householdId),
+      200,
+      [{ ...list, isDefault: "yes" }],
+    ],
+    [
+      "createList",
+      () => TodoService.createList(householdId, { name: "Garden" }),
+      201,
+      { ...list, householdId: "invalid" },
+    ],
+    [
+      "renameList",
+      () => TodoService.renameList(householdId, list.id, { name: "Garden" }),
+      200,
+      { ...list, updatedAt: "yesterday" },
+    ],
+  ])(
+    "%s rejects malformed list responses",
+    async (_name, call, status, body) => {
+      stubFetch(respond(status, body));
+      await expect(call()).rejects.toThrow(ZodError);
+    },
+  );
+
+  it("encodes list ids when renaming and deleting", async () => {
+    const fetchSpy = jest
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(respond(200, list))
+      .mockResolvedValueOnce(respond(204));
+    await TodoService.renameList(householdId, "a/b?c", { name: "Garden" });
+    await TodoService.removeList(householdId, "a/b?c");
+    expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual([
+      "/api/todos/lists/a%2Fb%3Fc",
+      "/api/todos/lists/a%2Fb%3Fc",
+    ]);
   });
 });

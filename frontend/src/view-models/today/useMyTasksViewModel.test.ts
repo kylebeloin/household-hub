@@ -7,7 +7,10 @@ import {
   type ReactNode,
 } from "react";
 import { dueChoresWithCompletions } from "../../contexts/chore";
-import { todos } from "../../contexts/todo";
+import {
+  TodosContext,
+  TodosStoreContext,
+} from "../../contexts/todo/TodosContext";
 import { SignedInUserContext } from "../../contexts/user";
 import {
   ChoreOccurrenceStatus,
@@ -17,7 +20,7 @@ import {
 } from "../../models";
 import { useMyTasksViewModel } from "./useMyTasksViewModel";
 
-type TodoStore = NonNullable<ContextType<typeof todos.storeContext>>;
+type TodoStore = NonNullable<ContextType<typeof TodosStoreContext>>;
 type ChoreStore = NonNullable<
   ContextType<typeof dueChoresWithCompletions.storeContext>
 >;
@@ -86,8 +89,8 @@ function render(
     provide(SignedInUserContext, user),
     provide(dueChoresWithCompletions.valueContext, { value: due }),
     provide(dueChoresWithCompletions.storeContext, choreStore),
-    provide(todos.valueContext, { value: items }),
-    provide(todos.storeContext, todoStore),
+    provide(TodosContext, { value: items }),
+    provide(TodosStoreContext, todoStore),
   ];
   const wrapper = ({ children }: { children: ReactNode }) =>
     layers.reduceRight<ReactNode>((inner, layer) => layer(inner), children);

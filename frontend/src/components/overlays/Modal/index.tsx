@@ -71,8 +71,8 @@ export function Modal({
       className={classes(styles.dialog, size === "wide" && styles.wide)}
       data-closing={!open && isRendered ? "" : undefined}
       aria-labelledby={titleId}
-      onClose={() => {
-        if (open) onClose();
+      onClose={(event) => {
+        if (event.target === event.currentTarget && open) onClose();
       }}
       onClick={(event) => {
         // A click on the dialog element itself is a click on its backdrop.

@@ -1,4 +1,4 @@
-import { PageIntro } from "../components";
+import { PageIntro } from "../components/content/PageIntro";
 
 export function NotFoundPage() {
   return (

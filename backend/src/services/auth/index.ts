@@ -1,5 +1,5 @@
 export { sessionSeconds, AuthService } from "./AuthService";
-export { type IAuthService } from "./IAuthService";
+export { type IAuthenticatedSession, type IAuthService } from "./IAuthService";
 export {
   emailSchema,
   passwordSchema,

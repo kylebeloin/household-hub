@@ -111,6 +111,10 @@ Open <http://localhost:5173> for the PWA shell or
 see what's left to buy, or **+** to add an item without opening the list.
 Tasks keep open items first, followed by chores completed today and recently
 completed to-dos. Tap a checked task to reopen it.
+On the To-dos page, **Manage lists** lets household members create and rename
+lists. Deleting a list moves its to-dos to General after confirmation; General
+cannot be renamed or deleted. Choose or create a list when adding a to-do, or
+move an existing to-do by editing it. New to-dos default to General.
 Task reordering uses a contained view transition where supported, keeping row
 snapshots clipped to the checklist; iPadOS 17 uses immediate reordering.
 Checkbox feedback and grocery disclosure motion work without view transitions
@@ -128,12 +132,15 @@ does not update the existing PostgreSQL user. Stop with `docker compose down`;
 ## Development data
 
 Fill the dev database with a full household (four members, calendars with
-recurring events, to-dos, chores and grocery lists) with `npm run seed`. Add
-`-- --reset` to replace earlier seed data, or `-- --if-missing` to add it only
-when it is not there yet. Every seeded user has an
+recurring events including a moved and a cancelled occurrence, a calendar Sam
+hides, to-dos across General, Home upkeep and Travel, chores and grocery lists)
+with `npm run seed`. Add `-- --reset` to replace earlier seed
+data, or `-- --if-missing` to add it only when it is not there yet. Every seeded
+user has an
 `@household.test` email and the password `household-hub-seed`; sign in as
 `alex@household.test` for the admin. The seed script is left out of production
-builds.
+builds. A PostgreSQL test seeds an empty schema and fails if any table stays
+empty, so a new feature table needs seed data or an exemption with a reason.
 
 ## Migrations and checks
 
@@ -148,8 +155,13 @@ Run these from the repository root (VS Code has matching tasks under
 | `npm run typecheck` | Type-checks `frontend`, `backend` and `e2e` with their own `tsc` |
 | `npm run test:dev`  | Startup script checks                                           |
 | `npm run test:web`  | Frontend Jest tests on the host; arguments pass through to Jest |
+| `npm run test:web:offline` | Jest tests for offline caching and service cache lifecycle |
 | `npm run test:api`  | API tests, including PostgreSQL, in the api container           |
 | `npm run test:e2e`  | End-to-end Playwright tests (see below)                         |
+| `npm run test:e2e:loading` | Route recovery, calendar agenda, and grocery loading tests; arguments pass through |
+| `npm run test:e2e:offline` | Calendar cache and production offline launch tests; arguments pass through |
+| `npm run test:e2e:todos` | Only the to-do list end-to-end tests; arguments pass through |
+| `npm run test:e2e:trace -- <trace.zip>` | Open a Playwright trace in the local viewer |
 | `npm test`          | All of the above test suites in turn                            |
 
 Use Node.js 26 outside Compose (run `nvm use` from the repository root).
@@ -175,6 +187,10 @@ installs the e2e packages and Chromium. Arguments pass through to
 without touching the stack. The tests sign in as the seeded
 `riley@household.test` and sign out all of that account's sessions, so they
 never sign out `alex@household.test`.
+Failed tests retain traces under `e2e/test-results`. Open one with
+`npm run test:e2e:trace -- e2e/test-results/<test>/trace.zip` or the
+**Household Hub: View e2e trace** task. Traces can contain private test data;
+keep them local.
 
 To debug tests with breakpoints, use the **Household Hub: Frontend tests** and
 **Household Hub: E2E tests** launch configurations; the
@@ -226,9 +242,23 @@ Back up the database regularly, for example with
 
 ## PWA limitations
 
-The manifest, icons, and service worker provide an installable shell, but
-offline navigation and household data are not supported. Push subscriptions
-and notifications are not implemented. On
+The manifest, icons, and service worker provide an installable shell. After an
+online visit completes the production service worker's installation, a fresh
+tab or deep link can open without network access. The worker installs one
+version of the app shell and its page assets together. Controlled tabs use
+that version for navigation even when online. Close all app tabs to let a
+waiting update activate, then reopen the app. The worker never handles API
+requests.
+
+On a network failure, the app can restore the last validated user before
+their server-issued session expiry, along with saved household details and
+previously loaded calendar metadata and event ranges from IndexedDB. No
+credentials or session tokens are saved in IndexedDB. A rejected session or
+successful sign-out clears these snapshots; a remote revocation can't be
+detected without reaching the server. An offline banner shows the latest
+saved-read time. You still need a connection for the first visit, unsaved
+calendar ranges, and writes. Push
+subscriptions and notifications are not implemented. On
 iPhone, installation and Web Push require HTTPS and an app installed to the
 home screen (and a supported iOS version). Browsers also permit service workers on localhost
 for development, but a phone accessing a plain HTTP LAN address does not get

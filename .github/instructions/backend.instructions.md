@@ -1,5 +1,5 @@
 ---
-description: "Backend layering, controllers, request context, repositories, services, migrations, error handling and config. Use when changing anything under backend/, adding an endpoint, a table or migration, handling errors or try/catch, or reading environment variables."
+description: "Backend layering, controllers, request context, repositories, services, migrations, development seed data, error handling and config. Use when changing anything under backend/, adding an endpoint, a table or migration, changing the seed, handling errors or try/catch, or reading environment variables."
 applyTo: "backend/**"
 ---
 
@@ -72,7 +72,14 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 - **Established.** Test doubles live next to the thing they replace as `{Name}.mock.ts` and export `Mock{Name}` (`HealthRepository.mock.ts` -> `MockHealthRepository`, `Database.mock.ts` -> `MockDatabase`). `*.mock.ts` is excluded from the build by `tsconfig.build.json`.
 - **Established.** Tests compose the app with `createTestContainer()` and override only what the case needs with `.singleton(token, ...)`.
 - **Established.** Serve an app with `withServer(app, async (base) => ...)` (`tests/testServer.ts`) and run PostgreSQL cases in a throwaway schema with `withTestSchema(prefix, async (pool) => ...)` (`tests/testDatabase.ts`), which also routes repositories to that pool.
+- **Adopt.** Use PostgreSQL tests as the authority for collation-dependent comparisons and document any mock differences; JavaScript case conversion may disagree. Enforced: PostgreSQL tests, not lint.
+- **Established.** Do not overlap `withTestSchema` scopes in one process: it swaps the shared repository connection, so a nested or concurrent scope routes queries to the wrong schema. Await each case or keep cases at top level. Enforced: test failures, not lint.
 - Tests run inside the container: `npm run test:api` from the repository root (they include a PostgreSQL smoke test).
+
+## Development seed
+
+- **Established.** A user-visible feature or new table gets development data in `seed/seedHousehold.ts`, so it is not empty after `npm run seed -- --reset`. Write it through services, so it passes the same validation as real use; write directly only data no service can create (imported calendars). Enforced: the seed test in `tests/postgres.test.ts` seeds an empty schema and fails for any table with no rows unless it is in `seedExemptTables` with a reason.
+- **Established.** Verify seed changes with that test, not by resetting the shared dev database.
 
 ## Background jobs
 

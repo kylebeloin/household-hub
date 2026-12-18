@@ -4,11 +4,12 @@ import type { IUser } from "../../models/user";
 import type { IUserRepository } from "../../repositories/user";
 import { tryCatch } from "../../utils/tryCatch";
 import { createUserSchema, emailSchema, sessionSchema } from "./authSchemas";
+import type { IAuthService } from "./IAuthService";
 import { dummyHash, hashPassword, verifyPassword } from "./passwordHashing";
 
 export const sessionSeconds = 604800;
 
-export class AuthService {
+export class AuthService implements IAuthService {
   constructor(
     private readonly repository: IUserRepository,
     private readonly sessionSecret: string,
@@ -28,10 +29,7 @@ export class AuthService {
     });
   }
 
-  async login(
-    email: string,
-    password: string,
-  ): Promise<{ user: IUser; token: string } | null> {
+  async login(email: string, password: string) {
     const parsedEmail = emailSchema.safeParse(email);
     const credentials = parsedEmail.success
       ? await this.repository.findByEmail(parsedEmail.data)
@@ -41,18 +39,19 @@ export class AuthService {
       credentials?.passwordHash ?? dummyHash,
     );
     if (!credentials || !valid) return null;
+    const expiresAt = Math.floor(Date.now() / 1000) + sessionSeconds;
     const payload = Buffer.from(
       JSON.stringify({
         id: credentials.user.id,
-        exp: Math.floor(Date.now() / 1000) + sessionSeconds,
+        exp: expiresAt,
         version: credentials.sessionVersion,
       }),
     ).toString("base64url");
     const token = `${payload}.${this.sign(payload).toString("base64url")}`;
-    return { user: credentials.user, token };
+    return { user: credentials.user, token, expiresAt };
   }
 
-  async currentUser(token: string): Promise<IUser | null> {
+  async currentSession(token: string) {
     if (token.length > 1024) return null;
     const parts = token.split(".");
     if (
@@ -78,7 +77,11 @@ export class AuthService {
     const parsed = sessionSchema.safeParse(json);
     if (!parsed.success || parsed.data.exp <= Math.floor(Date.now() / 1000))
       return null;
-    return this.repository.findSessionUser(parsed.data.id, parsed.data.version);
+    const user = await this.repository.findSessionUser(
+      parsed.data.id,
+      parsed.data.version,
+    );
+    return user ? { user, expiresAt: parsed.data.exp } : null;
   }
 
   async changePassword(

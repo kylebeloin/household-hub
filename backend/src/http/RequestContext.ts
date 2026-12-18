@@ -1,6 +1,7 @@
 import { AsyncLocalStorage, AsyncResource } from "node:async_hooks";
 import type { Request, Response } from "express";
 import type { IUser } from "../models/user";
+import type { IAuthenticatedSession } from "../services/auth";
 import { HttpUnauthorized } from "./HttpError";
 
 /** Per-request state, reachable anywhere below the `currentRequest` middleware without passing `request`/`response`. */
@@ -46,14 +47,19 @@ export class RequestContext {
   }
 
   /** Throws 401 when `requireAuth` has not run. */
-  get user(): IUser {
-    const user = this.response.locals.user as IUser | undefined;
-    if (!user) throw new HttpUnauthorized();
-    return user;
+  get session(): IAuthenticatedSession {
+    const session = this.response.locals.session as
+      IAuthenticatedSession | undefined;
+    if (!session) throw new HttpUnauthorized();
+    return session;
   }
 
-  set user(user: IUser) {
-    this.response.locals.user = user;
+  set session(session: IAuthenticatedSession) {
+    this.response.locals.session = session;
+  }
+
+  get user(): IUser {
+    return this.session.user;
   }
 
   setValidatedBody(body: unknown): void {

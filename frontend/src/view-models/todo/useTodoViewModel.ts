@@ -1,44 +1,73 @@
 import { useState } from "react";
-import {
-  useCurrentHousehold,
-  useResourceStore,
-  useResourceValue,
-} from "../../contexts/household";
-import { todos as todoResource } from "../../contexts/todo";
+import { useCurrentHousehold } from "../../contexts/household";
+import { useTodoLists, useTodos, useTodosStore } from "../../contexts/todo";
 import { useSignedInUser } from "../../contexts/user";
-import type { ITodoInput } from "../../models";
+import type { ITodoInput, ITodoItem } from "../../models";
 import { TodoStatus } from "./TodoStatus";
 import { TodoTab } from "./TodoTab";
 
-/** Presentation state for the to-do page: which slice of the household's list is shown. */
+interface ITodoGroup {
+  id: string;
+  name: string;
+  items: ITodoItem[];
+}
+
+/** Filters and groups the household's to-dos for the workspace. */
 export function useTodoViewModel() {
   const user = useSignedInUser();
   const household = useCurrentHousehold();
-  const todos = useResourceValue(todoResource);
-  const store = useResourceStore(todoResource);
+  const todos = useTodos();
+  const lists = useTodoLists();
+  const store = useTodosStore();
   const [tab, setTab] = useState<TodoTab>(TodoTab.Mine);
   const [status, setStatus] = useState<TodoStatus>(TodoStatus.Open);
+  const [listId, setListId] = useState("");
 
+  const defaultList = lists.find((list) => list.isDefault);
+  if (!defaultList) throw new Error("The household has no default to-do list");
+  const selectedList = lists.find((list) => list.id === listId);
   const showDone = status === TodoStatus.Done;
-  const items = todos.filter(
-    (item) =>
-      (item.completedAt !== null) === showDone &&
-      (tab === TodoTab.Everyone || item.assigneeUserId === user.id),
+  const groups = new Map<string, ITodoGroup>(
+    lists.map(({ id, name }) => [id, { id, name, items: [] }]),
   );
+  // Lists and items refresh independently; keep items visible between snapshots.
+  const unavailable: ITodoGroup = {
+    id: "",
+    name: "List unavailable",
+    items: [],
+  };
+  for (const item of todos) {
+    if (
+      (item.completedAt !== null) !== showDone ||
+      (tab === TodoTab.Mine && item.assigneeUserId !== user.id) ||
+      (selectedList && item.listId !== selectedList.id)
+    ) {
+      continue;
+    }
+    (groups.get(item.listId) ?? unavailable).items.push(item);
+  }
 
   return {
     tab,
     setTab,
     status,
     setStatus,
-    items,
+    lists,
+    listId: selectedList?.id ?? "",
+    setListId,
+    groups: [...groups.values(), unavailable].filter(
+      (group) => group.items.length > 0,
+    ),
     members: household.members,
+    defaultListId: selectedList?.id ?? defaultList.id,
     defaultAssigneeId: tab === TodoTab.Mine ? user.id : null,
-    emptyMessage: showDone
-      ? "Nothing completed in the last day."
-      : tab === TodoTab.Mine
-        ? "You have no open to-dos."
-        : "Your household has no open to-dos.",
+    emptyMessage: selectedList
+      ? "No to-dos match your filters in this list."
+      : showDone
+        ? "Nothing completed in the last day."
+        : tab === TodoTab.Mine
+          ? "You have no open to-dos."
+          : "Your household has no open to-dos.",
     add: (input: ITodoInput) => store.create(input),
   };
 }

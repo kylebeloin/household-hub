@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { pageRefreshMs } from "../../../utils/resource";
 import {
   useGroceryOverviewViewModel,
@@ -23,16 +23,14 @@ type Search = ReturnType<typeof useGrocerySearchViewModel>;
 
 interface IGroceryWorkspaceProps {
   search: Search;
+  searchForm: ReactNode;
 }
 
-function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
+function GroceryWorkspace({ search, searchForm }: IGroceryWorkspaceProps) {
   const vm = useGroceryOverviewViewModel();
   const notifyError = useNotifyError();
   const id = useId();
   const [adding, setAdding] = useState(false);
-  const { values, bind } = useFormInput<IGrocerySearchFormInputs>({
-    query: search.query,
-  });
 
   async function act(run: () => Promise<string | null>) {
     const error = await run();
@@ -89,26 +87,7 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
         <h2 className={styles.subheading} id={`${id}-past`}>
           Past trips
         </h2>
-        <form
-          className={styles.search}
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            search.search(values.query);
-          }}
-        >
-          <input
-            className={styles.searchInput}
-            type="search"
-            aria-label="Search past trips by name or tag"
-            placeholder="Name or tag"
-            maxLength={100}
-            {...bind("query")}
-          />
-          <IconButton label="Search" type="submit">
-            <SearchIcon />
-          </IconButton>
-        </form>
+        {searchForm}
         <div
           className={search.isSearching ? styles.pending : undefined}
           aria-busy={search.isSearching}
@@ -142,16 +121,62 @@ function GroceryWorkspace({ search }: IGroceryWorkspaceProps) {
   );
 }
 
+interface IGrocerySearchFormProps {
+  query: string;
+  onQueryChange: (query: string) => void;
+  onSearch: (query: string) => void;
+}
+
+function GrocerySearchForm({
+  query,
+  onQueryChange,
+  onSearch,
+}: IGrocerySearchFormProps) {
+  return (
+    <form
+      className={styles.search}
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearch(query);
+      }}
+    >
+      <input
+        className={styles.searchInput}
+        type="search"
+        aria-label="Search past trips by name or tag"
+        placeholder="Name or tag"
+        maxLength={100}
+        value={query}
+        onChange={(event) => onQueryChange(event.target.value)}
+      />
+      <IconButton label="Search" type="submit">
+        <SearchIcon />
+      </IconButton>
+    </form>
+  );
+}
+
 export function Groceries() {
   const search = useGrocerySearchViewModel();
+  const { values, set } = useFormInput<IGrocerySearchFormInputs>({
+    query: search.query,
+  });
+  const searchForm = (
+    <GrocerySearchForm
+      query={values.query}
+      onQueryChange={(query) => set("query", query)}
+      onSearch={search.search}
+    />
+  );
   return (
     <PageCard className={styles.card} title="Groceries">
       <GroceryOverviewBoundary
         query={search.query}
-        fallback={<GroceriesFallback />}
+        fallback={<GroceriesFallback searchForm={searchForm} />}
         refreshEvery={pageRefreshMs}
       >
-        <GroceryWorkspace search={search} />
+        <GroceryWorkspace search={search} searchForm={searchForm} />
       </GroceryOverviewBoundary>
     </PageCard>
   );

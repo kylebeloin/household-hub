@@ -1,9 +1,26 @@
 import { z } from "zod";
-import type { ITodoItemInput, ITodoItemUpdate } from "../../models/todo";
+import type {
+  ITodoItemInput,
+  ITodoItemUpdate,
+  ITodoListInput,
+} from "../../models/todo";
+
+export const todoListInputSchema = z.strictObject({
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .refine((name) => !name.includes("\u0000")),
+}) satisfies z.ZodType<ITodoListInput>;
 
 export const todoInputSchema = z
   .object({
     title: z.string().trim().min(1).max(200),
+    listId: z
+      .uuid()
+      .transform((id) => id.toLowerCase())
+      .optional(),
     assigneeUserId: z
       .uuid()
       .transform((id) => id.toLowerCase())

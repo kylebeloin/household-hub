@@ -93,6 +93,15 @@ describe("useUserController", () => {
     await expect(result.current.promise).resolves.toBe(user);
   });
 
+  it("clears the user after revoking every session", async () => {
+    jest.spyOn(UserService, "logoutAll").mockResolvedValue();
+    const { result } = renderHook(() => useUserController());
+
+    await act(() => result.current.logoutAll(user));
+
+    await expect(result.current.promise).resolves.toBeNull();
+  });
+
   it("rechecks the user when a password change finds an expired session", async () => {
     getCurrentUser.mockResolvedValueOnce(user).mockResolvedValue(null);
     const error = new SessionExpiredError("Session expired");

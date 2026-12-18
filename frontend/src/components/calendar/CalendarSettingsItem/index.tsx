@@ -11,10 +11,12 @@ import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { Button } from "../../actions/Button";
 import { ConfirmDialog } from "../../overlays/ConfirmDialog";
+import { withSkeleton } from "../../loading";
 import { MemberAvatar } from "../../user/MemberAvatar";
 import { CalendarFields, type ICalendarFormInputs } from "../CalendarFields";
 import { ReadOnlyMark } from "../ReadOnlyMark";
 import { SubscriptionStatus } from "../SubscriptionStatus";
+import { CalendarSettingsItemSkeleton } from "./Skeleton";
 import styles from "./styles.module.css";
 
 interface ICalendarSettingsItemProps {
@@ -30,7 +32,7 @@ interface ICalendarSettingsItemProps {
   onDelete: () => Promise<string | null>;
 }
 
-export function CalendarSettingsItem({
+function CalendarSettingsItemContent({
   calendar,
   owner,
   ownerLabel,
@@ -125,3 +127,9 @@ export function CalendarSettingsItem({
     </li>
   );
 }
+
+export const CalendarSettingsItem = withSkeleton(
+  CalendarSettingsItemContent,
+  CalendarSettingsItemSkeleton,
+  "calendar",
+);

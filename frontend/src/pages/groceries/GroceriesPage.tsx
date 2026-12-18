@@ -1,4 +1,4 @@
-import { Groceries } from "../../components";
+import { Groceries } from "../../components/grocery";
 
 export function GroceriesPage() {
   return <Groceries />;

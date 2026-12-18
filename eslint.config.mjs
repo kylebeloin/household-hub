@@ -16,23 +16,59 @@ const frontendLayers = [
   "pages",
 ];
 
-function frontendLayerRestrictions(layer) {
-  const higher = frontendLayers.slice(frontendLayers.indexOf(layer) + 1);
+function frontendLayerRestrictions(
+  layer,
+  files = [`frontend/src/${layer}/**/${sourceFiles}`],
+  extraPatterns = [],
+) {
+  const index = frontendLayers.indexOf(layer);
+  const patterns = frontendLayers.slice(index + 1).map((name) => ({
+    group: [`**/${name}`, `**/${name}/**`],
+    message: `${layer} must not import from ${name} (dependencies flow ${frontendLayers.join(" <- ")}).`,
+  }));
+  if (index > frontendLayers.indexOf("services")) {
+    patterns.push({
+      group: ["**/services/offline", "**/services/offline/**"],
+      message: "Call a service instead of importing offline cache internals.",
+    });
+  }
   return {
-    files: [`frontend/src/${layer}/**/${sourceFiles}`],
+    files,
     rules: {
       "no-restricted-imports": [
         "error",
-        {
-          patterns: higher.map((name) => ({
-            group: [`**/${name}`, `**/${name}/**`],
-            message: `${layer} must not import from ${name} (dependencies flow ${frontendLayers.join(" <- ")}).`,
-          })),
-        },
+        { patterns: [...patterns, ...extraPatterns] },
       ],
     },
   };
 }
+
+// A page imported eagerly by routes.ts would load with the first screen; use lazyPage.
+const lazyPageRoutes = frontendLayerRestrictions(
+  "pages",
+  [`frontend/src/pages/**/routes.ts`],
+  [
+    {
+      regex: "^\\./\\w+Page$",
+      allowTypeImports: true,
+      message:
+        "Load pages with lazyPage(() => import(...)) so they do not block the first render.",
+    },
+  ],
+);
+
+const scopedCalendarCache = frontendLayerRestrictions(
+  "services",
+  [`frontend/src/services/calendar/${sourceFiles}`],
+  [
+    {
+      group: ["**/offline", "**/offline/**"],
+      importNames: ["clearsOfflineCache"],
+      message:
+        "Use invalidatesOfflineReads for calendar writes to preserve unrelated offline data.",
+    },
+  ],
+);
 
 const noEnums = {
   selector: "TSEnumDeclaration",
@@ -177,7 +213,9 @@ export default tseslint.config(
       ],
     },
   },
-  ...frontendLayers.map(frontendLayerRestrictions),
+  ...frontendLayers.map((layer) => frontendLayerRestrictions(layer)),
+  lazyPageRoutes,
+  scopedCalendarCache,
 
   // Backend
   {

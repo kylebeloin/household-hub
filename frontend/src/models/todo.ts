@@ -1,5 +1,18 @@
 import { z } from "zod";
 
+export interface ITodoList {
+  id: string;
+  householdId: string;
+  name: string;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ITodoListInput {
+  name: string;
+}
+
 export interface ITodoItem {
   id: string;
   listId: string;
@@ -14,14 +27,25 @@ export interface ITodoItem {
 
 export interface ITodoInput {
   title: string;
+  listId?: string;
   assigneeUserId?: string | null;
 }
 
 export interface ITodoUpdate {
   title?: string;
+  listId?: string;
   assigneeUserId?: string | null;
   completed?: boolean;
 }
+
+export const todoListSchema = z.object({
+  id: z.uuid(),
+  householdId: z.uuid(),
+  name: z.string(),
+  isDefault: z.boolean(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+}) satisfies z.ZodType<ITodoList>;
 
 export const todoItemSchema = z.object({
   id: z.uuid(),
