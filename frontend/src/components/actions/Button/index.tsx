@@ -11,12 +11,15 @@ interface IButtonProps extends ComponentPropsWithRef<"button"> {
     | "danger"
     | "plain";
   compact?: boolean;
+  /** Whether the button is part of a grouped set of buttons */
+  grouped?: boolean;
 }
 
 export function Button({
   className,
   variant = "outline",
   compact = false,
+  grouped = false,
   ...props
 }: IButtonProps) {
   return (
@@ -25,6 +28,7 @@ export function Button({
         styles.button,
         variant !== "outline" && styles[variant],
         compact && styles.compact,
+        grouped && styles.grouped,
         className,
       )}
       {...props}

@@ -27,7 +27,9 @@ recreates the containers (data and `node_modules` volumes are kept, so running
 it again is a clean restart), waits for the database and API, and checks the frontend proxy. Compose installs the
 container dependencies and runs migrations before starting the API. Backend
 and frontend source directories are mounted into the containers: `tsx watch`
-restarts the API and Vite hot-reloads frontend changes. Follow their output
+restarts the API and Vite hot-reloads frontend changes (Compose sets
+`WATCH_POLLING=true` so Vite polls, because Podman's VM mounts don't forward
+file events). Follow their output
 with `npm run dev:logs`; stop the containers with `npm run dev:down`. These
 and the other npm scripts run Compose through `scripts/compose.mjs`, which
 picks the engine the same way. Commands shown below as `docker compose` work

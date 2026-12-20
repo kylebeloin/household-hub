@@ -82,18 +82,23 @@ function offlineShell(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  plugins: [serviceDecorators(), react(), offlineShell()],
-  server: {
-    host: "0.0.0.0",
-    port: 5173,
-    proxy: {
-      "/api": {
-        target:
-          loadEnv(mode, process.cwd(), "").API_PROXY_TARGET ||
-          "http://localhost:3000",
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  return {
+    plugins: [serviceDecorators(), react(), offlineShell()],
+    server: {
+      host: "0.0.0.0",
+      port: 5173,
+      watch:
+        env.WATCH_POLLING === "true"
+          ? { usePolling: true, interval: 200 }
+          : undefined,
+      proxy: {
+        "/api": {
+          target: env.API_PROXY_TARGET || "http://localhost:3000",
+          changeOrigin: true,
+        },
       },
     },
-  },
-}));
+  };
+});

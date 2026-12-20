@@ -48,6 +48,7 @@ export function Tabs<T extends string>({
     <div className={styles.tabs} role="tablist" aria-label={label}>
       {tabs.map((tab, index) => (
         <Button
+          grouped={tabs.length > 1}
           key={tab.value}
           ref={(button) => {
             if (button) buttons.current.set(tab.value, button);
