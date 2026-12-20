@@ -15,7 +15,12 @@ import {
   HttpPayloadTooLarge,
   HttpUnprocessableEntity,
 } from "../http";
-import { exceptionFields, LogScope } from "../logging";
+import {
+  exceptionFields,
+  LogScope,
+  recordSecurityEvent,
+  SecurityEvent,
+} from "../logging";
 
 export const securityHeaders: RequestHandler = (_request, response, next) => {
   response.set({
@@ -62,13 +67,20 @@ export const errorHandler: ErrorRequestHandler = (
   next,
 ) => {
   void next;
-  const { status, message, code, headers } = toHttpError(error);
+  const httpError = toHttpError(error);
+  const { status, message, code, headers } = httpError;
   // The request's canonical event carries the error; 500s also carry the stack.
   LogScope.annotate({
     "error.type": errorTypeOf(error),
     ...(code && { "error.code": code }),
     ...(status >= 500 && exceptionFields(error)),
   });
+  if (
+    httpError instanceof HttpForbidden &&
+    !LogScope.current?.annotations["security.event"]
+  ) {
+    recordSecurityEvent(SecurityEvent.authzFail);
+  }
   response
     .set(headers)
     .status(status)

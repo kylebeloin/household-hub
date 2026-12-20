@@ -25,6 +25,12 @@ export class LogScope {
     return LogScope.storage.getStore();
   }
 
+  /** The request that started the current unit of work, carried into jobs it enqueues. */
+  static get requestId(): string | undefined {
+    const id = LogScope.current?.correlation["request.id"];
+    return typeof id === "string" ? id : undefined;
+  }
+
   /** Adds fields to the current unit's canonical event; does nothing outside a scope. */
   static annotate(fields: LogFields): void {
     LogScope.current?.annotate(fields);

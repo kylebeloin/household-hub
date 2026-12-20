@@ -1,4 +1,5 @@
 import { Database } from "../../db/Database";
+import { LogScope } from "../../logging";
 import type { IJob, INewJob } from "../../models/job";
 import type { IJobRepository } from "./IJobRepository";
 
@@ -8,14 +9,15 @@ interface IJobRow {
   payload: unknown;
   attempts: number;
   max_attempts: number;
+  correlation_id: string | null;
 }
 
 const defaultMaxAttempts = 5;
 
 const jobSql = {
   enqueue: `
-    INSERT INTO jobs (kind, payload, run_at, dedupe_key, max_attempts)
-    VALUES ($1, $2, COALESCE($3::timestamptz, now()), $4, $5)
+    INSERT INTO jobs (kind, payload, run_at, dedupe_key, max_attempts, correlation_id)
+    VALUES ($1, $2, COALESCE($3::timestamptz, now()), $4, $5, $6)
     ON CONFLICT (dedupe_key) DO NOTHING
   `,
   claim: `
@@ -29,7 +31,7 @@ const jobSql = {
       FOR UPDATE SKIP LOCKED
       LIMIT $2
     )
-    RETURNING id, kind, payload, attempts, max_attempts
+    RETURNING id, kind, payload, attempts, max_attempts, correlation_id
   `,
   complete: `
     UPDATE jobs
@@ -58,6 +60,7 @@ export class PostgresJobRepository implements IJobRepository {
       job.runAt ?? null,
       job.dedupeKey ?? null,
       job.maxAttempts ?? defaultMaxAttempts,
+      LogScope.requestId ?? null,
     ]);
     return result.rowCount === 1;
   }
@@ -78,6 +81,7 @@ export class PostgresJobRepository implements IJobRepository {
       payload: row.payload,
       attempts: row.attempts,
       maxAttempts: row.max_attempts,
+      correlationId: row.correlation_id,
     }));
   }
 

@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import type ICALModule from "ical.js" with { "resolution-mode": "import" };
 import { tryCatch } from "../utils/tryCatch";
-import { FeedError } from "./FeedError";
+import { FeedError, FeedErrorKind } from "./FeedError";
 import type { IImportedEvent } from "./IImportedEvent";
 
 // ical.js types are ESM-only; its CommonJS build is the same API.
@@ -156,7 +156,10 @@ export function parseIcs(
     () => new ICAL.Component(ICAL.parse(withoutDistantEvents(text, range))),
   );
   if (error || root.name !== "vcalendar") {
-    throw new FeedError("The calendar could not be read.");
+    throw new FeedError(
+      "The calendar could not be read.",
+      FeedErrorKind.unparsable,
+    );
   }
   for (const zone of root.getAllSubcomponents("vtimezone")) {
     tryCatch(() => ICAL.TimezoneService.register(zone));
@@ -181,7 +184,10 @@ export function parseIcs(
   const add = (event: IImportedEvent) => {
     if (overlaps(event, range)) events.push(event);
     if (events.length > maxEvents) {
-      throw new FeedError("The calendar has too many events to import.");
+      throw new FeedError(
+        "The calendar has too many events to import.",
+        FeedErrorKind.tooManyEvents,
+      );
     }
   };
   const rangeEnd = ICAL.Time.fromJSDate(range.to, true);

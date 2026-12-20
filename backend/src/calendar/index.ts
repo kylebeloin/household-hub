@@ -1,4 +1,4 @@
-export { FeedError } from "./FeedError";
+export { FeedError, FeedErrorKind } from "./FeedError";
 export { feedUrl, fetchFeed, isBlockedAddress } from "./fetchFeed";
 export { type ICalendarFeedReader } from "./ICalendarFeedReader";
 export { type ICalendarImportPort } from "./ICalendarImportPort";

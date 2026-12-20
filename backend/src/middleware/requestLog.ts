@@ -1,7 +1,7 @@
 import { performance } from "node:perf_hooks";
 import type { Request, RequestHandler } from "express";
 import { RequestContext } from "../http";
-import { LogScope, roundMs, type ILogger } from "../logging";
+import { isSuspicious, LogScope, roundMs, type ILogger } from "../logging";
 
 const healthPath = "/api/health";
 
@@ -40,6 +40,11 @@ export function requestLog(logger: ILogger): RequestHandler {
         ...scope?.annotations,
       };
       if (status >= 500) logger.error("http.request", fields);
+      else if (
+        isSuspicious(scope?.annotations["security.event"]) ||
+        status === 429
+      )
+        logger.warn("http.request", fields);
       else if (request.path === healthPath)
         logger.debug("http.request", fields);
       else logger.info("http.request", fields);

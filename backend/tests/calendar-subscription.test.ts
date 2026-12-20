@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { createApp } from "../src/app";
 import {
   FeedError,
+  FeedErrorKind,
   feedUrl,
   fetchFeed,
   isBlockedAddress,
@@ -14,6 +15,7 @@ import {
 import { Tokens } from "../src/container";
 import { SecretBox } from "../src/crypto";
 import { migrate } from "../src/db/migrate";
+import type { MockLogger } from "../src/logging/Logger.mock";
 import type { ICalendarSubscription } from "../src/models/calendar";
 import { PostgresHouseholdRepository } from "../src/repositories/household";
 import { PostgresUserRepository } from "../src/repositories/user";
@@ -403,6 +405,8 @@ test(
 
         reader.error = new FeedError(
           "The calendar server answered with status 404.",
+          FeedErrorKind.httpStatus,
+          404,
         );
         const refused = await call(
           "/calendar-subscriptions",
@@ -576,6 +580,7 @@ test(
 
         reader.error = new FeedError(
           "The calendar server took too long to answer.",
+          FeedErrorKind.timeout,
         );
         const failed = (await (
           await call(
@@ -595,6 +600,28 @@ test(
             ["d", "New"],
           ],
           "a failed sync keeps the last events",
+        );
+        const logger = container.resolve(Tokens.logger) as MockLogger;
+        const unavailable = logger.find("feed.sync").at(-1);
+        assert.equal(unavailable?.level, "warn");
+        assert.equal(unavailable?.["feed.outcome"], "unavailable");
+        assert.equal(unavailable?.["feed.error_kind"], FeedErrorKind.timeout);
+        assert.equal(unavailable?.["feed.trigger"], "manual");
+        assert.equal(unavailable?.["feed.subscription_id"], subscription.id);
+
+        reader.error = new Error(`connect failed for ${secretUrl}`);
+        await call(
+          `/calendar-subscriptions/${subscription.id}/sync`,
+          memberLogin.token,
+          "POST",
+        );
+        const failedRead = logger.find("feed.sync").at(-1);
+        assert.equal(failedRead?.level, "error");
+        assert.equal(failedRead?.["error.type"], "Error");
+        assert(
+          !logger.output.includes("s3cr3t") &&
+            !logger.output.includes("example.com"),
+          "logs never hold the feed address or its host",
         );
 
         assert.equal(
@@ -622,6 +649,9 @@ test(
         reader.events = [timed("e", "Hourly", 8)];
         await container.resolve(CalendarSubscriptionService).syncAll();
         assert.deepEqual(await events(calendar.id), [["e", "Hourly"]]);
+        const scheduled = logger.find("feed.sync").at(-1);
+        assert.equal(scheduled?.["feed.trigger"], "scheduled");
+        assert.equal(scheduled?.["feed.event_count"], 1);
         assert.deepEqual(
           await attendees(calendar.id),
           [["e", [partner.id]]],

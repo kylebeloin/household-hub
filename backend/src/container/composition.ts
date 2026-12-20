@@ -161,6 +161,7 @@ export function createContainer(
           c.resolve(Tokens.calendarSubscriptionRepository),
           c.resolve(Tokens.calendarFeedReader),
           c.resolve(Tokens.secrets),
+          c.resolve(Tokens.logger),
         ),
     )
     .singleton(Tokens.calendarSubscriptions, (c) =>
@@ -170,28 +171,39 @@ export function createContainer(
       Tokens.jobWorker,
       (c) => {
         const repository = c.resolve(Tokens.jobRepository);
+        const logger = c.resolve(Tokens.logger);
         const prune = new PruneJobsHandler(repository);
         const calendarSync = new SyncCalendarSubscriptionsHandler(
           c.resolve(CalendarSubscriptionService),
         );
         return new JobWorker(
-          new JobRunner(repository, [prune, calendarSync], {
-            workerId: `${hostname()}:${process.pid}`,
-            batchSize: jobSettings.batchSize,
-            handlerTimeoutMs: jobSettings.handlerTimeoutMs,
-            lockTimeoutMs: jobSettings.lockTimeoutMs,
-          }),
-          new JobScheduler(repository, [
-            { kind: prune.kind, everyMs: jobSettings.pruneEveryMs },
+          new JobRunner(
+            repository,
+            [prune, calendarSync],
             {
-              kind: calendarSync.kind,
-              everyMs: jobSettings.calendarSyncEveryMs,
+              workerId: `${hostname()}:${process.pid}`,
+              batchSize: jobSettings.batchSize,
+              handlerTimeoutMs: jobSettings.handlerTimeoutMs,
+              lockTimeoutMs: jobSettings.lockTimeoutMs,
             },
-          ]),
+            logger,
+          ),
+          new JobScheduler(
+            repository,
+            [
+              { kind: prune.kind, everyMs: jobSettings.pruneEveryMs },
+              {
+                kind: calendarSync.kind,
+                everyMs: jobSettings.calendarSyncEveryMs,
+              },
+            ],
+            logger,
+          ),
           {
             pollMs: jobSettings.pollMs,
             scheduleEveryMs: jobSettings.scheduleEveryMs,
           },
+          logger,
         );
       },
       { dispose: (worker) => worker.stop() },

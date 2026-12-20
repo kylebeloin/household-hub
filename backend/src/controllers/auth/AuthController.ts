@@ -1,6 +1,7 @@
 import type { CookieOptions, Request, Response } from "express";
 import { Controller, Get, Post, Protected } from "../../decorators";
 import { RequestContext, HttpUnauthorized } from "../../http";
+import { recordSecurityEvent, SecurityEvent } from "../../logging";
 import {
   failedLoginLimit,
   validateBody,
@@ -54,6 +55,11 @@ export class AuthController {
   @Post("/login", (controller: AuthController) => [controller.loginLimit])
   async login(request: Request, response: Response): Promise<IUser> {
     const credentials = basicCredentials(request.get("authorization"));
+    if (!credentials) {
+      recordSecurityEvent(SecurityEvent.loginFail, {
+        "security.reason": "malformed",
+      });
+    }
     const result = credentials
       ? await this.auth.login(credentials.email, credentials.password)
       : null;

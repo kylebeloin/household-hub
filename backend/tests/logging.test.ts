@@ -9,6 +9,7 @@ import { exceptionFields, Logger, LogScope } from "../src/logging";
 import { MockLogger } from "../src/logging/Logger.mock";
 import { currentRequest, errorHandler, requestLog } from "../src/middleware";
 import { MockPostgresUserRepository } from "../src/repositories/user/PostgresUserRepository.mock";
+import { AuthService } from "../src/services/auth";
 import { createTestContainer } from "./testContainer";
 import { withServer } from "./testServer";
 
@@ -225,3 +226,69 @@ async function waitFor(condition: () => boolean): Promise<void> {
   }
   assert(condition(), "condition not met in time");
 }
+
+test("security events annotate the request event without credentials", async () => {
+  const email = "ada@household.test";
+  const password = "correct horse battery";
+  const auth = new AuthService(
+    new MockPostgresUserRepository(),
+    "test-secret-with-at-least-32-characters",
+  );
+  const member = await auth.createUser({
+    email,
+    password,
+    displayName: "Ada",
+    role: "member",
+    householdId: null,
+  });
+  const container = createTestContainer().singleton(Tokens.auth, () => auth);
+  const logger = container.resolve(Tokens.logger) as MockLogger;
+  await withServer(createApp(container), async (base) => {
+    const login = (secret: string) =>
+      fetch(`${base}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          authorization: `Basic ${Buffer.from(`${email}:${secret}`).toString("base64")}`,
+        },
+      });
+    const session = (await login(password)).headers
+      .get("set-cookie")
+      ?.split(";")[0];
+    assert(session);
+    const forbidden = await fetch(`${base}/api/jobs`, {
+      headers: { cookie: session },
+    });
+    assert.equal(forbidden.status, 403);
+    await fetch(`${base}/api/auth/me`, {
+      headers: { cookie: session.replace("=", "=e30") },
+    });
+    for (let attempt = 0; attempt < 11; attempt++) {
+      await login("wrong password");
+    }
+  });
+  const security = logger
+    .find("http.request")
+    .filter((entry) => entry["event.category"] === "security");
+  const seen = security.map((entry) => [
+    entry["security.event"],
+    entry.level,
+    entry["security.reason"],
+  ]);
+  assert.deepEqual(seen.slice(0, 4), [
+    ["authn_login_success", "info", undefined],
+    ["authz_fail", "warn", undefined],
+    ["session_invalid", "warn", "bad_signature"],
+    ["authn_login_fail", "warn", "bad_password"],
+  ]);
+  assert.equal(security[0]["app.user.id"], member.id);
+  assert.deepEqual(seen.at(-2), [
+    "authn_login_fail_max",
+    "warn",
+    "bad_password",
+  ]);
+  assert.deepEqual(seen.at(-1)?.slice(0, 2), ["authn_login_lock", "warn"]);
+  assert.equal(security.at(-1)?.["http.response.status_code"], 429);
+  assert(!logger.output.includes(email), "never logs the email address");
+  assert(!logger.output.includes("wrong password"));
+  assert(!logger.output.includes(password));
+});
