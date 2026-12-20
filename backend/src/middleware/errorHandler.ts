@@ -15,6 +15,7 @@ import {
   HttpPayloadTooLarge,
   HttpUnprocessableEntity,
 } from "../http";
+import { exceptionFields, LogScope } from "../logging";
 
 export const securityHeaders: RequestHandler = (_request, response, next) => {
   response.set({
@@ -27,6 +28,14 @@ export const securityHeaders: RequestHandler = (_request, response, next) => {
 export const notFound: RequestHandler = (_request, _response, next) => {
   next(new HttpNotFound());
 };
+
+function errorTypeOf(error: unknown): string {
+  if (typeof error === "object" && error !== null) {
+    if ("type" in error && typeof error.type === "string") return error.type;
+    if (error instanceof Error) return error.constructor.name;
+  }
+  return typeof error;
+}
 
 /** Maps domain errors and body-parser failures to client errors; anything unrecognised is a 500 with no detail. */
 function toHttpError(error: unknown): HttpError {
@@ -54,6 +63,12 @@ export const errorHandler: ErrorRequestHandler = (
 ) => {
   void next;
   const { status, message, code, headers } = toHttpError(error);
+  // The request's canonical event carries the error; 500s also carry the stack.
+  LogScope.annotate({
+    "error.type": errorTypeOf(error),
+    ...(code && { "error.code": code }),
+    ...(status >= 500 && exceptionFields(error)),
+  });
   response
     .set(headers)
     .status(status)

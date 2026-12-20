@@ -1,19 +1,8 @@
-import { createContainer, Tokens } from "./container";
-import { Database } from "./db/Database";
+import { bootstrap, processStartFields, shutdownOnSignal } from "./bootstrap";
+import { Tokens } from "./container";
 
-const container = createContainer();
+const { container, logger } = bootstrap("worker");
 container.resolve(Tokens.jobWorker).start();
-console.log("Job worker started");
+logger.info("process.start", processStartFields());
 
-function shutdown(): void {
-  void container
-    .dispose()
-    .then(() => Database.close())
-    .then(
-      () => process.exit(0),
-      () => process.exit(1),
-    );
-}
-
-process.once("SIGTERM", shutdown);
-process.once("SIGINT", shutdown);
+shutdownOnSignal(container, logger);

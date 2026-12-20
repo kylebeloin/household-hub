@@ -38,6 +38,7 @@ import {
   SyncCalendarSubscriptionsHandler,
 } from "../services/calendar";
 import { SecretBox } from "../crypto";
+import { createLogger, ServiceName } from "../logging";
 import { ChoreService } from "../services/chore";
 import { GroceryService } from "../services/grocery";
 import { HealthService } from "../services/health";
@@ -66,9 +67,20 @@ const jobSettings = {
 } as const;
 
 /** The only place that knows which concrete classes implement each dependency. */
-export function createContainer(config: AppConfig = readConfig()): Container {
+export function createContainer(
+  config: AppConfig = readConfig(),
+  service: ServiceName = ServiceName.api,
+): Container {
   return new Container()
     .singleton(Tokens.config, () => config)
+    .singleton(Tokens.logger, () =>
+      createLogger({
+        service,
+        level: config.logLevel,
+        format: config.logFormat,
+        version: config.appVersion,
+      }),
+    )
     .singleton(Tokens.healthRepository, () => new HealthRepository())
     .singleton(Tokens.userRepository, () => new PostgresUserRepository())
     .singleton(Tokens.todoRepository, () => new PostgresTodoRepository())

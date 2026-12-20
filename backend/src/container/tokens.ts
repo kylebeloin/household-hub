@@ -28,6 +28,7 @@ import type {
 } from "../repositories/job";
 import type { IUserRepository } from "../repositories/user";
 import type { IUserSettingsRepository } from "../repositories/user-settings";
+import type { ILogger } from "../logging";
 import type { IAuthService } from "../services/auth";
 import type { IHealthChecker } from "../services/health";
 import type { JobWorker } from "../services/job";
@@ -35,6 +36,7 @@ import { Token } from "./container";
 
 export const Tokens = {
   config: new Token<AppConfig>("AppConfig"),
+  logger: new Token<ILogger>("ILogger"),
   healthRepository: new Token<IHealthRepository>("IHealthRepository"),
   userRepository: new Token<IUserRepository>("IUserRepository"),
   householdRepository: new Token<IHouseholdRepository>("IHouseholdRepository"),
