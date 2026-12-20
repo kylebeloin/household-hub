@@ -1,13 +1,38 @@
 name: household-hub-prod
 
+x-logging:
+  &default-logging # json-file keeps production deploys portable to the documented Podman runtime.
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-backend-build: &backend-build
+  context: ./backend
+  args:
+    APP_VERSION: ${APP_VERSION:-dev}
+
 services:
   db:
+    logging: *default-logging
     image: postgres:19-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-household_hub}
       POSTGRES_USER: ${POSTGRES_USER:-household_hub}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.production}
+    command:
+      [
+        "postgres",
+        "-c",
+        "log_min_duration_statement=500ms",
+        "-c",
+        "log_parameter_max_length=0",
+        "-c",
+        "log_parameter_max_length_on_error=0",
+        "-c",
+        "log_lock_waits=on",
+      ]
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
@@ -18,7 +43,8 @@ services:
       retries: 10
 
   migrate:
-    build: ./backend
+    logging: *default-logging
+    build: *backend-build
     environment: &api-environment
       DATABASE_URL: postgres://${POSTGRES_USER:-household_hub}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-household_hub}
       SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env.production}
@@ -26,13 +52,15 @@ services:
       PORT: "3000"
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       TRUST_PROXY: ${TRUST_PROXY:-1}
+      APP_VERSION: ${APP_VERSION:-dev}
     command: ["node", "dist/db/migrateCli.js"]
     depends_on:
       db:
         condition: service_healthy
 
   api:
-    build: ./backend
+    logging: *default-logging
+    build: *backend-build
     restart: unless-stopped
     environment: *api-environment
     depends_on:
@@ -52,7 +80,8 @@ services:
       start_period: 15s
 
   worker:
-    build: ./backend
+    logging: *default-logging
+    build: *backend-build
     restart: unless-stopped
     environment: *api-environment
     command: ["node", "dist/worker.js"]
@@ -61,6 +90,7 @@ services:
         condition: service_completed_successfully
 
   web:
+    logging: *default-logging
     build: ./frontend
     restart: unless-stopped
     environment:

@@ -7,7 +7,9 @@ COPY src ./src
 RUN npm run build
 
 FROM node:26-alpine
+ARG APP_VERSION=dev
 ENV NODE_ENV=production
+ENV APP_VERSION=${APP_VERSION}
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force

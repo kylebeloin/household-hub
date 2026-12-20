@@ -51,12 +51,12 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
   `try`/`finally` stays for cleanup. Enforced: ESLint `TryStatement[handler]`.
 
 - **Established.** Postgres error codes are read through `db/postgresErrors.ts` (`isDeadlock`, `isUniqueViolation`), not by inspecting the error inline.
-- **Adopt.** Services log the cause of a failure they convert into an error result instead of swallowing it.
+- **Adopt.** When a service converts an unexpected operational failure into a domain result, log its cause and stable identifiers before returning; do not log credentials, request bodies, or secret URLs.
 
 ## Config
 
 - **Established.** The environment is read and validated once in `config.ts` (`readConfig`) and fails fast on a missing `DATABASE_URL` or short `SESSION_SECRET`. Consumers receive it through `Tokens.config`. Enforced: ESLint bans `process.env` outside `config.ts` in `src`.
-- **Established.** The pool has connection and query timeouts and swallows idle-client errors so connection details are not leaked and the process does not crash.
+- **Established.** The pool has connection and query timeouts. Idle-client errors are recorded as `db.pool.error` without leaking connection details; the pool can replace the failed client without crashing the process.
 - **Adopt.** Name remaining magic values (advisory lock id, timeouts) as constants.
 
 ## Database and migrations
@@ -65,7 +65,14 @@ Each rule is tagged **Established** (already true in the code) or **Adopt** (dec
 - **Established.** A repository authorizes the signed-in user from their current row with `withActor(actorId, policy, action)` (`repositories/access`). A policy is data (`Access.adminOnly`, `Access.householdOwnerOrAdmin`, or a local `IAccessPolicy`), not a branch in the repository, so a new feature adds a policy instead of a new check.
 - **Established.** Migrations run in one transaction under an advisory lock, are recorded in `schema_migrations`, and refuse a version whose name changed. Migration SQL is static; use parameters (`$1`) for any value.
 - **Adopt.** Give tables `created_at`/`updated_at`.
-- **Adopt.** `migrateCli.ts` must log the failure reason (message only, never connection strings).
+- **Established.** `migrateCli.ts` logs migration failure details with `exceptionFields`; never add database URLs or query parameters to migration logs.
+
+## Logging
+
+- **Established.** Inject `ILogger` from `Tokens.logger` at the composition root. Emit stable, structured event names and bounded fields; request handlers annotate the request scope so the canonical `http.request` event includes relevant context.
+- **Established.** Use `recordSecurityEvent` for authentication and authorization audit events. Record identifiers and reasons, never emails, passwords, cookies or session tokens.
+- **Established.** Browser reports enter through the unauthenticated, rate-limited `POST /api/client-logs` controller. Treat every field as untrusted: validate the batch, keep the server allowlist/redaction, and derive user identity only from a verified session.
+- **Established.** See [logging.instructions.md](logging.instructions.md) for event names, levels, correlation fields, redaction rules and local log queries.
 
 ## Tests
 
