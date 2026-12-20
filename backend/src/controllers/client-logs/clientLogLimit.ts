@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { HttpTooManyRequests } from "../../http";
+import { LogScope } from "../../logging";
 
 const maxRequests = 30;
 const windowMs = 60_000;
@@ -27,7 +28,12 @@ export function clientLogLimit(now: () => number = Date.now): RequestHandler {
     }
     const window = windows.get(ip);
     if (window && window.resetAt > time && window.count >= maxRequests) {
-      next(new HttpTooManyRequests(Math.ceil((window.resetAt - time) / 1000)));
+      const retryAfterSeconds = Math.ceil((window.resetAt - time) / 1000);
+      LogScope.annotate({
+        "client_log.outcome": "rate_limited",
+        "client_log.retry_after_s": retryAfterSeconds,
+      });
+      next(new HttpTooManyRequests(retryAfterSeconds));
       return;
     }
     if (!window || window.resetAt <= time)

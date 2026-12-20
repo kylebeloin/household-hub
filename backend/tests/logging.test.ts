@@ -360,16 +360,36 @@ test("client logs are validated, rate limited and attributed without PII", async
     });
     assert.equal(invalid.status, 400);
 
-    let responseStatus = 0;
-    for (let attempt = 0; attempt < 31; attempt++) {
-      responseStatus = (
-        await fetch(`${base}/api/client-logs`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(payload),
-        })
-      ).status;
+    for (let attempt = 0; attempt < 28; attempt++) {
+      const accepted = await fetch(`${base}/api/client-logs`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      assert.equal(accepted.status, 204);
     }
-    assert.equal(responseStatus, 429);
+
+    const blocked = await fetch(`${base}/api/client-logs`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(blocked.status, 429);
+    const retryAfter = blocked.headers.get("retry-after");
+    assert.match(retryAfter ?? "", /^[1-9]\d*$/);
+    const requestId = blocked.headers.get("x-request-id");
+    assert(requestId);
+    const blockedLogs = () =>
+      logger.entries.filter((entry) => entry["request.id"] === requestId);
+    await waitFor(() => blockedLogs().length > 0);
+    const entries = blockedLogs();
+    assert.equal(entries.length, 1);
+    const [entry] = entries;
+    assert.equal(entry["event.name"], "http.request");
+    assert.equal(entry["http.route"], "/api/client-logs");
+    assert.equal(entry["http.response.status_code"], 429);
+    assert.equal(entry.level, "warn");
+    assert.equal(entry["client_log.outcome"], "rate_limited");
+    assert.equal(entry["client_log.retry_after_s"], Number(retryAfter));
   });
 });

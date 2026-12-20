@@ -38,6 +38,7 @@ Use a stable noun/action name, not a sentence or a dynamic identifier. Establish
 ## Capture behavior
 
 - Keep one canonical `http.request` completion event per API request; add useful facts to `LogScope`, do not create a second request-summary event.
+- Rejected browser-log uploads at the intake limit annotate the existing `http.request` warning with `client_log.outcome: "rate_limited"` and `client_log.retry_after_s` (the same value as `Retry-After`, in seconds). This identifies a rejected batch, not how many entries it contained. Do not log the source IP or payload.
 - Emit one `job.run` event per claimed job with its outcome and duration. Log repeated worker infrastructure failures once, at a bounded interval, and log recovery.
 - Emit `feed.sync` outcomes without the feed address, host or calendar body. Prefer the fixed `feed.error_kind` to a third-party error message.
 - Report frontend failures through `LogService`; never add direct `console` calls outside the logging module. Preserve offline queuing and ensure failure to deliver logs does not break the user's operation.
