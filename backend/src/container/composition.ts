@@ -7,6 +7,7 @@ import {
   CalendarEventController,
   CalendarSubscriptionController,
   ChoreController,
+  ClientLogsController,
   GroceryController,
   HealthController,
   HouseholdController,
@@ -218,6 +219,10 @@ export function createContainer(
     )
     .singleton(Tokens.controllers, (c) => [
       new HealthController(c.resolve(Tokens.healthChecker)),
+      new ClientLogsController(
+        c.resolve(Tokens.logger),
+        c.resolve(Tokens.auth),
+      ),
       new AuthController(
         c.resolve(Tokens.auth),
         c.resolve(Tokens.config).cookieSecure,

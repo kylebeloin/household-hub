@@ -292,3 +292,84 @@ test("security events annotate the request event without credentials", async () 
   assert(!logger.output.includes("wrong password"));
   assert(!logger.output.includes(password));
 });
+
+test("client logs are validated, rate limited and attributed without PII", async () => {
+  const logger = new MockLogger();
+  const auth = new AuthService(
+    new MockPostgresUserRepository(),
+    "test-secret-with-at-least-32-characters",
+  );
+  const user = await auth.createUser({
+    email: "web@household.test",
+    password: "correct horse battery",
+    displayName: "Web",
+    role: "member",
+    householdId: null,
+  });
+  const login = await auth.login("web@household.test", "correct horse battery");
+  assert(login);
+  const app = createApp(
+    createTestContainer()
+      .singleton(Tokens.auth, () => auth)
+      .singleton(Tokens.logger, () => logger),
+  );
+  const payload = {
+    entries: [
+      {
+        level: "error",
+        event: "ui.render_failed",
+        timestamp: new Date().toISOString(),
+        count: 2,
+        fields: {
+          "error.type": "TypeError",
+          "error.message":
+            "Contact web@household.test at https://example.test/a?token=secret password=private",
+          "client.reference": "req-1234",
+          source: "spoofed",
+          "app.user.id": "spoofed-user",
+          password: "must-not-be-logged",
+          email: "web@household.test",
+        },
+      },
+    ],
+  };
+  await withServer(app, async (base) => {
+    const response = await fetch(`${base}/api/client-logs`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        cookie: `session=${login.token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(response.status, 204);
+    const logged = logger.find("ui.render_failed").at(-1);
+    assert.equal(logged?.source, "web");
+    assert.equal(logged?.["app.user.id"], user.id);
+    assert.equal(logged?.["client.count"], 2);
+    assert.equal(logged?.password, undefined);
+    assert.equal(logged?.email, undefined);
+    assert(!logger.output.includes("web@household.test"));
+    assert(!logger.output.includes("must-not-be-logged"));
+    assert(!logger.output.includes("password=private"));
+
+    const invalid = await fetch(`${base}/api/client-logs`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ entries: Array(21).fill(payload.entries[0]) }),
+    });
+    assert.equal(invalid.status, 400);
+
+    let responseStatus = 0;
+    for (let attempt = 0; attempt < 31; attempt++) {
+      responseStatus = (
+        await fetch(`${base}/api/client-logs`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        })
+      ).status;
+    }
+    assert.equal(responseStatus, 429);
+  });
+});

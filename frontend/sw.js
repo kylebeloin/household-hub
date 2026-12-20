@@ -2,6 +2,22 @@ const prefix = "household-hub-shell-";
 const cacheName = `${prefix}${revision}`;
 const precached = new Set(assets);
 
+async function notifyClients(event, level, fields = {}) {
+  const clients = await self.clients.matchAll({
+    includeUncontrolled: true,
+    type: "window",
+  });
+  for (const client of clients) {
+    client.postMessage({
+      type: "log",
+      event,
+      level,
+      fields,
+      version: revision,
+    });
+  }
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
@@ -13,7 +29,13 @@ self.addEventListener("install", (event) => {
               new Request(path, { credentials: "omit", priority: "low" }),
           ),
         ),
-      ),
+      )
+      .catch(async (error) => {
+        await notifyClients("service_worker.precache_failed", "error", {
+          "error.type": error?.name ?? "Error",
+        });
+        throw error;
+      }),
   );
 });
 
@@ -30,12 +52,14 @@ self.addEventListener("activate", (event) => {
           .map((key) => caches.delete(key)),
       );
       await self.clients.claim();
+      await notifyClients("service_worker.activated", "info");
     }),
   );
 });
 
 async function navigate(request) {
   const cache = await caches.open(cacheName);
+  await notifyClients("service_worker.navigation_fallback", "info");
   return (await cache.match(shell)) ?? fetch(request);
 }
 

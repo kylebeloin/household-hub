@@ -5,6 +5,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import { z, ZodError } from "zod";
 import { NetworkError, SessionExpiredError } from "../errors";
 import { OfflineCache } from "../offline";
+import { LogService } from "../logging";
 import { UserService } from "./UserService";
 
 const user = {
@@ -279,12 +280,12 @@ describe("UserService.logout", () => {
     stubFetch(respond(204));
     const error = new Error("storage unavailable");
     jest.spyOn(OfflineCache.instance, "clear").mockRejectedValue(error);
-    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = jest.spyOn(LogService.instance, "warn");
 
     await expect(UserService.logout()).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalledWith(
-      "Could not clear offline reads after ending the session",
-      error,
+      "offline.session_cleanup_failed",
+      expect.objectContaining({ "error.message": error.message }),
     );
   });
 });

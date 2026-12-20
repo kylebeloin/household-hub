@@ -6,6 +6,7 @@ import { IndexedDbOfflineStore } from "./IndexedDbOfflineStore";
 import type { IOfflineStore } from "./IOfflineStore";
 import { userSessionSchema, type IUserSession } from "./IUserSession";
 import { MemoryOfflineStore } from "./MemoryOfflineStore";
+import { errorFields, LogService } from "../logging";
 
 /** How one service read is cached: under which key, and how to trust what comes back. */
 export interface IOfflineReadPolicy<TArgs extends unknown[], TResult> {
@@ -80,7 +81,9 @@ export class OfflineCache {
       const saved = await this.store
         .getSession()
         .catch((storageError: unknown) => {
-          console.warn("Could not read the offline session", storageError);
+          LogService.instance.warn("offline.session_read_failed", {
+            ...errorFields(storageError),
+          });
           throw error;
         });
       const [value, invalid] = zodValidate(saved, userSessionSchema);
@@ -109,7 +112,9 @@ export class OfflineCache {
     await this.store
       .setSession(session.expiresAt === null ? null : session)
       .catch((error: unknown) =>
-        console.warn("Could not save the offline session", error),
+        LogService.instance.warn("offline.session_save_failed", {
+          ...errorFields(error),
+        }),
       );
     return session;
   }
@@ -123,10 +128,9 @@ export class OfflineCache {
   private async forgetSession(): Promise<void> {
     await Promise.all([this.store.setSession(null), this.clear()]).catch(
       (error: unknown) => {
-        console.warn(
-          "Could not clear offline reads after ending the session",
-          error,
-        );
+        LogService.instance.warn("offline.session_cleanup_failed", {
+          ...errorFields(error),
+        });
       },
     );
   }
@@ -182,7 +186,9 @@ export class OfflineCache {
           .set(key, { version: policy.version, savedAt, value })
           .then(() => OfflineStatusService.recordSavedRead(savedAt))
           .catch((error: unknown) => {
-            console.warn("Could not save an offline read", error);
+            LogService.instance.warn("offline.read_save_failed", {
+              ...errorFields(error),
+            });
           });
       }
       return value;
@@ -197,7 +203,9 @@ export class OfflineCache {
       )
         throw error;
       const entry = await this.store.get(key).catch((storageError: unknown) => {
-        console.warn("Could not read the offline cache", storageError);
+        LogService.instance.warn("offline.read_load_failed", {
+          ...errorFields(storageError),
+        });
         throw error;
       });
       if (

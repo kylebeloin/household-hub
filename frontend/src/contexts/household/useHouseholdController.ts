@@ -6,6 +6,7 @@ import type {
 } from "../../models";
 import { SessionExpiredError, StaleContextError } from "../../services/errors";
 import { HouseholdService } from "../../services/household";
+import { reportResourceFallback } from "../../services/logging";
 import { useResource } from "../../utils/resource";
 import { tryCatch } from "../../utils/tryCatch";
 import { useSignedInUser, useUserStore } from "../user";
@@ -24,6 +25,7 @@ export function useHouseholdController() {
   }
   const { promise, refresh, isRefreshing } = useResource(loadHousehold, {
     onRefreshError: onSessionError,
+    onFallback: (error) => reportResourceFallback("household", error),
   });
   const onLoadError = useEffectEvent(onSessionError);
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { assertHouseholdUnchanged } from "./assertHouseholdUnchanged";
 import { fetchWithNetworkError, SessionExpiredError } from "../errors";
 import { HttpStatus } from "../../utils/http";
+import { LogService, routeTemplate } from "../logging";
 
 /**
  * Sends a same-origin JSON request, scoped to `householdId` when given, and
@@ -25,6 +26,18 @@ export async function householdRequest(
     throw new SessionExpiredError("Session expired");
   const accepted: readonly number[] = Array.isArray(status) ? status : [status];
   if (!accepted.includes(response.status)) {
+    if (householdId && response.status === HttpStatus.Conflict)
+      LogService.instance.warn("household.context_conflict", {
+        "http.route": routeTemplate(
+          new URL(
+            path,
+            typeof location === "undefined"
+              ? "http://localhost"
+              : location.origin,
+          ).pathname,
+        ),
+        "http.response.status_code": response.status,
+      });
     if (householdId) await assertHouseholdUnchanged(response);
     throw new Error(`${init.method ?? "GET"} ${path} failed`);
   }

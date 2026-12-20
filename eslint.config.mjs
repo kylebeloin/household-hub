@@ -199,7 +199,12 @@ export default tseslint.config(
         noTextFallback,
         noManualClassNames,
       ],
+      "no-console": "error",
     },
+  },
+  {
+    files: ["frontend/src/**/*.test.ts", "frontend/src/services/logging/**"],
+    rules: { "no-console": "off" },
   },
   {
     files: ["frontend/src/services/environment/EnvironmentService.ts"],
