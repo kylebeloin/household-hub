@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent } from "react";
 import { StaleContextError } from "../../services/errors";
+import { reportResourceFallback } from "../../services/logging";
 import type { IHouseholdData } from "../../services/household";
 import { useResource } from "../../utils/resource";
 import { tryCatch } from "../../utils/tryCatch";
@@ -48,6 +49,7 @@ export function useHouseholdResource<T>(
   };
   const resource = useResource(loaderFor(household, `${name}/${key}`, load), {
     onRefreshError: onStaleError,
+    onFallback: (error) => reportResourceFallback(`${name}/${key}`, error),
   });
   const { promise, refresh } = resource;
 

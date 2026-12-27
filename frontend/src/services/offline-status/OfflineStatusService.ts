@@ -1,4 +1,5 @@
 import { HealthService } from "../health";
+import { LogService } from "../logging";
 
 export interface IOfflineStatus {
   isOffline: boolean;
@@ -100,7 +101,14 @@ class OfflineStatusService {
       snapshot.lastUpdatedAt === this.snapshot.lastUpdatedAt
     )
       return;
+    const changed = snapshot.isOffline !== this.snapshot.isOffline;
     this.snapshot = snapshot;
+    if (changed) {
+      const fields = { "client.online": !snapshot.isOffline };
+      if (snapshot.isOffline)
+        LogService.instance.warn("offline.status_changed", fields);
+      else LogService.instance.info("offline.status_changed", fields);
+    }
     this.listeners.forEach((listener) => listener());
   }
 }

@@ -28,6 +28,29 @@ test("shows a recovery action when a route chunk fails to load", async ({
 
   await expect(page.getByRole("alert")).toHaveText("Couldn't load this page.");
   await expect(page.getByRole("button", { name: "Reload page" })).toBeVisible();
+  await expect(page.getByText(/^Reference: [A-Za-z0-9-]{8}$/)).toBeVisible();
+
+  const logRequest = page.waitForRequest((request) =>
+    request.url().endsWith("/api/client-logs"),
+  );
+  const logResponse = page.waitForResponse((response) =>
+    response.url().endsWith("/api/client-logs"),
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  const [request, response] = await Promise.all([logRequest, logResponse]);
+  expect(response.status()).toBe(204);
+  expect(request.postDataJSON()).toEqual(
+    expect.objectContaining({
+      entries: expect.arrayContaining([
+        expect.objectContaining({
+          event: "chunk_load_failed",
+          fields: expect.objectContaining({
+            "client.reference": expect.any(String),
+          }),
+        }),
+      ]),
+    }),
+  );
 
   await page.unroute(loginChunk);
   await page.getByRole("button", { name: "Reload page" }).click();

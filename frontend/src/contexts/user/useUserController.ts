@@ -2,6 +2,7 @@ import type { IUser, IUserSettingsInput } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { UserService } from "../../services/user";
 import { UserSettingsService } from "../../services/user-settings";
+import { reportResourceFallback } from "../../services/logging";
 import { useRefreshOnVisible, useResource } from "../../utils/resource";
 import { tryCatch } from "../../utils/tryCatch";
 
@@ -9,6 +10,7 @@ import { tryCatch } from "../../utils/tryCatch";
 export function useUserController() {
   const { promise, refresh, isRefreshing, replace } = useResource(
     UserService.getCurrentUser,
+    { onFallback: (error) => reportResourceFallback("current_user", error) },
   );
   useRefreshOnVisible(refresh);
 

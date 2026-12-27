@@ -6,6 +6,7 @@ import { ZodError } from "zod";
 import type { CalendarEventInput, OccurrenceInput } from "../../models";
 import { HouseholdContextChangedError } from "../household";
 import { OfflineCache } from "../offline";
+import { LogService } from "../logging";
 import { CalendarEventService } from "./index";
 
 const householdId = "00000000-0000-4000-8000-000000000001";
@@ -228,14 +229,14 @@ describe("CalendarEventService", () => {
     stubFetch(respond(201, timedEvent));
     const error = new Error("storage unavailable");
     jest.spyOn(OfflineCache.instance, "invalidate").mockRejectedValue(error);
-    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const warn = jest.spyOn(LogService.instance, "warn");
 
     await expect(
       CalendarEventService.create(householdId, eventInput),
     ).resolves.toEqual(timedEvent);
     expect(warn).toHaveBeenCalledWith(
-      "Could not invalidate offline reads after create",
-      error,
+      "offline.cache_invalidation_failed",
+      expect.objectContaining({ "offline.operation": "create" }),
     );
   });
 

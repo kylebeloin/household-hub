@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { performance } from "node:perf_hooks";
 import type { z } from "zod";
 import {
   FeedError,
@@ -8,6 +9,14 @@ import {
 } from "../../calendar";
 import type { SecretBox } from "../../crypto";
 import { NotFoundError, type DomainError } from "../../errors";
+import {
+  LogScope,
+  roundMs,
+  sanitizeString,
+  silentLogger,
+  type ILogger,
+  type LogFields,
+} from "../../logging";
 import type { ICalendar, ICalendarSubscription } from "../../models/calendar";
 import type {
   ICalendarSubscriptionRepository,
@@ -27,11 +36,45 @@ const importWindow = { pastMs: 30 * day, futureMs: 365 * day } as const;
 const unreadableAddress =
   "The saved address can no longer be read. Remove this calendar and subscribe again.";
 
+/** What started a feed read, recorded as `feed.trigger`. */
+const FeedTrigger = {
+  subscribe: "subscribe",
+  manual: "manual",
+  scheduled: "scheduled",
+} as const;
+
+type FeedTrigger = (typeof FeedTrigger)[keyof typeof FeedTrigger];
+
+/** How a feed read ended, recorded as `feed.outcome`. */
+const FeedOutcome = {
+  ok: "ok",
+  /** The feed answered badly; the reason is shown to the household. */
+  unavailable: "unavailable",
+  /** The sealed address no longer opens (the credentials key changed). */
+  unreadableAddress: "unreadable_address",
+  /** Not a FeedError: a bug or an unexpected network failure. */
+  failed: "failed",
+} as const;
+
+type FeedOutcome = (typeof FeedOutcome)[keyof typeof FeedOutcome];
+
+/** The stack without its first line, which repeats the message and may name the host. */
+function framesOnly(error: Error): LogFields {
+  const frames = error.stack?.split("\n").slice(1).join("\n");
+  const code = (error as { code?: unknown }).code;
+  return {
+    "error.type": error.name,
+    ...(typeof code === "string" && { "error.code": code }),
+    ...(frames && { "exception.stacktrace": sanitizeString(frames, 4000) }),
+  };
+}
+
 export class CalendarSubscriptionService {
   constructor(
     private readonly repository: ICalendarSubscriptionRepository,
     private readonly reader: ICalendarFeedReader,
     private readonly secrets: SecretBox,
+    private readonly logger: ILogger = silentLogger,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -59,12 +102,16 @@ export class CalendarSubscriptionService {
       expectedHouseholdId,
     );
     if (denied) return [null, denied];
-    const [events, unavailable] = await this.read(address, zone);
+    const id = randomUUID();
+    const [events, unavailable] = await this.read(address, zone, {
+      "feed.subscription_id": id,
+      "feed.trigger": FeedTrigger.subscribe,
+    });
     if (unavailable) return [null, unavailable];
     return this.repository.create(
       actorId,
       {
-        id: randomUUID(),
+        id,
         calendarId: randomUUID(),
         name,
         color,
@@ -103,34 +150,63 @@ export class CalendarSubscriptionService {
       expectedHouseholdId,
     );
     if (denied) return [null, denied];
-    const saved = await this.syncFeed(feed);
+    const saved = await this.syncFeed(feed, FeedTrigger.manual);
     return saved ? [saved, null] : [null, new NotFoundError()];
   }
 
   /** Syncs every subscription in turn; one failing feed does not stop the others. */
   async syncAll(): Promise<void> {
-    for (const feed of await this.repository.allFeeds()) {
-      await this.syncFeed(feed);
+    const feeds = await this.repository.allFeeds();
+    let failed = 0;
+    for (const feed of feeds) {
+      const saved = await this.syncFeed(feed, FeedTrigger.scheduled);
+      if (saved?.lastError) failed += 1;
     }
+    LogScope.annotate({
+      "feed.count": feeds.length,
+      "feed.failed_count": failed,
+    });
   }
 
   private async syncFeed(
     feed: ISubscriptionFeed,
+    trigger: FeedTrigger,
   ): Promise<ICalendarSubscription | null> {
+    const context = {
+      "feed.subscription_id": feed.id,
+      "feed.trigger": trigger,
+    };
     const [address, sealed] = tryCatch(
       () => new URL(this.secrets.open(feed.encryptedUrl)),
     );
-    if (sealed) return this.repository.saveFailure(feed.id, unreadableAddress);
-    const [events, unavailable] = await this.read(address, feed.timezone);
+    if (sealed) {
+      this.logger.warn("feed.sync", {
+        ...context,
+        "feed.outcome": FeedOutcome.unreadableAddress,
+        "error.type": sealed.name,
+      });
+      return this.repository.saveFailure(feed.id, unreadableAddress);
+    }
+    const [events, unavailable] = await this.read(
+      address,
+      feed.timezone,
+      context,
+    );
     return unavailable
       ? this.repository.saveFailure(feed.id, unavailable.message)
       : this.repository.saveEvents(feed.id, events);
   }
 
+  /**
+   * Reads a feed and writes its `feed.sync` event. The address is a secret:
+   * never log it, its host, the feed body or an unexpected error's message.
+   */
   private async read(
     address: URL,
     zone: string,
+    context: LogFields,
   ): Promise<Result<IImportedEvent[], FeedUnavailableError>> {
+    const started = performance.now();
     const now = this.now().getTime();
     const range = {
       from: new Date(now - importWindow.pastMs),
@@ -139,12 +215,30 @@ export class CalendarSubscriptionService {
     const [events, error] = await tryCatch(() =>
       this.reader.read(address, range, zone),
     );
-    if (!error) return [events, null];
+    const log = (outcome: FeedOutcome, fields: LogFields) => {
+      const event = {
+        ...context,
+        "feed.outcome": outcome,
+        duration_ms: roundMs(performance.now() - started),
+        ...fields,
+      };
+      if (outcome === FeedOutcome.ok) this.logger.info("feed.sync", event);
+      else if (outcome === FeedOutcome.failed)
+        this.logger.error("feed.sync", event);
+      else this.logger.warn("feed.sync", event);
+    };
+    if (!error) {
+      log(FeedOutcome.ok, { "feed.event_count": events.length });
+      return [events, null];
+    }
     if (error instanceof FeedError) {
+      log(FeedOutcome.unavailable, {
+        "feed.error_kind": error.kind,
+        ...(error.status && { "feed.http_status": error.status }),
+      });
       return [null, new FeedUnavailableError(error.message)];
     }
-    // The address is a secret, so only the error's kind is logged.
-    console.error(`Calendar feed failed unexpectedly: ${error.name}`);
+    log(FeedOutcome.failed, framesOnly(error));
     return [null, new FeedUnavailableError("The calendar could not be read.")];
   }
 }

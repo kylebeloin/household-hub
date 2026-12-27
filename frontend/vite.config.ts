@@ -84,6 +84,9 @@ function offlineShell(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   plugins: [serviceDecorators(), react(), offlineShell()],
+  define: {
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? "dev"),
+  },
   server: {
     host: "0.0.0.0",
     port: 5173,

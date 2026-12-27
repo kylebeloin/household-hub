@@ -13,6 +13,8 @@ export class RequestContext {
   private constructor(
     readonly request: Request,
     readonly response: Response,
+    /** Correlates this request's log events, the `X-Request-Id` response header and any job it enqueues. */
+    readonly requestId: string,
   ) {
     response.once("close", () => {
       if (!response.writableFinished) this.abortController.abort();
@@ -26,8 +28,16 @@ export class RequestContext {
     return instance;
   }
 
-  static run(request: Request, response: Response, callback: () => void): void {
-    RequestContext.storage.run(new RequestContext(request, response), callback);
+  static run(
+    request: Request,
+    response: Response,
+    requestId: string,
+    callback: () => void,
+  ): void {
+    RequestContext.storage.run(
+      new RequestContext(request, response, requestId),
+      callback,
+    );
   }
 
   /** Keeps the current request across callbacks that Node runs outside the async chain, such as body-parser's stream events. */
@@ -52,6 +62,11 @@ export class RequestContext {
       IAuthenticatedSession | undefined;
     if (!session) throw new HttpUnauthorized();
     return session;
+  }
+
+  /** The session when `requireAuth` has run; for logging, which must not throw. */
+  get optionalSession(): IAuthenticatedSession | undefined {
+    return this.response.locals.session as IAuthenticatedSession | undefined;
   }
 
   set session(session: IAuthenticatedSession) {

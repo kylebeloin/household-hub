@@ -1,7 +1,7 @@
 import { lookup, type LookupAddress } from "node:dns";
 import { request } from "node:https";
 import { BlockList, isIP, type LookupFunction } from "node:net";
-import { FeedError } from "./FeedError";
+import { FeedError, FeedErrorKind } from "./FeedError";
 
 const maxRedirects = 3;
 // Google's feeds carry the calendar's whole history, often tens of megabytes.
@@ -43,13 +43,22 @@ export function isBlockedAddress(address: string): boolean {
 }
 
 const notAllowed = () =>
-  new FeedError("That address points to a private network.");
+  new FeedError(
+    "That address points to a private network.",
+    FeedErrorKind.blockedAddress,
+  );
 
 // Checking the resolved address at connect time also stops DNS rebinding.
 const safeLookup = ((hostname, options, callback) => {
   lookup(hostname, { ...options, all: true }, (error, addresses) => {
     if (error) {
-      callback(new FeedError("The calendar server could not be found."), []);
+      callback(
+        new FeedError(
+          "The calendar server could not be found.",
+          FeedErrorKind.notFound,
+        ),
+        [],
+      );
       return;
     }
     const all = addresses as LookupAddress[];
@@ -75,11 +84,12 @@ function get(url: URL, signal: AbortSignal): Promise<IResponse> {
       reject(
         error instanceof FeedError
           ? error
-          : new FeedError(
-              idle || signal.aborted
-                ? tooSlow
-                : "The calendar server could not be reached.",
-            ),
+          : idle || signal.aborted
+            ? new FeedError(tooSlow, FeedErrorKind.timeout)
+            : new FeedError(
+                "The calendar server could not be reached.",
+                FeedErrorKind.unreachable,
+              ),
       );
     const outgoing = request(
       url,
@@ -104,7 +114,12 @@ function get(url: URL, signal: AbortSignal): Promise<IResponse> {
         response.on("data", (chunk: Buffer) => {
           size += chunk.length;
           if (size > maxBytes) {
-            response.destroy(new FeedError("The calendar is too large."));
+            response.destroy(
+              new FeedError(
+                "The calendar is too large.",
+                FeedErrorKind.tooLarge,
+              ),
+            );
             return;
           }
           chunks.push(chunk);
@@ -117,7 +132,7 @@ function get(url: URL, signal: AbortSignal): Promise<IResponse> {
     );
     outgoing.setTimeout(idleTimeoutMs, () => {
       idle = true;
-      outgoing.destroy(new FeedError(tooSlow));
+      outgoing.destroy(new FeedError(tooSlow, FeedErrorKind.timeout));
     });
     outgoing.on("error", fail);
     outgoing.end();
@@ -142,14 +157,20 @@ export async function fetchFeed(url: URL): Promise<string> {
   let current = url;
   for (let redirects = 0; ; redirects++) {
     if (current.protocol !== "https:") {
-      throw new FeedError("Only https calendar addresses are supported.");
+      throw new FeedError(
+        "Only https calendar addresses are supported.",
+        FeedErrorKind.notHttps,
+      );
     }
     const host = current.hostname.replace(/^\[|\]$/g, "");
     if (isIP(host) && isBlockedAddress(host)) throw notAllowed();
     const response = await get(current, signal);
     if (response.status === 200) {
       if (!response.body.includes("BEGIN:VCALENDAR")) {
-        throw new FeedError("That address is not an iCalendar feed.");
+        throw new FeedError(
+          "That address is not an iCalendar feed.",
+          FeedErrorKind.notCalendar,
+        );
       }
       return response.body;
     }
@@ -157,6 +178,8 @@ export async function fetchFeed(url: URL): Promise<string> {
     if (!isRedirect || !response.location || redirects >= maxRedirects) {
       throw new FeedError(
         `The calendar server answered with status ${response.status}.`,
+        FeedErrorKind.httpStatus,
+        response.status,
       );
     }
     current = new URL(response.location, current);

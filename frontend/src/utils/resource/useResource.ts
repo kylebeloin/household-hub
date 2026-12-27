@@ -10,6 +10,8 @@ type Loader<T> = (signal: AbortSignal) => Promise<T>;
 export interface IResourceOptions {
   /** Called when a reload fails and the previous result stays on screen. */
   onRefreshError?: (error: unknown) => void;
+  /** Called when a refresh fails but the previous result remains usable. */
+  onFallback?: (error: unknown) => void;
 }
 
 const inFlight = new WeakMap<Loader<unknown>, IResource<unknown>>();
@@ -115,8 +117,10 @@ export function useResource<T>(load: Loader<T>, options?: IResourceOptions) {
   }, [resource]);
 
   const onRefreshError = useRef(options?.onRefreshError);
+  const onFallback = useRef(options?.onFallback);
   useEffect(() => {
     onRefreshError.current = options?.onRefreshError;
+    onFallback.current = options?.onFallback;
   });
 
   const swap = useCallback((next: IResource<T>) => {
@@ -132,7 +136,10 @@ export function useResource<T>(load: Loader<T>, options?: IResourceOptions) {
       const next = createResource(
         load,
         fulfilled.has(shown) ? shown : undefined,
-        (error) => onRefreshError.current?.(error),
+        (error) => {
+          onFallback.current?.(error);
+          onRefreshError.current?.(error);
+        },
       );
       inFlight.set(load, next);
       swap(next);

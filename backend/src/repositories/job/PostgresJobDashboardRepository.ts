@@ -1,4 +1,5 @@
 import { NotFoundError, type DomainError } from "../../errors";
+import { LogScope } from "../../logging";
 import {
   JobStatus,
   type IJobListQuery,
@@ -44,7 +45,8 @@ const dashboardSql = {
     ORDER BY updated_at DESC, id
     LIMIT $2`,
   retry: `UPDATE jobs
-    SET failed_at = NULL, attempts = 0, run_at = now(), updated_at = now()
+    SET failed_at = NULL, attempts = 0, run_at = now(), updated_at = now(),
+      correlation_id = COALESCE($2, correlation_id)
     WHERE id = $1 AND failed_at IS NOT NULL
     RETURNING ${recordColumns}`,
   exists: "SELECT 1 FROM jobs WHERE id = $1",
@@ -110,6 +112,7 @@ export class PostgresJobDashboardRepository implements IJobDashboardRepository {
     return withActor<IJobRecord>(actorId, Access.adminOnly, async (client) => {
       const result = await client.query<IJobRecordRow>(dashboardSql.retry, [
         id,
+        LogScope.requestId ?? null,
       ]);
       if (result.rows[0]) return [jobRecord(result.rows[0]), null];
       const exists = await client.query(dashboardSql.exists, [id]);

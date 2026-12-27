@@ -15,6 +15,21 @@
       "problemMatcher": []
     },
     {
+      "label": "Household Hub: Follow structured logs",
+      "type": "npm",
+      "script": "logs",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Household Hub: Find request logs",
+      "type": "process",
+      "command": "npm",
+      "args": ["run", "logs:request", "--", "${input:requestId}"],
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
       "label": "Household Hub: Migrate",
       "type": "npm",
       "script": "migrate",
@@ -209,6 +224,11 @@
     }
   ],
   "inputs": [
+    {
+      "id": "requestId",
+      "type": "promptString",
+      "description": "Full request/correlation ID or the 8-character Reference shown in the app"
+    },
     {
       "id": "productionBackup",
       "type": "promptString",

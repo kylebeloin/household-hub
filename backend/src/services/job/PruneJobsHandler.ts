@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LogScope } from "../../logging";
 import type { IJobRepository } from "../../repositories/job";
 import type { IJobHandler } from "./IJobHandler";
 
@@ -13,6 +14,6 @@ export class PruneJobsHandler implements IJobHandler {
 
   async run(): Promise<void> {
     const pruned = await this.repository.prune(retentionMs);
-    if (pruned) console.log(`Pruned ${pruned} finished jobs`);
+    LogScope.annotate({ "job.pruned_count": pruned });
   }
 }

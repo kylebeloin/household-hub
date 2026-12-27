@@ -1,5 +1,13 @@
+x-logging:
+  &default-logging # json-file is supported by both Docker and Podman; `local` is Docker-only.
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
+    logging: *default-logging
     image: postgres:19-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-household_hub}
@@ -15,6 +23,7 @@ services:
       retries: 10
 
   api:
+    logging: *default-logging
     image: node:26-alpine
     working_dir: /app
     environment:
@@ -47,6 +56,7 @@ services:
 
   # Shares the api's node_modules volume, so it starts after the api has installed and migrated.
   worker:
+    logging: *default-logging
     image: node:26-alpine
     working_dir: /app
     environment:
@@ -62,6 +72,7 @@ services:
         condition: service_healthy
 
   frontend:
+    logging: *default-logging
     image: node:26-alpine
     working_dir: /app
     environment:

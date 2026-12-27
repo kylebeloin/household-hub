@@ -5,6 +5,8 @@
     "dev": "node scripts/dev.mjs",
     "dev:debug": "node scripts/dev.mjs --debug",
     "dev:logs": "node scripts/compose.mjs logs --follow",
+    "logs": "node scripts/logs.mjs",
+    "logs:request": "node scripts/logs-request.mjs",
     "dev:down": "node scripts/compose.mjs down",
     "dev:restart": "node scripts/compose.mjs restart",
     "migrate": "node scripts/compose.mjs exec api npm run migrate",

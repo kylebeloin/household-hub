@@ -1,6 +1,13 @@
-import { Suspense, type PropsWithChildren, type ReactNode } from "react";
+import {
+  Suspense,
+  useEffect,
+  useState,
+  type PropsWithChildren,
+  type ReactNode,
+} from "react";
 import type { IResourceStore } from "../../../utils/resource";
 import { usePolling } from "../../../utils/resource";
+import { errorFields, LogService } from "../../../services/logging";
 import { Button } from "../../actions/Button";
 import { useNotifyError } from "../../notifications";
 import { ErrorBoundary } from "../ErrorBoundary";
@@ -11,6 +18,8 @@ export interface IBoundaryProps extends PropsWithChildren {
   fallback: ReactNode;
   /** Reload every this many milliseconds while the page is visible, which also retries a failure. */
   refreshEvery?: number;
+  /** Stable resource name for slow-load diagnostics. */
+  name?: string;
 }
 
 interface IResourceBoundaryProps extends IBoundaryProps {
@@ -25,12 +34,19 @@ interface IResourceBoundaryProps extends IBoundaryProps {
 interface IFailureProps {
   fallback: ReactNode;
   failure: string;
+  reference: string | null;
   onRetry: () => void;
   isRetrying: boolean;
 }
 
 /** The failure and its retry over the still, dimmed skeleton, so the layout keeps its size. */
-function Failure({ fallback, failure, onRetry, isRetrying }: IFailureProps) {
+function Failure({
+  fallback,
+  failure,
+  reference,
+  onRetry,
+  isRetrying,
+}: IFailureProps) {
   return (
     <div className={styles.failed}>
       <div className={styles.placeholder} aria-hidden="true" inert>
@@ -38,6 +54,7 @@ function Failure({ fallback, failure, onRetry, isRetrying }: IFailureProps) {
       </div>
       <div className={styles.failure}>
         <p className={styles.message}>{failure}</p>
+        {reference && <p className={styles.message}>Reference: {reference}</p>}
         <Button type="button" onClick={onRetry} disabled={isRetrying}>
           Try again
         </Button>
@@ -53,19 +70,48 @@ export function ResourceBoundary({
   failure,
   notification,
   refreshEvery,
+  name = "unknown",
   children,
 }: IResourceBoundaryProps) {
   const { promise, refresh, isRefreshing } = store;
   const notifyError = useNotifyError();
+  const [reference, setReference] = useState<string | null>(null);
   usePolling(refresh, refreshEvery);
+  useEffect(() => {
+    let settled = false;
+    void promise.then(
+      () => {
+        settled = true;
+      },
+      () => {
+        settled = true;
+      },
+    );
+    const timer = setTimeout(() => {
+      if (!settled)
+        LogService.instance.warn("resource.slow", { "resource.name": name });
+    }, 8_000);
+    return () => clearTimeout(timer);
+  }, [name, promise]);
   return (
     <ErrorBoundary
       resetKeys={[promise]}
-      onError={() => notifyError(notification.key, notification.message)}
+      onError={(error) => {
+        const id = LogService.instance.error("resource.error_boundary", {
+          ...errorFields(error),
+          "resource.name": name,
+        });
+        setReference(id);
+        notifyError(
+          notification.key,
+          `${notification.message} Reference: ${id}`,
+        );
+      }}
       fallback={
         <Failure
           fallback={fallback}
           failure={failure}
+          reference={reference}
           onRetry={refresh}
           isRetrying={isRefreshing}
         />

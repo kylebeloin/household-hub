@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type { z } from "zod";
+import {
+  recordSecurityEvent,
+  SecurityEvent,
+  type LogFields,
+} from "../../logging";
 import type { IHouseholdRepository } from "../../repositories/household";
 import { hashPassword } from "../auth";
 import {
@@ -8,6 +13,16 @@ import {
   householdMemberUpdateSchema,
   householdUpdateSchema,
 } from "./householdSchemas";
+
+/** Records a security event once the change has succeeded. */
+function audited<T extends readonly [unknown, unknown]>(
+  result: T,
+  event: SecurityEvent,
+  fields: LogFields,
+): T {
+  if (result[1] === null) recordSecurityEvent(event, fields);
+  return result;
+}
 
 export class HouseholdService {
   constructor(private readonly repository: IHouseholdRepository) {}
@@ -45,25 +60,38 @@ export class HouseholdService {
     expectedHouseholdId?: string,
   ) {
     const { password, ...data } = householdMemberInputSchema.parse(input);
-    return this.repository.addMember(
-      actorId,
-      { ...data, id: randomUUID(), passwordHash: await hashPassword(password) },
-      expectedHouseholdId,
+    const id = randomUUID();
+    return audited(
+      await this.repository.addMember(
+        actorId,
+        { ...data, id, passwordHash: await hashPassword(password) },
+        expectedHouseholdId,
+      ),
+      SecurityEvent.userCreated,
+      { "app.target_user.id": id, "app.target_user.role": "member" },
     );
   }
 
-  updateMember(
+  async updateMember(
     actorId: string,
     id: string,
     input: z.infer<typeof householdMemberUpdateSchema>,
     expectedHouseholdId?: string,
   ) {
-    return this.repository.updateMember(
+    const data = householdMemberUpdateSchema.parse(input);
+    const result = await this.repository.updateMember(
       actorId,
       id,
-      householdMemberUpdateSchema.parse(input),
+      data,
       expectedHouseholdId,
     );
+    return data.role === undefined
+      ? result
+      : audited(result, SecurityEvent.authzChange, {
+          "security.reason": "role_change",
+          "app.target_user.id": id,
+          "app.target_user.role": data.role,
+        });
   }
 
   async resetMemberPassword(
@@ -72,15 +100,27 @@ export class HouseholdService {
     password: string,
     expectedHouseholdId?: string,
   ) {
-    return this.repository.resetMemberPassword(
-      actorId,
-      id,
-      await hashPassword(password),
-      expectedHouseholdId,
+    return audited(
+      await this.repository.resetMemberPassword(
+        actorId,
+        id,
+        await hashPassword(password),
+        expectedHouseholdId,
+      ),
+      SecurityEvent.passwordChange,
+      { "security.reason": "member_reset", "app.target_user.id": id },
     );
   }
 
-  removeMember(actorId: string, id: string, expectedHouseholdId?: string) {
-    return this.repository.removeMember(actorId, id, expectedHouseholdId);
+  async removeMember(
+    actorId: string,
+    id: string,
+    expectedHouseholdId?: string,
+  ) {
+    return audited(
+      await this.repository.removeMember(actorId, id, expectedHouseholdId),
+      SecurityEvent.authzChange,
+      { "security.reason": "member_removed", "app.target_user.id": id },
+    );
   }
 }

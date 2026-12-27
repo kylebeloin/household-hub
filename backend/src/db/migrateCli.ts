@@ -1,22 +1,27 @@
-import { createPool } from "./pool";
+import { performance } from "node:perf_hooks";
+import { bootstrap } from "../bootstrap";
+import { Tokens } from "../container";
+import { exceptionFields, roundMs } from "../logging";
+import { tryCatch } from "../utils/tryCatch";
 import { migrate } from "./migrate";
-import { readConfig } from "../config";
+import { createPool } from "./pool";
 
 async function main(): Promise<void> {
-  const pool = createPool(readConfig().databaseUrl);
-  try {
-    await migrate(pool);
-    console.log("Migrations applied");
-  } finally {
-    await pool.end();
+  const { container, logger } = bootstrap("migrate");
+  const pool = createPool(container.resolve(Tokens.config).databaseUrl, logger);
+  const started = performance.now();
+  const [, error] = await tryCatch(() => migrate(pool));
+  await pool.end();
+  const duration_ms = roundMs(performance.now() - started);
+  if (error) {
+    logger.error("db.migrate.failed", {
+      duration_ms,
+      ...exceptionFields(error),
+    });
+    process.exitCode = 1;
+    return;
   }
+  logger.info("db.migrate.complete", { duration_ms });
 }
 
-main().catch((error: unknown) => {
-  const message =
-    error instanceof Error
-      ? error.message.replace(/postgres(?:ql)?:\/\/\S+/gi, "[redacted]")
-      : "Unknown error";
-  console.error(`Migration failed: ${message}`);
-  process.exitCode = 1;
-});
+void main();

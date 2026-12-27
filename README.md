@@ -150,6 +150,8 @@ Run these from the repository root (VS Code has matching tasks under
 | Command             | What it does                                                    |
 | ------------------- | --------------------------------------------------------------- |
 | `npm run migrate`   | Runs pending migrations in the api container                    |
+| `npm run logs -- [service]` | Follows structured container logs (optionally `api`, `worker`, `db`, `frontend`) |
+| `npm run logs:request -- <id>` | Filters API, worker and proxy logs by request ID or UI reference |
 | `npm run dev:restart -- frontend` | Restarts a container (or `api`) after a dependency change or when Vite serves stale modules |
 | `npm run check`     | Format check, lint and type-check of every package              |
 | `npm run typecheck` | Type-checks `frontend`, `backend` and `e2e` with their own `tsc` |
@@ -203,6 +205,32 @@ Run `npm run dev` in the frontend separately; its API proxy defaults to
 `http://localhost:3000` and can be changed with `API_PROXY_TARGET`.
 Migrations are transactional and can be rerun; add future ordered migrations
 without changing migrations already applied.
+
+## Logging and troubleshooting
+
+The API and worker write one JSON event per line to stdout. The browser reports
+bounded error events to `POST /api/client-logs`; in development it also writes
+them to the browser console. Use `npm run logs -- api` to follow an individual
+service, or `npm run logs:request -- <request-id-or-reference>` to correlate an
+API request, its browser report, reverse-proxy event and any job it enqueued. The short
+**Reference** shown on an error screen can be used with the latter command.
+VS Code provides the matching **Household Hub: Follow structured logs** and
+**Household Hub: Find request logs** tasks.
+
+Logs are intentionally metadata-first: do not log passwords, cookies, session
+tokens, emails, request bodies, calendar feed addresses or query strings.
+Server-side user IDs and job/feed IDs are safe correlation fields; browser
+session IDs are random per-tab identifiers, never authentication credentials.
+The unauthenticated browser-log endpoint validates and bounds each batch,
+redacts sensitive values, and rate-limits by IP.
+
+Compose rotates each service's local logs at 10 MB per file and keeps five
+files. This is a size cap (up to 50 MB per service), so older logs may be
+removed before 14 days under heavy traffic; `logs:request` searches at most the
+last 14 days. Logs are not part of database backups. Production Caddy emits
+JSON access logs with the proxy request ID, masked client IPs and redacted
+query strings; PostgreSQL logs statements slower than 500 ms without query
+parameter values.
 
 ## Self-hosted deployment
 

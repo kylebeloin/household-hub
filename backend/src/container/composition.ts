@@ -7,6 +7,7 @@ import {
   CalendarEventController,
   CalendarSubscriptionController,
   ChoreController,
+  ClientLogsController,
   GroceryController,
   HealthController,
   HouseholdController,
@@ -38,6 +39,7 @@ import {
   SyncCalendarSubscriptionsHandler,
 } from "../services/calendar";
 import { SecretBox } from "../crypto";
+import { createLogger, ServiceName } from "../logging";
 import { ChoreService } from "../services/chore";
 import { GroceryService } from "../services/grocery";
 import { HealthService } from "../services/health";
@@ -66,9 +68,20 @@ const jobSettings = {
 } as const;
 
 /** The only place that knows which concrete classes implement each dependency. */
-export function createContainer(config: AppConfig = readConfig()): Container {
+export function createContainer(
+  config: AppConfig = readConfig(),
+  service: ServiceName = ServiceName.api,
+): Container {
   return new Container()
     .singleton(Tokens.config, () => config)
+    .singleton(Tokens.logger, () =>
+      createLogger({
+        service,
+        level: config.logLevel,
+        format: config.logFormat,
+        version: config.appVersion,
+      }),
+    )
     .singleton(Tokens.healthRepository, () => new HealthRepository())
     .singleton(Tokens.userRepository, () => new PostgresUserRepository())
     .singleton(Tokens.todoRepository, () => new PostgresTodoRepository())
@@ -149,6 +162,7 @@ export function createContainer(config: AppConfig = readConfig()): Container {
           c.resolve(Tokens.calendarSubscriptionRepository),
           c.resolve(Tokens.calendarFeedReader),
           c.resolve(Tokens.secrets),
+          c.resolve(Tokens.logger),
         ),
     )
     .singleton(Tokens.calendarSubscriptions, (c) =>
@@ -158,28 +172,39 @@ export function createContainer(config: AppConfig = readConfig()): Container {
       Tokens.jobWorker,
       (c) => {
         const repository = c.resolve(Tokens.jobRepository);
+        const logger = c.resolve(Tokens.logger);
         const prune = new PruneJobsHandler(repository);
         const calendarSync = new SyncCalendarSubscriptionsHandler(
           c.resolve(CalendarSubscriptionService),
         );
         return new JobWorker(
-          new JobRunner(repository, [prune, calendarSync], {
-            workerId: `${hostname()}:${process.pid}`,
-            batchSize: jobSettings.batchSize,
-            handlerTimeoutMs: jobSettings.handlerTimeoutMs,
-            lockTimeoutMs: jobSettings.lockTimeoutMs,
-          }),
-          new JobScheduler(repository, [
-            { kind: prune.kind, everyMs: jobSettings.pruneEveryMs },
+          new JobRunner(
+            repository,
+            [prune, calendarSync],
             {
-              kind: calendarSync.kind,
-              everyMs: jobSettings.calendarSyncEveryMs,
+              workerId: `${hostname()}:${process.pid}`,
+              batchSize: jobSettings.batchSize,
+              handlerTimeoutMs: jobSettings.handlerTimeoutMs,
+              lockTimeoutMs: jobSettings.lockTimeoutMs,
             },
-          ]),
+            logger,
+          ),
+          new JobScheduler(
+            repository,
+            [
+              { kind: prune.kind, everyMs: jobSettings.pruneEveryMs },
+              {
+                kind: calendarSync.kind,
+                everyMs: jobSettings.calendarSyncEveryMs,
+              },
+            ],
+            logger,
+          ),
           {
             pollMs: jobSettings.pollMs,
             scheduleEveryMs: jobSettings.scheduleEveryMs,
           },
+          logger,
         );
       },
       { dispose: (worker) => worker.stop() },
@@ -194,6 +219,10 @@ export function createContainer(config: AppConfig = readConfig()): Container {
     )
     .singleton(Tokens.controllers, (c) => [
       new HealthController(c.resolve(Tokens.healthChecker)),
+      new ClientLogsController(
+        c.resolve(Tokens.logger),
+        c.resolve(Tokens.auth),
+      ),
       new AuthController(
         c.resolve(Tokens.auth),
         c.resolve(Tokens.config).cookieSecure,

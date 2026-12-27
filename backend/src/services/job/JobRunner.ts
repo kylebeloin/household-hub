@@ -1,3 +1,11 @@
+import { performance } from "node:perf_hooks";
+import {
+  exceptionFields,
+  LogScope,
+  roundMs,
+  silentLogger,
+  type ILogger,
+} from "../../logging";
 import type { IJob } from "../../models/job";
 import type { IJobRepository } from "../../repositories/job";
 import { tryCatch } from "../../utils/tryCatch";
@@ -15,6 +23,18 @@ export interface IJobRunnerOptions {
   /** Must exceed `handlerTimeoutMs`, or a running job could be claimed twice. */
   lockTimeoutMs: number;
 }
+
+/** How a run ended, recorded as `job.outcome` on its `job.run` event. */
+export const JobOutcome = {
+  completed: "completed",
+  /** Failed; will run again at `job.retry_at`. */
+  retry: "retry",
+  failed: "failed",
+  /** Reclaimed from a crashed worker after its last attempt. */
+  abandoned: "abandoned",
+} as const;
+
+export type JobOutcome = (typeof JobOutcome)[keyof typeof JobOutcome];
 
 /** One minute after the first attempt, doubling up to an hour. */
 export function retryDelayMs(attempts: number): number {
@@ -39,6 +59,7 @@ export class JobRunner {
     >,
     handlers: readonly IJobHandler[],
     private readonly options: IJobRunnerOptions,
+    private readonly logger: ILogger = silentLogger,
   ) {
     this.handlers = new Map(handlers.map((handler) => [handler.kind, handler]));
     if (this.handlers.size !== handlers.length) {
@@ -61,25 +82,56 @@ export class JobRunner {
     return jobs.length;
   }
 
-  private async run(job: IJob): Promise<void> {
-    const { workerId } = this.options;
-    const error = await this.execute(job);
-    if (!error) {
-      await this.repository.complete(job.id, workerId);
-      return;
-    }
-    const message = error.message.slice(0, maxErrorLength);
-    const retry =
-      !(error instanceof PermanentJobError) && job.attempts < job.maxAttempts;
-    console.error(
-      `Job ${job.kind} ${job.id} failed on attempt ${job.attempts}: ${message}`,
-    );
-    await this.repository.fail(
-      job.id,
-      workerId,
-      message,
-      retry ? new Date(Date.now() + retryDelayMs(job.attempts)) : null,
-    );
+  /** Runs one job in its own log scope and writes its `job.run` event. */
+  private run(job: IJob): Promise<void> {
+    const correlation = {
+      "job.id": job.id,
+      ...(job.correlationId && { "request.id": job.correlationId }),
+    };
+    return LogScope.run(correlation, async (scope) => {
+      const started = performance.now();
+      const { workerId } = this.options;
+      const error = await this.execute(job);
+      const retryAt =
+        error &&
+        !(error instanceof PermanentJobError) &&
+        job.attempts < job.maxAttempts
+          ? new Date(Date.now() + retryDelayMs(job.attempts))
+          : null;
+      if (error) {
+        await this.repository.fail(
+          job.id,
+          workerId,
+          error.message.slice(0, maxErrorLength),
+          retryAt,
+        );
+      } else {
+        await this.repository.complete(job.id, workerId);
+      }
+      const outcome: JobOutcome = !error
+        ? JobOutcome.completed
+        : retryAt
+          ? JobOutcome.retry
+          : job.attempts > job.maxAttempts
+            ? JobOutcome.abandoned
+            : JobOutcome.failed;
+      const fields = {
+        ...correlation,
+        "job.kind": job.kind,
+        "job.attempt": job.attempts,
+        "job.max_attempts": job.maxAttempts,
+        "job.outcome": outcome,
+        "worker.id": workerId,
+        duration_ms: roundMs(performance.now() - started),
+        ...(retryAt && { "job.retry_at": retryAt }),
+        ...(error && { "error.type": error.name, ...exceptionFields(error) }),
+        ...scope.annotations,
+      };
+      if (outcome === JobOutcome.completed) this.logger.info("job.run", fields);
+      else if (outcome === JobOutcome.retry)
+        this.logger.warn("job.run", fields);
+      else this.logger.error("job.run", fields);
+    });
   }
 
   private async execute(job: IJob): Promise<Error | null> {

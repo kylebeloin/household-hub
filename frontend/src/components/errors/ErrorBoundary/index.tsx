@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import { errorFields, LogService } from "../../../services/logging";
 
 type ErrorBoundaryState =
   { didCatch: true; error: unknown } | { didCatch: false; error: null };
@@ -36,7 +37,15 @@ export class ErrorBoundary extends Component<
   }
 
   override componentDidCatch(error: unknown, errorInfo: ErrorInfo): void {
-    this.props.onError?.(error, errorInfo);
+    if (this.props.onError) this.props.onError(error, errorInfo);
+    else
+      LogService.instance.error("ui.error_boundary", {
+        ...errorFields(error),
+        "exception.component_stacktrace": errorInfo.componentStack?.slice(
+          0,
+          1500,
+        ),
+      });
   }
 
   override componentDidUpdate(previousProps: IErrorBoundaryProps): void {

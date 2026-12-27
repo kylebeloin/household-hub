@@ -1,5 +1,6 @@
 import type { Pool } from "pg";
 import { readConfig } from "../config";
+import type { ILogger } from "../logging";
 import { createPool } from "./pool";
 
 /** The part of `Pool` that repositories use. */
@@ -13,6 +14,7 @@ class DatabaseInternal {
   private static instance: DatabaseInternal | null = null;
   private current: IDatabaseConnection | null = null;
   private owned: Pool | null = null;
+  private logger: ILogger | undefined;
 
   private constructor() {}
 
@@ -23,10 +25,15 @@ class DatabaseInternal {
 
   get connection(): IDatabaseConnection {
     if (!this.current) {
-      this.owned = createPool(readConfig().databaseUrl);
+      this.owned = createPool(readConfig().databaseUrl, this.logger);
       this.current = this.owned;
     }
     return this.current;
+  }
+
+  /** Logs pool errors and slow queries for the pool created after this call. */
+  useLogger(logger: ILogger): void {
+    this.logger = logger;
   }
 
   /** Replaces the connection; the caller keeps ownership of what it passes in. */

@@ -199,7 +199,12 @@ export default tseslint.config(
         noTextFallback,
         noManualClassNames,
       ],
+      "no-console": "error",
     },
+  },
+  {
+    files: ["frontend/src/**/*.test.ts", "frontend/src/services/logging/**"],
+    rules: { "no-console": "off" },
   },
   {
     files: ["frontend/src/services/environment/EnvironmentService.ts"],
@@ -227,7 +232,16 @@ export default tseslint.config(
   },
   {
     files: [`backend/src/**/${sourceFiles}`],
-    rules: { "no-restricted-syntax": ["error", ...backendSourceRules] },
+    rules: {
+      "no-restricted-syntax": ["error", ...backendSourceRules],
+      // Write structured events through the injected ILogger (see logging instructions).
+      "no-console": "error",
+    },
+  },
+  {
+    // Interactive operator commands print for a person; their audit events still go through the logger.
+    files: ["backend/src/seed/seedCli.ts", "backend/src/userCli.ts"],
+    rules: { "no-console": "off" },
   },
   ...[
     ["backend/src/http/RequestContext.ts", noResponseLocals],

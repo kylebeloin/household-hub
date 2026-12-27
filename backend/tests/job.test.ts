@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { z } from "zod";
 import { migrate } from "../src/db/migrate";
+import { LogScope } from "../src/logging";
+import { MockLogger } from "../src/logging/Logger.mock";
 import type { IJob, INewJob } from "../src/models/job";
 import { PostgresJobRepository } from "../src/repositories/job";
 import {
@@ -83,11 +85,11 @@ test("job runner rejects duplicate kinds and a lock shorter than the handler tim
   );
 });
 
-test("job runner completes, retries and fails jobs", async (t) => {
-  t.mock.method(console, "error", () => {});
+test("job runner completes, retries and fails jobs", async () => {
   const seen: unknown[] = [];
+  const logger = new MockLogger();
   const queue = new FakeQueue([
-    job({ id: "ok" }),
+    job({ id: "ok", correlationId: "req-12345678" }),
     job({ id: "retry", payload: { value: 2 } }),
     job({ id: "last", payload: { value: 2 }, attempts: 3 }),
     job({ id: "permanent", payload: { value: 3 } }),
@@ -107,6 +109,7 @@ test("job runner completes, retries and fails jobs", async (t) => {
       }),
     ],
     options,
+    logger,
   );
 
   const before = Date.now();
@@ -124,6 +127,50 @@ test("job runner completes, retries and fails jobs", async (t) => {
   assert.equal(failures.get("unknown")?.error, "No handler for missing");
   assert.equal(failures.get("invalid")?.error, "Invalid payload");
   assert.equal(seen.length, 5, "invalid and abandoned jobs never run");
+
+  const runs = new Map(logger.find("job.run").map((e) => [e["job.id"], e]));
+  assert.equal(runs.size, 8, "one job.run event per job");
+  const outcome = (id: string) => [
+    runs.get(id)?.["job.outcome"],
+    runs.get(id)?.level,
+  ];
+  assert.deepEqual(outcome("ok"), ["completed", "info"]);
+  assert.deepEqual(outcome("retry"), ["retry", "warn"]);
+  assert.deepEqual(outcome("last"), ["failed", "error"]);
+  assert.deepEqual(outcome("abandoned"), ["abandoned", "error"]);
+  assert.equal(
+    runs.get("ok")?.["request.id"],
+    "req-12345678",
+    "the job carries the request that enqueued it",
+  );
+  assert.equal(runs.get("retry")?.["error.type"], "Error");
+  assert.equal(runs.get("ok")?.["worker.id"], "worker-a");
+});
+
+test("job worker logs a repeating failure once, then its recovery", async () => {
+  const logger = new MockLogger();
+  let calls = 0;
+  const runBatch = async () => {
+    calls += 1;
+    if (calls <= 3) throw new Error("database is down");
+    return 0;
+  };
+  const worker = new JobWorker(
+    { runBatch },
+    { enqueueDue: async () => {} },
+    { pollMs: 0, scheduleEveryMs: 60_000 },
+    logger,
+  );
+  worker.start();
+  while (calls < 4) await new Promise((resolve) => setImmediate(resolve));
+  await worker.stop();
+  const failed = logger.find("job.poll_failed");
+  assert.equal(failed.length, 1, "repeats are suppressed");
+  assert.equal(failed[0]["failure.count"], 1);
+  assert.deepEqual(
+    logger.find("job.poll_recovered").map((e) => e["failure.count"]),
+    [3],
+  );
 });
 
 test("job scheduler enqueues one job per slot", async () => {
@@ -252,5 +299,17 @@ test(
       }).run();
       const remaining = await pool.query("SELECT id FROM jobs");
       assert.equal(remaining.rowCount, 9);
+
+      await LogScope.run({ "request.id": "req-12345678" }, () =>
+        repository.enqueue({ kind: "traced" }),
+      );
+      const traced = (
+        await repository.claim("worker-e", 20, lockTimeoutMs)
+      ).find((claimed) => claimed.kind === "traced");
+      assert.equal(
+        traced?.correlationId,
+        "req-12345678",
+        "a job keeps the request ID that enqueued it",
+      );
     }),
 );

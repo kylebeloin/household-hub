@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { HttpTooManyRequests } from "../http";
+import { LogScope, recordSecurityEvent, SecurityEvent } from "../logging";
 
 const defaultMaxFailures = 10;
 const defaultWindowMs = 15 * 60 * 1000;
@@ -27,9 +28,12 @@ export function failedLoginLimit(
     }
     const entry = failures.get(key);
     if (entry && entry.resetAt > now && entry.count >= maxFailures) {
+      recordSecurityEvent(SecurityEvent.loginLock, { "client.address": key });
       next(new HttpTooManyRequests(Math.ceil((entry.resetAt - now) / 1000)));
       return;
     }
+    // "finish" runs outside the request's async context.
+    const scope = LogScope.current;
     response.on("finish", () => {
       if (response.statusCode < 400) {
         failures.delete(key);
@@ -40,6 +44,13 @@ export function failedLoginLimit(
       const finishedAt = Date.now();
       if (existing && existing.resetAt > finishedAt) existing.count += 1;
       else failures.set(key, { count: 1, resetAt: finishedAt + windowMs });
+      if (failures.get(key)?.count === maxFailures) {
+        scope?.annotate({
+          "event.category": "security",
+          "security.event": SecurityEvent.loginFailMax,
+          "client.address": key,
+        });
+      }
     });
     next();
   };

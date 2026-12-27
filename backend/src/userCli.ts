@@ -1,8 +1,10 @@
 import { createInterface } from "node:readline";
 import { Writable } from "node:stream";
 import { parseArgs } from "node:util";
-import { createContainer } from "./container";
+import { readConfig } from "./config";
+import { createContainer, Tokens, type Container } from "./container";
 import { Database } from "./db/Database";
+import { LogScope, ServiceName } from "./logging";
 import {
   AuthService,
   createUserSchema,
@@ -38,6 +40,33 @@ async function promptPassword(prompt: string): Promise<string> {
   }
 }
 
+/**
+ * Runs an operator command in its own log scope and writes one `cli.run`
+ * audit event with the security events it recorded.
+ */
+async function audited(
+  command: string,
+  work: (container: Container) => Promise<void>,
+): Promise<void> {
+  const container = createContainer(readConfig(), ServiceName.cli);
+  const logger = container.resolve(Tokens.logger);
+  try {
+    await LogScope.run({}, async (scope) => {
+      try {
+        await work(container);
+      } finally {
+        logger.info("cli.run", {
+          "cli.command": command,
+          ...scope.annotations,
+        });
+      }
+    });
+  } finally {
+    await container.dispose();
+    await Database.close();
+  }
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
@@ -56,19 +85,15 @@ async function main(): Promise<void> {
     const email = emailSchema.safeParse(values.email);
     if (!email.success || !passwordSchema.safeParse(password).success)
       throw new Error("Invalid email or password");
-    const container = createContainer();
-    try {
+    await audited("user.reset_password", async (container) => {
       if (
         !(await container
           .resolve(AuthService)
           .resetPassword(email.data, password))
       )
         throw new Error("User not found");
-      console.log("Password reset; all sessions revoked");
-    } finally {
-      await container.dispose();
-      await Database.close();
-    }
+    });
+    console.log("Password reset; all sessions revoked");
     return;
   }
   const parsed = createUserSchema.safeParse({
@@ -82,14 +107,10 @@ async function main(): Promise<void> {
     throw new Error(
       "Invalid user data (check email, display name, role, household ID and password)",
     );
-  const container = createContainer();
-  try {
+  await audited("user.create", async (container) => {
     await container.resolve(AuthService).createUser(parsed.data);
-    console.log("User created");
-  } finally {
-    await container.dispose();
-    await Database.close();
-  }
+  });
+  console.log("User created");
 }
 
 main().catch((error: unknown) => {

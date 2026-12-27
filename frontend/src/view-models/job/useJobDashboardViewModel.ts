@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { useUserStore } from "../../contexts/user";
 import type { IJobRecord, IJobSummary } from "../../models";
 import { JobService } from "../../services/job";
+import { reportResourceFallback } from "../../services/logging";
 import { SessionExpiredError } from "../../services/errors";
 import { useResource } from "../../utils/resource";
 import { useSubmission } from "../useSubmission";
@@ -43,6 +44,7 @@ export function useJobDashboardViewModel() {
   const [isFiltering, startTransition] = useTransition();
   const { promise, refresh, isRefreshing } = useResource(loaderFor(filter), {
     onRefreshError: onSessionError,
+    onFallback: (error) => reportResourceFallback("job_dashboard", error),
   });
   const onLoadError = useEffectEvent(onSessionError);
   useEffect(() => {

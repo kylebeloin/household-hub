@@ -1,4 +1,5 @@
 export { AuthController } from "./auth";
+export { ClientLogsController } from "./client-logs";
 export {
   CalendarController,
   CalendarEventController,

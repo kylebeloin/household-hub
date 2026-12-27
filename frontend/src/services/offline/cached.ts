@@ -1,6 +1,7 @@
 import { getMethodValidation } from "../../utils/validation";
 import type { IUserSession } from "./IUserSession";
 import { OfflineCache, type IOfflineInvalidation } from "./OfflineCache";
+import { errorFields, LogService } from "../logging";
 
 type AsyncMethod<TThis, TArgs extends unknown[], TResult> = (
   this: TThis,
@@ -89,10 +90,10 @@ export function invalidate<TThis, TArgs extends unknown[], TResult>(
   return async function (this: TThis, ...args: TArgs) {
     const result = await write.apply(this, args);
     await OfflineCache.instance.clear().catch((error: unknown) => {
-      console.warn(
-        `Could not clear offline reads after ${String(context.name)}`,
-        error,
-      );
+      LogService.instance.warn("offline.cache_clear_failed", {
+        "offline.operation": String(context.name),
+        ...errorFields(error),
+      });
     });
     return result;
   };
@@ -118,10 +119,10 @@ export function invalidatesOfflineReads(
       await OfflineCache.instance
         .invalidate(select(args[0]))
         .catch((error: unknown) => {
-          console.warn(
-            `Could not invalidate offline reads after ${String(context.name)}`,
-            error,
-          );
+          LogService.instance.warn("offline.cache_invalidation_failed", {
+            "offline.operation": String(context.name),
+            ...errorFields(error),
+          });
         });
       return result;
     };

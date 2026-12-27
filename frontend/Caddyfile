@@ -2,6 +2,26 @@
 # or ":80" when TLS is terminated by a tunnel or another proxy in front.
 {$SITE_ADDRESS:localhost} {
 	encode zstd gzip
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "[?].*" "?[redacted]"
+				request>remote_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>headers>X-Forwarded-For ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>headers>User-Agent delete
+				request>headers>Referer delete
+			}
+		}
+	}
+	log_append request_id {http.request.uuid}
 
 	header {
 		Strict-Transport-Security "max-age=31536000"
@@ -14,7 +34,9 @@
 
 	@api path /api /api/*
 	handle @api {
-		reverse_proxy api:3000
+		reverse_proxy api:3000 {
+			header_up X-Request-Id {http.request.uuid}
+		}
 	}
 
 	handle /assets/* {
