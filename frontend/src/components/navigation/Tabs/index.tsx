@@ -1,10 +1,91 @@
-import { useRef, type KeyboardEvent } from "react";
+import {
+  addTransitionType,
+  startTransition,
+  useRef,
+  ViewTransition,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Button } from "../../actions/Button";
+import { supportsNestedViewTransitions } from "../../../utils/motion";
+import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
+
+/** Transition types added when the tab changes, so a panel can slide the matching way. */
+export const tabTransition = {
+  next: "tabs-next",
+  previous: "tabs-previous",
+} as const;
+
+const panelEnter = {
+  [tabTransition.next]: "panel-enter-next",
+  [tabTransition.previous]: "panel-enter-previous",
+  default: "none",
+};
+const panelExit = {
+  [tabTransition.next]: "panel-exit-next",
+  [tabTransition.previous]: "panel-exit-previous",
+  default: "none",
+};
+// Clips the slides during tab changes only, so content updates inside the panel don't start one.
+const panelUpdate = {
+  [tabTransition.next]: "tab-panel",
+  [tabTransition.previous]: "tab-panel",
+  default: "none",
+};
 
 export interface ITab<T extends string> {
   value: T;
   label: string;
+}
+
+interface ITabPanelProps<T extends string> {
+  id: string;
+  labelledBy: string;
+  value: T;
+  children: ReactNode;
+  tabIndex?: number;
+}
+
+/** Keeps one accessible tab panel mounted while its keyed content slides between tabs. */
+export function TabPanel<T extends string>({
+  id,
+  labelledBy,
+  value,
+  children,
+  tabIndex,
+}: ITabPanelProps<T>) {
+  if (!supportsNestedViewTransitions)
+    return (
+      <div
+        id={id}
+        role="tabpanel"
+        aria-labelledby={labelledBy}
+        tabIndex={tabIndex}
+      >
+        {children}
+      </div>
+    );
+  return (
+    <ViewTransition default="none" update={panelUpdate}>
+      <div
+        id={id}
+        className={styles.panel}
+        role="tabpanel"
+        aria-labelledby={labelledBy}
+        tabIndex={tabIndex}
+      >
+        <ViewTransition
+          key={value}
+          default="none"
+          enter={panelEnter}
+          exit={panelExit}
+        >
+          <div className={styles.slide}>{children}</div>
+        </ViewTransition>
+      </div>
+    </ViewTransition>
+  );
 }
 
 interface ITabsProps<T extends string> {
@@ -28,6 +109,21 @@ export function Tabs<T extends string>({
   onChange,
 }: ITabsProps<T>) {
   const buttons = useRef(new Map<T, HTMLButtonElement>());
+  const isActive = (tabValue: T) => value === tabValue;
+
+  function handleTabChange(tabValue: T) {
+    if (tabValue === value) return;
+    const indexOf = (target: T) =>
+      tabs.findIndex((tab) => tab.value === target);
+    startTransition(() => {
+      addTransitionType(
+        indexOf(tabValue) > indexOf(value)
+          ? tabTransition.next
+          : tabTransition.previous,
+      );
+      onChange(tabValue);
+    });
+  }
 
   function handleKeyDown(event: KeyboardEvent, index: number) {
     const offsets: Record<string, number> = {
@@ -40,7 +136,7 @@ export function Tabs<T extends string>({
     if (target === undefined) return;
     event.preventDefault();
     const next = tabs[(target + tabs.length) % tabs.length].value;
-    onChange(next);
+    handleTabChange(next);
     buttons.current.get(next)?.focus();
   }
 
@@ -48,23 +144,33 @@ export function Tabs<T extends string>({
     <div className={styles.tabs} role="tablist" aria-label={label}>
       {tabs.map((tab, index) => (
         <Button
+          className={classes(styles.tab, isActive(tab.value) && styles.active)}
           grouped={tabs.length > 1}
           key={tab.value}
           ref={(button) => {
             if (button) buttons.current.set(tab.value, button);
             else buttons.current.delete(tab.value);
           }}
-          variant={value === tab.value ? "primary" : "outline"}
+          variant={"outline"}
           id={`${idPrefix}-${tab.value}`}
           type="button"
           role="tab"
-          aria-selected={value === tab.value}
+          aria-selected={isActive(tab.value)}
           aria-controls={panelId}
-          tabIndex={value === tab.value ? 0 : -1}
-          onClick={() => onChange(tab.value)}
+          tabIndex={isActive(tab.value) ? 0 : -1}
+          onClick={() => handleTabChange(tab.value)}
           onKeyDown={(event) => handleKeyDown(event, index)}
         >
-          {tab.label}
+          {isActive(tab.value) && (
+            <ViewTransition
+              name={`${idPrefix}-indicator`}
+              default="none"
+              share="tab-indicator"
+            >
+              <span className={styles.indicator} />
+            </ViewTransition>
+          )}
+          <span className={styles.label}>{tab.label}</span>
         </Button>
       ))}
     </div>

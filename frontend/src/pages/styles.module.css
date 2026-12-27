@@ -34,13 +34,15 @@
       (100% - var(--layout-max-width)) / 2
     );
 }
-/* Nest checklist snapshots here so they stay clipped to the scroller instead of painting over the bars. */
+/* Nest snapshots here so they stay clipped to the scroller instead of painting over the bars.
+   The name matches the React boundary in Layout, which only animates page navigation. */
 @supports (view-transition-group: contain) {
   .main {
     view-transition-name: app-main;
     view-transition-group: contain;
   }
 }
+
 .tabs {
   grid-area: tabs;
 }

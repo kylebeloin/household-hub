@@ -1,5 +1,5 @@
 .card {
-  composes: card from "../../todo/Todos/styles.module.css";
+  transition: all 0.3s ease-in-out;
 }
 
 .header {

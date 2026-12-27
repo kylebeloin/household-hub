@@ -1,5 +1,6 @@
-import { useId } from "react";
+import { useId, ViewTransition } from "react";
 import { dueChoresWithCompletions } from "../../../contexts/chore";
+import { supportsNestedViewTransitions } from "../../../utils/motion";
 import { useKioskTasksViewModel } from "../../../view-models/today";
 import { CheckList } from "../../today/CheckList";
 import { HouseholdResourceBoundary } from "../../household/HouseholdResourceBoundary";
@@ -43,7 +44,7 @@ function KioskTaskContent({ headingId, personId }: IKioskTaskContentProps) {
 /** One checkable list of chores and to-dos for the selected household member. */
 export function KioskTasks({ refreshEvery, personId }: IKioskTasksProps) {
   const id = useId();
-  return (
+  const panel = (
     <section className={styles.panel} aria-labelledby={id}>
       <TodoBoundary
         fallback={<KioskTasksFallback />}
@@ -64,5 +65,13 @@ export function KioskTasks({ refreshEvery, personId }: IKioskTasksProps) {
         </HouseholdResourceBoundary>
       </TodoBoundary>
     </section>
+  );
+  // Named only when the task count or list changes, so moving tasks stay clipped to the panel.
+  return supportsNestedViewTransitions ? (
+    <ViewTransition default="none" update="task-checklist">
+      {panel}
+    </ViewTransition>
+  ) : (
+    panel
   );
 }

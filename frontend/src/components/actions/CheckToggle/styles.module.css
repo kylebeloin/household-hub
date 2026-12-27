@@ -67,7 +67,7 @@
   scale: 1;
 }
 
-.checkbox:disabled:not(:checked) + .indicator {
+.label:not(.busy) .checkbox:disabled:not(:checked) + .indicator {
   opacity: var(--opacity-disabled);
 }
 

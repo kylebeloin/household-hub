@@ -172,9 +172,9 @@ button:focus-visible {
 ::view-transition-group(.task-checklist),
 ::view-transition-old(.task-checklist),
 ::view-transition-new(.task-checklist),
-::view-transition-group(kiosk-tasks),
-::view-transition-old(kiosk-tasks),
-::view-transition-new(kiosk-tasks),
+::view-transition-group(.tab-panel),
+::view-transition-old(.tab-panel),
+::view-transition-new(.tab-panel),
 ::view-transition-group(app-main),
 ::view-transition-old(app-main),
 ::view-transition-new(app-main) {
@@ -183,7 +183,7 @@ button:focus-visible {
 
 /* Keep reordered task snapshots clipped to their checklist and to the panel that scrolls it. */
 ::view-transition-group-children(.task-checklist),
-::view-transition-group-children(kiosk-tasks),
+::view-transition-group-children(.tab-panel),
 ::view-transition-group-children(app-main) {
   overflow: clip;
 }
@@ -200,6 +200,99 @@ button:focus-visible {
 
 ::view-transition-new(notification-toasts) {
   animation: none;
+}
+
+::view-transition-old(.tab-indicator),
+::view-transition-new(.tab-indicator) {
+  height: 100%;
+}
+
+::view-transition-group(.tab-label) {
+  z-index: 1;
+}
+
+::view-transition-group(.tab-indicator),
+::view-transition-old(.tab-indicator),
+::view-transition-new(.tab-indicator),
+::view-transition-group(.tab-label),
+::view-transition-old(.tab-label),
+::view-transition-new(.tab-label) {
+  animation-duration: var(--duration-motion-spatial);
+  animation-timing-function: var(--ease-motion-out);
+}
+
+/* Tab panels: the leaving panel slides out as the arriving one slides in from the tab's side.
+   The groups move, not the snapshots, so the checklists nested in each panel move with it. */
+::view-transition-group(.panel-enter-next),
+::view-transition-group(.panel-enter-previous),
+::view-transition-group(.panel-exit-next),
+::view-transition-group(.panel-exit-previous) {
+  animation-duration: var(--duration-motion-spatial);
+  animation-timing-function: var(--ease-motion-out);
+  animation-fill-mode: both;
+}
+
+::view-transition-group(.panel-exit-next) {
+  animation-name: slide-to-start;
+}
+
+::view-transition-group(.panel-enter-next) {
+  animation-name: slide-from-end;
+}
+
+::view-transition-group(.panel-exit-previous) {
+  animation-name: slide-to-end;
+}
+
+::view-transition-group(.panel-enter-previous) {
+  animation-name: slide-from-start;
+}
+
+@keyframes slide-to-start {
+  to {
+    translate: -100% 0;
+  }
+}
+
+@keyframes slide-from-end {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes slide-to-end {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes slide-from-start {
+  from {
+    translate: -100% 0;
+  }
+}
+
+:root:active-view-transition-type(
+    nav-forward,
+    nav-back
+  )::view-transition-image-pair(app-main) {
+  overflow: clip;
+}
+
+:root:active-view-transition-type(nav-forward, nav-back)::view-transition-old(
+    app-main
+  ) {
+  display: none;
+}
+
+:root:active-view-transition-type(nav-forward)::view-transition-new(app-main) {
+  animation: slide-from-end var(--duration-motion-spatial)
+    var(--ease-motion-out) both;
+}
+
+:root:active-view-transition-type(nav-back)::view-transition-new(app-main) {
+  animation: slide-from-start var(--duration-motion-spatial)
+    var(--ease-motion-out) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,3 +2,42 @@
   display: flex;
   flex-wrap: wrap;
 }
+
+.tab {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.indicator {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-primary);
+}
+
+.label {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.active .label {
+  color: var(--color-on-primary);
+}
+
+/* The React boundary in TabPanel names the panel for tab changes; the slides nest inside it. */
+@supports (view-transition-group: contain) {
+  .panel,
+  .slide {
+    view-transition-group: contain;
+  }
+}
+
+@supports (view-transition-name: match-element) {
+  :global(:root:active-view-transition-type(tabs-next, tabs-previous)) .label {
+    view-transition-name: match-element;
+    view-transition-class: tab-label;
+  }
+}

@@ -12,6 +12,7 @@ import { AddButton } from "../../actions/AddButton";
 import { Button } from "../../actions/Button";
 import { PageCard } from "../../content/PageCard";
 import { ResourceBoundary } from "../../errors/ResourceBoundary";
+import { TabPanel } from "../../navigation/Tabs";
 import { Modal } from "../../overlays";
 import { AddTodoForm } from "../AddTodoForm";
 import { TodoBoundary } from "../TodoBoundary";
@@ -109,10 +110,10 @@ function TodoWorkspace() {
           Manage lists
         </Button>
       )}
-      <div
+      <TabPanel
         id={panelId}
-        role="tabpanel"
-        aria-labelledby={`${id}-${vm.tab}`}
+        labelledBy={`${id}-${vm.tab}`}
+        value={vm.tab}
         tabIndex={0}
       >
         {vm.groups.length ? (
@@ -140,7 +141,7 @@ function TodoWorkspace() {
         ) : (
           <p className={styles.empty}>{vm.emptyMessage}</p>
         )}
-      </div>
+      </TabPanel>
       <AddButton label="Add a to-do" onClick={() => setAdding(true)} />
       <Modal open={adding} title="Add a to-do" onClose={() => setAdding(false)}>
         <AddTodoForm

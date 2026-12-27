@@ -85,6 +85,55 @@ test("mobile to-do filters stay compact and manage lists from the filter sheet",
   await expect(filters).toHaveCount(0);
 });
 
+test("to-do assignee panels slide the way the tab moved", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/todos");
+
+  const tabs = page.getByRole("tablist", { name: "To-do assignee" });
+  const panel = page.getByRole("tabpanel");
+  await expect(panel).toBeVisible();
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Animation.enable");
+  async function panelSlides(tab: string) {
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.01 });
+    await tabs.getByRole("tab", { name: tab }).click();
+    const names = await page.waitForFunction(() => {
+      const slides = document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSAnimation)
+        .map((animation) => ({
+          name: animation.animationName,
+          pseudoElement: (animation.effect as KeyframeEffect | null)
+            ?.pseudoElement,
+        }))
+        .filter(
+          ({ name, pseudoElement }) =>
+            name.startsWith("slide-") &&
+            pseudoElement?.startsWith("::view-transition-group("),
+        )
+        .map(({ name }) => name)
+        .sort();
+      return slides.length === 2 ? slides : false;
+    });
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+    await page.waitForFunction(
+      () => !document.documentElement.matches(":active-view-transition"),
+    );
+    return names.jsonValue();
+  }
+
+  expect(await panelSlides("Everyone")).toEqual([
+    "slide-from-end",
+    "slide-to-start",
+  ]);
+  expect(await panelSlides("Mine")).toEqual([
+    "slide-from-start",
+    "slide-to-end",
+  ]);
+  await expect(panel).toHaveCount(1);
+});
+
 test("household members manage lists and confirm deletion", async ({
   page,
   createdListIds,

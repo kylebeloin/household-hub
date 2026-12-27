@@ -13,7 +13,7 @@ import {
 import { GroceryListBoundary } from "../../grocery/GroceryListBoundary";
 import { OpenGroceryListsBoundary } from "../../grocery/OpenGroceryListsBoundary";
 import { HouseholdResourceBoundary } from "../../household/HouseholdResourceBoundary";
-import { Tabs, type ITab } from "../../navigation/Tabs";
+import { TabPanel, Tabs, type ITab } from "../../navigation/Tabs";
 import { TodoBoundary } from "../../todo/TodoBoundary";
 import { CheckList } from "../CheckList";
 import { CheckListFallback } from "../CheckList/Fallback";
@@ -100,6 +100,7 @@ export function TodayCard() {
   const vm = useTodayViewModel();
   const id = useId();
   const panelId = `${id}-panel`;
+  const panel = vm.tab === TodayTab.Tasks ? <Tasks /> : <Groceries />;
   return (
     <Card className={styles.card} aria-labelledby={id}>
       <div className={styles.header}>
@@ -115,9 +116,9 @@ export function TodayCard() {
           onChange={vm.setTab}
         />
       </div>
-      <div id={panelId} role="tabpanel" aria-labelledby={`${id}-${vm.tab}`}>
-        {vm.tab === TodayTab.Tasks ? <Tasks /> : <Groceries />}
-      </div>
+      <TabPanel id={panelId} labelledBy={`${id}-${vm.tab}`} value={vm.tab}>
+        {panel}
+      </TabPanel>
     </Card>
   );
 }

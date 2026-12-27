@@ -2,10 +2,10 @@
   composes: panel from "../Kiosk/styles.module.css";
 }
 
-/* Nest the checklist's snapshots here so scrolled-out tasks stay clipped while they move. */
+/* The React boundary in KioskTasks names the panel; the checklist nests inside it so
+   scrolled-out tasks stay clipped while they move. */
 @supports (view-transition-group: contain) {
   .panel {
-    view-transition-name: kiosk-tasks;
     view-transition-group: contain;
   }
 }

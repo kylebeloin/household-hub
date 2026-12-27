@@ -42,4 +42,5 @@ pages/
 ## Routing
 
 - Use `react-router` (`BrowserRouter` in `main.tsx`, `NavLink`/`Link` for navigation, never bare `<a href>` for internal links).
+- View transition names on containers come from React `<ViewTransition default="none">` boundaries, never permanent CSS names, so page and tab enter/exit never pick them up. A parent boundary only updates for its own DOM changes or resize, not its nested boundaries', so put them on the element that changes, not high in the tree: `CheckList` and the kiosk panel use `update="task-checklist"`, and `TabPanel` maps `update` to `tab-panel` only for the `tabs-*` types. CSS keeps `view-transition-group: contain`. The one static name is `app-main` on `main`, which matches the Layout boundary that animates `nav-forward` / `nav-back`. Data hooks and controllers never add transition types; transition behavior stays in components.
 - Production needs the server to serve `index.html` for unknown paths so deep links like `/kiosk` work. Vite's dev server already does.

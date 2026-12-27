@@ -45,7 +45,7 @@ export function CheckItem({ item }: ICheckItemProps) {
       <CheckToggle
         title={item.title}
         checked={vm.isChecked}
-        disabled={vm.disabled}
+        busy={vm.disabled}
         onChange={() => void check()}
       >
         {item.metadata && (

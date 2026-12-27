@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import { useMatch } from "react-router";
 import { RequireUser } from "../components/auth/AuthenticatedRoute";
 import { AppBar } from "../components/navigation/AppBar";
@@ -8,9 +8,15 @@ import { SkipLink } from "../components/navigation/SkipLink";
 import { TabBar } from "../components/navigation/TabBar";
 import { ErrorBanner, NotificationToasts } from "../components/notifications";
 import { OfflineBanner } from "../components/offline/OfflineBanner";
+import { supportsNestedViewTransitions } from "../utils/motion";
 import styles from "./styles.module.css";
 
 const MAIN_ID = "main";
+const pageUpdate = {
+  "nav-forward": "page-update",
+  "nav-back": "page-update",
+  default: "none",
+};
 
 export function Layout() {
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
@@ -39,6 +45,13 @@ export function Layout() {
         <NotificationToasts />
       </>
     );
+  const page = (
+    <main id={MAIN_ID} className={styles.main}>
+      <RequireUser>
+        <PageOutlet />
+      </RequireUser>
+    </main>
+  );
   return (
     <div className={styles.layout}>
       <SkipLink targetId={MAIN_ID} />
@@ -48,11 +61,13 @@ export function Layout() {
         <ErrorBanner />
       </div>
       <PageTitleSlot value={titleSlot}>
-        <main id={MAIN_ID} className={styles.main}>
-          <RequireUser>
-            <PageOutlet />
-          </RequireUser>
-        </main>
+        {supportsNestedViewTransitions ? (
+          <ViewTransition name="app-main" update={pageUpdate}>
+            {page}
+          </ViewTransition>
+        ) : (
+          page
+        )}
       </PageTitleSlot>
       <TabBar className={styles.tabs} />
       <NotificationToasts />

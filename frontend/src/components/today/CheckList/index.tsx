@@ -1,5 +1,6 @@
 import { ViewTransition } from "react";
 import { supportsNestedViewTransitions } from "../../../utils/motion";
+import { classes } from "../../../utils/styles/classes";
 import type { ICheckItem } from "../../../view-models/today";
 import { CheckItem } from "../CheckItem";
 import styles from "./styles.module.css";
@@ -15,21 +16,28 @@ export function CheckList({ items, empty }: ICheckListProps) {
   const canAnimateItems =
     supportsNestedViewTransitions &&
     items.some((item) => item.isChecked !== undefined);
-  return (
-    <ul
-      className={
-        canAnimateItems ? `${styles.list} ${styles.contained}` : styles.list
-      }
-    >
-      {items.map((item) =>
-        item.isChecked === undefined || !canAnimateItems ? (
+  if (!canAnimateItems)
+    return (
+      <ul className={styles.list}>
+        {items.map((item) => (
           <CheckItem key={item.key} item={item} />
-        ) : (
-          <ViewTransition key={item.key} default="none" update="task-move">
-            <CheckItem item={item} />
-          </ViewTransition>
-        ),
-      )}
-    </ul>
+        ))}
+      </ul>
+    );
+  // React names the list only when its own rows change, never on page or tab enter and exit.
+  return (
+    <ViewTransition default="none" update="task-checklist">
+      <ul className={classes(styles.list, styles.contained)}>
+        {items.map((item) =>
+          item.isChecked === undefined ? (
+            <CheckItem key={item.key} item={item} />
+          ) : (
+            <ViewTransition key={item.key} default="none" update="task-move">
+              <CheckItem item={item} />
+            </ViewTransition>
+          ),
+        )}
+      </ul>
+    </ViewTransition>
   );
 }
