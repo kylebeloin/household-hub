@@ -9,7 +9,9 @@ const urlCredentials = /\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@]+@/gi;
 
 /** Removes credentials from URLs and bounds the length. */
 export function sanitizeString(value: string, limit = maxStringLength): string {
-  const scrubbed = value.replace(urlCredentials, "$1[redacted]@");
+  const scrubbed = value
+    .replace(/\b(?:https?|postgres(?:ql)?):\/\/[^\s"'<>]+/gi, "[redacted]")
+    .replace(urlCredentials, "$1[redacted]@");
   return scrubbed.length > limit
     ? `${scrubbed.slice(0, limit)}…[truncated]`
     : scrubbed;
