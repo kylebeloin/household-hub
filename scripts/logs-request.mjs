@@ -26,7 +26,7 @@ const child = spawn(
     "14d",
     "api",
     "worker",
-    "web",
+    "frontend",
   ],
   {
     cwd: fileURLToPath(new URL("../", import.meta.url)),

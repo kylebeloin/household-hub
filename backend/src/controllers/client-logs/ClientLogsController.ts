@@ -90,9 +90,9 @@ export class ClientLogsController {
     for (const entry of entries) {
       const fields: LogFields = {
         source: "web",
+        ...safeFields(entry.fields),
         "client.timestamp": entry.timestamp,
         "client.count": entry.count,
-        ...safeFields(entry.fields),
         ...(session && { "app.user.id": session.user.id }),
       };
       this.logger[entry.level](entry.event, fields);

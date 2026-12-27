@@ -59,8 +59,10 @@ self.addEventListener("activate", (event) => {
 
 async function navigate(request) {
   const cache = await caches.open(cacheName);
+  const cached = await cache.match(shell);
+  if (cached) return cached;
   await notifyClients("service_worker.navigation_fallback", "info");
-  return (await cache.match(shell)) ?? fetch(request);
+  return fetch(request);
 }
 
 self.addEventListener("fetch", (event) => {
