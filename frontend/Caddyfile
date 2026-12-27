@@ -12,16 +12,15 @@
 					ipv4 24
 					ipv6 48
 				}
-				request>headers>X-Forwarded-For ip_mask {
-					ipv4 24
-					ipv6 48
-				}
-				request>headers>User-Agent delete
-				request>headers>Referer delete
+				request>headers delete
+				resp_headers delete
 			}
 		}
 	}
 	log_append request_id {http.request.uuid}
+
+	@static path /assets/* /icon-*.png /manifest.webmanifest /sw.js /favicon.ico
+	log_skip @static
 
 	header {
 		Strict-Transport-Security "max-age=31536000"
