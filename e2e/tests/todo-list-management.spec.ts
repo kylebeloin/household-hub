@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test as base, type Page } from "@playwright/test";
+import { recordCardHeights } from "./helpers/recordCardHeights.js";
+import { seekTabSlide } from "./helpers/seekTabSlide.js";
 
 const test = base.extend<{
   createdListIds: string[];
@@ -86,12 +88,28 @@ test("mobile to-do filters stay compact and manage lists from the filter sheet",
 });
 
 test("to-do assignee panels slide the way the tab moved", async ({ page }) => {
+  await page.setViewportSize({ width: 328, height: 780 });
   await signIn(page);
   await page.goto("/todos");
 
   const tabs = page.getByRole("tablist", { name: "To-do assignee" });
   const panel = page.getByRole("tabpanel");
   await expect(panel).toBeVisible();
+  await page.waitForFunction(
+    () => !document.documentElement.matches(":active-view-transition"),
+  );
+  const button = page.getByRole("button", { name: "Add a to-do" });
+  const bounds = await button.boundingBox();
+  if (!bounds) throw new Error("The floating add button is missing");
+  const buttonCenter = {
+    x: Math.round(bounds.x + bounds.width / 2 - 8),
+    y: Math.round(bounds.y + bounds.height / 2 - 8),
+    width: 16,
+    height: 16,
+  };
+  const buttonBefore = await page.screenshot({ clip: buttonCenter });
+  const navigation = page.getByRole("navigation", { name: "Main navigation" });
+  const navigationBefore = await navigation.screenshot();
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Animation.enable");
@@ -116,6 +134,18 @@ test("to-do assignee panels slide the way the tab moved", async ({ page }) => {
         .sort();
       return slides.length === 2 ? slides : false;
     });
+    await seekTabSlide(page);
+    const buttonDuring = await page.screenshot({ clip: buttonCenter });
+    expect(
+      (await navigation.screenshot()).equals(navigationBefore),
+      "Sliding rows must not paint over the navigation bar",
+    ).toBe(true);
+    expect
+      .soft(
+        buttonDuring.equals(buttonBefore),
+        `The floating add button stays in front during the slide to ${tab}`,
+      )
+      .toBe(true);
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
     await page.waitForFunction(
       () => !document.documentElement.matches(":active-view-transition"),
@@ -133,6 +163,137 @@ test("to-do assignee panels slide the way the tab moved", async ({ page }) => {
   ]);
   await expect(panel).toHaveCount(1);
 });
+
+test("main navigation receives pointer input during a to-do tab slide", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/todos");
+  await expect(page.getByRole("tabpanel")).toBeVisible();
+  await page.waitForFunction(
+    () => !document.documentElement.matches(":active-view-transition"),
+  );
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.01 });
+  try {
+    await page.getByRole("tab", { name: "Everyone" }).click();
+    await page.waitForFunction(() =>
+      document.documentElement.matches(
+        ":active-view-transition-type(tabs-next)",
+      ),
+    );
+    await page.getByRole("link", { name: "Chores", exact: true }).click({
+      timeout: 2000,
+    });
+  } finally {
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+  }
+  await expect(page).toHaveURL(/\/chores$/);
+});
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`to-do card resizes on loading and tab changes (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await signIn(page);
+    const listId = randomUUID();
+    const householdId = randomUUID();
+    const createdBy = randomUUID();
+    const createdAt = "2026-12-08T17:00:00Z";
+    const todos = Array.from({ length: 8 }, (_, index) => ({
+      id: randomUUID(),
+      listId,
+      title: `Unassigned to-do ${index + 1}`,
+      assigneeUserId: null,
+      createdBy,
+      createdAt,
+      updatedAt: createdAt,
+      completedAt: null,
+      completedBy: null,
+    }));
+    await page.route("**/api/todos/lists", (route) =>
+      route.fulfill({
+        json: [
+          {
+            id: listId,
+            householdId,
+            name: "General",
+            isDefault: true,
+            createdAt,
+            updatedAt: createdAt,
+          },
+        ],
+      }),
+    );
+    let release: () => void;
+    const load = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const releaseLoad = () => release();
+    await page.route("**/api/todos", async (route) => {
+      await load;
+      await route.fulfill({ json: todos });
+    });
+
+    const card = page.getByRole("region", { name: "To-dos", exact: true });
+    async function expectResize(
+      action: () => Promise<void>,
+      direction: "shrink" | "grow",
+      description: string,
+    ) {
+      const stop = await recordCardHeights(card);
+      await action();
+      const heights = await stop();
+      const from = heights[0];
+      const to = heights[heights.length - 1];
+      expect(direction === "grow" ? to - from : from - to).toBeGreaterThan(40);
+      const intermediate = [...new Set(heights)].filter(
+        (height) =>
+          height > Math.min(from, to) + 2 && height < Math.max(from, to) - 2,
+      );
+      if (reducedMotion === "reduce") {
+        expect(intermediate, description).toHaveLength(0);
+      } else {
+        expect.soft(intermediate.length, description).toBeGreaterThan(1);
+      }
+    }
+
+    try {
+      await page.goto("/todos");
+      await expect(card.getByRole("status")).toHaveText("Loading to-dos");
+      const empty = card.getByText("You have no open to-dos.");
+      await expectResize(
+        async () => {
+          releaseLoad();
+          await expect(empty).toBeVisible();
+        },
+        "shrink",
+        "skeleton to loaded",
+      );
+      await expectResize(
+        async () => {
+          await card.getByRole("tab", { name: "Everyone" }).click();
+          await expect(card.getByRole("checkbox")).toHaveCount(todos.length);
+        },
+        "grow",
+        "Mine to Everyone",
+      );
+      await expectResize(
+        async () => {
+          await card.getByRole("tab", { name: "Mine" }).click();
+          await expect(empty).toBeVisible();
+        },
+        "shrink",
+        "Everyone to Mine",
+      );
+    } finally {
+      releaseLoad();
+    }
+  });
+}
 
 test("household members manage lists and confirm deletion", async ({
   page,

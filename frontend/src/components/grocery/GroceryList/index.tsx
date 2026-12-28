@@ -213,7 +213,7 @@ interface IGroceryListProps {
 export function GroceryList({ listId }: IGroceryListProps) {
   const id = useId();
   return (
-    <Card className={styles.card} aria-labelledby={id}>
+    <Card animateHeight className={styles.card} aria-labelledby={id}>
       <Link className={styles.back} to="/groceries">
         All grocery lists
       </Link>

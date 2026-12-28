@@ -67,7 +67,34 @@ export function TabPanel<T extends string>({
       </div>
     );
   return (
-    <ViewTransition default="none" update={panelUpdate}>
+    <ViewTransition
+      default="none"
+      update={panelUpdate}
+      onUpdate={({ name }, types) => {
+        if (
+          !types.some(
+            (type) =>
+              type === tabTransition.next || type === tabTransition.previous,
+          )
+        )
+          return;
+        const panel = document.getElementById(id);
+        const main = panel?.closest("main");
+        if (!panel || !main) return;
+        // The snapshot is outside the live scroller during tab changes.
+        const bounds = panel.getBoundingClientRect();
+        const viewport = main.getBoundingClientRect();
+        const clip = `inset(${Math.max(0, viewport.top - bounds.top)}px 0 ${Math.max(0, bounds.bottom - viewport.bottom)}px 0)`;
+        const animation = document.documentElement.animate(
+          { clipPath: [clip, clip] },
+          {
+            fill: "both",
+            pseudoElement: `::view-transition-group(${name})`,
+          },
+        );
+        return () => animation.cancel();
+      }}
+    >
       <div
         id={id}
         className={styles.panel}
@@ -113,6 +140,16 @@ export function Tabs<T extends string>({
 
   function handleTabChange(tabValue: T) {
     if (tabValue === value) return;
+    if (
+      supportsNestedViewTransitions &&
+      document.documentElement.matches(
+        ":active-view-transition-type(tabs-next, tabs-previous)",
+      )
+    ) {
+      // A repeat selection must interrupt the slide, not queue behind it.
+      onChange(tabValue);
+      return;
+    }
     const indexOf = (target: T) =>
       tabs.findIndex((tab) => tab.value === target);
     startTransition(() => {

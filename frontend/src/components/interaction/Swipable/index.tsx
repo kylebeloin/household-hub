@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useSwipe, type ISwipeOptions } from "../../../utils/gestures";
+import { readSpatialMotion } from "../../../utils/motion";
 import styles from "./styles.module.css";
 
 interface ISwipableProps extends ISwipeOptions {
@@ -12,18 +13,6 @@ interface ISwipableProps extends ISwipeOptions {
 
 // How far, as a share of the width, pages slide out and in after a swipe.
 const slideDistance = 30;
-
-function readMotion(element: HTMLElement) {
-  const style = getComputedStyle(element);
-  const duration = style.getPropertyValue("--duration-motion-spatial").trim();
-  return {
-    // The token is 0s when the user prefers reduced motion.
-    duration: duration.endsWith("ms")
-      ? parseFloat(duration)
-      : parseFloat(duration) * 1000 || 0,
-    easing: style.getPropertyValue("--ease-motion-out").trim() || "ease-out",
-  };
-}
 
 /** Calls `onSwipeLeft` or `onSwipeRight` when `children` are swiped sideways by touch, moving them with the finger and sliding the next `page` in. Vertical scrolling is unaffected. */
 export function Swipable({
@@ -52,7 +41,7 @@ export function Swipable({
     const element = content.current;
     if (!element) return;
     for (const running of element.getAnimations()) running.cancel();
-    const { duration, easing } = readMotion(element);
+    const { duration, easing } = readSpatialMotion(element);
     if (duration > 0) element.animate(keyframes, { duration, easing, fill });
   };
 

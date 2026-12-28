@@ -17,6 +17,13 @@
 .button:disabled {
   opacity: var(--opacity-disabled);
 }
+
+@supports (view-transition-group: contain) {
+  :global(:root:active-view-transition-type(tabs-next, tabs-previous)) .button {
+    view-transition-name: add-button;
+  }
+}
+
 /* compactQuery (utils/media): sit above the bottom tab bar. */
 @media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
   .button {

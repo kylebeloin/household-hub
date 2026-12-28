@@ -102,7 +102,7 @@ export function TodayCard() {
   const panelId = `${id}-panel`;
   const panel = vm.tab === TodayTab.Tasks ? <Tasks /> : <Groceries />;
   return (
-    <Card className={styles.card} aria-labelledby={id}>
+    <Card animateHeight aria-labelledby={id}>
       <div className={styles.header}>
         <h2 className={styles.heading} id={id}>
           Today

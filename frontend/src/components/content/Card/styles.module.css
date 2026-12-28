@@ -5,3 +5,7 @@
   border: var(--border-default);
   border-radius: var(--radius-card);
 }
+
+.content {
+  display: flow-root;
+}

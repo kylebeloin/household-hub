@@ -164,6 +164,10 @@ button:focus-visible {
   outline-offset: var(--focus-ring-offset);
 }
 
+::view-transition {
+  pointer-events: none;
+}
+
 ::view-transition-group(.task-move) {
   animation-duration: var(--duration-motion-spatial);
   animation-timing-function: var(--ease-motion-out);
@@ -186,6 +190,35 @@ button:focus-visible {
 ::view-transition-group-children(.tab-panel),
 ::view-transition-group-children(app-main) {
   overflow: clip;
+}
+
+/* Tab controls stay live, so don't paint the old page snapshot behind the resizing card. */
+:root:active-view-transition-type(
+    tabs-next,
+    tabs-previous
+  )::view-transition-old(root) {
+  display: none;
+}
+
+:root:active-view-transition-type(
+    tabs-next,
+    tabs-previous
+  )::view-transition-new(root) {
+  animation: none;
+}
+
+/* Keep the fixed action in front of the sliding panels in the same capture group. */
+::view-transition-group(add-button) {
+  z-index: var(--z-add-button);
+  animation: none;
+}
+
+::view-transition-old(add-button) {
+  display: none;
+}
+
+::view-transition-new(add-button) {
+  animation: none;
 }
 
 /* Keep the current toast stack above task snapshots without cross-fading it. */

@@ -34,12 +34,15 @@
       (100% - var(--layout-max-width)) / 2
     );
 }
-/* Nest snapshots here so they stay clipped to the scroller instead of painting over the bars.
-   The name matches the React boundary in Layout, which only animates page navigation. */
+/* Contain route and checklist snapshots without capturing the live tab controls. */
 @supports (view-transition-group: contain) {
   .main {
     view-transition-name: app-main;
     view-transition-group: contain;
+  }
+
+  :global(:root:active-view-transition-type(tabs-next, tabs-previous)) .main {
+    view-transition-name: none;
   }
 }
 

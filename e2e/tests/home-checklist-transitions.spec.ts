@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test as base, type Page } from "@playwright/test";
+import { recordCardHeights } from "./helpers/recordCardHeights.js";
+import { seekTabSlide } from "./helpers/seekTabSlide.js";
 
 const test = base.extend<{
   createdGroceryListIds: string[];
@@ -122,6 +124,10 @@ test("today panels slide the way the tab moved", async ({ page }) => {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Animation.enable");
   async function panelSlides(tab: string) {
+    await page.waitForFunction(
+      () => !document.documentElement.matches(":active-view-transition"),
+    );
+    const before = await today.boundingBox();
     const panelClasses = await panel.evaluateHandle(recordTransitionClasses);
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.01 });
     await today.getByRole("tab", { name: tab }).click();
@@ -153,11 +159,32 @@ test("today panels slide the way the tab moved", async ({ page }) => {
         ),
       };
     });
+    async function sampleExposedPage() {
+      await seekTabSlide(page);
+      const during = await today.boundingBox();
+      if (!before || !during) throw new Error("The Today card disappeared");
+      const clip = {
+        x: Math.ceil(during.x + 8),
+        y: Math.ceil(during.y + during.height + 8),
+        width: 8,
+        height: 8,
+      };
+      expect(clip.y + clip.height).toBeLessThan(before.y + before.height);
+      return { clip, pixels: await page.screenshot({ clip }) };
+    }
+    const exposedPage = tab === "Tasks" ? await sampleExposedPage() : undefined;
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
     await expect(panel.getByRole("checkbox").first()).toBeVisible();
     await page.waitForFunction(
       () => !document.documentElement.matches(":active-view-transition"),
     );
+    if (exposedPage) {
+      const { clip, pixels } = exposedPage;
+      expect(
+        pixels.equals(await page.screenshot({ clip })),
+        "The old card surface must not remain below its animated border",
+      ).toBe(true);
+    }
     expect(await panelClasses.jsonValue()).toContain("tab-panel");
     return slides.jsonValue();
   }
@@ -167,11 +194,118 @@ test("today panels slide the way the tab moved", async ({ page }) => {
     indicatorSlides: true,
     cardAnimates: false,
   });
+  await expect(panel.getByRole("link", { name: "Weekly shop" })).toBeVisible();
+  await expect(
+    panel
+      .getByRole("region", { name: "Weekly shop" })
+      .getByRole("checkbox")
+      .first(),
+  ).toBeVisible();
+  await page.waitForFunction(
+    () =>
+      !document
+        .getAnimations()
+        .some(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect
+              .getKeyframes()
+              .some((keyframe) => "height" in keyframe),
+        ),
+  );
   expect(await panelSlides("Tasks")).toEqual({
     names: ["slide-from-start", "slide-to-end"],
     indicatorSlides: true,
     cardAnimates: false,
   });
+});
+
+test("Today accepts a second tab click before the first slide ends", async ({
+  page,
+}) => {
+  await signIn(page);
+  await page.goto("/");
+  const today = page.getByRole("region", { name: "Today" });
+  const tasks = today.getByRole("tab", { name: "Tasks" });
+  await expect(today.getByRole("checkbox").first()).toBeVisible();
+  await page.waitForFunction(
+    () => !document.documentElement.matches(":active-view-transition"),
+  );
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.01 });
+  try {
+    await today.getByRole("tab", { name: "Groceries" }).click();
+    await page.waitForFunction(() =>
+      document.documentElement.matches(
+        ":active-view-transition-type(tabs-next)",
+      ),
+    );
+    await expect(tasks).toHaveAttribute("aria-selected", "false");
+    await tasks.click({ timeout: 2000 });
+    await expect(tasks).toHaveAttribute("aria-selected", "true", {
+      timeout: 2000,
+    });
+  } finally {
+    await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
+  }
+});
+
+test("the Today card animates its height when switching tabs and finishing loading", async ({
+  page,
+}) => {
+  await signIn(page);
+  let release: () => void;
+  const load = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const releaseLoad = () => release();
+  await page.route("**/api/grocery-lists?status=open", async (route) => {
+    await load;
+    await route.fulfill({ json: [] });
+  });
+
+  const today = page.getByRole("region", { name: "Today" });
+  async function expectResize(action: () => Promise<void>, label: string) {
+    const stop = await recordCardHeights(today);
+    await action();
+    const heights = await stop();
+    const from = heights[0];
+    const to = heights[heights.length - 1];
+    expect(Math.abs(to - from)).toBeGreaterThan(40);
+    const intermediate = [...new Set(heights)].filter(
+      (height) =>
+        height > Math.min(from, to) + 2 && height < Math.max(from, to) - 2,
+    );
+    expect.soft(intermediate.length, label).toBeGreaterThan(1);
+    const direction = Math.sign(to - from);
+    expect
+      .soft(
+        heights
+          .slice(1)
+          .every(
+            (height, index) => (height - heights[index]) * direction >= -1,
+          ),
+        `${label} does not jump to the target and back`,
+      )
+      .toBe(true);
+  }
+
+  try {
+    await page.goto("/");
+    await expect(today.getByRole("checkbox").first()).toBeVisible();
+    await expectResize(async () => {
+      await today.getByRole("tab", { name: "Groceries" }).click();
+      await expect(today.getByRole("status")).toHaveText("Loading groceries");
+    }, "Tasks to Groceries");
+    await expectResize(async () => {
+      releaseLoad();
+      await expect(today.getByText("Nothing to buy.")).toBeVisible();
+    }, "Groceries skeleton to loaded");
+  } finally {
+    releaseLoad();
+  }
 });
 
 test("the kiosk task panel joins the transition that moves its tasks", async ({

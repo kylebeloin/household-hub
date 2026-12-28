@@ -12,7 +12,7 @@ interface IPageCardProps {
 export function PageCard({ title, className, children }: IPageCardProps) {
   const id = useId();
   return (
-    <Card className={className} aria-labelledby={id}>
+    <Card animateHeight className={className} aria-labelledby={id}>
       <PageTitle id={id}>{title}</PageTitle>
       {children}
     </Card>
