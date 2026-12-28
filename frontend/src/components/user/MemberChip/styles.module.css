@@ -7,16 +7,12 @@
   color: var(--color-text);
   background: var(--color-surface);
   border: var(--border-default);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   cursor: pointer;
 }
 
 .chip:has(.input:checked) {
-  background: color-mix(
-    in srgb,
-    var(--color-primary) 12%,
-    var(--color-surface)
-  );
+  background: var(--color-selected-soft);
   border: var(--border-control);
 }
 

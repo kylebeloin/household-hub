@@ -3,6 +3,7 @@ import type { CalendarEventOccurrence, ICalendar } from "../../../models";
 import type { IOverlayRect } from "../../../utils/overlay";
 import { useTimeGridViewModel } from "../../../view-models/calendar";
 import { classes } from "../../../utils/styles/classes";
+import { readableTextColor } from "../../../utils/styles/readableTextColor";
 import styles from "./styles.module.css";
 
 /** The hour scrolled into view when the grid opens and today is not shown. */
@@ -107,7 +108,12 @@ export function TimeGrid({
                   <li key={chip.key}>
                     <button
                       className={styles.chip}
-                      style={{ "--chip-color": chip.color } as CSSProperties}
+                      style={
+                        {
+                          "--chip-color": chip.color,
+                          "--chip-text": readableTextColor(chip.color),
+                        } as CSSProperties
+                      }
                       type="button"
                       aria-label={chip.label}
                       onClick={(event) =>

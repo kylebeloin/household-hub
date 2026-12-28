@@ -1,0 +1,23 @@
+@import "./classic.css";
+@import "./palette-volt.css";
+@import "./palette-prism.css";
+
+/*
+ * The production build lowers light-dark() for older browsers into these two switches, flipped by a
+ * prefers-color-scheme query. Flip them from data-scheme so a chosen Light or Dark mode wins.
+ * Development serves native light-dark(), which follows color-scheme and ignores them.
+ */
+:root[data-scheme="light"] {
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+}
+
+:root[data-scheme="dark"] {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+}
+
+/* Only Classic's accent is dark enough to be text; every other palette draws links in text-accent. */
+:is(:root, [data-theme-preview])[data-palette]:not([data-palette="classic"]) {
+  --color-link: var(--color-text-accent);
+}

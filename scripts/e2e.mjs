@@ -8,8 +8,8 @@ import { isReady, waitForReady } from "./waitForReady.mjs";
  * it when it is down, otherwise restarts the frontend container (Vite in a
  * Podman machine can miss host edits and serve stale modules), seeds data
  * when there is none, and installs the e2e packages and Chromium. Arguments
- * pass through to `playwright test`. With `E2E_BASE_URL` set, the stack is
- * left alone.
+ * pass through to `playwright test`. With `E2E_BASE_URL` set, or with
+ * `--no-stack` for specs that mock the API, the stack is left alone.
  */
 const root = fileURLToPath(new URL("../", import.meta.url));
 const e2eDir = fileURLToPath(new URL("../e2e/", import.meta.url));
@@ -34,8 +34,11 @@ function step(label, command, args, options) {
 }
 
 const compose = (...args) => [`${root}scripts/compose.mjs`, ...args];
+const args = process.argv.slice(2);
+const noStack = args.includes("--no-stack");
+const playwrightArgs = args.filter((arg) => arg !== "--no-stack");
 
-if (!process.env.E2E_BASE_URL) {
+if (!process.env.E2E_BASE_URL && !noStack) {
   if (await isReady()) {
     step(
       "Restarting the frontend container",
@@ -74,7 +77,7 @@ step("Installing Chromium", process.execPath, [
 ]);
 
 process.exit(
-  run(process.execPath, [playwrightCli, "test", ...process.argv.slice(2)], {
+  run(process.execPath, [playwrightCli, "test", ...playwrightArgs], {
     cwd: e2eDir,
   }),
 );

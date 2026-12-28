@@ -1,0 +1,114 @@
+.card {
+  margin-top: var(--space-4);
+}
+
+.help {
+  margin-top: 0;
+  color: var(--color-text-muted);
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.theme {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--border-default);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.theme:has(.input:checked) {
+  border-color: var(--color-structure);
+  box-shadow: 0 0 0 1px var(--color-structure);
+}
+
+.theme:has(.input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.input {
+  composes: label from "../../loading/LoadingRegion/styles.module.css";
+}
+
+.swatch {
+  display: grid;
+  height: 3.5rem;
+  padding: var(--space-2);
+  background: var(--background-decoration), var(--color-background);
+  border-radius: var(--radius-control);
+}
+
+.surface {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  background: var(--color-surface);
+  border-radius: var(--radius-control);
+}
+
+.line {
+  flex: 1;
+  height: var(--space-1);
+  background: var(--color-text);
+  border-radius: var(--space-1);
+}
+
+.accent {
+  width: var(--space-4);
+  height: var(--space-4);
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+
+.name {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.schemes {
+  display: inline-flex;
+}
+
+.schemes .scheme {
+  border-radius: 0;
+}
+
+.schemes .scheme:not(:first-child) {
+  border-left: 0;
+}
+
+.schemes .scheme:first-child {
+  border-radius: var(--radius-button) 0 0 var(--radius-button);
+}
+
+.schemes .scheme:last-child {
+  border-radius: 0 var(--radius-button) var(--radius-button) 0;
+}
+
+.scheme[aria-pressed="true"] {
+  color: var(--color-on-selected);
+  background: var(--color-selected);
+}
+
+@media (pointer: coarse) {
+  .scheme {
+    min-height: var(--tap-target);
+  }
+}

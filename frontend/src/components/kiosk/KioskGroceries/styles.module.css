@@ -36,11 +36,7 @@
 }
 
 .toggle[aria-expanded="true"] {
-  background: color-mix(
-    in srgb,
-    var(--color-primary) 12%,
-    var(--color-background)
-  );
+  background: var(--color-selected-soft);
 }
 
 .remaining {
@@ -134,7 +130,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-target);
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 
 .listName {

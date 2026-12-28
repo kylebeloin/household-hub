@@ -1,0 +1,34 @@
+/* Aurora Prism palette. Load after palette-volt.css; overrides only what differs from Volt. */
+
+:is(:root, [data-theme-preview])[data-palette="prism"] {
+  --color-hero-surface: #7047eb;
+  --color-on-hero: #ffffff;
+  --color-hero-label: #ffffff;
+  --color-calendar-mark: light-dark(#7047eb, #9a7cf3);
+  --color-member-1: light-dark(#3c67e9, #6f8ff5);
+  --color-member-2: light-dark(#7047eb, #9a7cf3);
+  --color-member-3: light-dark(#b520e6, #d35cf2);
+  --color-selected-edge-start: light-dark(#3c67e9, #6f8ff5);
+  --color-selected-edge-end: light-dark(#b520e6, #d35cf2);
+  --color-on-member-1: light-dark(#ffffff, #121921);
+  --color-on-member-2: light-dark(#ffffff, #121921);
+  --color-on-member-3: light-dark(#ffffff, #121921);
+  --background-decoration:
+    radial-gradient(circle at 0 0, #3c67e938, transparent 45%),
+    radial-gradient(circle at 100% 22%, #b520e630, transparent 48%),
+    radial-gradient(circle at 30% 100%, #7047eb30, transparent 50%);
+  --hero-fill:
+    radial-gradient(at 0 0, #3c67e9, transparent 60%),
+    radial-gradient(at 100% 100%, #b520e6, transparent 60%), #7047eb;
+}
+
+:root[data-scheme="dark"][data-palette="prism"],
+:root[data-scheme="dark"] [data-theme-preview][data-palette="prism"] {
+  --background-decoration:
+    radial-gradient(circle at 0 0, #6f8ff522, transparent 45%),
+    radial-gradient(circle at 100% 22%, #d35cf21f, transparent 48%),
+    radial-gradient(circle at 30% 100%, #9a7cf31f, transparent 50%);
+  --hero-fill:
+    radial-gradient(at 0 0, #3c67e9, transparent 60%),
+    radial-gradient(at 100% 100%, #b520e6, transparent 60%), #7047eb;
+}

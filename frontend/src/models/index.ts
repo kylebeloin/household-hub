@@ -65,6 +65,17 @@ export {
   type IJobRecord,
   type IJobSummary,
 } from "./job";
+export {
+  ColorScheme,
+  defaultThemeId,
+  isThemeId,
+  themeOption,
+  themeOptions,
+  themeSchema,
+  type ITheme,
+  type IThemeOption,
+  type ThemeId,
+} from "./theme";
 export { userSchema, type IUser } from "./user";
 export {
   todoItemSchema,

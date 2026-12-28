@@ -9,7 +9,7 @@
   font: inherit;
   padding: var(--control-padding);
   border: var(--border-default);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-field);
 }
 .input:focus-visible {
   outline: var(--focus-ring);

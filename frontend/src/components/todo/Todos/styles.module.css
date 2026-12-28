@@ -63,7 +63,7 @@
   font: inherit;
   padding: var(--control-padding);
   background: var(--color-surface);
-  color: var(--color-primary);
+  color: var(--color-link);
   border: var(--border-control);
   border-radius: var(--radius-control);
 }
@@ -101,5 +101,5 @@
 }
 
 .link {
-  color: var(--color-primary);
+  color: var(--color-link);
 }

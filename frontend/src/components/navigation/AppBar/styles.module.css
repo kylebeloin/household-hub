@@ -7,7 +7,7 @@
   padding: env(safe-area-inset-top)
     max(var(--page-gutter), env(safe-area-inset-right)) 0
     max(var(--page-gutter), env(safe-area-inset-left));
-  background: var(--color-surface);
+  background: var(--color-surface-opaque);
   border-bottom: var(--border-default);
 }
 .title {

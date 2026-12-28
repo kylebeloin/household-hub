@@ -33,6 +33,6 @@
 }
 
 .view[aria-pressed="true"] {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
+  color: var(--color-on-selected);
+  background: var(--color-selected);
 }

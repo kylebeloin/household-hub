@@ -1,5 +1,5 @@
 .link {
-  color: var(--color-primary);
+  color: var(--color-link);
 }
 .trigger {
   display: inline-flex;
@@ -38,7 +38,7 @@
   height: var(--space-4);
 }
 .item[aria-current="page"] {
-  color: var(--color-primary);
+  color: var(--color-link);
   font-weight: var(--font-weight-bold);
 }
 .signOut {

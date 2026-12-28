@@ -1,7 +1,7 @@
 .tabs {
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
-  background: var(--color-surface);
+  background: var(--color-nav-surface);
   border-top: var(--border-default);
 }
 .list {
@@ -20,12 +20,12 @@
   gap: var(--space-1);
   min-height: var(--tab-bar-height);
   padding: var(--space-1);
-  color: var(--color-text-muted);
+  color: var(--color-nav-text);
   font-size: var(--font-size-2xs);
   text-decoration: none;
 }
 .tab[aria-current="page"] {
-  color: var(--color-primary);
+  color: var(--color-nav-active);
   font-weight: var(--font-weight-bold);
 }
 .tab:focus-visible {

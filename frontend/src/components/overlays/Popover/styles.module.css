@@ -7,9 +7,9 @@
   overflow-y: auto;
   padding: 0;
   color: var(--color-text);
-  background: var(--color-surface);
+  background: var(--color-overlay-surface);
   border: var(--border-default);
-  border-radius: var(--overlay-radius);
+  border-radius: var(--radius-popover);
   box-shadow: var(--overlay-shadow);
   overscroll-behavior: contain;
 }

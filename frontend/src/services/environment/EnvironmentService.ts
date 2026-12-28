@@ -12,4 +12,9 @@ export class EnvironmentService {
   static isDevelopment(): boolean {
     return EnvironmentService.getEnvironment() === "development";
   }
+
+  /** The theme id a device starts with; unset or unknown falls back to Classic. */
+  static getDefaultTheme(): string | undefined {
+    return import.meta.env.VITE_DEFAULT_THEME;
+  }
 }

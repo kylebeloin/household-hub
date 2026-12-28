@@ -13,7 +13,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-calendar-header);
-  background: var(--color-surface);
+  background: var(--color-surface-opaque);
   border-bottom: var(--border-default);
 }
 
@@ -113,8 +113,8 @@ button.dayButton {
 }
 
 .today .dayNumber {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
+  color: var(--color-on-selected);
+  background: var(--color-selected);
 }
 
 .allDay {
@@ -137,7 +137,7 @@ button.dayButton {
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-on-primary);
+  color: var(--chip-text, var(--color-on-accent));
   background: var(--chip-color);
   border: 0;
   border-radius: var(--radius-control);
@@ -199,8 +199,12 @@ button.dayButton {
   line-height: var(--line-height-tight);
   text-align: left;
   color: var(--color-text);
-  background: color-mix(in srgb, var(--chip-color) 22%, var(--color-surface));
-  border: 1px solid var(--color-surface);
+  background: color-mix(
+    in srgb,
+    var(--chip-color) 22%,
+    var(--color-surface-opaque)
+  );
+  border: 1px solid var(--color-surface-opaque);
   border-left: 3px solid var(--chip-color);
   border-radius: var(--radius-control);
   cursor: pointer;
@@ -225,7 +229,7 @@ button.dayButton {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--color-focus);
+  background: var(--color-now);
   pointer-events: none;
 }
 
@@ -244,7 +248,7 @@ button.dayButton {
   width: var(--space-2);
   height: var(--space-2);
   border-radius: 50%;
-  background: var(--color-focus);
+  background: var(--color-now);
 }
 
 @media (max-width: 36rem) {

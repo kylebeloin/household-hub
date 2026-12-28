@@ -2,7 +2,7 @@
   position: absolute;
   left: var(--space-4);
   top: -5rem;
-  background: var(--color-surface);
+  background: var(--color-surface-opaque);
   padding: var(--space-2);
   z-index: var(--z-skip-link);
 }

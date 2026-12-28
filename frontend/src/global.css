@@ -1,22 +1,6 @@
-:root {
-  /* Colour */
-  --color-primary: #174d46;
-  --color-on-primary: #fff;
-  --color-text: #173a35;
-  --color-text-muted: #46635b;
-  --color-text-accent: #436c60;
-  --color-background: #f5f8f6;
-  --color-surface: #fff;
-  --color-border: #d5e2dc;
-  --color-border-subtle: #e6ede9;
-  --color-focus: #bc6817;
-  --color-error-surface: #fbeaea;
-  --color-error-border: #b3261e;
-  --color-error-text: #5f1410;
-  /* Chore points */
-  --color-reward-surface: #fbefd0;
-  --color-reward-text: #7a4f00;
+@import "./themes/index.css";
 
+:root {
   /* Spacing, in steps of 0.25rem */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -40,13 +24,8 @@
 
   /* Surfaces */
   --card-padding: var(--space-6);
-  --radius-control: 0.4rem;
-  --radius-card: 0.75rem;
-  --shadow-raised: 0 4px 12px rgb(0 0 0 / 0.12);
   --border-default: 1px solid var(--color-border);
   --border-subtle: 1px solid var(--color-border-subtle);
-  --border-control: 1px solid var(--color-primary);
-  --border-error: 1px solid var(--color-error-border);
 
   /* Controls */
   --control-padding: 0.45rem 0.8rem;
@@ -61,7 +40,6 @@
   --overlay-padding: var(--space-5);
   --overlay-radius: var(--radius-card);
   --overlay-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
-  --overlay-backdrop: rgb(0 0 0 / 0.4);
   --overlay-width: 32rem;
   --popover-width: 22rem;
   --tooltip-width: 16rem;
@@ -98,6 +76,7 @@
   --z-toast: 10;
 
   color-scheme: light dark;
+  accent-color: var(--color-control-accent);
   font-family:
     system-ui,
     -apple-system,
@@ -105,30 +84,10 @@
     "Segoe UI",
     sans-serif;
   color: var(--color-text);
-  background: var(--color-background);
+  background: var(--background-decoration), var(--color-background);
+  background-attachment: fixed;
   font-synthesis: none;
   line-height: var(--line-height-base);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-primary: #7fc4b5;
-    --color-on-primary: #0d1f1c;
-    --color-text: #e3efeb;
-    --color-text-muted: #a3bcb4;
-    --color-text-accent: #8fb8ab;
-    --color-background: #0f1715;
-    --color-surface: #18231f;
-    --color-border: #2f423c;
-    --color-border-subtle: #243530;
-    --color-focus: #f0a35e;
-    --color-error-surface: #3a1917;
-    --color-error-border: #f2877f;
-    --color-error-text: #fbd3d0;
-    --color-reward-surface: #3a2e10;
-    --color-reward-text: #f5c451;
-    --shadow-raised: 0 4px 12px rgb(0 0 0 / 0.5);
-  }
 }
 
 * {

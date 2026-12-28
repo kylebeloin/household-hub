@@ -6,7 +6,7 @@
   min-width: 0;
   min-height: var(--tap-target);
   padding: var(--space-1) var(--space-3);
-  background: var(--color-background);
+  background: var(--color-surface-sunken);
   border-radius: var(--radius-control);
 }
 
@@ -40,8 +40,8 @@
   place-items: center;
   width: var(--space-6);
   aspect-ratio: 1;
-  color: var(--color-on-primary);
-  border: 2px solid var(--color-text-accent);
+  color: var(--color-on-done);
+  border: 2px solid var(--color-check-border);
   border-radius: 50%;
   transition:
     background-color var(--duration-motion-fast) var(--ease-motion-out),
@@ -49,8 +49,8 @@
 }
 
 .checkbox:checked + .indicator {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--color-done);
+  border-color: var(--color-done);
 }
 
 .mark {
@@ -83,16 +83,12 @@
 
 .checkbox:checked ~ .content .title {
   color: var(--color-text-muted);
-  text-decoration: line-through;
+  text-decoration: var(--done-text-decoration);
 }
 
 @media (hover: hover) {
   .label:hover:not(:has(.checkbox:disabled)) {
-    background: color-mix(
-      in srgb,
-      var(--color-primary) 9%,
-      var(--color-background)
-    );
+    background: var(--color-hover);
   }
 }
 

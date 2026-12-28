@@ -42,7 +42,7 @@
 }
 
 .outside {
-  background: var(--color-background);
+  background: var(--color-surface-sunken);
 }
 
 .outside .dayNumber {
@@ -67,8 +67,8 @@
 }
 
 .today .dayNumber {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
+  color: var(--color-on-selected);
+  background: var(--color-selected);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -100,7 +100,7 @@
 }
 
 .allDay {
-  color: var(--color-on-primary);
+  color: var(--chip-text, var(--color-on-accent));
   background: var(--chip-color);
 }
 

@@ -14,7 +14,7 @@
 }
 
 .person[aria-pressed="true"] {
-  border-color: var(--color-primary);
+  border-color: var(--color-selected);
 }
 
 /* With one member chosen, everyone else fades back. */

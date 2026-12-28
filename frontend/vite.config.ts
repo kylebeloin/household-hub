@@ -63,11 +63,21 @@ function offlineShell(): Plugin {
           new URL("./sw.js", import.meta.url),
           "utf8",
         );
-        const paths = [...assets].sort().map((file) => `/${file}`);
+        // Public files the shell loads outside the bundle graph.
+        const publicShellFiles = ["theme-boot.js"];
+        const paths = [...assets, ...publicShellFiles]
+          .sort()
+          .map((file) => `/${file}`);
+        const publicSources = await Promise.all(
+          publicShellFiles.map((file) =>
+            readFile(new URL(`./public/${file}`, import.meta.url), "utf8"),
+          ),
+        );
         const revision = createHash("sha256")
           .update(index.source)
           .update(JSON.stringify(paths))
           .update(worker)
+          .update(publicSources.join("\n"))
           .digest("hex")
           .slice(0, 16);
         const fileName = `assets/shell-${revision}.html`;
@@ -83,6 +93,8 @@ function offlineShell(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
+  // Unset means Classic; an empty value also keeps the %VITE_DEFAULT_THEME% placeholder out of index.html.
+  process.env.VITE_DEFAULT_THEME ??= "";
   const env = loadEnv(mode, process.cwd(), "");
   return {
     plugins: [serviceDecorators(), react(), offlineShell()],

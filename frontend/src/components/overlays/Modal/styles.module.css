@@ -3,9 +3,9 @@
   max-height: calc(100dvh - 2 * var(--space-6));
   padding: 0;
   color: var(--color-text);
-  background: var(--color-surface);
+  background: var(--color-overlay-surface);
   border: var(--border-default);
-  border-radius: var(--overlay-radius);
+  border-radius: var(--radius-dialog);
   box-shadow: var(--overlay-shadow);
   overscroll-behavior: contain;
 }

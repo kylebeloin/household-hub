@@ -163,6 +163,8 @@ Run these from the repository root (VS Code has matching tasks under
 | `npm run test:e2e:loading` | Route recovery, calendar agenda, and grocery loading tests; arguments pass through |
 | `npm run test:e2e:offline` | Calendar cache and production offline launch tests; arguments pass through |
 | `npm run test:e2e:todos` | Only the to-do list end-to-end tests; arguments pass through |
+| `npm run test:e2e:themes` | Only the theme switching end-to-end tests; arguments pass through |
+| `npm run test:e2e:visual` | Screenshots of every main page in each theme and scheme against a mocked API (no stack needed); `-- --update-snapshots` accepts intended changes |
 | `npm run test:e2e:trace -- <trace.zip>` | Open a Playwright trace in the local viewer |
 | `npm test`          | All of the above test suites in turn                            |
 
@@ -249,6 +251,19 @@ the current database, stops the API, restores in a single transaction (a
 failure leaves the database unchanged), then rebuilds and restarts the stack.
 VS Code tasks **Household Hub: Production backup**, **deploy** and **restore**
 wrap these.
+
+## Themes
+
+Settings > Appearance picks a theme (Classic, Aurora, Aurora Prism) and a
+light, dark or system mode. The choice is saved on the device only, and
+`public/theme-boot.js` applies it before first paint. Add `?theme=<id>` to a
+URL to preview a theme without saving it. Set `VITE_DEFAULT_THEME` (for
+example `aurora`) when building the frontend to change the default for
+devices that haven't chosen one.
+
+`npm run test:e2e:visual` compares every main page in each theme and scheme
+with the baselines in `e2e/tests/theme-visual.spec.ts-snapshots`. Baselines are
+rendered on macOS; other platforms need their own.
 
 ## PWA limitations
 

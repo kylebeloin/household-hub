@@ -6,7 +6,7 @@
 
 .item {
   display: inline-flex;
-  border: 2px solid var(--color-surface);
+  border: 2px solid var(--color-surface-opaque);
   border-radius: 50%;
 }
 

@@ -9,7 +9,7 @@
   border-top: var(--border-default);
 }
 .link {
-  color: var(--color-primary);
+  color: var(--color-link);
   font-weight: var(--font-weight-semibold);
 }
 .description {

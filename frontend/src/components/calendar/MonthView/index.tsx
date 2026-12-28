@@ -11,6 +11,7 @@ import {
   type IMonthDay,
 } from "../../../view-models/calendar";
 import { classes } from "../../../utils/styles/classes";
+import { readableTextColor } from "../../../utils/styles/readableTextColor";
 import styles from "./styles.module.css";
 
 interface IMonthViewProps {
@@ -153,7 +154,10 @@ export function MonthView({
                               chip.continuesAfter && styles.intoAfter,
                             )}
                             style={
-                              { "--chip-color": chip.color } as CSSProperties
+                              {
+                                "--chip-color": chip.color,
+                                "--chip-text": readableTextColor(chip.color),
+                              } as CSSProperties
                             }
                             type="button"
                             tabIndex={tabIndex}

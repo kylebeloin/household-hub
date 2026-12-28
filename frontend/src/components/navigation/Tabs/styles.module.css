@@ -14,7 +14,7 @@
   place-items: center;
   position: absolute;
   inset: 0;
-  background-color: var(--color-primary);
+  background-color: var(--color-selected);
 }
 
 .label {
@@ -24,7 +24,7 @@
 }
 
 .active .label {
-  color: var(--color-on-primary);
+  color: var(--color-on-selected);
 }
 
 /* The React boundary in TabPanel names the panel for tab changes; the slides nest inside it. */

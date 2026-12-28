@@ -4,21 +4,24 @@ import { BrowserRouter } from "react-router";
 import "./global.css";
 import { App } from "./App.tsx";
 import { OfflineStatusProvider } from "./contexts/offline";
+import { ThemeProvider } from "./contexts/theme";
 import { UserProvider } from "./contexts/user";
 import { NotificationProvider } from "./components/notifications";
 import { EnvironmentService } from "./services/environment";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
-      <NotificationProvider>
-        <OfflineStatusProvider>
-          <UserProvider>
-            <App />
-          </UserProvider>
-        </OfflineStatusProvider>
-      </NotificationProvider>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <NotificationProvider>
+          <OfflineStatusProvider>
+            <UserProvider>
+              <App />
+            </UserProvider>
+          </OfflineStatusProvider>
+        </NotificationProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   </StrictMode>,
 );
 

@@ -87,16 +87,16 @@
   margin-bottom: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  border-color: var(--color-selected);
+  box-shadow: 0 0 0 1px var(--color-selected);
 }
 
 .relative {
   padding: 0 var(--space-2);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-on-primary);
-  background: var(--color-primary);
+  color: var(--color-on-accent);
+  background: var(--color-accent);
   border-radius: var(--radius-control);
 }
 
@@ -195,7 +195,7 @@
   padding: 0 var(--space-2);
   font: inherit;
   font-size: var(--font-size-xs);
-  color: var(--color-primary);
+  color: var(--color-link);
   background: none;
   border: 0;
   cursor: pointer;

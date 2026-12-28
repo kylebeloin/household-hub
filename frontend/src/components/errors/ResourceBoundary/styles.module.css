@@ -21,7 +21,7 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   color: var(--color-text);
-  background: var(--color-surface);
+  background: var(--color-surface-opaque);
   border: var(--border-default);
   border-radius: var(--radius-control);
   box-shadow: var(--shadow-raised);

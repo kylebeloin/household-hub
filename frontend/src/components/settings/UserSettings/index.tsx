@@ -9,9 +9,10 @@ import { Form, type IFormMessages, type IFormOutcome } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
-import { Avatar, fallbackColor } from "../../user/Avatar";
+import { Avatar, useFallbackColor } from "../../user/Avatar";
 import { ColorPicker } from "../ColorPicker";
 import { AccountSecurity } from "../AccountSecurity";
+import { AppearanceSettings } from "../AppearanceSettings";
 import type { IUserSettingsFormInputs } from "./IUserSettingsFormInputs";
 import { PageTitle } from "../../navigation/PageTitle";
 import { Card } from "../../content/Card";
@@ -36,6 +37,7 @@ interface ISettingsContentProps {
 function SettingsContent({ user }: ISettingsContentProps) {
   const { settings } = user;
   const { updateSettings } = useUserStore();
+  const defaultColor = useFallbackColor(user.id);
   const { values, set, patch, bind } = useFormInput<IUserSettingsFormInputs>({
     color: settings.color,
     timezone: settings.timezone ?? "",
@@ -67,7 +69,7 @@ function SettingsContent({ user }: ISettingsContentProps) {
         <Form action={save} messages={messages} validate={validate}>
           <ColorPicker
             color={values.color}
-            defaultColor={fallbackColor(user.id)}
+            defaultColor={defaultColor}
             onChange={(color) => set("color", color)}
             preview={
               <Avatar
@@ -88,6 +90,7 @@ function SettingsContent({ user }: ISettingsContentProps) {
           <SubmitButton label="Save settings" pendingLabel="Saving…" />
         </Form>
       </Card>
+      <AppearanceSettings />
       <AccountSecurity user={user} />
     </div>
   );
