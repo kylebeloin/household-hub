@@ -102,12 +102,16 @@ test("adds items one after another without leaving the item field", async ({
       viewport.dispatchEvent(new Event("resize"));
     }
   });
-  await expect
-    .poll(async () => {
-      const box = await field.boundingBox();
-      return box!.y + box!.height;
-    })
-    .toBeLessThanOrEqual(440);
+  for (const label of ["Quantity", "Category"]) {
+    const detail = page.getByLabel(label, { exact: true });
+    await expect
+      .poll(async () => {
+        const name = await field.boundingBox();
+        const box = await detail.boundingBox();
+        return box!.y >= name!.y + name!.height && box!.y + box!.height <= 440;
+      })
+      .toBe(true);
+  }
   await page.getByRole("combobox", { name: "Category" }).fill("");
   await field.fill("Zucchini");
   await field.press("Enter");
@@ -116,10 +120,8 @@ test("adds items one after another without leaving the item field", async ({
   await expect
     .poll(async () => {
       const row = await last.boundingBox();
-      const details = await page
-        .getByText("Quantity", { exact: true })
-        .boundingBox();
-      return row!.y + row!.height <= details!.y && row!.y >= 0;
+      const name = await field.boundingBox();
+      return row!.y + row!.height <= name!.y && row!.y >= 0;
     })
     .toBe(true);
 });

@@ -56,13 +56,6 @@ export function GroceryQuickAdd(props: IAddGroceryItemFormProps) {
         style={{ "--keyboard-overlap": `${overlap}px` } as CSSProperties}
       >
         <Form {...form} keepEnabledWhilePending>
-          {details ? (
-            <div className={styles.details} id={detailsId}>
-              <GroceryItemDetails categories={props.categories} bind={bind} />
-            </div>
-          ) : (
-            summary && <p className={styles.summary}>{summary}</p>
-          )}
           <div className={styles.row}>
             <IconButton
               label="Quantity and category"
@@ -92,6 +85,13 @@ export function GroceryQuickAdd(props: IAddGroceryItemFormProps) {
               <PlusIcon />
             </IconButton>
           </div>
+          {details ? (
+            <div className={styles.details} id={detailsId}>
+              <GroceryItemDetails categories={props.categories} bind={bind} />
+            </div>
+          ) : (
+            summary && <p className={styles.summary}>{summary}</p>
+          )}
           <FormMessages />
         </Form>
       </div>
