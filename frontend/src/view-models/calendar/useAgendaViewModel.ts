@@ -2,7 +2,13 @@ import { calendarEvents } from "../../contexts/calendar";
 import { useResourceStore, useResourceValue } from "../../contexts/household";
 import type { CalendarEventOccurrence, ICalendar } from "../../models";
 import { Temporal } from "../../utils/time";
-import { formatDay, timeLabel } from "./calendarTime";
+import { startOfWeek } from "./calendarLayout";
+import {
+  formatDateRange,
+  formatDay,
+  formatTime,
+  timeLabel,
+} from "./calendarTime";
 import { groupByDay, type IDayEntry } from "./groupByDay";
 import { describeRecurrence } from "./recurrence";
 
@@ -21,7 +27,8 @@ export interface IAgendaItem {
   title: string;
   location: string | null;
   timeLabel: string;
-  calendarName: string;
+  dateSpan?: string;
+  calendarName: string | null;
   color: string;
   recurrence: string | null;
 }
@@ -29,30 +36,64 @@ export interface IAgendaItem {
 export interface IAgendaDay {
   date: string;
   label: string;
-  isToday: boolean;
+  dateLabel: string;
   items: IAgendaItem[];
 }
 
-export function agendaItem({
-  key,
-  occurrence,
-  calendar,
-  span,
-  day,
-}: IDayEntry): IAgendaItem {
+export function agendaHeading(
+  date: Temporal.PlainDate,
+  today: Temporal.PlainDate,
+) {
+  const isToday = date.equals(today);
+  const weekday = date.toLocaleString(undefined, { weekday: "short" });
+  return {
+    date: date.toString(),
+    label: isToday ? "Today" : weekday,
+    dateLabel: isToday
+      ? date.toLocaleString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        })
+      : String(date.day),
+  };
+}
+
+export function agendaWeek(
+  selected: Temporal.PlainDate,
+  byDay?: ReadonlyMap<string, IDayEntry[]>,
+) {
+  const first = startOfWeek(selected);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = first.add({ days: index });
+    return {
+      date: date.toString(),
+      weekday: date.toLocaleString(undefined, { weekday: "narrow" }),
+      dayNumber: date.day,
+      label: formatDay(date),
+      selected: date.equals(selected),
+      hasEvents: byDay?.has(date.toString()),
+    };
+  });
+}
+
+export function agendaItem(
+  { key, occurrence, calendar, span, day }: IDayEntry,
+  time = timeLabel(span, day),
+): IAgendaItem {
   return {
     key,
     occurrence,
     title: occurrence.title,
     location: occurrence.location,
-    timeLabel: timeLabel(span, day),
+    timeLabel: time,
     calendarName: calendar.name,
     color: calendar.color,
     recurrence: occurrence.rrule ? describeRecurrence(occurrence.rrule) : null,
   };
 }
 
-/** Visible occurrences grouped under each day they cover, in the viewer's zone. */
+/** List each occurrence once, on the first day visible in the agenda. */
 export function useAgendaViewModel({
   timeZone,
   start,
@@ -66,26 +107,40 @@ export function useAgendaViewModel({
   const today = Temporal.Now.plainDateISO(timeZone);
   const byDay = groupByDay(occurrences, {
     timeZone,
-    first,
+    first: startOfWeek(first),
     last: first.add({ days: days - 1 }),
     calendars,
     hiddenCalendarIds,
   });
 
-  const agenda: IAgendaDay[] = [...byDay.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([date, entries]) => {
-      const plain = Temporal.PlainDate.from(date);
-      return {
-        date,
-        label: formatDay(plain),
-        isToday: plain.equals(today),
-        items: entries.map(agendaItem),
-      };
-    });
+  const defaultId = calendars.find((calendar) => !calendar.readOnly)?.id;
+  const agenda: IAgendaDay[] = [];
+  for (let index = 0; index < days; index++) {
+    const day = first.add({ days: index });
+    const entries = byDay.get(day.toString()) ?? [];
+    const items = entries
+      .filter(({ span }) => index === 0 || day.equals(span.first))
+      .map((entry) => {
+        const { calendar, span } = entry;
+        const multiDay = !span.first.equals(span.last);
+        const time =
+          multiDay && span.start && span.end
+            ? `${formatTime(span.start)} – ${formatTime(span.end)}`
+            : timeLabel(span, day);
+        return {
+          ...agendaItem(entry, time),
+          dateSpan: multiDay
+            ? formatDateRange(span.first, span.last)
+            : undefined,
+          calendarName: calendar.id === defaultId ? null : calendar.name,
+        };
+      });
+    if (items.length) agenda.push({ ...agendaHeading(day, today), items });
+  }
 
   return {
     days: agenda,
+    week: agendaWeek(first, byDay),
     isRefreshing: store.isRefreshing,
     refresh: store.refresh,
   };

@@ -150,7 +150,7 @@ describe("useCalendarViewModel", () => {
     });
 
     expect(vm.range).toEqual({
-      from: "2026-12-07T05:00:00Z",
+      from: "2026-12-05T05:00:00Z",
       to: "2026-12-23T05:00:00Z",
     });
   });

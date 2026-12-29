@@ -42,7 +42,12 @@ are in [ROADMAP.md](ROADMAP.md).
 
 - Multiple household calendars, each shared or owned by one member, with a
   name and color. Each user can hide calendars just for themselves.
-- Month, week/day time grid and agenda views.
+- Month, week/day time grid and agenda views. The agenda starts today. Pick a
+  day in the week strip to see two weeks from that date, or use **Jump to today**
+  to return. Dots mark days with visible events, including every day of a
+  multi-day event, which appears once in the list with its full date span.
+  Only calendars other than the event form's default (the first writable
+  calendar) get a source label in the agenda.
 - Timed and all-day events with location, timezone and attendees.
 - Quick create and a full event editor.
 - When creating an event, changing a date or time that would make the range

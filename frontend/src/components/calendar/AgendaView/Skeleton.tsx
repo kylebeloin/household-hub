@@ -17,9 +17,6 @@ export function AgendaItemSkeleton({
           <span className={styles.title}>
             <Skeleton width="65%" />
           </span>
-          <span className={styles.details}>
-            <Skeleton width="40%" />
-          </span>
         </span>
       </div>
     </li>

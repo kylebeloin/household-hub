@@ -186,6 +186,7 @@ function CalendarWorkspace() {
                 timeZone={vm.timeZone}
                 start={vm.start}
                 days={vm.days}
+                onChooseDate={vm.showAgenda}
                 calendars={vm.calendars}
                 hiddenCalendarIds={vm.hiddenCalendarIds}
                 onSelect={vm.openSummary}

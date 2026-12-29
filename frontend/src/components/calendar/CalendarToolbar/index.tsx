@@ -1,9 +1,8 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { CalendarView } from "../../../view-models/calendar";
 import { Button } from "../../actions/Button";
 import { IconButton } from "../../actions/IconButton";
 import { ChevronLeftIcon, ChevronRightIcon, TodayIcon } from "../../icons";
-import { Tooltip } from "../../overlays";
 import { CalendarViewPicker } from "../CalendarViewPicker";
 import styles from "./styles.module.css";
 
@@ -38,34 +37,40 @@ export function CalendarToolbar({
   onToday,
   children,
 }: ICalendarToolbarProps) {
+  const rangeId = useId();
+  const range = (
+    <span id={rangeId} className={styles.labelText}>
+      {label}
+    </span>
+  );
   return (
     <div className={styles.toolbar}>
       <nav className={styles.nav} aria-label="Calendar dates">
         <IconButton label={`Previous ${stepLabel}`} onClick={onPrevious}>
           <ChevronLeftIcon />
         </IconButton>
-        {/* The range is also the way back to today, which saves a button. */}
-        <Tooltip content="Go to today">
-          {(trigger) => (
+        <div className={styles.label} aria-live="polite">
+          {isToday ? (
+            range
+          ) : (
             <Button
-              {...trigger}
-              className={styles.label}
+              className={styles.jump}
               variant="plain"
               type="button"
+              aria-label="Jump to today"
+              aria-describedby={rangeId}
               onClick={onToday}
-              disabled={isToday}
             >
-              {!isToday && (
+              {range}
+              <span className={styles.jumpText}>
                 <span className={styles.todayIcon}>
                   <TodayIcon />
                 </span>
-              )}
-              <span className={styles.labelText} aria-live="polite">
-                {label}
+                Jump to today
               </span>
             </Button>
           )}
-        </Tooltip>
+        </div>
         <IconButton label={`Next ${stepLabel}`} onClick={onNext}>
           <ChevronRightIcon />
         </IconButton>

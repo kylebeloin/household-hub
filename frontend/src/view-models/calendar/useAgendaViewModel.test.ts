@@ -107,25 +107,43 @@ describe("useAgendaViewModel", () => {
       "2027-01-01",
     ]);
     expect(agenda.days[0]).toMatchObject({
-      label: "Thursday, December 31",
-      isToday: true,
+      label: "Today",
+      dateLabel: "Thu, Dec 31",
     });
-    expect(agenda.days[1].isToday).toBe(false);
-    expect(agenda.days[1].items.map((item) => item.title)).toEqual([
-      "party",
-      "brunch",
-    ]);
+    expect(agenda.days[1]).toMatchObject({ label: "Fri", dateLabel: "1" });
+    expect(agenda.days[1].items.map((item) => item.title)).toEqual(["brunch"]);
   });
 
-  it("labels each day of an overnight event", () => {
+  it("shows both times and one date span for an overnight event", () => {
     const agenda = render([
       timed("party", "2027-01-01T03:00:00Z", "2027-01-01T07:00:00Z"),
     ]);
-    expect(agenda.days[0].items[0].timeLabel).toMatch(/^From 10:00\sPM$/);
-    expect(agenda.days[1].items[0].timeLabel).toMatch(/^Until 2:00\sAM$/);
+    expect(agenda.days).toHaveLength(1);
+    const item = agenda.days[0].items[0];
+    expect(item.timeLabel).toMatch(/^10:00\sPM – 2:00\sAM$/);
+    expect(item.dateSpan).toMatch(/^Dec 31, 2026\s–\sJan 1, 2027$/);
   });
 
-  it("describes items with their calendar and rule", () => {
+  it("marks the whole week but lists a continuing event only on the first visible day", () => {
+    const agenda = render([
+      {
+        ...fields,
+        id: "trip",
+        title: "Trip",
+        allDay: true,
+        startDate: "2026-12-29",
+        endDate: "2027-01-01",
+        originalStart: "2026-12-29",
+      },
+    ]);
+    expect(
+      agenda.week.filter((day) => day.hasEvents).map((day) => day.date),
+    ).toEqual(["2026-12-29", "2026-12-30", "2026-12-31"]);
+    expect(agenda.days.map((day) => day.date)).toEqual(["2026-12-30"]);
+    expect(agenda.days[0].items[0].dateSpan).toMatch(/^Dec 29\s–\s31$/);
+  });
+
+  it("omits the default calendar name but keeps the location and rule", () => {
     const agenda = render([
       {
         ...timed("gym", "2026-12-30T12:00:00Z", "2026-12-30T13:00:00Z"),
@@ -137,7 +155,7 @@ describe("useAgendaViewModel", () => {
       key: "gym/2026-12-30T12:00:00Z/2026-12-30",
       title: "gym",
       location: "Club",
-      calendarName: "Family",
+      calendarName: null,
       color: "#ef4444",
       recurrence: "Daily",
     });

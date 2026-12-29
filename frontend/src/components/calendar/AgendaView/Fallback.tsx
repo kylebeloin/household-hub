@@ -1,7 +1,7 @@
 import { Temporal } from "../../../utils/time";
-import { formatDay } from "../../../view-models/calendar/calendarTime";
+import { agendaHeading, agendaWeek } from "../../../view-models/calendar";
 import { LoadingRegion, Skeleton } from "../../loading";
-import { AgendaItem } from "./index";
+import { AgendaHeading, AgendaItem, AgendaWeek } from "./index";
 import styles from "./styles.module.css";
 
 interface IAgendaViewFallbackProps {
@@ -26,33 +26,29 @@ export function AgendaViewFallback({
           const date = first.add({ days: index });
           return {
             date: date.toString(),
-            label: formatDay(date),
-            isToday: date.equals(today),
+            heading: agendaHeading(date, today),
             rows: 1,
           };
         })
       : placeholderDays.map((rows, index) => ({
           date: `placeholder-${index}`,
-          label: null,
-          isToday: false,
+          heading: null,
           rows,
         }));
 
   return (
     <LoadingRegion label="Loading events" ariaHidden={!hasRange}>
+      {first && <AgendaWeek week={agendaWeek(first)} />}
       <ol className={styles.days}>
         {ranges.map((day) => (
           <li className={styles.day} key={day.date}>
-            <h3 className={styles.dayHeading}>
-              {day.label ? (
-                <>
-                  {day.label}
-                  {day.isToday && <span className={styles.today}>Today</span>}
-                </>
-              ) : (
-                <Skeleton width="9rem" />
-              )}
-            </h3>
+            {day.heading ? (
+              <AgendaHeading {...day.heading} />
+            ) : (
+              <h3 className={styles.dayHeading}>
+                <Skeleton width="5rem" />
+              </h3>
+            )}
             <ul className={styles.items}>
               {Array.from({ length: day.rows }, (_, index) => (
                 <AgendaItem key={`${day.date}-${index}`} />

@@ -19,6 +19,8 @@ export {
 } from "./recurrence";
 export { formatShortDate, parseDate } from "./calendarTime";
 export {
+  agendaHeading,
+  agendaWeek,
   useAgendaViewModel,
   type IAgendaDay,
   type IAgendaItem,
