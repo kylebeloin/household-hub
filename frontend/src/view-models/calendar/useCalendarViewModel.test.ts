@@ -67,7 +67,7 @@ function userWith(timezone: string | null): IUser {
 
 let compact = false;
 
-function render(url = "/", user = userWith(null)) {
+function render(url = "/", user = userWith(null), dayWeekStrip = false) {
   const updateSettings = jest.fn<
     (user: IUser, input: IUserSettingsInput) => Promise<void>
   >(async () => {});
@@ -109,7 +109,7 @@ function render(url = "/", user = userWith(null)) {
       ),
     );
   const { result } = renderHook(
-    () => ({ vm: useCalendarViewModel(), location: useLocation() }),
+    () => ({ vm: useCalendarViewModel(dayWeekStrip), location: useLocation() }),
     { wrapper },
   );
   return { result, updateSettings, user };
@@ -161,6 +161,20 @@ describe("useCalendarViewModel", () => {
     expect(vm.timeZone).toBe("Asia/Tokyo");
     expect(vm.start).toBe("2026-12-09");
     expect(vm.todayDay).toBe(9);
+  });
+
+  it("requests the whole week only when Day has a week strip", () => {
+    const url = "/?view=day&date=2026-12-08";
+    expect(render(url).result.current.vm.range).toEqual({
+      from: "2026-12-07T05:00:00Z",
+      to: "2026-12-10T05:00:00Z",
+    });
+    const { vm } = render(url, userWith(null), true).result.current;
+    expect(vm.days).toBe(1);
+    expect(vm.range).toEqual({
+      from: "2026-12-05T05:00:00Z",
+      to: "2026-12-14T05:00:00Z",
+    });
   });
 
   it("reads the view and date from the address", () => {

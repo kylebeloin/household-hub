@@ -24,6 +24,47 @@ for (const { viewport, hasTouch } of [
   test.describe(`${viewport.width}px`, () => {
     test.use({ viewport, hasTouch, locale: "en-US", serviceWorkers: "block" });
 
+    test("Aurora opens a spanning event, drills into Day and creates at the tapped half hour", async ({
+      page,
+    }) => {
+      await mockHousehold(page);
+      await page.goto("/calendar?theme=aurora&view=week");
+      const trip = page.getByRole("button", { name: /Grandma visiting/ });
+      const friday = page.getByRole("button", { name: "Show Friday, May 15" });
+      await expect(trip).toHaveCount(1);
+      expect((await bounds(trip)).width).toBeCloseTo(
+        2 * (await bounds(friday)).width,
+        0,
+      );
+      await trip.click();
+      await expect(
+        page.getByRole("dialog", { name: "Grandma visiting" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await friday.click();
+      await expect(page).toHaveURL(/view=day&date=2026-05-15/);
+      const strip = page.getByRole("navigation", { name: "Choose day" });
+      await expect(
+        strip.getByRole("button", { pressed: true }),
+      ).toHaveAccessibleName("Friday, May 15, has events");
+      await strip
+        .getByRole("button", { name: "Thursday, May 14, has events" })
+        .click();
+      await expect(page).toHaveURL(/\/calendar\?view=day$/);
+      const day = page.getByRole("group", { name: "Thursday, May 14" });
+      const dentist = day.getByRole("button", { name: /Dentist/ });
+      await expect(dentist).toContainText(/11:00\sAM/);
+      await expect(dentist).toBeInViewport({ ratio: 1 });
+      const column = await bounds(day);
+      const x = column.x + column.width / 2;
+      const y = column.y + column.height * (12.75 / 24);
+      if (hasTouch) await page.touchscreen.tap(x, y);
+      else await page.mouse.click(x, y);
+      await expect(
+        page.getByRole("dialog", { name: "New event" }),
+      ).toContainText(/Thursday, May 14, 12:30\sPM/);
+    });
+
     test("agenda offers Jump to today only away from today", async ({
       page,
     }) => {

@@ -33,8 +33,8 @@ import { CalendarLoadingFallback } from "./LoadingFallback";
 import styles from "./styles.module.css";
 
 function CalendarWorkspace() {
-  const vm = useCalendarViewModel();
   const aurora = useTheme().family === "aurora";
+  const vm = useCalendarViewModel(aurora);
   const filterInDialog = aurora || vm.compact;
   const notifyError = useNotifyError();
 
@@ -163,9 +163,16 @@ function CalendarWorkspace() {
             </CalendarEventsBoundary>
           ) : vm.view === CalendarView.Week || vm.view === CalendarView.Day ? (
             <CalendarEventsBoundary
-              fallback={<TimeGridFallback days={vm.days} />}
+              fallback={
+                <TimeGridFallback
+                  days={vm.days}
+                  start={vm.start}
+                  isToday={vm.isToday}
+                />
+              }
             >
               <TimeGrid
+                key={aurora ? vm.view : undefined}
                 timeZone={vm.timeZone}
                 start={vm.start}
                 days={vm.days}
@@ -176,7 +183,9 @@ function CalendarWorkspace() {
                   vm.openQuickCreate(date, anchor, time)
                 }
                 onShowDay={
-                  vm.view === CalendarView.Week ? vm.showDay : undefined
+                  aurora || vm.view === CalendarView.Week
+                    ? vm.showDay
+                    : undefined
                 }
               />
             </CalendarEventsBoundary>

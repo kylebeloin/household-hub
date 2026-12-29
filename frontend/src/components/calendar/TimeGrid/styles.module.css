@@ -260,3 +260,173 @@ button.dayButton {
     display: none;
   }
 }
+
+.bands {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 2px 0;
+  list-style: none;
+  padding: var(--space-1) 0;
+  margin: 0;
+  max-height: 8rem;
+  overflow-y: auto;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.repeat {
+  display: flex;
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
+.source {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 50%;
+  background: var(--chip-color);
+}
+
+:global(:root[data-theme-family="aurora"]) {
+  .scroller {
+    --gutter: 3.125rem;
+    --hour-height: 2.625rem;
+    --clearance: calc(
+      var(--app-bar-height) + var(--tab-bar-height) + var(--add-button-size) +
+        var(--space-10) + env(safe-area-inset-top) +
+        env(safe-area-inset-bottom) + var(--jump-height, 0px)
+    );
+    max-height: clamp(18rem, 100dvh - var(--clearance), 40rem);
+    background: var(--list-background);
+    border: 0;
+    border-radius: var(--list-radius);
+    box-shadow: var(--list-shadow);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  .scroller[data-single="true"] {
+    max-height: clamp(18rem, 100dvh - var(--clearance) - 5.5rem, 36rem);
+  }
+
+  .scroller[data-away="true"] {
+    --jump-height: var(--tap-target);
+  }
+
+  .placeholder {
+    translate: 0 calc(-6 * var(--hour-height));
+  }
+
+  .sticky {
+    border-bottom: var(--row-divider);
+  }
+
+  .sticky:empty {
+    display: none;
+  }
+
+  .dayHead + .dayHead,
+  .column + .column,
+  .hours,
+  .gutter,
+  .gutterLabel {
+    border: 0;
+  }
+
+  .dayButton {
+    gap: var(--space-1);
+    padding: var(--space-2) 0;
+    line-height: var(--line-height-tight);
+  }
+
+  .weekday,
+  .hour,
+  .gutterLabel {
+    font-size: var(--font-size-2xs);
+    white-space: nowrap;
+  }
+
+  .dayNumber {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font-size: var(--font-size-xs);
+  }
+
+  .today .dayNumber {
+    box-shadow:
+      -2px 0 0 var(--color-selected-edge-start),
+      2px 0 0 var(--color-selected-edge-end);
+  }
+
+  .hour {
+    padding-right: var(--space-2);
+  }
+
+  .chip,
+  .block {
+    color: var(--color-text);
+    background: color-mix(
+      in srgb,
+      var(--chip-color) 22%,
+      var(--color-surface-opaque)
+    );
+    background-clip: padding-box;
+    border: 1px solid transparent;
+    border-radius: var(--radius-event);
+    padding: var(--space-1) calc(var(--space-1) * 1.5);
+    font-size: var(--font-size-2xs);
+    line-height: var(--line-height-tight);
+    min-height: 1.75rem;
+  }
+
+  .chip[data-read-only="true"],
+  .block[data-read-only="true"] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--color-border);
+  }
+
+  .block {
+    container-type: size;
+  }
+
+  .blockTitle {
+    font-weight: var(--font-weight-row);
+    min-width: 0;
+  }
+
+  .scroller[data-single="true"] .blockTitle {
+    font-size: var(--font-size-xs);
+  }
+
+  .blockTime {
+    display: none;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @container (min-height: 2rem) {
+    .blockTime {
+      display: block;
+    }
+    .blockTitle {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .now {
+    width: calc(100% * var(--days));
+  }
+}

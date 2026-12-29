@@ -28,12 +28,17 @@ interface IAgendaViewProps {
 
 interface IAgendaWeekProps {
   week: ReturnType<typeof agendaWeek>;
+  label?: string;
   onChooseDate?: (date: string) => void;
 }
 
-export function AgendaWeek({ week, onChooseDate }: IAgendaWeekProps) {
+export function AgendaWeek({
+  week,
+  label = "Agenda week",
+  onChooseDate,
+}: IAgendaWeekProps) {
   return (
-    <nav className={styles.week} aria-label="Agenda week">
+    <nav className={styles.week} aria-label={label}>
       {week.map((day) => (
         <Button
           key={day.date}

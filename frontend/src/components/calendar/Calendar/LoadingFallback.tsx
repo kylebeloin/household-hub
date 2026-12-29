@@ -54,7 +54,11 @@ export function CalendarLoadingFallback() {
       {vm.month ? (
         <MonthViewFallback />
       ) : vm.view === CalendarView.Week || vm.view === CalendarView.Day ? (
-        <TimeGridFallback days={vm.days} />
+        <TimeGridFallback
+          days={vm.days}
+          start={vm.start}
+          isToday={vm.isToday}
+        />
       ) : (
         <AgendaViewFallback
           start={vm.start}

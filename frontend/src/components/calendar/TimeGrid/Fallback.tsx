@@ -1,5 +1,9 @@
 import type { CSSProperties } from "react";
+import { useTheme } from "../../../contexts/theme";
+import { Temporal } from "../../../utils/time";
+import { agendaWeek } from "../../../view-models/calendar";
 import { LoadingRegion, Skeleton } from "../../loading";
+import { AgendaWeek } from "../AgendaView";
 import styles from "./styles.module.css";
 
 const blocks = [
@@ -9,26 +13,46 @@ const blocks = [
 ];
 
 /** The time grid's frame with a few placeholder blocks. */
-export function TimeGridFallback({ days }: { days: number }) {
+export function TimeGridFallback({
+  days,
+  start,
+  isToday,
+}: {
+  days: number;
+  start: string;
+  isToday: boolean;
+}) {
+  const aurora = useTheme().family === "aurora";
+  const week = aurora && days === 1;
   return (
     <LoadingRegion label="Loading events">
+      {week && (
+        <AgendaWeek
+          label="Choose day"
+          week={agendaWeek(Temporal.PlainDate.from(start))}
+        />
+      )}
       <div
         className={styles.scroller}
+        data-single={days === 1}
+        data-away={!isToday}
         style={{ "--days": days } as CSSProperties}
       >
-        <div className={styles.sticky}>
-          <div className={styles.row}>
-            <span className={styles.gutter} />
-            {Array.from({ length: days }, (_, day) => (
-              <div className={styles.dayHead} key={day}>
-                <span className={styles.dayButton}>
-                  <Skeleton width="1.75rem" />
-                  <Skeleton width="1.25rem" />
-                </span>
-              </div>
-            ))}
+        {!week && (
+          <div className={styles.sticky}>
+            <div className={styles.row}>
+              <span className={styles.gutter} />
+              {Array.from({ length: days }, (_, day) => (
+                <div className={styles.dayHead} key={day}>
+                  <span className={styles.dayButton}>
+                    <Skeleton width="1.75rem" />
+                    <Skeleton width="1.25rem" />
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <div className={styles.body}>
           <span className={styles.hours} />
           {Array.from({ length: days }, (_, day) => (

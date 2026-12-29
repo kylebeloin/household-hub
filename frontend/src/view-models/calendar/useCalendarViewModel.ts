@@ -12,13 +12,16 @@ import { useCalendarNavigationViewModel } from "./useCalendarNavigationViewModel
 import { useEventEditor } from "./useEventEditor";
 
 /** The calendar page: which view and days are shown, which calendars are visible, and the editor. */
-export function useCalendarViewModel() {
+export function useCalendarViewModel(dayWeekStrip = false) {
   const user = useSignedInUser();
   const calendars = useResourceValue(calendarResource);
   const userStore = useUserStore();
   const calendarStore = useResourceStore(calendarResource);
   const events = useEventEditor();
-  const navigation = useCalendarNavigationViewModel(events.closeEditor);
+  const navigation = useCalendarNavigationViewModel(
+    events.closeEditor,
+    dayWeekStrip,
+  );
   const [isManaging, setIsManaging] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
   // Unsaved visibility choices; `null` means the saved settings apply.

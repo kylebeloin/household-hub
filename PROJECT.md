@@ -50,6 +50,10 @@ are in [ROADMAP.md](ROADMAP.md).
   calendar) get a source label in the agenda. Aurora and Aurora Prism group
   rows by day, with a dot for non-default calendars, attendee avatars, and
   repeat and read-only indicators. Tap an event for the full details.
+- In Aurora and Aurora Prism, Day has a selectable week strip. Tap a date
+  in the three-day grid (a full week on wide screens) to open Day. All-day
+  and overnight events span the dates they cover above the hours. Tap an
+  empty time to start an event at the nearest preceding half hour.
 - Timed and all-day events with location, timezone and attendees.
 - Quick create and a full event editor.
 - When creating an event, changing a date or time that would make the range

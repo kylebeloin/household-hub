@@ -79,6 +79,7 @@ function render(
   occurrences: CalendarEventOccurrence[],
   start: string,
   days = 1,
+  aurora = false,
 ) {
   const store = {
     promise: Promise.resolve(occurrences),
@@ -101,6 +102,7 @@ function render(
         timeZone: zone,
         start,
         days,
+        aurora,
         calendars,
         hiddenCalendarIds: [],
       }),
@@ -144,6 +146,58 @@ describe("useTimeGridViewModel", () => {
 
   it("has no current-time line when today is not shown", () => {
     expect(render([], "2026-12-13", 7).nowTop).toBeNull();
+  });
+
+  it("marks the full week without adding other days' events to Day", () => {
+    const grid = render(
+      [
+        allDay("weekend", "2026-12-05", "2026-12-08"),
+        timed("lesson", "2026-12-12T17:00:00Z", "2026-12-12T18:00:00Z"),
+      ],
+      "2026-12-08",
+      1,
+      true,
+    );
+    expect(
+      grid.week?.filter((day) => day.hasEvents).map((day) => day.date),
+    ).toEqual(["2026-12-06", "2026-12-07", "2026-12-12"]);
+    expect(grid.days).toHaveLength(1);
+    expect(grid.days[0].blocks).toEqual([]);
+    expect(grid.hasAllDay).toBe(false);
+  });
+
+  it("clips spanning all-day and overnight bars at both edges without duplicating them", () => {
+    const grid = render(
+      [
+        allDay("trip", "2026-12-06", "2026-12-10"),
+        timed("overnight", "2026-12-10T03:00:00Z", "2026-12-10T07:00:00Z"),
+        allDay("break", "2026-12-10", "2026-12-15"),
+      ],
+      "2026-12-08",
+      3,
+      true,
+    );
+    expect(grid.bands).toMatchObject([
+      { title: "trip", column: 1, span: 2 },
+      { title: "overnight", column: 2, span: 2 },
+      { title: "break", column: 3, span: 1 },
+    ]);
+  });
+
+  it("keeps close short events in separate tap targets in Aurora", () => {
+    const grid = render(
+      [
+        timed("first", "2026-12-08T14:00:00Z", "2026-12-08T14:10:00Z"),
+        timed("second", "2026-12-08T14:30:00Z", "2026-12-08T14:45:00Z"),
+      ],
+      "2026-12-08",
+      1,
+      true,
+    );
+    expect(grid.days[0].blocks).toMatchObject([
+      { left: 0, width: 50 },
+      { left: 50, width: 50 },
+    ]);
   });
 
   it("positions a block by its wall-clock times", () => {

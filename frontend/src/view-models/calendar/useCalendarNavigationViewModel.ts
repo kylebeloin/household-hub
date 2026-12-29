@@ -13,7 +13,10 @@ import {
 } from "./calendarLayout";
 
 /** Navigation state independent of the calendar list and event data. */
-export function useCalendarNavigationViewModel(onNavigate?: () => void) {
+export function useCalendarNavigationViewModel(
+  onNavigate?: () => void,
+  dayWeekStrip = false,
+) {
   const user = useSignedInUser();
   const household = useCurrentHousehold();
   const [params, setParams] = useSearchParams();
@@ -24,12 +27,15 @@ export function useCalendarNavigationViewModel(onNavigate?: () => void) {
   const anchor = parseDate(params.get("date")) ?? today;
   const compact = useMediaQuery(compactQuery);
   const layout = layoutFor(view, anchor, today, compact);
-  // The agenda strip also marks events earlier in the selected week.
+  // Both strips need event dots outside the displayed date range.
+  const wholeWeek = dayWeekStrip && view === CalendarView.Day;
   const from =
-    view === CalendarView.Agenda ? startOfWeek(anchor) : layout.start;
+    view === CalendarView.Agenda || wholeWeek
+      ? startOfWeek(anchor)
+      : layout.start;
   const range = queryRange(
     from,
-    layout.days + layout.start.since(from).days,
+    wholeWeek ? 7 : layout.days + layout.start.since(from).days,
     timeZone,
   );
 
