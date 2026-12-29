@@ -27,6 +27,8 @@ export interface IAgendaItem {
   title: string;
   location: string | null;
   timeLabel: string;
+  startTime: string | null;
+  readOnly: boolean;
   dateSpan?: string;
   calendarName: string | null;
   color: string;
@@ -35,6 +37,7 @@ export interface IAgendaItem {
 
 export interface IAgendaDay {
   date: string;
+  isToday: boolean;
   label: string;
   dateLabel: string;
   items: IAgendaItem[];
@@ -48,6 +51,7 @@ export function agendaHeading(
   const weekday = date.toLocaleString(undefined, { weekday: "short" });
   return {
     date: date.toString(),
+    isToday,
     label: isToday ? "Today" : weekday,
     dateLabel: isToday
       ? date.toLocaleString(undefined, {
@@ -87,6 +91,8 @@ export function agendaItem(
     title: occurrence.title,
     location: occurrence.location,
     timeLabel: time,
+    startTime: span.start ? formatTime(span.start) : null,
+    readOnly: calendar.readOnly,
     calendarName: calendar.name,
     color: calendar.color,
     recurrence: occurrence.rrule ? describeRecurrence(occurrence.rrule) : null,

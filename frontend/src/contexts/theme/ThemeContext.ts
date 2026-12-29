@@ -3,6 +3,7 @@ import type { ITheme, themeOptions } from "../../models";
 
 export interface IThemeContext {
   theme: ITheme;
+  family: (typeof themeOptions)[number]["family"];
   /** The themes this build offers. */
   options: typeof themeOptions;
   setTheme: (theme: ITheme) => void;

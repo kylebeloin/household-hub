@@ -21,11 +21,11 @@ export interface IThemeOption {
 // Keep in step with `themes` in public/theme-boot.js, which applies them before first paint.
 export const themeOptions = [
   { id: "classic", name: "Classic", family: "classic", palette: "classic" },
-  { id: "aurora", name: "Aurora", family: "classic", palette: "volt" },
+  { id: "aurora", name: "Aurora", family: "aurora", palette: "volt" },
   {
     id: "aurora-prism",
     name: "Aurora Prism",
-    family: "classic",
+    family: "aurora",
     palette: "prism",
   },
 ] as const satisfies readonly IThemeOption[];
@@ -44,7 +44,7 @@ export function isThemeId(value: unknown): value is ThemeId {
   return themeOptions.some((option) => option.id === value);
 }
 
-export function themeOption(id: ThemeId): IThemeOption {
+export function themeOption(id: ThemeId) {
   return themeOptions.find((option) => option.id === id) ?? themeOptions[0];
 }
 

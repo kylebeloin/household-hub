@@ -1,5 +1,6 @@
 import { calendarEvents } from "../../../contexts/calendar";
 import { HouseholdResourceProvider } from "../../../contexts/household";
+import { useTheme } from "../../../contexts/theme";
 import {
   CalendarView,
   useCalendarViewModel,
@@ -8,7 +9,7 @@ import { AddButton } from "../../actions/AddButton";
 import { Button } from "../../actions/Button";
 import { IconButton } from "../../actions/IconButton";
 import { PageCard } from "../../content/PageCard";
-import { LayersIcon } from "../../icons";
+import { FilterIcon, LayersIcon } from "../../icons";
 import { Swipable } from "../../interaction/Swipable";
 import { useNotifyError } from "../../notifications";
 import { Modal } from "../../overlays/Modal";
@@ -33,6 +34,8 @@ import styles from "./styles.module.css";
 
 function CalendarWorkspace() {
   const vm = useCalendarViewModel();
+  const aurora = useTheme().family === "aurora";
+  const filterInDialog = aurora || vm.compact;
   const notifyError = useNotifyError();
 
   async function saveFilter() {
@@ -70,6 +73,8 @@ function CalendarWorkspace() {
     <>
       <CalendarToolbar
         label={vm.rangeLabel}
+        month={vm.monthLabel}
+        year={vm.yearLabel}
         stepLabel={vm.stepLabel}
         isToday={vm.isToday}
         todayDay={vm.todayDay}
@@ -80,39 +85,42 @@ function CalendarWorkspace() {
         onNext={vm.next}
         onToday={vm.goToToday}
       >
-        {vm.compact && (
+        {filterInDialog && (
           <IconButton
-            label={`View and calendars, ${shownCount} of ${vm.calendars.length} shown${vm.isFilterChanged ? ", unsaved" : ""}`}
+            variant={aurora ? "quiet" : undefined}
+            label={`${aurora ? "Filter calendars" : "View and calendars"}, ${shownCount} of ${vm.calendars.length} shown${vm.isFilterChanged ? ", unsaved" : ""}`}
             aria-haspopup="dialog"
             aria-expanded={vm.isFiltering}
             onClick={vm.toggleFiltering}
           >
-            <LayersIcon />
+            {aurora ? <FilterIcon /> : <LayersIcon />}
             {vm.isFilterChanged && <span className={styles.unsaved} />}
           </IconButton>
         )}
       </CalendarToolbar>
       <AddButton label="New event" onClick={vm.openCreate} />
-      {!vm.compact && (
+      {!filterInDialog && (
         <div className={styles.controls}>
           {filter}
           {manageButton}
         </div>
       )}
       <Modal
-        open={vm.compact && vm.isFiltering}
-        title="View"
+        open={filterInDialog && vm.isFiltering}
+        title={aurora ? "Filter calendars" : "View"}
         onClose={vm.toggleFiltering}
       >
-        <CalendarViewPicker
-          view={vm.view}
-          compact
-          todayDay={vm.todayDay}
-          onChange={(view) => {
-            vm.setView(view);
-            vm.toggleFiltering();
-          }}
-        />
+        {!aurora && (
+          <CalendarViewPicker
+            view={vm.view}
+            compact
+            todayDay={vm.todayDay}
+            onChange={(view) => {
+              vm.setView(view);
+              vm.toggleFiltering();
+            }}
+          />
+        )}
         {filter}
         {manageButton}
       </Modal>

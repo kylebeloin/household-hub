@@ -1,6 +1,7 @@
 @import "./classic.css";
 @import "./palette-volt.css";
 @import "./palette-prism.css";
+@import "./family-aurora.css";
 
 /*
  * The production build lowers light-dark() for older browsers into these two switches, flipped by a

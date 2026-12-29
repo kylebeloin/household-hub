@@ -3,6 +3,17 @@
   margin-bottom: var(--space-6);
 }
 
+:global(:root[data-theme-family="aurora"]) .card {
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:global(:root[data-theme-family="aurora"]) .card::before {
+  content: none;
+}
+
 .controls {
   display: grid;
   justify-items: start;

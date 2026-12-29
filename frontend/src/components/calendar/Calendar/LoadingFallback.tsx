@@ -1,3 +1,4 @@
+import { useTheme } from "../../../contexts/theme";
 import {
   CalendarView,
   useCalendarNavigationViewModel,
@@ -12,11 +13,14 @@ import styles from "./styles.module.css";
 
 export function CalendarLoadingFallback() {
   const vm = useCalendarNavigationViewModel();
+  const filterInDialog = useTheme().family === "aurora" || vm.compact;
 
   return (
     <>
       <CalendarToolbar
         label={vm.rangeLabel}
+        month={vm.monthLabel}
+        year={vm.yearLabel}
         stepLabel={vm.stepLabel}
         isToday={vm.isToday}
         todayDay={vm.todayDay}
@@ -27,7 +31,7 @@ export function CalendarLoadingFallback() {
         onNext={vm.next}
         onToday={vm.goToToday}
       >
-        {vm.compact && (
+        {filterInDialog && (
           <LoadingRegion
             label="Loading calendars"
             className={styles.filterTriggerFallback}
@@ -36,7 +40,7 @@ export function CalendarLoadingFallback() {
           </LoadingRegion>
         )}
       </CalendarToolbar>
-      {!vm.compact && (
+      {!filterInDialog && (
         <LoadingRegion label="Loading calendars" className={styles.controls}>
           <fieldset className={filterStyles.filter}>
             <legend className={filterStyles.legend}>Calendars</legend>

@@ -8,6 +8,10 @@
   cursor: pointer;
 }
 
+:where(:global(:root[data-theme-family="aurora"]) .button) {
+  font-weight: var(--font-weight-button);
+}
+
 :where(.button):disabled {
   opacity: var(--opacity-disabled);
   cursor: not-allowed;

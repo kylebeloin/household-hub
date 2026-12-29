@@ -3,8 +3,8 @@
 (function () {
   var themes = {
     classic: ["classic", "classic"],
-    aurora: ["classic", "volt"],
-    "aurora-prism": ["classic", "prism"],
+    aurora: ["aurora", "volt"],
+    "aurora-prism": ["aurora", "prism"],
   };
   var schemes = ["system", "light", "dark"];
   var root = document.documentElement;

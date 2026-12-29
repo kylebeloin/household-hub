@@ -51,6 +51,10 @@
   grid-area: tabs;
 }
 
+:global(:root[data-theme-family="aurora"]) .main {
+  padding-top: var(--space-2);
+}
+
 /* The wide side of compactQuery (utils/media): the tabs become a side rail. */
 @media (min-width: 48.0625rem),
   (min-width: 40.0625rem) and (pointer: fine),

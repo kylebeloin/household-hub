@@ -262,6 +262,12 @@ URL to preview a theme without saving it. Set `VITE_DEFAULT_THEME` (for
 example `aurora`) when building the frontend to change the default for
 devices that haven't chosen one.
 
+Aurora and Aurora Prism share a floating dock (a side rail on wide screens).
+Open **More** for Home, Chores, settings and account actions. In Calendar,
+the current-view icon beside the month expands the view choices and date
+navigation. The filter icon to its right opens calendar visibility and
+management separately. Classic keeps its labelled navigation and toolbar.
+
 `npm run test:e2e:visual` compares every main page in each theme and scheme
 with the baselines in `e2e/tests/theme-visual.spec.ts-snapshots`. Baselines are
 rendered on macOS; other platforms need their own.

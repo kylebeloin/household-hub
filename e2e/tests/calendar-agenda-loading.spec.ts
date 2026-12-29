@@ -57,93 +57,178 @@ for (const { viewport, hasTouch } of [
       await expect(jump).toHaveCount(0);
     });
 
-    test("agenda keeps the first row in place while loading", async ({
+    test("Aurora expands the current view below the month, separately from filters", async ({
       page,
     }) => {
-      await page.goto("/login");
-      await page.getByLabel("Email").fill("riley@household.test");
-      await page.getByLabel("Password").fill("household-hub-seed");
-      await page.getByRole("button", { name: "Sign in" }).click();
-      await expect(page).not.toHaveURL(/\/login/);
-
-      const calendarId = randomUUID();
-      const stamp = "2026-12-08T17:00:00Z";
-      const startDate = "2026-12-08";
-      await page.clock.setFixedTime("2026-12-07T12:00:00Z");
-      const calendars = holdResponse();
-      const events = holdResponse();
-      await page.route("**/api/calendars", async (route) => {
-        await calendars.promise;
-        await route.fulfill({
-          json: [
-            {
-              id: calendarId,
-              householdId: route.request().headers()["x-household-id"],
-              name: "Family",
-              ownerUserId: null,
-              color: "#7fc4b5",
-              source: "local",
-              readOnly: false,
-              createdAt: stamp,
-              updatedAt: stamp,
-            },
-          ],
-        });
-      });
-      await page.route("**/api/events?*", async (route) => {
-        await events.promise;
-        await route.fulfill({
-          json: [
-            {
-              id: randomUUID(),
-              calendarId,
-              title: "Dentist",
-              location: null,
-              timezone: "UTC",
-              rrule: null,
-              attendeeUserIds: [],
-              createdBy: null,
-              createdAt: stamp,
-              updatedAt: stamp,
-              allDay: true,
-              startDate,
-              endDate: "2026-12-09",
-              originalStart: startDate,
-            },
-          ],
-        });
-      });
-
-      try {
-        await page.goto(`/calendar?date=${startDate}`);
-        const loading = page
-          .getByRole("status")
-          .filter({ hasText: "Loading events" });
-        const placeholder = loading
-          .locator('li[aria-hidden="true"] > div')
-          .first();
-        await expect(placeholder).toBeVisible();
-        await expect(
-          loading.getByRole("heading", { name: "Tue 8" }),
-        ).toBeVisible();
-        const loadingCalendars = await bounds(placeholder);
-
-        calendars.release();
-        await expect(
-          page.getByRole("button", { name: "New event" }),
-        ).toBeVisible();
-        const loadingEvents = await bounds(placeholder);
-
-        events.release();
-        const ready = await bounds(
-          page.getByRole("button", { name: /Dentist/ }),
-        );
-        expect(loadingEvents).toEqual(ready);
-        expect(loadingCalendars).toEqual(ready);
-      } finally {
-        calendars.release();
-        events.release();
-      }
+      await mockHousehold(page);
+      await page.goto("/calendar?theme=aurora");
+      const header = page.getByRole("banner");
+      const switcher = header.getByRole("button", { name: /change view/ });
+      const filter = header.getByRole("button", { name: /Filter calendars/ });
+      const views = header.getByRole("group", { name: "View" });
+      const school = page.getByRole("button", { name: /School drop-off/ });
+      await expect(school).toHaveAccessibleName(/School calendar Sam/);
+      await expect(header).toContainText("May 2026");
+      await expect(views).toBeHidden();
+      expect((await bounds(switcher)).x).toBeLessThan((await bounds(filter)).x);
+      await switcher.click();
+      if (hasTouch) await school.tap();
+      else await school.click();
+      await expect(
+        page.getByRole("dialog", { name: "School drop-off" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(views).toBeHidden();
+      await switcher.click();
+      await filter.click();
+      const dialog = page.getByRole("dialog", { name: "Filter calendars" });
+      await expect(dialog.getByRole("group", { name: "View" })).toHaveCount(0);
+      await expect(
+        dialog.getByRole("button", { name: "Manage calendars" }),
+      ).toBeVisible();
+      await dialog.getByRole("checkbox", { name: "School" }).uncheck();
+      await page.keyboard.press("Escape");
+      await expect(views).toBeHidden();
+      await expect(school).toHaveCount(0);
+      await switcher.click();
+      await expect(views).toBeVisible();
+      expect((await bounds(views)).y).toBeGreaterThan(
+        (await bounds(switcher)).y,
+      );
+      const weekLabel = hasTouch ? "3 days" : "Week";
+      await expect(views.getByRole("button")).toHaveText([
+        "Day",
+        weekLabel,
+        "Month",
+        "Agenda",
+      ]);
+      await views.getByRole("button", { name: weekLabel }).click();
+      await expect(page).toHaveURL(/view=week/);
+      await expect(switcher).toHaveAccessibleName(`${weekLabel}, change view`);
+      await expect(views).toBeHidden();
+      await switcher.click();
+      await page.keyboard.press("Escape");
+      await expect(switcher).toBeFocused();
+      await expect(views).toBeHidden();
     });
+
+    test("Aurora's dock keeps Home, Chores and account actions under More", async ({
+      page,
+    }) => {
+      await mockHousehold(page);
+      await page.goto("/calendar?theme=aurora-prism");
+      const dock = page.getByRole("navigation", { name: "Main navigation" });
+      await expect(dock.getByRole("link")).toHaveText([
+        "Calendar",
+        "Groceries",
+        "To-dos",
+      ]);
+      const add = await bounds(page.getByRole("button", { name: "New event" }));
+      const nav = await bounds(dock);
+      if (hasTouch) expect(add.y + add.height).toBeLessThan(nav.y);
+      else expect(nav.x + nav.width).toBeLessThan(add.x);
+      await dock.getByRole("button", { name: "More" }).click();
+      await expect(
+        page.getByRole("button", { name: "Sign out" }),
+      ).toBeVisible();
+      const account = page.getByRole("navigation", { name: "Account" });
+      await expect(account.getByRole("link", { name: "Home" })).toBeVisible();
+      await expect(
+        account.getByRole("link", { name: "Settings" }),
+      ).toBeVisible();
+      await account.getByRole("link", { name: "Chores" }).click();
+      await expect(page).toHaveURL(/\/chores$/);
+    });
+
+    for (const theme of ["classic", "aurora-prism"]) {
+      test(`${theme} agenda keeps the first row in place while loading`, async ({
+        page,
+      }) => {
+        await page.goto("/login");
+        await page.getByLabel("Email").fill("riley@household.test");
+        await page.getByLabel("Password").fill("household-hub-seed");
+        await page.getByRole("button", { name: "Sign in" }).click();
+        await expect(page).not.toHaveURL(/\/login/);
+
+        const calendarId = randomUUID();
+        const stamp = "2026-12-08T17:00:00Z";
+        const startDate = "2026-12-08";
+        await page.clock.setFixedTime("2026-12-07T12:00:00Z");
+        const calendars = holdResponse();
+        const events = holdResponse();
+        await page.route("**/api/calendars", async (route) => {
+          await calendars.promise;
+          await route.fulfill({
+            json: [
+              {
+                id: calendarId,
+                householdId: route.request().headers()["x-household-id"],
+                name: "Family",
+                ownerUserId: null,
+                color: "#7fc4b5",
+                source: "local",
+                readOnly: false,
+                createdAt: stamp,
+                updatedAt: stamp,
+              },
+            ],
+          });
+        });
+        await page.route("**/api/events?*", async (route) => {
+          await events.promise;
+          await route.fulfill({
+            json: [
+              {
+                id: randomUUID(),
+                calendarId,
+                title: "Dentist",
+                location: null,
+                timezone: "UTC",
+                rrule: null,
+                attendeeUserIds: [],
+                createdBy: null,
+                createdAt: stamp,
+                updatedAt: stamp,
+                allDay: true,
+                startDate,
+                endDate: "2026-12-09",
+                originalStart: startDate,
+              },
+            ],
+          });
+        });
+
+        try {
+          await page.goto(`/calendar?date=${startDate}&theme=${theme}`);
+          const loading = page
+            .getByRole("status")
+            .filter({ hasText: "Loading events" });
+          const placeholder = loading
+            .locator('li[aria-hidden="true"] > div')
+            .first();
+          await expect(placeholder).toBeVisible();
+          await expect(
+            loading.getByRole("heading", { name: "Tue 8" }),
+          ).toBeVisible();
+          const loadingCalendars = await bounds(placeholder);
+
+          calendars.release();
+          await expect(
+            page.getByRole("button", { name: "New event" }),
+          ).toBeVisible();
+          const loadingEvents = await bounds(placeholder);
+
+          events.release();
+          const ready = await bounds(
+            page.getByRole("button", { name: /Dentist/ }),
+          );
+          expect(loadingEvents).toEqual(ready);
+          expect(loadingCalendars).toEqual(ready);
+        } finally {
+          calendars.release();
+          events.release();
+        }
+      });
+    }
   });
 }

@@ -10,3 +10,19 @@
 .content {
   display: flow-root;
 }
+
+/* Blur the backing layer, not the containing block of fixed add buttons. */
+:where(:global(:root[data-theme-family="aurora"]) .card) {
+  position: relative;
+  isolation: isolate;
+}
+
+:where(:global(:root[data-theme-family="aurora"]) .card)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  backdrop-filter: var(--glass-blur);
+}

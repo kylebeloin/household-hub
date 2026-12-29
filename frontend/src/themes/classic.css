@@ -58,6 +58,7 @@
   --color-nav-surface: var(--color-surface);
   --color-nav-text: var(--color-text-muted);
   --color-nav-active: var(--color-accent);
+  --color-nav-emphasis: var(--color-text);
   --color-overlay-surface: var(--color-surface);
   --overlay-backdrop: rgb(0 0 0 / 0.4);
   --color-hero-surface: var(--color-accent);

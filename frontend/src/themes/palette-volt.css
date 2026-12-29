@@ -57,6 +57,7 @@
   --color-nav-surface: light-dark(#121921, #1c2530);
   --color-nav-text: light-dark(#8f99a5, #8b96a3);
   --color-nav-active: #c2f628;
+  --color-nav-emphasis: light-dark(#ffffff, var(--color-nav-active));
   --color-overlay-surface: light-dark(#ffffff, #18212b);
   --overlay-backdrop: light-dark(rgb(0 0 0 / 0.4), #000000bb);
   --color-hero-surface: light-dark(#121921, #c2f628);

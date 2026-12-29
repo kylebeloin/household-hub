@@ -56,6 +56,8 @@ export function useCalendarNavigationViewModel(onNavigate?: () => void) {
     range,
     isChangingRange,
     rangeLabel: layout.label,
+    monthLabel: anchor.toLocaleString(undefined, { month: "long" }),
+    yearLabel: anchor.toLocaleString(undefined, { year: "numeric" }),
     stepLabel: layout.stepLabel,
     isToday: layout.containsToday,
     todayDay: today.day,

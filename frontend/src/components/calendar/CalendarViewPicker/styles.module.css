@@ -36,3 +36,25 @@
   color: var(--color-on-selected);
   background: var(--color-selected);
 }
+
+.segments {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--glass-background);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-chip);
+  padding: var(--space-1);
+}
+
+.segment {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  padding: var(--space-2) 0;
+}
+
+.segment[aria-pressed="true"] {
+  background: var(--color-nav-surface);
+  color: var(--color-nav-emphasis);
+}

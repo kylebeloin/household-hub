@@ -209,10 +209,11 @@ test("picks each theme and mode in settings and keeps them on this device", asyn
   for (const name of names) {
     await pick(name);
     await expect(appearance.locator(`input[value="${name}"]`)).toBeChecked();
-    const palette = await themeAttributes(page).then((theme) => theme.palette);
+    const { family, palette } = await themeAttributes(page);
+    expect(family).toBe(name === "classic" ? "classic" : "aurora");
     await page.reload();
     await expect(appearance.locator(`input[value="${name}"]`)).toBeChecked();
-    expect((await themeAttributes(page)).palette).toBe(palette);
+    expect(await themeAttributes(page)).toMatchObject({ family, palette });
   }
 
   await appearance.getByRole("button", { name: "Dark" }).click();

@@ -17,16 +17,11 @@ interface ICalendarViewPickerProps {
   compact: boolean;
   /** Today's day of the month, drawn on the day view's icon. */
   todayDay: number;
+  segmented?: boolean;
   onChange: (view: CalendarView) => void;
 }
 
-/** Agenda, day, week or month, as a row of icon toggle buttons. */
-export function CalendarViewPicker({
-  view,
-  compact,
-  todayDay,
-  onChange,
-}: ICalendarViewPickerProps) {
+export function calendarViewOptions(compact: boolean, todayDay: number) {
   const options: Record<CalendarView, { label: string; icon: ReactNode }> = {
     [CalendarView.Agenda]: { label: "Agenda", icon: <AgendaViewIcon /> },
     [CalendarView.Day]: { label: "Day", icon: <DayViewIcon day={todayDay} /> },
@@ -35,6 +30,41 @@ export function CalendarViewPicker({
       : { label: "Week", icon: <WeekViewIcon /> },
     [CalendarView.Month]: { label: "Month", icon: <MonthViewIcon /> },
   };
+  return options;
+}
+
+export function CalendarViewPicker({
+  view,
+  compact,
+  todayDay,
+  segmented,
+  onChange,
+}: ICalendarViewPickerProps) {
+  const options = calendarViewOptions(compact, todayDay);
+
+  if (segmented) {
+    return (
+      <div className={styles.segments} role="group" aria-label="View">
+        {[
+          CalendarView.Day,
+          CalendarView.Week,
+          CalendarView.Month,
+          CalendarView.Agenda,
+        ].map((option) => (
+          <Button
+            key={option}
+            className={styles.segment}
+            type="button"
+            variant="plain"
+            aria-pressed={view === option}
+            onClick={() => onChange(option)}
+          >
+            {options[option].label}
+          </Button>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className={styles.views} role="group" aria-label="View">

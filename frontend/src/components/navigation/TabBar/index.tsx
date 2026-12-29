@@ -1,5 +1,7 @@
 import { addTransitionType, startTransition, type MouseEvent } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
+import { useTheme } from "../../../contexts/theme";
+import { UserMenu } from "../../auth/UserMenu";
 import {
   CalendarIcon,
   ChoreIcon,
@@ -10,13 +12,13 @@ import {
 import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
-const tabs = [
-  { to: "/", label: "Home", Icon: HomeIcon },
-  { to: "/calendar", label: "Calendar", Icon: CalendarIcon },
-  { to: "/todos", label: "To-dos", Icon: TodoIcon },
-  { to: "/chores", label: "Chores", Icon: ChoreIcon },
-  { to: "/groceries", label: "Groceries", Icon: GroceryIcon },
-];
+const home = { to: "/", label: "Home", Icon: HomeIcon };
+const calendar = { to: "/calendar", label: "Calendar", Icon: CalendarIcon };
+const todos = { to: "/todos", label: "To-dos", Icon: TodoIcon };
+const chores = { to: "/chores", label: "Chores", Icon: ChoreIcon };
+const groceries = { to: "/groceries", label: "Groceries", Icon: GroceryIcon };
+const classicTabs = [home, calendar, todos, chores, groceries];
+const dockTabs = [calendar, groceries, todos];
 
 interface ITabBarProps {
   className?: string;
@@ -26,6 +28,8 @@ interface ITabBarProps {
 export function TabBar({ className }: ITabBarProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const dock = useTheme().family === "aurora";
+  const tabs = dock ? dockTabs : classicTabs;
   const currentIndex = tabs.findIndex(
     ({ to }) =>
       pathname === to || (to !== "/" && pathname.startsWith(`${to}/`)),
@@ -69,6 +73,7 @@ export function TabBar({ className }: ITabBarProps) {
           <li key={to}>
             <NavLink
               className={styles.tab}
+              aria-label={label}
               to={to}
               end={to === "/"}
               onClick={(event) => navigateToTab(event, to, index)}
@@ -80,6 +85,16 @@ export function TabBar({ className }: ITabBarProps) {
             </NavLink>
           </li>
         ))}
+        {dock && (
+          <li>
+            <UserMenu
+              dockClassName={classes(
+                styles.tab,
+                currentIndex < 0 && styles.active,
+              )}
+            />
+          </li>
+        )}
       </ul>
     </nav>
   );

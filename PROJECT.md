@@ -47,7 +47,9 @@ are in [ROADMAP.md](ROADMAP.md).
   to return. Dots mark days with visible events, including every day of a
   multi-day event, which appears once in the list with its full date span.
   Only calendars other than the event form's default (the first writable
-  calendar) get a source label in the agenda.
+  calendar) get a source label in the agenda. Aurora and Aurora Prism group
+  rows by day, with a dot for non-default calendars, attendee avatars, and
+  repeat and read-only indicators. Tap an event for the full details.
 - Timed and all-day events with location, timezone and attendees.
 - Quick create and a full event editor.
 - When creating an event, changing a date or time that would make the range

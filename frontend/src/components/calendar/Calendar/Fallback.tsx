@@ -1,3 +1,4 @@
+import { useTheme } from "../../../contexts/theme";
 import { LoadingRegion, Skeleton } from "../../loading";
 import { AgendaViewFallback } from "../AgendaView/Fallback";
 import filterStyles from "../CalendarFilter/styles.module.css";
@@ -5,6 +6,7 @@ import toolbarStyles from "../CalendarToolbar/styles.module.css";
 import styles from "./styles.module.css";
 
 export function CalendarFallback() {
+  if (useTheme().family === "aurora") return <AgendaViewFallback />;
   return (
     <LoadingRegion label="Loading calendars">
       <div className={toolbarStyles.toolbar}>

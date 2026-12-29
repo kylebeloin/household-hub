@@ -37,6 +37,11 @@
   width: var(--space-4);
   height: var(--space-4);
 }
+.moreIcon {
+  display: flex;
+  width: var(--space-6);
+  height: var(--space-6);
+}
 .item[aria-current="page"] {
   color: var(--color-link);
   font-weight: var(--font-weight-bold);

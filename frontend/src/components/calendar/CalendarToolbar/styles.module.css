@@ -1,3 +1,44 @@
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+}
+
+.month {
+  font-weight: var(--font-weight-heading);
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-title);
+  overflow-wrap: anywhere;
+}
+
+.year {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: normal;
+  letter-spacing: normal;
+}
+
+.picker {
+  grid-column: 1 / -1;
+  margin-top: var(--space-2);
+}
+
+.dates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--font-size-xs);
+}
+
+.today {
+  grid-column: 1 / -1;
+  justify-self: start;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  padding: 0;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

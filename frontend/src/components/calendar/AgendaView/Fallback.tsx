@@ -1,3 +1,4 @@
+import { useTheme } from "../../../contexts/theme";
 import { Temporal } from "../../../utils/time";
 import { agendaHeading, agendaWeek } from "../../../view-models/calendar";
 import { LoadingRegion, Skeleton } from "../../loading";
@@ -18,6 +19,7 @@ export function AgendaViewFallback({
   timeZone,
 }: IAgendaViewFallbackProps = {}) {
   const first = start ? Temporal.PlainDate.from(start) : null;
+  const aurora = useTheme().family === "aurora";
   const today = timeZone ? Temporal.Now.plainDateISO(timeZone) : null;
   const hasRange = Boolean(first && days && today);
   const ranges =
@@ -38,7 +40,20 @@ export function AgendaViewFallback({
 
   return (
     <LoadingRegion label="Loading events" ariaHidden={!hasRange}>
-      {first && <AgendaWeek week={agendaWeek(first)} />}
+      {first ? (
+        <AgendaWeek week={agendaWeek(first)} />
+      ) : (
+        aurora && (
+          <div className={styles.week}>
+            {Array.from({ length: 7 }, (_, index) => (
+              <span key={index} className={styles.weekDay}>
+                <Skeleton width="1rem" />
+                <Skeleton shape="circle" width="2rem" />
+              </span>
+            ))}
+          </div>
+        )
+      )}
       <ol className={styles.days}>
         {ranges.map((day) => (
           <li className={styles.day} key={day.date}>

@@ -1,0 +1,40 @@
+:root[data-theme-family="aurora"] {
+  --radius-card: 1.375rem;
+  --radius-field: 1rem;
+  --radius-dialog: 1.625rem;
+  --radius-sheet: 1.75rem;
+  --radius-toast: 1.125rem;
+  --radius-event: 0.625rem;
+  --radius-button: var(--radius-chip);
+  --font-weight-heading: 760;
+  --font-size-title: 1.5625rem;
+  --letter-spacing-title: -0.035em;
+  --font-weight-row: 650;
+  --font-weight-section: 700;
+  --font-size-section: var(--font-size-xs);
+  --letter-spacing-section: -0.01em;
+  --text-transform-section: none;
+  --font-weight-button: 760;
+  --nav-label-display: none;
+  --tab-bar-height: calc(var(--tap-target) + 0.75rem + var(--space-4));
+  --glass-background: var(--color-surface-opaque);
+  --glass-blur: none;
+  --card-background: var(--glass-background);
+  --card-border: none;
+  --card-shadow:
+    inset 0 0 0 1px var(--color-glass-edge),
+    0 12px 26px -20px var(--color-shadow);
+  --list-background: var(--glass-background);
+  --list-radius: 1.25rem;
+  --list-shadow: var(--card-shadow);
+  --list-padding: var(--space-3);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :root[data-theme-family="aurora"] {
+      --glass-background: var(--color-surface);
+      --glass-blur: blur(1rem);
+    }
+  }
+}
