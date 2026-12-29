@@ -5,6 +5,7 @@ import type {
   ITodoList,
   ITodoUpdate,
 } from "../../../models";
+import { useConfirmAction } from "../../../view-models/useConfirmAction";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { useTodoItemViewModel } from "../../../view-models/todo";
 import { Button } from "../../actions/Button";
@@ -39,8 +40,7 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
     listId: item.listId,
   });
   const [assigning, setAssigning] = useState<HTMLButtonElement | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
+  const removal = useConfirmAction(vm.remove);
   const assignee =
     members.find((member) => member.id === item.assigneeUserId) ?? null;
   const assigneeName = item.assigneeUserId
@@ -94,10 +94,7 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
                 label: "Delete",
                 icon: <TrashIcon />,
                 danger: true,
-                onSelect: () => {
-                  setDeleteError("");
-                  setDeleting(true);
-                },
+                onSelect: removal.ask,
               },
             ]}
           />
@@ -162,20 +159,12 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
         </Form>
       </Modal>
       <ConfirmDialog
-        open={deleting}
+        {...removal.dialog}
         title="Delete this to-do?"
         message={`“${item.title}” will be deleted.`}
         confirmLabel="Delete to-do"
         destructive
         pending={vm.disabled}
-        error={deleteError}
-        onConfirm={() => {
-          void vm.remove().then((error) => {
-            if (error) setDeleteError(error);
-            else setDeleting(false);
-          });
-        }}
-        onCancel={() => setDeleting(false)}
       />
       <p className={styles.error} role="alert">
         {vm.error}

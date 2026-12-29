@@ -798,10 +798,22 @@ test("a to-do row's text opens it, and deleting asks first", async ({
   await edit.getByRole("button", { name: "Cancel" }).click();
   await expect(checkbox).not.toBeChecked();
 
+  const actions = page.getByRole("button", {
+    name: `More actions for ${title}`,
+  });
+  await actions.click();
+  await page.getByRole("button", { name: "Assign", exact: true }).click();
+  const assignee = page.getByRole("combobox", {
+    name: `Assignee for ${title}`,
+  });
+  const member = await assignee.getByRole("option").nth(1).innerText();
+  await assignee.selectOption({ label: member });
+  await expect(
+    page.getByRole("img", { name: `Assignee for ${title}: ${member}` }),
+  ).toBeVisible();
+
   const remove = async () => {
-    await page
-      .getByRole("button", { name: `More actions for ${title}` })
-      .click();
+    await actions.click();
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     return page.getByRole("dialog", { name: "Delete this to-do?" });
   };

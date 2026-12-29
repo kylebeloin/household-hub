@@ -4,15 +4,14 @@
  */
 .dock {
   position: sticky;
-  bottom: calc(-1 * var(--main-end-padding, 0px));
-  z-index: 1;
+  bottom: calc(var(--keyboard-overlap) - var(--main-end-padding, 0px));
+  z-index: var(--z-add-button);
   margin: var(--space-4) calc(-1 * var(--card-padding))
     calc(-1 * var(--card-padding));
   padding: var(--space-3) var(--card-padding);
   background: var(--color-surface-opaque);
   border-top: var(--border-default);
   border-radius: 0 0 var(--radius-card) var(--radius-card);
-  transition: translate var(--duration-motion-fast) var(--ease-motion-out);
 }
 
 .row {
@@ -37,15 +36,12 @@
 }
 
 .details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  composes: fields from "../AddGroceryItemForm/styles.module.css";
 }
 
-.quantity {
-  flex: 1 1 6rem;
-}
-
-.category {
-  flex: 2 1 9rem;
+.summary {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
 }

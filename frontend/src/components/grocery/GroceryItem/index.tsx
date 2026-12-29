@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { IGroceryItem } from "../../../models";
 import { useGroceryItemViewModel } from "../../../view-models/grocery";
+import { useConfirmAction } from "../../../view-models/useConfirmAction";
 import { CheckToggle } from "../../actions/CheckToggle";
 import { RowMenu } from "../../actions/RowMenu";
 import { EditIcon, TrashIcon } from "../../icons";
@@ -28,8 +29,7 @@ export function GroceryItem({
   const vm = useGroceryItemViewModel(item);
   const notifyError = useNotifyError();
   const [editing, setEditing] = useState(false);
-  const [removing, setRemoving] = useState(false);
-  const [removeError, setRemoveError] = useState("");
+  const removal = useConfirmAction(vm.remove);
   const row = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
@@ -72,10 +72,7 @@ export function GroceryItem({
                 label: "Remove",
                 icon: <TrashIcon />,
                 danger: true,
-                onSelect: () => {
-                  setRemoveError("");
-                  setRemoving(true);
-                },
+                onSelect: removal.ask,
               },
             ]}
           />
@@ -87,20 +84,12 @@ export function GroceryItem({
             onDone={() => setEditing(false)}
           />
           <ConfirmDialog
-            open={removing}
+            {...removal.dialog}
             title="Remove this item?"
             message={`“${item.name}” will be removed from the list.`}
             confirmLabel="Remove item"
             destructive
             pending={vm.disabled}
-            error={removeError}
-            onConfirm={() => {
-              void vm.remove().then((error) => {
-                if (error) setRemoveError(error);
-                else setRemoving(false);
-              });
-            }}
-            onCancel={() => setRemoving(false)}
           />
         </div>
       )}

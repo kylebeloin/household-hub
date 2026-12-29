@@ -73,12 +73,15 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [dialogError, setDialogError] = useState("");
   const { list } = vm;
+  const highlightedId = list.items.some((item) => item.id === addedId)
+    ? addedId
+    : null;
 
   useEffect(() => {
-    if (!addedId) return;
+    if (!highlightedId) return;
     const timer = setTimeout(() => setAddedId(null), highlightMs);
     return () => clearTimeout(timer);
-  }, [addedId]);
+  }, [highlightedId]);
 
   async function act(run: () => Promise<string | null>) {
     const error = await run();
@@ -163,7 +166,7 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
           items={group.items}
           readOnly={vm.isCompleted}
           categories={vm.categories}
-          highlightedId={addedId}
+          highlightedId={highlightedId}
         />
       ))}
       {vm.checked.length > 0 && (
@@ -172,7 +175,7 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
           items={vm.checked}
           readOnly={vm.isCompleted}
           categories={vm.categories}
-          highlightedId={addedId}
+          highlightedId={highlightedId}
         />
       )}
 

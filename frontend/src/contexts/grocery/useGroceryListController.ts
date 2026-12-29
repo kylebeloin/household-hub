@@ -8,7 +8,7 @@ import { useHouseholdResource } from "../household";
 
 /** Owns one grocery list with its items, and the writes that change it. */
 export function useGroceryListController(listId: string) {
-  const { household, write, promise, refresh, isRefreshing } =
+  const { household, write, writeResult, promise, refresh, isRefreshing } =
     useHouseholdResource(
       "grocery-list",
       (current, signal) => GroceryService.get(current.id, listId, signal),
@@ -30,22 +30,18 @@ export function useGroceryListController(listId: string) {
       ),
     /** Starts a new open list from this one; resolves to its id. */
     copy: async (name: string, tag: string | null) => {
-      const created = GroceryService.createList(id, {
-        name,
-        tag,
-        copyFromId: listId,
-      });
-      await write(
-        () => created,
+      const created = await writeResult(
+        () => GroceryService.createList(id, { name, tag, copyFromId: listId }),
         () => {},
       );
-      return (await created).id;
+      return created.id;
     },
     /** Resolves to the new item's id. */
     addItem: async (input: IGroceryItemInput) => {
-      const created = GroceryService.createItem(id, listId, input);
-      await write(() => created);
-      return (await created).id;
+      const created = await writeResult(() =>
+        GroceryService.createItem(id, listId, input),
+      );
+      return created.id;
     },
     updateItem: (itemId: string, input: IGroceryItemUpdate) =>
       write(() => GroceryService.updateItem(id, listId, itemId, input)),

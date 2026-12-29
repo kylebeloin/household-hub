@@ -5,20 +5,13 @@
   gap: var(--space-3);
   padding: var(--space-2) 0;
   border-bottom: var(--border-subtle);
+  transition: background-color var(--duration-motion-standard)
+    var(--ease-motion-out);
 }
 
 .added {
   composes: item;
-  /* Clears the docked add field when scrolled into view. */
-  scroll-margin-bottom: 6rem;
-  animation: added 2s var(--ease-motion-out);
-}
-
-@keyframes added {
-  from,
-  40% {
-    background: var(--color-highlight);
-  }
+  background: var(--color-highlight);
 }
 
 .quantity {

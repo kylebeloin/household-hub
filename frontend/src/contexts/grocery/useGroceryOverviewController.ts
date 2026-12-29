@@ -8,7 +8,7 @@ import { useHouseholdResource } from "../household";
 
 /** Owns the groceries overview for one past-trip search, and creating lists. */
 export function useGroceryOverviewController(query: string) {
-  const { household, write, promise, refresh, isRefreshing } =
+  const { household, writeResult, promise, refresh, isRefreshing } =
     useHouseholdResource(
       "grocery-overview",
       (current, signal) => GroceryService.overview(current.id, query, signal),
@@ -20,9 +20,7 @@ export function useGroceryOverviewController(query: string) {
   async function createWith(
     work: () => Promise<IGroceryListDetail>,
   ): Promise<string> {
-    const created = work();
-    await write(() => created);
-    return (await created).id;
+    return (await writeResult(work)).id;
   }
 
   const create = (input: IGroceryListInput) =>

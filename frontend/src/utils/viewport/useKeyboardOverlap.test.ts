@@ -18,8 +18,13 @@ class FakeViewport extends EventTarget {
 describe("useKeyboardOverlap", () => {
   let viewport: FakeViewport;
   let element: HTMLElement;
-  let shift: number;
-  const layoutBottom = 740;
+  let main: HTMLElement;
+  const originalObserver = window.ResizeObserver;
+  const originalViewport = Object.getOwnPropertyDescriptor(
+    window,
+    "visualViewport",
+  );
+  let resize: () => void;
 
   beforeEach(() => {
     viewport = new FakeViewport();
@@ -27,27 +32,31 @@ describe("useKeyboardOverlap", () => {
       configurable: true,
       value: viewport,
     });
-    shift = 0;
+    window.ResizeObserver = class {
+      constructor(callback: ResizeObserverCallback) {
+        resize = () => callback([], this);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+    main = document.createElement("main");
+    main.getBoundingClientRect = () => new DOMRect(0, 0, 390, 740);
     element = document.createElement("div");
-    // The element moves up by whatever the hook last returned.
-    element.getBoundingClientRect = () =>
-      ({ bottom: layoutBottom - shift }) as DOMRect;
+    main.append(element);
   });
 
   afterEach(() => {
-    Object.defineProperty(window, "visualViewport", {
-      configurable: true,
-      value: undefined,
-    });
+    window.ResizeObserver = originalObserver;
+    if (originalViewport)
+      Object.defineProperty(window, "visualViewport", originalViewport);
+    else Reflect.deleteProperty(window, "visualViewport");
   });
 
   function render() {
     const ref = { current: element };
     const hook = renderHook(() => useKeyboardOverlap(ref));
-    return () => {
-      shift = hook.result.current;
-      return shift;
-    };
+    return () => hook.result.current;
   }
 
   it("is zero while the element is fully visible", () => {
@@ -56,14 +65,22 @@ describe("useKeyboardOverlap", () => {
     expect(read()).toBe(0);
   });
 
-  it("lifts the element above a keyboard and settles once moved", () => {
+  it("tracks consecutive keyboard resizes even while the dock is still moving", () => {
     const read = render();
 
+    viewport.change(600);
+    expect(read()).toBe(140);
+    element.getBoundingClientRect = () => new DOMRect(0, 610, 390, 70);
     viewport.change(500);
     expect(read()).toBe(240);
+  });
 
+  it("recalculates when the scrollport resizes without a viewport event", () => {
+    const read = render();
     viewport.change(500);
-    expect(read()).toBe(240);
+    main.getBoundingClientRect = () => new DOMRect(0, 0, 390, 710);
+    act(() => resize());
+    expect(read()).toBe(210);
   });
 
   it("accounts for a scrolled visual viewport and drops back when it closes", () => {

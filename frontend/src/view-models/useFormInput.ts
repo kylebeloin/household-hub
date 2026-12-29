@@ -4,9 +4,11 @@ type StringKeys<T> = {
   [K in keyof T]: T[K] extends string ? K : never;
 }[keyof T];
 
+type Patch<T> = Partial<T> | ((current: T) => Partial<T>);
+
 type FormInputAction<T> =
   | { type: "set"; name: keyof T; value: T[keyof T] }
-  | { type: "patch"; values: Partial<T> }
+  | { type: "patch"; values: Patch<T> }
   | { type: "reset"; values: T };
 
 function reduce<T extends object>(state: T, action: FormInputAction<T>): T {
@@ -16,7 +18,12 @@ function reduce<T extends object>(state: T, action: FormInputAction<T>): T {
         ? state
         : { ...state, [action.name]: action.value };
     case "patch":
-      return { ...state, ...action.values };
+      return {
+        ...state,
+        ...(typeof action.values === "function"
+          ? action.values(state)
+          : action.values),
+      };
     case "reset":
       return action.values;
   }
@@ -34,7 +41,7 @@ export function useFormInput<T extends object>(defaults: T) {
   );
 
   const patch = useCallback(
-    (next: Partial<T>) => dispatch({ type: "patch", values: next }),
+    (next: Patch<T>) => dispatch({ type: "patch", values: next }),
     [],
   );
 

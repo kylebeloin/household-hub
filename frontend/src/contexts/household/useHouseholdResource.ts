@@ -57,16 +57,21 @@ export function useHouseholdResource<T>(
     promise.catch((error: unknown) => onLoadError(error));
   }, [promise]);
 
-  /** Runs a write, then `onSuccess` (a refresh by default); rethrows failures. */
-  async function write(
-    work: () => Promise<unknown>,
+  /** Returns the saved value after starting the refresh or custom success callback. */
+  async function writeResult<R>(
+    work: () => Promise<R>,
     onSuccess: () => void = refresh,
-  ): Promise<void> {
-    const [, error] = await tryCatch(work);
+  ): Promise<R> {
+    const [value, error] = await tryCatch(work);
     if (error instanceof StaleContextError) invalidate();
     if (error) throw error;
     onSuccess();
+    return value;
   }
 
-  return { ...resource, household, write };
+  async function write(work: () => Promise<unknown>, onSuccess?: () => void) {
+    await writeResult(work, onSuccess);
+  }
+
+  return { ...resource, household, write, writeResult };
 }

@@ -114,12 +114,16 @@ describe("useHouseholdResource", () => {
   });
 
   describe("write", () => {
-    it("refreshes after a successful write", async () => {
+    it("returns the saved value and refreshes after a successful write", async () => {
       const { result } = renderHook(() => useHouseholdResource("thing", load), {
         wrapper: scope(household, invalidate),
       });
 
-      await act(() => result.current.write(async () => "done"));
+      await act(async () => {
+        await expect(
+          result.current.writeResult(async () => "done"),
+        ).resolves.toBe("done");
+      });
 
       expect(load).toHaveBeenCalledTimes(2);
       expect(invalidate).not.toHaveBeenCalled();

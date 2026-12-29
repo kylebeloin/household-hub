@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
-import type { IGroceryListDetail } from "../../models";
+import type { IGroceryItem, IGroceryListDetail } from "../../models";
 import { StaleContextError } from "../../services/errors";
 import { GroceryService } from "../../services/grocery";
 import type { IHouseholdData } from "../../services/household";
@@ -25,6 +25,19 @@ function detail(id: string): IGroceryListDetail {
     items: [],
   };
 }
+
+const item: IGroceryItem = {
+  id: "item-9",
+  listId: "list-1",
+  name: "Milk",
+  quantity: null,
+  category: null,
+  addedBy: "u1",
+  checkedAt: null,
+  checkedBy: null,
+  createdAt: "2026-12-01T10:00:00.000Z",
+  updatedAt: "2026-12-01T10:00:00.000Z",
+};
 
 describe("useGroceryListController", () => {
   let household: IHouseholdData;
@@ -79,27 +92,31 @@ describe("useGroceryListController", () => {
   it.each([
     {
       command: "update",
-      spy: () => jest.spyOn(GroceryService, "updateList"),
+      spy: () =>
+        jest
+          .spyOn(GroceryService, "updateList")
+          .mockResolvedValue(detail("list-1")),
       run: (store: ReturnType<typeof useGroceryListController>) =>
         store.update({ completed: true }),
       args: ["h1", "list-1", { completed: true }],
     },
     {
       command: "updateItem",
-      spy: () => jest.spyOn(GroceryService, "updateItem"),
+      spy: () =>
+        jest.spyOn(GroceryService, "updateItem").mockResolvedValue(item),
       run: (store: ReturnType<typeof useGroceryListController>) =>
         store.updateItem("item-1", { checked: true }),
       args: ["h1", "list-1", "item-1", { checked: true }],
     },
     {
       command: "removeItem",
-      spy: () => jest.spyOn(GroceryService, "removeItem"),
+      spy: () => jest.spyOn(GroceryService, "removeItem").mockResolvedValue(),
       run: (store: ReturnType<typeof useGroceryListController>) =>
         store.removeItem("item-1"),
       args: ["h1", "list-1", "item-1"],
     },
   ])("$command writes and reloads the list", async ({ spy, run, args }) => {
-    const service = spy().mockResolvedValue(undefined as never);
+    const service = spy();
     const { result } = render();
 
     await act(() => run(result.current));
@@ -111,7 +128,7 @@ describe("useGroceryListController", () => {
   it("addItem writes, reloads the list and resolves to the new item's id", async () => {
     const createItem = jest
       .spyOn(GroceryService, "createItem")
-      .mockResolvedValue({ id: "item-9" } as never);
+      .mockResolvedValue(item);
     const { result } = render();
 
     let id = "";

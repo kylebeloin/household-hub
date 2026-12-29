@@ -70,7 +70,7 @@ test("adds items one after another without leaving the item field", async ({
   const newest = page.getByRole("listitem").filter({
     has: page.getByRole("checkbox", { name: "Eggs", exact: true }),
   });
-  await expect(newest).toHaveCSS("animation-name", /added/);
+  await expect(newest).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
   // A double tap on Add saves the item once.
   await field.fill("Figs");
@@ -90,6 +90,113 @@ test("adds items one after another without leaving the item field", async ({
     "Dairy",
   );
   await expect(page.getByRole("textbox", { name: "Quantity" })).toHaveValue("");
+
+  // A phone keyboard shrinks the visual viewport without resizing the layout.
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    for (const height of [550, 440]) {
+      Object.defineProperty(viewport, "height", {
+        configurable: true,
+        value: height,
+      });
+      viewport.dispatchEvent(new Event("resize"));
+    }
+  });
+  await expect
+    .poll(async () => {
+      const box = await field.boundingBox();
+      return box!.y + box!.height;
+    })
+    .toBeLessThanOrEqual(440);
+  await page.getByRole("combobox", { name: "Category" }).fill("");
+  await field.fill("Zucchini");
+  await field.press("Enter");
+  const last = page.getByRole("checkbox", { name: "Zucchini" });
+  await expect(last).toBeVisible();
+  await expect
+    .poll(async () => {
+      const row = await last.boundingBox();
+      const details = await page
+        .getByText("Quantity", { exact: true })
+        .boundingBox();
+      return row!.y + row!.height <= details!.y && row!.y >= 0;
+    })
+    .toBe(true);
+});
+
+test("keeps edits and focus during a save and preserves a failed draft", async ({
+  page,
+  listPath,
+}) => {
+  await page.goto(listPath);
+  const field = page.getByRole("textbox", { name: "Item", exact: true });
+  const details = page.getByRole("button", { name: "Quantity and category" });
+  await details.click();
+  const quantity = page.getByRole("textbox", { name: "Quantity" });
+  const category = page.getByRole("combobox", { name: "Category" });
+  const items = "**/api/grocery-lists/*/items";
+  await page.route(
+    items,
+    async (route) => {
+      await category.fill("Produce");
+      await quantity.fill("2");
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  await quantity.fill("1");
+  await field.fill("Milk");
+  await field.press("Enter");
+  await expect(page.getByRole("checkbox", { name: "Milk" })).toBeVisible();
+  await expect(field).toHaveValue("");
+  await expect(quantity).toBeFocused();
+  await expect(quantity).toHaveValue("2");
+  await expect(category).toHaveValue("Produce");
+  await details.click();
+  await expect(page.getByText("2 · Produce", { exact: true })).toBeVisible();
+
+  await page.route(items, (route) => route.fulfill({ status: 500 }), {
+    times: 1,
+  });
+  await field.fill("Apples");
+  await field.press("Enter");
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("alert")
+      .filter({ hasText: "Unable to add this item" }),
+  ).toBeVisible();
+  await expect(field).toHaveValue("Apples");
+  await details.click();
+  await expect(quantity).toHaveValue("2");
+  await expect(category).toHaveValue("Produce");
+});
+
+test("starts the highlight when a delayed refresh reveals the new row", async ({
+  page,
+  listPath,
+}) => {
+  await page.clock.install();
+  await page.goto(listPath);
+  const field = page.getByRole("textbox", { name: "Item", exact: true });
+  await field.fill("Bread");
+  await page.route(
+    "**/api/grocery-lists/*",
+    async (route) => {
+      await expect(field).toHaveValue("");
+      await page.clock.fastForward(3000);
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  await field.press("Enter");
+  const row = page.getByRole("listitem").filter({
+    has: page.getByRole("checkbox", { name: "Bread" }),
+  });
+  await expect(row).toBeVisible();
+  await expect(row).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.clock.fastForward(3000);
+  await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
 
 test("removing a grocery item asks first, and its name opens it", async ({
@@ -121,6 +228,15 @@ test("removing a grocery item asks first, and its name opens it", async ({
   await expect(checkbox).toBeVisible();
 
   confirm = await remove();
+  await page.route(
+    "**/api/grocery-lists/*/items/*",
+    (route) => route.fulfill({ status: 500 }),
+    { times: 1 },
+  );
+  await confirm.getByRole("button", { name: "Remove item" }).click();
+  await expect(confirm.getByRole("alert")).toContainText(
+    "We couldn't change this item",
+  );
   await confirm.getByRole("button", { name: "Remove item" }).click();
   await expect(checkbox).toHaveCount(0);
   await page.reload();
