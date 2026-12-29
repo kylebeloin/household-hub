@@ -95,6 +95,23 @@ export function EditIcon() {
   );
 }
 
+export function MoreIcon() {
+  return (
+    <Icon>
+      <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />
+    </Icon>
+  );
+}
+
+export function TagIcon() {
+  return (
+    <Icon>
+      <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z" />
+      <path d="M7.5 7.5h.01" strokeWidth="3" />
+    </Icon>
+  );
+}
+
 export function TrashIcon() {
   return (
     <Icon>

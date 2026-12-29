@@ -85,13 +85,6 @@ describe("useGroceryListController", () => {
       args: ["h1", "list-1", { completed: true }],
     },
     {
-      command: "addItem",
-      spy: () => jest.spyOn(GroceryService, "createItem"),
-      run: (store: ReturnType<typeof useGroceryListController>) =>
-        store.addItem({ name: "Milk" }),
-      args: ["h1", "list-1", { name: "Milk" }],
-    },
-    {
       command: "updateItem",
       spy: () => jest.spyOn(GroceryService, "updateItem"),
       run: (store: ReturnType<typeof useGroceryListController>) =>
@@ -113,6 +106,22 @@ describe("useGroceryListController", () => {
 
     expect(service.mock.calls).toEqual([args]);
     expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it("addItem writes, reloads the list and resolves to the new item's id", async () => {
+    const createItem = jest
+      .spyOn(GroceryService, "createItem")
+      .mockResolvedValue({ id: "item-9" } as never);
+    const { result } = render();
+
+    let id = "";
+    await act(async () => {
+      id = await result.current.addItem({ name: "Milk" });
+    });
+
+    expect(createItem.mock.calls).toEqual([["h1", "list-1", { name: "Milk" }]]);
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(id).toBe("item-9");
   });
 
   it("does not reload a removed list", async () => {

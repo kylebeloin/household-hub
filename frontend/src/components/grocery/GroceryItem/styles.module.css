@@ -7,6 +7,20 @@
   border-bottom: var(--border-subtle);
 }
 
+.added {
+  composes: item;
+  /* Clears the docked add field when scrolled into view. */
+  scroll-margin-bottom: 6rem;
+  animation: added 2s var(--ease-motion-out);
+}
+
+@keyframes added {
+  from,
+  40% {
+    background: var(--color-highlight);
+  }
+}
+
 .quantity {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);

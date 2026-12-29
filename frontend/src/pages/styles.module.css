@@ -17,6 +17,8 @@
   grid-area: alerts;
 }
 .main {
+  /* Room to scroll the last row clear of the add button; docked bars cancel it. */
+  --main-end-padding: calc(var(--add-button-size) + var(--space-10));
   grid-area: main;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -26,8 +28,7 @@
       env(safe-area-inset-right),
       (100% - var(--layout-max-width)) / 2
     )
-    /* Room to scroll the last row clear of the add button. */
-    calc(var(--add-button-size) + var(--space-10))
+    var(--main-end-padding)
     max(
       var(--page-gutter),
       env(safe-area-inset-left),

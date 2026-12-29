@@ -48,7 +48,7 @@ function storeOf(fields: Partial<GroceryListStore> = {}) {
   return {
     isRefreshing: false,
     refresh: jest.fn(),
-    addItem: jest.fn(async () => {}),
+    addItem: jest.fn(async () => "item-1"),
     update: jest.fn(async () => {}),
     remove: jest.fn(async () => {}),
     copy: jest.fn(async () => "list 2"),

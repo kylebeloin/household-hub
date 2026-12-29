@@ -198,6 +198,14 @@
       "group": "test"
     },
     {
+      "label": "Household Hub: Test grocery items",
+      "detail": "Only the grocery item e2e spec (quick add, row actions), with the same stack preparation",
+      "type": "npm",
+      "script": "test:e2e:groceries",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
       "label": "Household Hub: Test e2e (UI)",
       "detail": "Playwright UI mode",
       "type": "shell",

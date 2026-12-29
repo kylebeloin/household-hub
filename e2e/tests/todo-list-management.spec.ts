@@ -442,13 +442,13 @@ test("chooses a list without losing a draft and moves a completed to-do", async 
       response.url().endsWith(`/api/todos/${todo.id}`) &&
       response.request().method() === "PATCH",
   );
-  await page.getByText(title, { exact: true }).click();
+  await page.getByRole("checkbox", { name: title, exact: true }).click();
   const completed = (await (await completedResponse).json()) as {
     completedAt: string;
     completedBy: string;
   };
   await page.getByLabel("Status").selectOption("done");
-  await page.getByRole("button", { name: `Edit ${title}` }).click();
+  await page.getByRole("button", { name: title, exact: true }).click();
   const edit = page.getByRole("dialog", { name: "Edit to-do" });
   await expect(edit.getByLabel("List", { exact: true })).toHaveValue(listId);
   const changedTitle = `Updated ${suffix}`;
@@ -616,7 +616,8 @@ test("browses a list and falls back to all lists when it is deleted", async ({
       .getByRole("region", { name: "General", exact: true })
       .getByRole("checkbox", { name: title, exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: `Edit ${title}` }).click();
+  await page.getByRole("button", { name: `More actions for ${title}` }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
   const selection = page
     .getByRole("dialog", { name: "Edit to-do" })
     .getByLabel("List", { exact: true });
@@ -747,7 +748,9 @@ test("a household change replaces both to-do and list data", async ({
   const manager = page.getByRole("dialog", { name: "Manage to-do lists" });
   await expect(manager.getByText(originalList, { exact: true })).toBeVisible();
   await manager.getByRole("button", { name: "Close" }).first().click();
-  await page.getByText(originalTitle, { exact: true }).click();
+  await page
+    .getByRole("checkbox", { name: originalTitle, exact: true })
+    .click();
   await expect(page.getByText(nextTitle, { exact: true })).toBeVisible();
   await expect(page.getByText(originalTitle, { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Manage lists" }).click();
@@ -773,4 +776,41 @@ test("the home checklist completes and reopens a to-do", async ({
   await expect(checkbox).toBeChecked();
   await page.getByText(title, { exact: true }).click();
   await expect(checkbox).not.toBeChecked();
+});
+
+test("a to-do row's text opens it, and deleting asks first", async ({
+  page,
+  createdTodoIds,
+}) => {
+  await signIn(page);
+  const title = `Careful task ${randomUUID()}`;
+  const response = await page.request.post("/api/todos", { data: { title } });
+  expect(response.status()).toBe(201);
+  const { id } = (await response.json()) as { id: string };
+  createdTodoIds.push(id);
+  await page.goto("/todos");
+  await page.getByRole("tab", { name: "Everyone" }).click();
+
+  const checkbox = page.getByRole("checkbox", { name: title, exact: true });
+  await page.getByRole("button", { name: title, exact: true }).click();
+  const edit = page.getByRole("dialog", { name: "Edit to-do" });
+  await expect(edit.getByLabel("Edit title")).toHaveValue(title);
+  await edit.getByRole("button", { name: "Cancel" }).click();
+  await expect(checkbox).not.toBeChecked();
+
+  const remove = async () => {
+    await page
+      .getByRole("button", { name: `More actions for ${title}` })
+      .click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    return page.getByRole("dialog", { name: "Delete this to-do?" });
+  };
+  await (await remove()).getByRole("button", { name: "Cancel" }).click();
+  await expect(checkbox).toBeVisible();
+
+  await (await remove()).getByRole("button", { name: "Delete to-do" }).click();
+  await expect(checkbox).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "To-dos" })).toBeVisible();
+  await expect(checkbox).toHaveCount(0);
 });

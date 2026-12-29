@@ -9,14 +9,14 @@ import { useFormInput } from "../../../view-models/useFormInput";
 import { useTodoItemViewModel } from "../../../view-models/todo";
 import { Button } from "../../actions/Button";
 import { CheckToggle } from "../../actions/CheckToggle";
-import { IconButton } from "../../actions/IconButton";
+import { RowMenu } from "../../actions/RowMenu";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
-import { EditIcon, TrashIcon } from "../../icons";
+import { EditIcon, TrashIcon, UsersIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
-import { Modal, Popover } from "../../overlays";
+import { ConfirmDialog, Modal, Popover } from "../../overlays";
 import { MemberAvatar } from "../../user/MemberAvatar";
 import { AssigneeSelect } from "../AssigneeSelect";
 import { TodoListPicker } from "../TodoListPicker";
@@ -39,6 +39,8 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
     listId: item.listId,
   });
   const [assigning, setAssigning] = useState<HTMLButtonElement | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const assignee =
     members.find((member) => member.id === item.assigneeUserId) ?? null;
   const assigneeName = item.assigneeUserId
@@ -60,6 +62,13 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
     if (error) notifyError(`todo-change-${item.id}`, error);
   }
 
+  function startEditing() {
+    const initial = { title: item.title, listId: item.listId };
+    setOriginal(initial);
+    reset(initial);
+    setEditing(true);
+  }
+
   return (
     <li className={styles.item}>
       <div className={styles.row}>
@@ -68,39 +77,30 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
           checked={vm.isDone}
           disabled={vm.disabled}
           onChange={() => void act(vm.toggle)}
+          onOpen={startEditing}
         />
         <div className={styles.controls}>
-          <button
-            className={styles.assignee}
-            type="button"
+          <MemberAvatar
+            member={assignee}
+            label={`Assignee for ${item.title}: ${assigneeName}`}
+          />
+          <RowMenu
+            title={item.title}
             disabled={vm.disabled}
-            aria-label={`Assignee for ${item.title}: ${assigneeName}`}
-            aria-haspopup="dialog"
-            aria-expanded={assigning !== null}
-            onClick={(event) => setAssigning(event.currentTarget)}
-          >
-            <MemberAvatar member={assignee} emptyLabel="Unassigned" />
-          </button>
-          <IconButton
-            label={`Edit ${item.title}`}
-            disabled={vm.disabled}
-            onClick={() => {
-              const initial = { title: item.title, listId: item.listId };
-              setOriginal(initial);
-              reset(initial);
-              setEditing(true);
-            }}
-          >
-            <EditIcon />
-          </IconButton>
-          <IconButton
-            label={`Delete ${item.title}`}
-            danger
-            disabled={vm.disabled}
-            onClick={() => void act(vm.remove)}
-          >
-            <TrashIcon />
-          </IconButton>
+            actions={[
+              { label: "Edit", icon: <EditIcon />, onSelect: startEditing },
+              { label: "Assign", icon: <UsersIcon />, onSelect: setAssigning },
+              {
+                label: "Delete",
+                icon: <TrashIcon />,
+                danger: true,
+                onSelect: () => {
+                  setDeleteError("");
+                  setDeleting(true);
+                },
+              },
+            ]}
+          />
         </div>
       </div>
       <Popover
@@ -161,6 +161,22 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
           </div>
         </Form>
       </Modal>
+      <ConfirmDialog
+        open={deleting}
+        title="Delete this to-do?"
+        message={`“${item.title}” will be deleted.`}
+        confirmLabel="Delete to-do"
+        destructive
+        pending={vm.disabled}
+        error={deleteError}
+        onConfirm={() => {
+          void vm.remove().then((error) => {
+            if (error) setDeleteError(error);
+            else setDeleting(false);
+          });
+        }}
+        onCancel={() => setDeleting(false)}
+      />
       <p className={styles.error} role="alert">
         {vm.error}
       </p>

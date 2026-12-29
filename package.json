@@ -25,6 +25,7 @@
     "test:e2e:offline": "node scripts/e2e.mjs tests/calendar-offline-cache.spec.ts tests/offline-shell.spec.ts",
     "test:e2e:themes": "node scripts/e2e.mjs tests/theme-switching.spec.ts",
     "test:e2e:todos": "node scripts/e2e.mjs tests/todo-list-management.spec.ts",
+    "test:e2e:groceries": "node scripts/e2e.mjs tests/grocery-list-items.spec.ts",
     "test:e2e:visual": "node scripts/e2e.mjs --no-stack tests/theme-visual.spec.ts",
     "test:e2e:trace": "node e2e/node_modules/@playwright/test/cli.js show-trace",
     "test": "npm run test:dev && npm run test:web && npm run test:api && npm run test:e2e",

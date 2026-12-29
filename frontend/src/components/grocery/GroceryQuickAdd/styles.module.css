@@ -1,0 +1,51 @@
+/*
+ * Sticks to the bottom of the scrolling main area, which ends at the tab bar.
+ * Sticky offsets count from inside the main area's padding, so cancel it.
+ */
+.dock {
+  position: sticky;
+  bottom: calc(-1 * var(--main-end-padding, 0px));
+  z-index: 1;
+  margin: var(--space-4) calc(-1 * var(--card-padding))
+    calc(-1 * var(--card-padding));
+  padding: var(--space-3) var(--card-padding);
+  background: var(--color-surface-opaque);
+  border-top: var(--border-default);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  transition: translate var(--duration-motion-fast) var(--ease-motion-out);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-target);
+  padding: var(--control-padding);
+  font: inherit;
+  border: var(--border-default);
+  border-radius: var(--radius-field);
+}
+
+.input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.quantity {
+  flex: 1 1 6rem;
+}
+
+.category {
+  flex: 2 1 9rem;
+}

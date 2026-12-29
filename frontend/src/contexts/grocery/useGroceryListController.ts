@@ -41,8 +41,12 @@ export function useGroceryListController(listId: string) {
       );
       return (await created).id;
     },
-    addItem: (input: IGroceryItemInput) =>
-      write(() => GroceryService.createItem(id, listId, input)),
+    /** Resolves to the new item's id. */
+    addItem: async (input: IGroceryItemInput) => {
+      const created = GroceryService.createItem(id, listId, input);
+      await write(() => created);
+      return (await created).id;
+    },
     updateItem: (itemId: string, input: IGroceryItemUpdate) =>
       write(() => GroceryService.updateItem(id, listId, itemId, input)),
     removeItem: (itemId: string) =>

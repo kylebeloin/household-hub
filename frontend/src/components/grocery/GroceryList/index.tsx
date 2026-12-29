@@ -1,21 +1,23 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router";
 import type { IGroceryItem } from "../../../models";
 import { useGroceryListViewModel } from "../../../view-models/grocery";
 import { Button } from "../../actions/Button";
-import { AddButton } from "../../actions/AddButton";
 import { IconButton } from "../../actions/IconButton";
 import { EditIcon, TrashIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
-import { ConfirmDialog, Modal } from "../../overlays";
-import { AddGroceryItemForm } from "../AddGroceryItemForm";
+import { ConfirmDialog } from "../../overlays";
 import { EditGroceryListDialog } from "../EditGroceryListDialog";
 import { GroceryItem } from "../GroceryItem";
 import { GroceryListBoundary } from "../GroceryListBoundary";
+import { GroceryQuickAdd } from "../GroceryQuickAdd";
 import { GroceryListFallback } from "./Fallback";
 import { PageTitle } from "../../navigation/PageTitle";
 import { Card } from "../../content/Card";
 import styles from "./styles.module.css";
+
+/** How long a just-added row stays highlighted. */
+const highlightMs = 2000;
 
 const Confirm = { Complete: "complete", Delete: "delete" } as const;
 type Confirm = (typeof Confirm)[keyof typeof Confirm];
@@ -26,6 +28,7 @@ interface IGroceryItemGroupProps {
   items: IGroceryItem[];
   readOnly: boolean;
   categories: string[];
+  highlightedId: string | null;
 }
 
 function GroceryItemGroup({
@@ -33,6 +36,7 @@ function GroceryItemGroup({
   items,
   readOnly,
   categories,
+  highlightedId,
 }: IGroceryItemGroupProps) {
   const id = useId();
   return (
@@ -49,6 +53,7 @@ function GroceryItemGroup({
             item={item}
             readOnly={readOnly}
             categories={categories}
+            highlighted={item.id === highlightedId}
           />
         ))}
       </ul>
@@ -64,10 +69,16 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
   const vm = useGroceryListViewModel();
   const notifyError = useNotifyError();
   const [editing, setEditing] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [addedId, setAddedId] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [dialogError, setDialogError] = useState("");
   const { list } = vm;
+
+  useEffect(() => {
+    if (!addedId) return;
+    const timer = setTimeout(() => setAddedId(null), highlightMs);
+    return () => clearTimeout(timer);
+  }, [addedId]);
 
   async function act(run: () => Promise<string | null>) {
     const error = await run();
@@ -152,6 +163,7 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
           items={group.items}
           readOnly={vm.isCompleted}
           categories={vm.categories}
+          highlightedId={addedId}
         />
       ))}
       {vm.checked.length > 0 && (
@@ -160,20 +172,17 @@ function GroceryListWorkspace({ headingId }: IGroceryListWorkspaceProps) {
           items={vm.checked}
           readOnly={vm.isCompleted}
           categories={vm.categories}
+          highlightedId={addedId}
         />
       )}
 
       {!vm.isCompleted && (
-        <AddButton label="Add an item" onClick={() => setAdding(true)} />
+        <GroceryQuickAdd
+          categories={vm.categories}
+          onAdd={vm.addItem}
+          onAdded={setAddedId}
+        />
       )}
-      {/* Stays open so items can be added one after another. */}
-      <Modal
-        open={adding && !vm.isCompleted}
-        title="Add an item"
-        onClose={() => setAdding(false)}
-      >
-        <AddGroceryItemForm categories={vm.categories} onAdd={vm.addItem} />
-      </Modal>
 
       <EditGroceryListDialog
         open={editing}

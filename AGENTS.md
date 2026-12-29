@@ -18,7 +18,7 @@ A local POC for a shared household calendar and planner: React 19 + Vite fronten
 - Format, lint and type-check together: `npm run check` (repo root)
 - Backend tests (in the container): `npm run test:api` (repo root)
 - Frontend tests (Jest): `npm run test:web` (repo root, arguments pass through); tests are `{module}.test.ts`, colocated with the module
-- End-to-end tests (Playwright, `e2e/tests/*.spec.ts`): `npm run test:e2e` (repo root); it starts or refreshes the stack, seeds it if needed, then passes arguments to `playwright test`. `npm run test:e2e:todos` runs only the to-do list spec the same way, and `npm run test:e2e:themes` the theme switching spec
+- End-to-end tests (Playwright, `e2e/tests/*.spec.ts`): `npm run test:e2e` (repo root); it starts or refreshes the stack, seeds it if needed, then passes arguments to `playwright test`. `npm run test:e2e:todos` runs only the to-do list spec the same way, and `npm run test:e2e:groceries` the grocery item spec, and `npm run test:e2e:themes` the theme switching spec
 - Theme screenshots: `npm run test:e2e:visual` compares every main page in each theme and scheme against baselines, with a mocked API and no stack; add `-- --update-snapshots` after an intended visual change
 - Loading tests: `npm run test:e2e:loading` runs the route, calendar agenda, and grocery loading specs
 - Offline tests: `npm run test:web:offline` runs the focused Jest suites; `npm run test:e2e:offline` runs the calendar cache and production offline launch specs

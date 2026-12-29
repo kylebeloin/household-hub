@@ -20,6 +20,27 @@
   border: var(--border-error);
 }
 
+.quiet {
+  composes: button;
+  color: var(--color-text-muted);
+  background: none;
+  border-color: transparent;
+}
+
+@media (hover: hover) {
+  .quiet:hover:not(:disabled) {
+    color: var(--color-text);
+    background: var(--color-hover);
+  }
+}
+
+.primary {
+  composes: button;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
 .icon {
   display: flex;
   width: 1.125rem;

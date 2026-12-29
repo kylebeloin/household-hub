@@ -7,7 +7,7 @@ import {
   type IChoreRow,
 } from "../../../view-models/chore";
 import { AddButton } from "../../actions/AddButton";
-import { IconButton } from "../../actions/IconButton";
+import { RowMenu } from "../../actions/RowMenu";
 import { PageCard } from "../../content/PageCard";
 import { EditIcon, TrashIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
@@ -75,29 +75,30 @@ function ChoreWorkspace() {
                 </div>
                 <Assignment row={row} />
                 <div className={styles.actions}>
-                  <IconButton
-                    label={`Edit ${row.chore.title}`}
+                  <RowMenu
+                    title={row.chore.title}
                     disabled={vm.disabled}
-                    onClick={() =>
-                      setEditing({
-                        chore: row.chore,
-                        draft: vm.draftOf(row.chore),
-                      })
-                    }
-                  >
-                    <EditIcon />
-                  </IconButton>
-                  <IconButton
-                    label={`Remove ${row.chore.title}`}
-                    danger
-                    disabled={vm.disabled}
-                    onClick={() => {
-                      setArchiveError("");
-                      setArchiving(row.chore);
-                    }}
-                  >
-                    <TrashIcon />
-                  </IconButton>
+                    actions={[
+                      {
+                        label: "Edit",
+                        icon: <EditIcon />,
+                        onSelect: () =>
+                          setEditing({
+                            chore: row.chore,
+                            draft: vm.draftOf(row.chore),
+                          }),
+                      },
+                      {
+                        label: "Remove",
+                        icon: <TrashIcon />,
+                        danger: true,
+                        onSelect: () => {
+                          setArchiveError("");
+                          setArchiving(row.chore);
+                        },
+                      },
+                    ]}
+                  />
                 </div>
               </li>
             ))}

@@ -22,7 +22,7 @@ const messages: IFormMessages = {
 interface IAddGroceryItemFormProps {
   /** Suggested for the category field. */
   categories: string[];
-  onAdd: (input: IGroceryItemInput) => Promise<void>;
+  onAdd: (input: IGroceryItemInput) => Promise<unknown>;
   /** Called after each successful add. */
   onAdded?: () => void;
 }
@@ -41,13 +41,13 @@ export function AddGroceryItemForm({
 
   return (
     <Form
-      action={() =>
-        onAdd({
+      action={async () => {
+        await onAdd({
           name: values.name.trim(),
           quantity: values.quantity.trim() || null,
           category: values.category.trim() || null,
-        })
-      }
+        });
+      }}
       messages={messages}
       validate={() => (values.name.trim() ? null : "Enter an item.")}
       // Keeps the category, since items are often added aisle by aisle.

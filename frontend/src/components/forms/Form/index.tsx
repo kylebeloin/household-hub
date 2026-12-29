@@ -33,6 +33,12 @@ export interface IFormProps {
   onStale?: () => void;
   /** Disables the form from outside, for example while a sibling form saves. */
   disabled?: boolean;
+  /**
+   * Keeps the fields usable while a submit is pending, for rapid entry: a
+   * disabled input loses focus, which closes a phone's keyboard. A second
+   * submit during the first is still ignored.
+   */
+  keepEnabledWhilePending?: boolean;
 }
 
 export function Form({
@@ -43,12 +49,14 @@ export function Form({
   onSuccess,
   onStale,
   disabled: externallyDisabled = false,
+  keepEnabledWhilePending = false,
 }: IFormProps) {
   const notifyError = useNotifyError();
   const { state, isPending, isStale, submit, reset } =
     useSubmission<IFormOutcome | void>();
 
-  const disabled = isPending || isStale || externallyDisabled;
+  const disabled =
+    (isPending && !keepEnabledWhilePending) || isStale || externallyDisabled;
   const stale = messages.stale ?? defaultStale;
 
   let error = "";
@@ -79,7 +87,7 @@ export function Form({
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (disabled) return;
+    if (disabled || isPending) return;
     const result = await submit(action, validate);
     if (!result) return;
     const [data, failure] = result;

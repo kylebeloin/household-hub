@@ -16,12 +16,58 @@
   cursor: pointer;
 }
 
-.label:has(.checkbox:focus-visible) {
+/* Circle and text are separate targets, 8px apart. */
+.split {
+  composes: row;
+  gap: var(--space-2);
+  padding: 0;
+}
+
+.circle {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding-inline-start: var(--space-1);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.open:focus-visible {
   outline: var(--focus-ring);
   outline-offset: calc(-1 * var(--focus-ring-offset));
 }
 
-.label:has(.checkbox:disabled) {
+.open:disabled {
+  cursor: default;
+}
+
+.label:has(.checkbox:focus-visible),
+.circle:has(.checkbox:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: calc(-1 * var(--focus-ring-offset));
+}
+
+.label:has(.checkbox:disabled),
+.circle:has(.checkbox:disabled) {
   cursor: default;
 }
 
@@ -32,6 +78,20 @@
   margin: 0;
   opacity: 0;
   pointer-events: none;
+}
+
+/* In split mode the input fills the circle, so it is the tap target itself. */
+.circle .checkbox {
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.circle .checkbox:disabled {
+  cursor: default;
 }
 
 .indicator {
@@ -67,7 +127,8 @@
   scale: 1;
 }
 
-.label:not(.busy) .checkbox:disabled:not(:checked) + .indicator {
+.label:not(.busy) .checkbox:disabled:not(:checked) + .indicator,
+.split:not(.busy) .checkbox:disabled:not(:checked) + .indicator {
   opacity: var(--opacity-disabled);
 }
 
@@ -81,13 +142,15 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.checkbox:checked ~ .content .title {
+.label:has(.checkbox:checked) .title,
+.split:has(.checkbox:checked) .title {
   color: var(--color-text-muted);
   text-decoration: var(--done-text-decoration);
 }
 
 @media (hover: hover) {
-  .label:hover:not(:has(.checkbox:disabled)) {
+  .label:hover:not(:has(.checkbox:disabled)),
+  .split:hover:not(:has(.checkbox:disabled)) {
     background: var(--color-hover);
   }
 }

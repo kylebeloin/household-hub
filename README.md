@@ -163,6 +163,7 @@ Run these from the repository root (VS Code has matching tasks under
 | `npm run test:e2e:loading` | Route recovery, calendar agenda, and grocery loading tests; arguments pass through |
 | `npm run test:e2e:offline` | Calendar cache and production offline launch tests; arguments pass through |
 | `npm run test:e2e:todos` | Only the to-do list end-to-end tests; arguments pass through |
+| `npm run test:e2e:groceries` | Only the grocery item end-to-end tests (quick add, row actions); arguments pass through |
 | `npm run test:e2e:themes` | Only the theme switching end-to-end tests; arguments pass through |
 | `npm run test:e2e:visual` | Screenshots of every main page in each theme and scheme against a mocked API (no stack needed); `-- --update-snapshots` accepts intended changes |
 | `npm run test:e2e:trace -- <trace.zip>` | Open a Playwright trace in the local viewer |
