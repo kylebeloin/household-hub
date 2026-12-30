@@ -23,7 +23,7 @@ export function PageTitle({ id, children }: IPageTitleProps) {
 /** Replace the visible title with page controls, leaving the h1 as the page's accessible name. */
 export function PageToolbar({ children }: { children: ReactNode }) {
   const slot = use(PageTitleSlot);
-  const toolbar = <div className={styles.toolbar}>{children}</div>;
+  const toolbar = <div data-page-toolbar="">{children}</div>;
   if (slot === undefined) return toolbar;
   return slot && createPortal(toolbar, slot);
 }

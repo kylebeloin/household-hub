@@ -165,7 +165,8 @@ test("today panels slide the way the tab moved", async ({ page }) => {
       if (!before || !during) throw new Error("The Today card disappeared");
       const clip = {
         x: Math.ceil(during.x + 8),
-        y: Math.ceil(during.y + during.height + 8),
+        // Sample below the moving card's shadow, still inside its old surface.
+        y: Math.ceil(during.y + during.height + 24),
         width: 8,
         height: 8,
       };

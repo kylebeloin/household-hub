@@ -7,9 +7,10 @@ import {
   formatDateRange,
   formatDay,
   formatTime,
+  formatWeekdayInitial,
   timeLabel,
 } from "./calendarTime";
-import { groupByDay, type IDayEntry } from "./groupByDay";
+import { dateDots, groupByDay, type IDayEntry } from "./groupByDay";
 import { describeRecurrence } from "./recurrence";
 
 interface IAgendaOptions {
@@ -37,9 +38,8 @@ export interface IAgendaItem {
 
 export interface IAgendaDay {
   date: string;
-  isToday: boolean;
   label: string;
-  dateLabel: string;
+  dateLabel: string | null;
   items: IAgendaItem[];
 }
 
@@ -51,20 +51,14 @@ export function agendaHeading(
   const weekday = date.toLocaleString(undefined, { weekday: "short" });
   return {
     date: date.toString(),
-    isToday,
     label: isToday ? "Today" : weekday,
-    dateLabel: isToday
-      ? date.toLocaleString(undefined, {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-        })
-      : String(date.day),
+    dateLabel: isToday ? null : String(date.day),
   };
 }
 
 export function agendaWeek(
   selected: Temporal.PlainDate,
+  today: Temporal.PlainDate,
   byDay?: ReadonlyMap<string, IDayEntry[]>,
 ) {
   const first = startOfWeek(selected);
@@ -72,11 +66,12 @@ export function agendaWeek(
     const date = first.add({ days: index });
     return {
       date: date.toString(),
-      weekday: date.toLocaleString(undefined, { weekday: "narrow" }),
+      weekday: formatWeekdayInitial(date),
       dayNumber: date.day,
       label: formatDay(date),
       selected: date.equals(selected),
-      hasEvents: byDay?.has(date.toString()),
+      isToday: date.equals(today),
+      dots: dateDots(byDay?.get(date.toString())),
     };
   });
 }
@@ -97,6 +92,25 @@ export function agendaItem(
     color: calendar.color,
     recurrence: occurrence.rrule ? describeRecurrence(occurrence.rrule) : null,
   };
+}
+
+export function agendaItems(
+  entries: IDayEntry[],
+  defaultId: string | undefined,
+) {
+  return entries.map((entry) => {
+    const { calendar, span, day } = entry;
+    const multiDay = !span.first.equals(span.last);
+    const time =
+      multiDay && span.start && span.end
+        ? `${formatTime(span.start)} – ${formatTime(span.end)}`
+        : timeLabel(span, day);
+    return {
+      ...agendaItem(entry, time),
+      dateSpan: multiDay ? formatDateRange(span.first, span.last) : undefined,
+      calendarName: calendar.id === defaultId ? null : calendar.name,
+    };
+  });
 }
 
 /** List each occurrence once, on the first day visible in the agenda. */
@@ -124,29 +138,16 @@ export function useAgendaViewModel({
   for (let index = 0; index < days; index++) {
     const day = first.add({ days: index });
     const entries = byDay.get(day.toString()) ?? [];
-    const items = entries
-      .filter(({ span }) => index === 0 || day.equals(span.first))
-      .map((entry) => {
-        const { calendar, span } = entry;
-        const multiDay = !span.first.equals(span.last);
-        const time =
-          multiDay && span.start && span.end
-            ? `${formatTime(span.start)} – ${formatTime(span.end)}`
-            : timeLabel(span, day);
-        return {
-          ...agendaItem(entry, time),
-          dateSpan: multiDay
-            ? formatDateRange(span.first, span.last)
-            : undefined,
-          calendarName: calendar.id === defaultId ? null : calendar.name,
-        };
-      });
+    const items = agendaItems(
+      entries.filter(({ span }) => index === 0 || day.equals(span.first)),
+      defaultId,
+    );
     if (items.length) agenda.push({ ...agendaHeading(day, today), items });
   }
 
   return {
     days: agenda,
-    week: agendaWeek(first, byDay),
+    week: agendaWeek(first, today, byDay),
     isRefreshing: store.isRefreshing,
     refresh: store.refresh,
   };

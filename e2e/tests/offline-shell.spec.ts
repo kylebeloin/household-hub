@@ -35,9 +35,6 @@ test("opens a saved calendar deep link in a new tab without network access", asy
   expect(document?.fromServiceWorker()).toBe(true);
   await expect(reopened).toHaveURL(/\/calendar\?date=2026-12-08#saved$/);
   await expect(
-    reopened.getByRole("button", { name: /^Account menu for Riley/ }),
-  ).toBeVisible();
-  await expect(
     reopened.getByRole("button", { name: /Plumber visit/ }).first(),
   ).toBeVisible();
   await expect(
@@ -45,10 +42,9 @@ test("opens a saved calendar deep link in a new tab without network access", asy
   ).toBeVisible();
   await expect(reopened.getByText("Unable to load events.")).toHaveCount(0);
 
+  await reopened.getByRole("button", { name: "More", exact: true }).click();
+  await expect(reopened.getByRole("dialog", { name: /^Riley/ })).toBeVisible();
   await context.setOffline(false);
-  await reopened
-    .getByRole("button", { name: /^Account menu for Riley/ })
-    .click();
   await reopened.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(reopened).toHaveURL(/\/login$/);
   await reopened.close();

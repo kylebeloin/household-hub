@@ -1,6 +1,6 @@
 .button {
   position: fixed;
-  right: max(var(--space-5), env(safe-area-inset-right));
+  right: var(--frame-right);
   bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
   z-index: var(--z-add-button);
   display: flex;

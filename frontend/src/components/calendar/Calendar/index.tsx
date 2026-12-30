@@ -1,6 +1,5 @@
 import { calendarEvents } from "../../../contexts/calendar";
 import { HouseholdResourceProvider } from "../../../contexts/household";
-import { useTheme } from "../../../contexts/theme";
 import {
   CalendarView,
   useCalendarViewModel,
@@ -9,7 +8,7 @@ import { AddButton } from "../../actions/AddButton";
 import { Button } from "../../actions/Button";
 import { IconButton } from "../../actions/IconButton";
 import { PageCard } from "../../content/PageCard";
-import { FilterIcon, LayersIcon } from "../../icons";
+import { FilterIcon } from "../../icons";
 import { Swipable } from "../../interaction/Swipable";
 import { useNotifyError } from "../../notifications";
 import { Modal } from "../../overlays/Modal";
@@ -22,20 +21,16 @@ import { CalendarManager } from "../CalendarManager";
 import { CalendarManagerFallback } from "../CalendarManager/Fallback";
 import { CalendarSubscriptionsBoundary } from "../CalendarSubscriptionsBoundary";
 import { CalendarToolbar } from "../CalendarToolbar";
-import { CalendarViewPicker } from "../CalendarViewPicker";
 import { EventOverlays } from "../EventOverlays";
 import { MonthView } from "../MonthView";
 import { MonthViewFallback } from "../MonthView/Fallback";
 import { TimeGrid } from "../TimeGrid";
 import { TimeGridFallback } from "../TimeGrid/Fallback";
-import { CalendarFallback } from "./Fallback";
 import { CalendarLoadingFallback } from "./LoadingFallback";
 import styles from "./styles.module.css";
 
 function CalendarWorkspace() {
-  const aurora = useTheme().family === "aurora";
-  const vm = useCalendarViewModel(aurora);
-  const filterInDialog = aurora || vm.compact;
+  const vm = useCalendarViewModel();
   const notifyError = useNotifyError();
 
   async function saveFilter() {
@@ -43,31 +38,7 @@ function CalendarWorkspace() {
     if (message) notifyError("calendar-visibility-failed", message);
   }
 
-  const filter = (
-    <CalendarFilter
-      calendars={vm.calendars}
-      changed={vm.isFilterChanged}
-      saving={vm.isSavingFilter}
-      onToggle={vm.toggleCalendar}
-      onSave={saveFilter}
-      onReset={vm.resetFilter}
-    />
-  );
   const shownCount = vm.calendars.filter((calendar) => calendar.visible).length;
-  const manageButton = (
-    <Button
-      className={styles.manage}
-      type="button"
-      aria-haspopup="dialog"
-      aria-expanded={vm.isManaging}
-      onClick={() => {
-        if (vm.isFiltering) vm.toggleFiltering();
-        vm.toggleManaging();
-      }}
-    >
-      Manage calendars
-    </Button>
-  );
 
   return (
     <>
@@ -77,7 +48,6 @@ function CalendarWorkspace() {
         year={vm.yearLabel}
         stepLabel={vm.stepLabel}
         isToday={vm.isToday}
-        todayDay={vm.todayDay}
         view={vm.view}
         compact={vm.compact}
         onViewChange={vm.setView}
@@ -85,44 +55,44 @@ function CalendarWorkspace() {
         onNext={vm.next}
         onToday={vm.goToToday}
       >
-        {filterInDialog && (
-          <IconButton
-            variant={aurora ? "quiet" : undefined}
-            label={`${aurora ? "Filter calendars" : "View and calendars"}, ${shownCount} of ${vm.calendars.length} shown${vm.isFilterChanged ? ", unsaved" : ""}`}
-            aria-haspopup="dialog"
-            aria-expanded={vm.isFiltering}
-            onClick={vm.toggleFiltering}
-          >
-            {aurora ? <FilterIcon /> : <LayersIcon />}
-            {vm.isFilterChanged && <span className={styles.unsaved} />}
-          </IconButton>
-        )}
+        <IconButton
+          className={styles.filterTrigger}
+          variant="quiet"
+          data-filtered={shownCount < vm.calendars.length}
+          data-unsaved={vm.isFilterChanged}
+          label={`Filter calendars, ${shownCount} of ${vm.calendars.length} shown${vm.isFilterChanged ? ", unsaved" : ""}`}
+          aria-haspopup="dialog"
+          aria-expanded={vm.isFiltering}
+          onClick={vm.toggleFiltering}
+        >
+          <FilterIcon />
+        </IconButton>
       </CalendarToolbar>
       <AddButton label="New event" onClick={vm.openCreate} />
-      {!filterInDialog && (
-        <div className={styles.controls}>
-          {filter}
-          {manageButton}
-        </div>
-      )}
       <Modal
-        open={filterInDialog && vm.isFiltering}
-        title={aurora ? "Filter calendars" : "View"}
+        open={vm.isFiltering}
+        title="Filter calendars"
         onClose={vm.toggleFiltering}
       >
-        {!aurora && (
-          <CalendarViewPicker
-            view={vm.view}
-            compact
-            todayDay={vm.todayDay}
-            onChange={(view) => {
-              vm.setView(view);
-              vm.toggleFiltering();
-            }}
-          />
-        )}
-        {filter}
-        {manageButton}
+        <CalendarFilter
+          calendars={vm.calendars}
+          changed={vm.isFilterChanged}
+          saving={vm.isSavingFilter}
+          onToggle={vm.toggleCalendar}
+          onSave={saveFilter}
+          onReset={vm.resetFilter}
+        />
+        <Button
+          className={styles.manage}
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            vm.toggleFiltering();
+            vm.toggleManaging();
+          }}
+        >
+          Manage calendars
+        </Button>
       </Modal>
       <Modal
         open={vm.isManaging}
@@ -148,10 +118,17 @@ function CalendarWorkspace() {
           onSwipeRight={vm.previous}
         >
           {vm.month ? (
-            <CalendarEventsBoundary fallback={<MonthViewFallback />}>
+            <CalendarEventsBoundary
+              fallback={
+                <MonthViewFallback days={vm.days} compact={vm.compact} />
+              }
+            >
               <MonthView
                 timeZone={vm.timeZone}
                 start={vm.start}
+                days={vm.days}
+                selectedDate={vm.selectedMonthDate}
+                onChooseDate={vm.showMonth}
                 month={vm.month}
                 label={vm.rangeLabel}
                 calendars={vm.calendars}
@@ -167,12 +144,12 @@ function CalendarWorkspace() {
                 <TimeGridFallback
                   days={vm.days}
                   start={vm.start}
-                  isToday={vm.isToday}
+                  timeZone={vm.timeZone}
                 />
               }
             >
               <TimeGrid
-                key={aurora ? vm.view : undefined}
+                key={vm.view}
                 timeZone={vm.timeZone}
                 start={vm.start}
                 days={vm.days}
@@ -182,11 +159,7 @@ function CalendarWorkspace() {
                 onCreate={(date, time, anchor) =>
                   vm.openQuickCreate(date, anchor, time)
                 }
-                onShowDay={
-                  aurora || vm.view === CalendarView.Week
-                    ? vm.showDay
-                    : undefined
-                }
+                onShowDay={vm.showDay}
               />
             </CalendarEventsBoundary>
           ) : (
@@ -221,7 +194,7 @@ export function Calendar() {
     <PageCard className={styles.card} title="Calendar">
       <CalendarBoundary
         fallback={<CalendarLoadingFallback />}
-        householdFallback={<CalendarFallback />}
+        householdFallback={<AgendaViewFallback />}
       >
         <CalendarWorkspace />
       </CalendarBoundary>

@@ -1,7 +1,6 @@
 .list {
   margin: var(--space-10) 0 0;
   padding: 0;
-  max-width: var(--card-max-width);
   list-style: none;
 }
 .item {
@@ -13,6 +12,7 @@
   font-weight: var(--font-weight-semibold);
 }
 .description {
+  max-width: var(--measure-prose);
   margin: var(--space-1) 0 0;
   color: var(--color-text-muted);
 }

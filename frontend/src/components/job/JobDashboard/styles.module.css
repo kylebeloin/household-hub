@@ -1,7 +1,6 @@
 .container {
   display: grid;
   gap: var(--space-4);
-  max-width: var(--card-max-width);
 }
 
 .panel {

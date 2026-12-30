@@ -13,7 +13,7 @@ export class EnvironmentService {
     return EnvironmentService.getEnvironment() === "development";
   }
 
-  /** The theme id a device starts with; unset or unknown falls back to Classic. */
+  /** The theme id a device starts with; unset or unknown falls back to Aurora. */
   static getDefaultTheme(): string | undefined {
     return import.meta.env.VITE_DEFAULT_THEME;
   }

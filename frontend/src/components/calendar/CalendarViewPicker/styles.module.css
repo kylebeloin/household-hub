@@ -1,60 +1,59 @@
-.views {
-  display: inline-flex;
-}
-
-.view {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-1) var(--space-2);
-}
-
-.icon {
-  display: flex;
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
-/* `-of-type`: each button's tooltip is a sibling `div`, so `+` and `:first-child` miss. */
-.views .view {
-  border-radius: 0;
-}
-
-.views .view:not(:first-of-type) {
-  border-left: 0;
-}
-
-.views .view:first-of-type {
-  border-radius: var(--radius-control) 0 0 var(--radius-control);
-}
-
-.views .view:last-of-type {
-  border-radius: 0 var(--radius-control) var(--radius-control) 0;
-}
-
-.view[aria-pressed="true"] {
-  color: var(--color-on-selected);
-  background: var(--color-selected);
-}
-
 .segments {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--glass-background);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--card-shadow);
-  border-radius: var(--radius-chip);
-  padding: var(--space-1);
+  display: flex;
+  flex: 1 1 auto;
+  max-width: 16rem;
 }
 
 .segment {
+  display: grid;
+  flex: 1 0 min-content;
+  place-items: center start;
+  min-height: var(--icon-button-size);
+  padding: 0;
+  white-space: nowrap;
   color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-action);
+  font-weight: 500;
+}
+
+.segment:last-child {
+  flex-grow: 0;
+}
+
+/* Share the space between labels with the next tap target as the toolbar widens. */
+.segment + .segment {
+  padding-inline-start: clamp(0px, 20vw - 4rem, var(--space-3));
+}
+
+/* Reserve the active label's width so changing weight never moves its neighbours. */
+.segment::before {
+  content: attr(data-label);
+  grid-area: 1 / 1;
+  visibility: hidden;
   font-weight: var(--font-weight-semibold);
-  padding: var(--space-2) 0;
 }
 
 .segment[aria-pressed="true"] {
-  background: var(--color-nav-surface);
-  color: var(--color-nav-emphasis);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.label {
+  grid-area: 1 / 1;
+  position: relative;
+}
+
+.indicator {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(-1 * var(--space-1));
+  height: 2px;
+  border-radius: var(--radius-chip);
+  background: var(--color-text-accent);
+}
+
+@media (hover: hover) {
+  .segment:hover {
+    color: var(--color-text);
+  }
 }

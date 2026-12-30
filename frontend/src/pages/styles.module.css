@@ -1,5 +1,13 @@
 /* Only the content scrolls; the bars stay put. */
 .layout {
+  --rail-width: 0px;
+  --frame-gutter: max(
+    var(--page-gutter),
+    (100vw - var(--rail-width) - var(--layout-max-width)) / 2
+  );
+  --frame-left: max(var(--frame-gutter), env(safe-area-inset-left));
+  --frame-right: max(var(--frame-gutter), env(safe-area-inset-right));
+  --main-end-padding: calc(var(--add-button-size) + var(--space-10));
   display: grid;
   grid-template:
     "bar" auto
@@ -17,23 +25,21 @@
   grid-area: alerts;
 }
 .main {
-  /* Room to scroll the last row clear of the add button; docked bars cancel it. */
-  --main-end-padding: calc(var(--add-button-size) + var(--space-10));
   grid-area: main;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-6)
-    max(
-      var(--page-gutter),
-      env(safe-area-inset-right),
-      (100% - var(--layout-max-width)) / 2
-    )
-    var(--main-end-padding)
-    max(
-      var(--page-gutter),
-      env(safe-area-inset-left),
-      (100% - var(--layout-max-width)) / 2
-    );
+  padding: var(--space-2) var(--frame-right) var(--main-end-padding)
+    var(--frame-left);
+}
+
+.layout:has([data-page-toolbar]) .main {
+  padding-top: var(--space-1);
+}
+
+/* A full-height view owns scrolling and the clearance for the floating action. */
+.main:has([data-fill-height]) {
+  container-type: size;
+  padding-bottom: var(--space-2);
 }
 /* Contain route and checklist snapshots without capturing the live tab controls. */
 @supports (view-transition-group: contain) {
@@ -51,20 +57,21 @@
   grid-area: tabs;
 }
 
-:global(:root[data-theme-family="aurora"]) .main {
-  padding-top: var(--space-2);
-}
-
 /* The wide side of compactQuery (utils/media): the tabs become a side rail. */
 @media (min-width: 48.0625rem),
   (min-width: 40.0625rem) and (pointer: fine),
   (min-width: 40.0625rem) and (pointer: none) {
   .layout {
+    --rail-width: calc(var(--tab-bar-height) + env(safe-area-inset-left));
+    --frame-left: var(--frame-gutter);
+    --main-end-padding: calc(
+      var(--add-button-size) + var(--space-10) + env(safe-area-inset-bottom)
+    );
     grid-template:
       "tabs bar" auto
       "tabs alerts" auto
       "tabs main" minmax(0, 1fr)
-      / auto minmax(0, 1fr);
+      / var(--rail-width) minmax(0, 1fr);
   }
 }
 

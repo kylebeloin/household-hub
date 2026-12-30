@@ -125,7 +125,7 @@ test("signing out clears saved calendar events for the next sign-in", async ({
 }) => {
   const { appointment, allowCalendarRequests } = await openCachedCalendar(page);
 
-  await page.getByRole("button", { name: /^Account menu for / }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   await signIn(page);
@@ -204,11 +204,10 @@ test("requests an unsaved range once while offline, then on each retry", async (
   });
   const failure = page.getByText("Unable to load events.", { exact: true });
 
-  await page.getByRole("button", { name: /^Next / }).click();
+  const dates = page.getByRole("navigation", { name: "Calendar dates" });
+  await dates.getByRole("button", { name: /^Next / }).click();
   await expect(failure).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Dec 22, 2026 – Jan 4, 2027" }),
-  ).toBeVisible();
+  await expect(dates).toContainText("Dec 22, 2026 – Jan 4, 2027");
   // Waits for repeated requests, which arrive within milliseconds when they occur.
   await page.waitForTimeout(1_000);
   expect(requests).toBe(1);

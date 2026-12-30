@@ -1,0 +1,33 @@
+.header {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding-block: var(--space-1);
+  font-size: var(--font-size-2xs);
+  line-height: var(--line-height-tight);
+}
+
+.strip {
+  composes: header;
+  margin-bottom: var(--space-1);
+}
+
+.day {
+  display: grid;
+  grid-template-rows: auto auto var(--space-1);
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  color: var(--color-text);
+}
+
+.day:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+
+@media (hover: hover) {
+  .day:enabled:hover {
+    background: var(--color-hover);
+  }
+}

@@ -9,12 +9,7 @@
   white-space: nowrap;
 }
 
-.toolbar {
-  max-width: var(--measure-prose);
-  margin-inline: auto;
-}
-
-:has(> .toolbar) > .title {
+:has(> [data-page-toolbar]) > .title {
   position: absolute;
   width: 1px;
   height: 1px;

@@ -82,6 +82,10 @@ export function formatTime(time: Temporal.ZonedDateTime): string {
   return time.toLocaleString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
+export function formatWeekdayInitial(date: Temporal.PlainDate): string {
+  return date.toLocaleString(undefined, { weekday: "narrow" });
+}
+
 export function formatDay(date: Temporal.PlainDate): string {
   return date.toLocaleString(undefined, {
     weekday: "long",

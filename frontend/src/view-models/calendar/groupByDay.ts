@@ -13,6 +13,16 @@ export interface IDayEntry {
   startsAtTime: boolean;
 }
 
+/** Date strips and Month preview the same first few visible occurrences. */
+export const datePreviewLimit = 3;
+
+export function dateDots(entries: IDayEntry[] = []) {
+  return entries.slice(0, datePreviewLimit).map(({ key, calendar }) => ({
+    key,
+    color: calendar.color,
+  }));
+}
+
 interface IGroupOptions {
   timeZone: string;
   first: Temporal.PlainDate;

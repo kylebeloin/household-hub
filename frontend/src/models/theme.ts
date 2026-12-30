@@ -8,31 +8,23 @@ export const ColorScheme = {
 
 export type ColorScheme = (typeof ColorScheme)[keyof typeof ColorScheme];
 
-/** A theme the picker offers: a structure family with a colour palette. */
+/** A colour palette offered by the appearance picker. */
 export interface IThemeOption {
   id: string;
   name: string;
-  /** `data-theme-family`: structure tokens and family-scoped component rules. */
-  family: string;
   /** `data-palette`: colour tokens. */
   palette: string;
 }
 
 // Keep in step with `themes` in public/theme-boot.js, which applies them before first paint.
 export const themeOptions = [
-  { id: "classic", name: "Classic", family: "classic", palette: "classic" },
-  { id: "aurora", name: "Aurora", family: "aurora", palette: "volt" },
-  {
-    id: "aurora-prism",
-    name: "Aurora Prism",
-    family: "aurora",
-    palette: "prism",
-  },
+  { id: "aurora", name: "Aurora", palette: "volt" },
+  { id: "aurora-prism", name: "Aurora Prism", palette: "prism" },
 ] as const satisfies readonly IThemeOption[];
 
 export type ThemeId = (typeof themeOptions)[number]["id"];
 
-export const defaultThemeId: ThemeId = "classic";
+export const defaultThemeId: ThemeId = themeOptions[0].id;
 
 /** The appearance chosen on this device. */
 export interface ITheme {

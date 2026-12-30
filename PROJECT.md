@@ -43,17 +43,23 @@ are in [ROADMAP.md](ROADMAP.md).
 - Multiple household calendars, each shared or owned by one member, with a
   name and color. Each user can hide calendars just for themselves.
 - Month, week/day time grid and agenda views. The agenda starts today. Pick a
-  day in the week strip to see two weeks from that date, or use **Jump to today**
-  to return. Dots mark days with visible events, including every day of a
-  multi-day event, which appears once in the list with its full date span.
-  Only calendars other than the event form's default (the first writable
-  calendar) get a source label in the agenda. Aurora and Aurora Prism group
-  rows by day, with a dot for non-default calendars, attendee avatars, and
-  repeat and read-only indicators. Tap an event for the full details.
-- In Aurora and Aurora Prism, Day has a selectable week strip. Tap a date
-  in the three-day grid (a full week on wide screens) to open Day. All-day
-  and overnight events span the dates they cover above the hours. Tap an
+  day in the week strip to see two weeks from that date, or use **Today**
+  to return. A multi-day event appears once in the list with its full date span.
+  Rows are grouped by day, with attendee avatars and repeat and read-only
+  indicators. A dot identifies calendars other than the event form's default
+  (the first writable calendar). Tap an event for the full details.
+- Weekday headings sit directly on the page above the calendar content.
+  A filled circle marks the selected date and a ring marks today when it
+  isn't selected. Date strips and compact Month show up to three dots per
+  date, one per visible event in its calendar color, including continuing events.
+  Day and Agenda share a selectable week strip. Tap a date in the three-day
+  grid (a full week on wide screens) to open Day. The dates and spanning
+  all-day and overnight events stay visible as the hours scroll. Tap an
   empty time to start an event at the nearest preceding half hour.
+- Compact Month shows only the weeks needed. Tap a date to see all its
+  visible events below the grid. The
+  add button and other views use that date. On wide screens, select events
+  directly from the six-week grid or use a day number to add an event.
 - Timed and all-day events with location, timezone and attendees.
 - Quick create and a full event editor.
 - When creating an event, changing a date or time that would make the range

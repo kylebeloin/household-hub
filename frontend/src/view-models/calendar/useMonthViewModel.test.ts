@@ -97,6 +97,8 @@ function render(
     (props: { month: string; start: string }) =>
       useMonthViewModel({
         timeZone: zone,
+        days: 42,
+        selectedDate: null,
         ...props,
         calendars,
         hiddenCalendarIds: [],
@@ -135,8 +137,8 @@ describe("useMonthViewModel", () => {
       inMonth: true,
       label: "Tuesday, December 8",
     });
-    expect(weekdays[0]).toEqual({ short: "Sun", long: "Sunday" });
-    expect(weekdays[6].short).toBe("Sat");
+    expect(weekdays[0]).toEqual({ narrow: "S", long: "Sunday" });
+    expect(weekdays[6]).toEqual({ narrow: "S", long: "Saturday" });
   });
 
   it("makes today the active cell in its month, otherwise the 1st", () => {

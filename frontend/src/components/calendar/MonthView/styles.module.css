@@ -1,5 +1,12 @@
 .grid {
   display: grid;
+}
+
+.header {
+  composes: header from "../CalendarDateStrip/styles.module.css";
+}
+
+.weeks {
   border: var(--border-default);
   border-radius: var(--radius-control);
   overflow: hidden;
@@ -15,20 +22,18 @@
 }
 
 .weekday {
-  padding: var(--space-2) var(--space-1);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-muted);
-  text-align: center;
+  display: grid;
+  place-items: center;
 }
 
 .cell {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-1);
   min-height: 6.5rem;
   min-width: 0;
-  padding: var(--space-1);
+  padding: var(--space-1) 0;
   background: var(--color-surface);
 }
 
@@ -43,40 +48,25 @@
 
 .outside {
   background: var(--color-surface-sunken);
-}
-
-.outside .dayNumber {
   color: var(--color-text-muted);
 }
 
 .dayNumber {
-  align-self: flex-start;
-  min-width: var(--space-6);
-  padding: 0 var(--space-1);
-  font: inherit;
-  font-size: var(--font-size-xs);
-  color: var(--color-text);
+  padding: 0;
+  color: inherit;
   background: none;
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: 50%;
   cursor: pointer;
 }
 
-.dayNumber:focus-visible {
-  outline: var(--focus-ring);
-}
-
-.today .dayNumber {
-  color: var(--color-on-selected);
-  background: var(--color-selected);
-  font-weight: var(--font-weight-semibold);
-}
-
 .chips {
+  align-self: stretch;
+  margin-inline: var(--space-1);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 2px;
-  margin: 0;
+  margin-block: 0;
   padding: 0;
   list-style: none;
 }
@@ -183,7 +173,6 @@
     min-height: 8rem;
   }
 
-  .dayNumber,
   .more {
     min-width: 1.75rem;
     min-height: 1.75rem;
@@ -195,24 +184,37 @@
   }
 }
 
-/* Phones (as `compactQuery`): the cell is the target and its events are colour bars. */
+.agenda {
+  composes: day from "../AgendaView/styles.module.css";
+  margin-top: var(--space-4);
+}
+
+/* Phones (as `compactQuery`): each cell selects the agenda below the grid. */
 @media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
+  .header {
+    padding-bottom: 2px;
+  }
+
+  .weeks {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .cell + .cell {
+    border-left: 0;
+  }
+
+  .row:first-child .cell {
+    padding-top: 0;
+  }
+
   .cell {
-    min-height: 4.5rem;
+    min-height: 2.8125rem;
+    padding: var(--space-1) 0 0;
+    gap: 2px;
+    background: transparent;
     cursor: pointer;
     -webkit-touch-callout: none;
     user-select: none;
-  }
-
-  .dayNumber,
-  .more {
-    min-width: 0;
-    min-height: 0;
-  }
-
-  .bar {
-    min-height: var(--space-1);
-    padding: 0;
-    background: var(--chip-color);
   }
 }

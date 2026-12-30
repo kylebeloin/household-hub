@@ -3,17 +3,23 @@ import { calendarEvents } from "../../contexts/calendar";
 import { useResourceStore, useResourceValue } from "../../contexts/household";
 import type { CalendarEventOccurrence, ICalendar } from "../../models";
 import { Temporal } from "../../utils/time";
-import { formatDay, formatTime, timeLabel } from "./calendarTime";
-import { monthGridDays, startOfWeek } from "./calendarLayout";
-import { groupByDay } from "./groupByDay";
-
-/** Chips a cell shows before "+N more". */
-export const monthCellLimit = 3;
+import {
+  formatDay,
+  formatTime,
+  formatWeekdayInitial,
+  timeLabel,
+} from "./calendarTime";
+import { startOfWeek } from "./calendarLayout";
+import { datePreviewLimit, groupByDay } from "./groupByDay";
+import { agendaItems } from "./useAgendaViewModel";
 
 interface IMonthOptions {
   timeZone: string;
   /** First day of the grid, `YYYY-MM-DD`. */
   start: string;
+  days: number;
+  /** Compact Month shows this day's agenda; the desktop grid has no selection. */
+  selectedDate: string | null;
   /** The month shown, `YYYY-MM`; days outside it are dimmed. */
   month: string;
   calendars: ICalendar[];
@@ -50,10 +56,12 @@ const arrowSteps: Record<string, number> = {
   ArrowDown: 7,
 };
 
-/** A six-week grid of the month's occurrences, with one keyboard-active cell. */
+/** Keyboard focus moves independently of the date selected for the agenda. */
 export function useMonthViewModel({
   timeZone,
   start,
+  days: dayCount,
+  selectedDate,
   month,
   calendars,
   hiddenCalendarIds,
@@ -61,7 +69,7 @@ export function useMonthViewModel({
   const occurrences = useResourceValue(calendarEvents);
   const store = useResourceStore(calendarEvents);
   const first = Temporal.PlainDate.from(start);
-  const last = first.add({ days: monthGridDays - 1 });
+  const last = first.add({ days: dayCount - 1 });
   const today = Temporal.Now.plainDateISO(timeZone);
   const byDay = groupByDay(occurrences, {
     timeZone,
@@ -70,17 +78,29 @@ export function useMonthViewModel({
     calendars,
     hiddenCalendarIds,
   });
-  const defaultActive = today.toString().startsWith(month)
-    ? today.toString()
-    : `${month}-01`;
-  const [activeDate, setActiveDate] = useState(defaultActive);
+  const selected = selectedDate ? Temporal.PlainDate.from(selectedDate) : null;
+  const agenda = selected && {
+    date: selected.toString(),
+    label: selected.toLocaleString(undefined, { weekday: "long" }),
+    dateLabel: String(selected.day),
+    items: agendaItems(
+      byDay.get(selected.toString()) ?? [],
+      calendars.find((calendar) => !calendar.readOnly)?.id,
+    ),
+  };
+  const defaultActive =
+    selectedDate ??
+    (today.toString().startsWith(month) ? today.toString() : `${month}-01`);
+  const [activeDate, setActiveDate] = useState<string | null>(null);
   // A grid change (another month, or a reload) can leave the chosen day outside it.
   const active =
-    activeDate >= first.toString() && activeDate <= last.toString()
+    activeDate &&
+    activeDate >= first.toString() &&
+    activeDate <= last.toString()
       ? activeDate
       : defaultActive;
 
-  const days: IMonthDay[] = Array.from({ length: monthGridDays }, (_, i) => {
+  const days: IMonthDay[] = Array.from({ length: dayCount }, (_, i) => {
     const day = first.add({ days: i });
     const date = day.toString();
     const entries = byDay.get(date) ?? [];
@@ -90,8 +110,8 @@ export function useMonthViewModel({
       label: formatDay(day),
       isToday: day.equals(today),
       inMonth: date.startsWith(month),
-      moreCount: Math.max(0, entries.length - monthCellLimit),
-      chips: entries.slice(0, monthCellLimit).map((entry) => {
+      moreCount: Math.max(0, entries.length - datePreviewLimit),
+      chips: entries.slice(0, datePreviewLimit).map((entry) => {
         const time =
           entry.startsAtTime && entry.span.start
             ? formatTime(entry.span.start)
@@ -115,7 +135,7 @@ export function useMonthViewModel({
   const weekdays = Array.from({ length: 7 }, (_, i) => {
     const day = weekStart.add({ days: i });
     return {
-      short: day.toLocaleString(undefined, { weekday: "short" }),
+      narrow: formatWeekdayInitial(day),
       long: day.toLocaleString(undefined, { weekday: "long" }),
     };
   });
@@ -128,12 +148,13 @@ export function useMonthViewModel({
     else if (key === "Home") target = offset - (offset % 7);
     else if (key === "End") target = offset - (offset % 7) + 6;
     else return null;
-    const clamped = Math.min(monthGridDays - 1, Math.max(0, target));
+    const clamped = Math.min(dayCount - 1, Math.max(0, target));
     return first.add({ days: clamped }).toString();
   }
 
   return {
-    weeks: Array.from({ length: monthGridDays / 7 }, (_, week) =>
+    agenda,
+    weeks: Array.from({ length: dayCount / 7 }, (_, week) =>
       days.slice(week * 7, week * 7 + 7),
     ),
     weekdays,

@@ -1,5 +1,7 @@
 /* :where() keeps specificity at zero so a consumer's className always overrides the surface, whatever the stylesheet order. */
 :where(.card) {
+  position: relative;
+  isolation: isolate;
   padding: var(--card-padding);
   background: var(--card-background);
   border: var(--card-border);
@@ -12,12 +14,7 @@
 }
 
 /* Blur the backing layer, not the containing block of fixed add buttons. */
-:where(:global(:root[data-theme-family="aurora"]) .card) {
-  position: relative;
-  isolation: isolate;
-}
-
-:where(:global(:root[data-theme-family="aurora"]) .card)::before {
+:where(.card)::before {
   content: "";
   position: absolute;
   inset: 0;

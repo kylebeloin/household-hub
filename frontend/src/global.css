@@ -18,8 +18,7 @@
   --toast-width: 24rem;
   --page-gutter: var(--space-6);
   --app-bar-height: 3.5rem;
-  --tab-bar-height: 3.75rem;
-  --rail-width: 5rem;
+  --tab-bar-height: calc(var(--tap-target) + 0.75rem + var(--space-4));
   --add-button-size: 3.5rem;
 
   /* Surfaces */
@@ -35,6 +34,8 @@
   --focus-ring-offset: 3px;
   /* The smallest thing a finger should have to hit; applied under (pointer: coarse). */
   --tap-target: 2.75rem;
+  --icon-button-size: 2.25rem;
+  --button-icon-size: 1.125rem;
 
   /* Overlays: modals, sheets, popovers and tooltips */
   --overlay-padding: var(--space-5);
@@ -52,6 +53,7 @@
 
   /* Type */
   --font-size-2xs: 0.75rem;
+  --font-size-action: 0.8125rem;
   --font-size-xs: 0.875rem;
   --font-size-sm: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
   --font-size-md: clamp(1.1rem, 1.05rem + 0.25vw, 1.25rem);
@@ -71,7 +73,6 @@
 
   /* Stacking */
   --z-skip-link: 1;
-  --z-calendar-header: 2;
   --z-add-button: 3;
   --z-toast: 10;
 
@@ -99,6 +100,12 @@
   :root {
     --page-gutter: var(--space-4);
     --card-padding: var(--space-4);
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --icon-button-size: var(--tap-target);
   }
 }
 

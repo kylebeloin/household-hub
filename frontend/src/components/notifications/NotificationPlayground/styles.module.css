@@ -1,6 +1,5 @@
 .card {
   margin-top: var(--space-10);
-  max-width: var(--card-max-width);
 }
 .title {
   font-size: var(--font-size-md);

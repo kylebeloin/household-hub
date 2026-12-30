@@ -1,10 +1,11 @@
 import type { ComponentProps, ReactNode } from "react";
+import { classes } from "../../../utils/styles/classes";
 import { Tooltip } from "../../overlays";
 import styles from "./styles.module.css";
 
 interface IIconButtonProps extends Omit<
   ComponentProps<"button">,
-  "aria-label" | "className" | "children" | "type"
+  "aria-label" | "children" | "type"
 > {
   /** The accessible name, also shown as a tooltip on hover. */
   label: string;
@@ -20,6 +21,7 @@ interface IIconButtonProps extends Omit<
 export function IconButton({
   label,
   children,
+  className,
   type = "button",
   danger = false,
   variant,
@@ -31,9 +33,10 @@ export function IconButton({
         <button
           {...buttonProps}
           {...trigger}
-          className={
-            danger ? styles.danger : variant ? styles[variant] : styles.button
-          }
+          className={classes(
+            danger ? styles.danger : variant ? styles[variant] : styles.button,
+            className,
+          )}
           type={type}
           aria-label={label}
         >

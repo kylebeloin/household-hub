@@ -1,14 +1,14 @@
 import type { CSSProperties } from "react";
 import { readableTextColor } from "../../../utils/styles/readableTextColor";
 
-// Classic's member colours, for the colour input that needs a literal default.
+// Default light palette for colour inputs when CSS values cannot be resolved.
 const fallbackColors = [
-  "#315d8a",
-  "#805392",
-  "#a43f52",
-  "#39745e",
-  "#8b5a28",
-  "#526377",
+  "#3c67e9",
+  "#7047eb",
+  "#b520e6",
+  "#e0662b",
+  "#6f8ff5",
+  "#9a7cf3",
 ];
 
 /** The member token (1 to 6) a user without a chosen colour is drawn in. */

@@ -1,10 +1,18 @@
 /* Aurora (Volt) palette. Prism builds on these values, so they also apply under data-palette="prism". */
 /* [data-theme-preview] lets the Appearance swatches render this palette inside any theme. */
 
-:is(:root, [data-theme-preview]):is(
-  [data-palette="volt"],
-  [data-palette="prism"]
-) {
+:root,
+[data-theme-preview] {
+  --color-link: var(--color-text-accent);
+  --color-hover: color-mix(
+    in srgb,
+    var(--color-accent) 9%,
+    var(--color-background)
+  );
+  --color-focus: light-dark(#bc6817, #f0a35e);
+  --color-selected-edge-start: transparent;
+  --color-selected-edge-end: transparent;
+  --hero-fill: var(--color-hero-surface);
   --color-background: light-dark(#f3f5f7, #0d1217);
   --color-surface: light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.07));
   --color-surface-opaque: light-dark(#ffffff, #18212b);
@@ -88,9 +96,8 @@
   --progress-fill: linear-gradient(90deg, #deebb7, #c8de87);
 }
 
-:root[data-scheme="dark"]:is([data-palette="volt"], [data-palette="prism"]),
-:root[data-scheme="dark"]
-  [data-theme-preview]:is([data-palette="volt"], [data-palette="prism"]) {
+:root[data-scheme="dark"],
+:root[data-scheme="dark"] [data-theme-preview] {
   --background-decoration:
     radial-gradient(circle at 0 0, #22300f, transparent 45%),
     radial-gradient(circle at 100% 22%, #15243a, transparent 48%),

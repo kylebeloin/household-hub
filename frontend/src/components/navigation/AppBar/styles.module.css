@@ -1,22 +1,11 @@
 .bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
   min-height: calc(var(--app-bar-height) + env(safe-area-inset-top));
-  padding: env(safe-area-inset-top)
-    max(var(--page-gutter), env(safe-area-inset-right)) 0
-    max(var(--page-gutter), env(safe-area-inset-left));
-  background: var(--color-surface-opaque);
-  border-bottom: var(--border-default);
+  padding: calc(env(safe-area-inset-top) + var(--space-2)) var(--frame-right) 0
+    var(--frame-left);
 }
 .title {
   flex: 1;
   min-width: 0;
-}
-
-:global(:root[data-theme-family="aurora"]) .bar {
-  background: transparent;
-  border: 0;
-  padding-top: calc(env(safe-area-inset-top) + var(--space-2));
 }

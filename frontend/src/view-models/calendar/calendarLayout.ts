@@ -18,9 +18,6 @@ export type CalendarView = (typeof CalendarView)[keyof typeof CalendarView];
 /** Weeks start on Sunday (Temporal's `dayOfWeek` 7). */
 export const weekStartsOn = 7;
 
-/** A month grid always shows six weeks, so its height does not jump between months. */
-export const monthGridDays = 42;
-
 /** Phones show this many days in the week view, starting on the chosen day; seven columns are too narrow to read. */
 export const compactWeekDays = 3;
 
@@ -59,11 +56,14 @@ export function layoutFor(
 ): ICalendarLayout {
   if (view === CalendarView.Month) {
     const first = anchor.with({ day: 1 });
+    const start = startOfWeek(first);
+    const daysInGrid = first.since(start).days + first.daysInMonth;
     const containsToday =
       today.year === first.year && today.month === first.month;
     return {
-      start: startOfWeek(first),
-      days: monthGridDays,
+      start,
+      // Keep the desktop grid stable; leave room for the phone's agenda.
+      days: compact ? Math.ceil(daysInGrid / 7) * 7 : 42,
       label: first.toLocaleString(undefined, {
         month: "long",
         year: needsYear(first) ? "numeric" : undefined,
@@ -72,7 +72,7 @@ export function layoutFor(
       previous: first.subtract({ months: 1 }),
       next: first.add({ months: 1 }),
       containsToday,
-      newEventDate: containsToday ? today : first,
+      newEventDate: compact ? anchor : containsToday ? today : first,
       month: first.toString().slice(0, 7),
     };
   }

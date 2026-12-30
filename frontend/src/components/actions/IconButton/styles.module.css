@@ -4,8 +4,8 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
   padding: 0;
   color: var(--color-link);
   background: var(--color-surface);
@@ -43,8 +43,8 @@
 
 .icon {
   display: flex;
-  width: 1.125rem;
-  height: 1.125rem;
+  width: var(--button-icon-size);
+  height: var(--button-icon-size);
 }
 
 .button:disabled {
@@ -55,11 +55,4 @@
 .button:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
-}
-
-@media (pointer: coarse) {
-  .button {
-    width: var(--tap-target);
-    height: var(--tap-target);
-  }
 }

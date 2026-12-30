@@ -11,7 +11,7 @@ export function PageFallback() {
       <div className={styles.heading}>
         <Skeleton width="12rem" />
       </div>
-      <Card as="div" className={styles.card}>
+      <Card as="div">
         <SkeletonText lines={3} />
       </Card>
     </LoadingRegion>

@@ -79,7 +79,6 @@ function render(
   occurrences: CalendarEventOccurrence[],
   start: string,
   days = 1,
-  aurora = false,
 ) {
   const store = {
     promise: Promise.resolve(occurrences),
@@ -102,7 +101,6 @@ function render(
         timeZone: zone,
         start,
         days,
-        aurora,
         calendars,
         hiddenCalendarIds: [],
       }),
@@ -133,13 +131,15 @@ describe("useTimeGridViewModel", () => {
     ]);
     expect(grid.days[2]).toMatchObject({
       isToday: true,
-      weekday: "Tue",
+      weekday: "T",
       dayNumber: 8,
       label: "Tuesday, December 8",
     });
     expect(grid.hours).toHaveLength(24);
-    expect(grid.hours[0]).toMatch(/^12\sAM$/);
-    expect(grid.hours[13]).toMatch(/^1\sPM$/);
+    expect(grid.hours[0].full).toMatch(/^12\sAM$/);
+    expect(grid.hours[12].short).toMatch(/^12\sPM$/);
+    expect(grid.hours[13].short).toBe("1");
+    expect(grid.hours[13].full).toMatch(/^1\sPM$/);
     expect(grid.nowTop).toBe(50);
     expect(grid.hasAllDay).toBe(false);
   });
@@ -155,11 +155,9 @@ describe("useTimeGridViewModel", () => {
         timed("lesson", "2026-12-12T17:00:00Z", "2026-12-12T18:00:00Z"),
       ],
       "2026-12-08",
-      1,
-      true,
     );
     expect(
-      grid.week?.filter((day) => day.hasEvents).map((day) => day.date),
+      grid.week?.filter((day) => day.dots.length).map((day) => day.date),
     ).toEqual(["2026-12-06", "2026-12-07", "2026-12-12"]);
     expect(grid.days).toHaveLength(1);
     expect(grid.days[0].blocks).toEqual([]);
@@ -175,8 +173,8 @@ describe("useTimeGridViewModel", () => {
       ],
       "2026-12-08",
       3,
-      true,
     );
+    expect(grid.days.map((day) => day.dots.length)).toEqual([1, 2, 2]);
     expect(grid.bands).toMatchObject([
       { title: "trip", column: 1, span: 2 },
       { title: "overnight", column: 2, span: 2 },
@@ -184,15 +182,13 @@ describe("useTimeGridViewModel", () => {
     ]);
   });
 
-  it("keeps close short events in separate tap targets in Aurora", () => {
+  it("keeps close short events in separate tap targets", () => {
     const grid = render(
       [
         timed("first", "2026-12-08T14:00:00Z", "2026-12-08T14:10:00Z"),
-        timed("second", "2026-12-08T14:30:00Z", "2026-12-08T14:45:00Z"),
+        timed("second", "2026-12-08T14:45:00Z", "2026-12-08T15:00:00Z"),
       ],
       "2026-12-08",
-      1,
-      true,
     );
     expect(grid.days[0].blocks).toMatchObject([
       { left: 0, width: 50 },
@@ -205,13 +201,12 @@ describe("useTimeGridViewModel", () => {
       [timed("swim", "2026-12-08T14:00:00Z", "2026-12-08T15:30:00Z")],
       "2026-12-08",
     ).days;
-    expect(day.allDay).toEqual([]);
     expect(day.blocks).toHaveLength(1);
     const [block] = day.blocks;
     expect(block.top).toBeCloseTo(percent(9 * 60));
     expect(block.height).toBeCloseTo(percent(90));
     expect(block).toMatchObject({ left: 0, width: 100, title: "swim" });
-    expect(block.time).toMatch(/^9:00\sAM – 10:30\sAM$/);
+    expect(block.startTime).toMatch(/^9:00\sAM$/);
     expect(block.label).toMatch(/^swim, 9:00\sAM – 10:30\sAM, Family$/);
   });
 
@@ -238,7 +233,7 @@ describe("useTimeGridViewModel", () => {
       [timed("call", "2026-12-08T14:00:00Z", "2026-12-08T14:05:00Z")],
       "2026-12-08",
     ).days;
-    expect(day.blocks[0].height).toBeCloseTo(percent(20));
+    expect(day.blocks[0].height).toBeCloseTo(percent(48));
   });
 
   it("keeps a minimum-height block inside the day", () => {
@@ -251,15 +246,16 @@ describe("useTimeGridViewModel", () => {
   });
 
   it("runs an event ending at midnight to the bottom of its day", () => {
-    const [day, next] = render(
+    const grid = render(
       [timed("late", "2026-12-09T04:00:00Z", "2026-12-09T05:00:00Z")],
       "2026-12-08",
       2,
-    ).days;
+    );
+    const [day, next] = grid.days;
     expect(day.blocks[0].top).toBeCloseTo(percent(23 * 60));
     expect(day.blocks[0].height).toBeCloseTo(percent(60));
     expect(next.blocks).toEqual([]);
-    expect(next.allDay).toEqual([]);
+    expect(grid.bands).toEqual([]);
   });
 
   it("puts all-day and overnight events in the all-day row", () => {
@@ -274,9 +270,9 @@ describe("useTimeGridViewModel", () => {
     expect(grid.hasAllDay).toBe(true);
     const [day, next] = grid.days;
     expect(day.blocks).toEqual([]);
-    expect(day.allDay.map((chip) => chip.title)).toEqual(["holiday", "party"]);
-    expect(day.allDay[1].label).toMatch(/^party, From 10:00\sPM, Family$/);
-    expect(next.allDay[0].label).toMatch(/^party, Until 2:00\sAM, Family$/);
+    expect(next.blocks).toEqual([]);
+    expect(grid.bands.map((chip) => chip.title)).toEqual(["holiday", "party"]);
+    expect(grid.bands[1].label).toMatch(/^party, From 10:00\sPM, Family, /);
   });
 });
 

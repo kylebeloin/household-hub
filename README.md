@@ -255,18 +255,26 @@ wrap these.
 
 ## Themes
 
-Settings > Appearance picks a theme (Classic, Aurora, Aurora Prism) and a
-light, dark or system mode. The choice is saved on the device only, and
-`public/theme-boot.js` applies it before first paint. Add `?theme=<id>` to a
-URL to preview a theme without saving it. Set `VITE_DEFAULT_THEME` (for
-example `aurora`) when building the frontend to change the default for
-devices that haven't chosen one.
+Settings > Appearance picks a palette (Aurora by default, or Aurora Prism)
+and a light, dark or system mode. The choice is saved on the device only,
+and `public/theme-boot.js` applies it before first paint. Saved Classic
+preferences migrate to Aurora without changing the mode.
+Add `?theme=aurora` or `?theme=aurora-prism` to a URL to preview a palette
+without saving it. Set `VITE_DEFAULT_THEME=aurora-prism` when building the
+frontend to change the default for devices that haven't chosen one.
 
 Aurora and Aurora Prism share a floating dock (a side rail on wide screens).
-Open **More** for Home, Chores, settings and account actions. In Calendar,
-the current-view icon beside the month expands the view choices and date
-navigation. The filter icon to its right opens calendar visibility and
-management separately. Classic keeps its labelled navigation and toolbar.
+Page headings, content and floating actions share the same edges, with a
+maximum content width of 1120px. Open **More** for Home, Chores, settings
+and account actions. In Calendar, the underline below the month marks the
+active view. Choose a view or use the arrows to move between date ranges.
+In Month on phones, tap a date to see its agenda below the grid. The selected
+date also becomes the starting date for a new event.
+Day and Week fill the available height. Scroll the timeline to bring the
+last hour clear of the floating add button.
+**Today** appears beside the filter when away from today. A dot on the
+filter means some calendars are hidden. An amber dot indicates unsaved
+visibility changes, even if all calendars are currently shown.
 
 `npm run test:e2e:visual` compares every main page in each theme and scheme
 with the baselines in `e2e/tests/theme-visual.spec.ts-snapshots`. Baselines are

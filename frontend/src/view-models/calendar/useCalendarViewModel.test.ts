@@ -67,7 +67,7 @@ function userWith(timezone: string | null): IUser {
 
 let compact = false;
 
-function render(url = "/", user = userWith(null), dayWeekStrip = false) {
+function render(url = "/", user = userWith(null)) {
   const updateSettings = jest.fn<
     (user: IUser, input: IUserSettingsInput) => Promise<void>
   >(async () => {});
@@ -109,7 +109,7 @@ function render(url = "/", user = userWith(null), dayWeekStrip = false) {
       ),
     );
   const { result } = renderHook(
-    () => ({ vm: useCalendarViewModel(dayWeekStrip), location: useLocation() }),
+    () => ({ vm: useCalendarViewModel(), location: useLocation() }),
     { wrapper },
   );
   return { result, updateSettings, user };
@@ -144,7 +144,7 @@ describe("useCalendarViewModel", () => {
       days: 14,
       month: null,
       isToday: true,
-      todayDay: 8,
+      yearLabel: null,
       stepLabel: "two weeks",
       compact: false,
     });
@@ -160,16 +160,11 @@ describe("useCalendarViewModel", () => {
     const { vm } = render("/", userWith("Asia/Tokyo")).result.current;
     expect(vm.timeZone).toBe("Asia/Tokyo");
     expect(vm.start).toBe("2026-12-09");
-    expect(vm.todayDay).toBe(9);
   });
 
-  it("requests the whole week only when Day has a week strip", () => {
+  it("requests the whole week for Day's week strip", () => {
     const url = "/?view=day&date=2026-12-08";
-    expect(render(url).result.current.vm.range).toEqual({
-      from: "2026-12-07T05:00:00Z",
-      to: "2026-12-10T05:00:00Z",
-    });
-    const { vm } = render(url, userWith(null), true).result.current;
+    const { vm } = render(url).result.current;
     expect(vm.days).toBe(1);
     expect(vm.range).toEqual({
       from: "2026-12-05T05:00:00Z",
@@ -184,6 +179,7 @@ describe("useCalendarViewModel", () => {
       start: "2026-12-27",
       days: 42,
       month: "2027-01",
+      yearLabel: "2027",
       rangeLabel: "January 2027",
       isToday: false,
     });
@@ -240,6 +236,28 @@ describe("useCalendarViewModel", () => {
       mode: "create",
       date: "2026-12-08",
     });
+  });
+
+  it("keeps the selected phone date in Month without changing the query range", () => {
+    compact = true;
+    const { result } = render("/?view=month");
+    const range = result.current.vm.range;
+    act(() => result.current.vm.showMonth("2026-12-10"));
+    expect(result.current.location.search).toBe("?view=month&date=2026-12-10");
+    expect(result.current.vm).toMatchObject({
+      range,
+      days: 35,
+      isToday: false,
+      selectedMonthDate: "2026-12-10",
+    });
+    act(() => result.current.vm.openCreate());
+    expect(result.current.vm.editor).toEqual({
+      mode: "create",
+      date: "2026-12-10",
+    });
+    act(() => result.current.vm.goToToday());
+    expect(result.current.vm.isToday).toBe(true);
+    expect(result.current.vm.selectedMonthDate).toBe("2026-12-08");
   });
 
   it("shows fewer days a week on phones", () => {

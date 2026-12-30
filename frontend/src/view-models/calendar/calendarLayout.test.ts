@@ -52,6 +52,16 @@ describe("startOfWeek", () => {
 
 describe("layoutFor", () => {
   describe("month", () => {
+    it.each([
+      ["2026-02-28", 28],
+      ["2026-12-08", 35],
+      ["2026-05-31", 42],
+    ] as const)("fits compact %s into %i days", (anchor, days) => {
+      const layout = layoutFor(CalendarView.Month, date(anchor), today, true);
+      expect(layout.days).toBe(days);
+      expect(layout.newEventDate.toString()).toBe(anchor);
+    });
+
     it("shows six weeks from the Sunday before the 1st", () => {
       const layout = layoutFor(CalendarView.Month, date("2026-12-20"), today);
       expect(layout).toMatchObject({

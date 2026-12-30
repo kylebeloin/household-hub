@@ -6,7 +6,6 @@ function themeAttributes(page: Page) {
   return page.evaluate(() => {
     const root = document.documentElement;
     return {
-      family: root.dataset.themeFamily,
       palette: root.dataset.palette,
       scheme: root.dataset.scheme,
       colorScheme: root.style.colorScheme,
@@ -14,7 +13,7 @@ function themeAttributes(page: Page) {
   });
 }
 
-test("applies the saved theme in the production build before first paint", async ({
+test("applies Aurora before first paint and migrates a saved Classic choice", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "light" });
@@ -45,7 +44,7 @@ test("applies the saved theme in the production build before first paint", async
     JSON.parse(sessionStorage.getItem("first-paint-theme") ?? "null"),
   );
   expect(firstPaint).toEqual({
-    palette: "classic",
+    palette: "volt",
     scheme: "dark",
     colorScheme: "dark",
   });
@@ -55,10 +54,16 @@ test("applies the saved theme in the production build before first paint", async
         () => getComputedStyle(document.documentElement).backgroundColor,
       ),
     )
-    .toBe("rgb(15, 23, 21)");
+    .toBe("rgb(13, 18, 23)");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("hh.theme")))
+    .toBe(JSON.stringify({ theme: "aurora", scheme: "dark" }));
 });
 
-test("falls back to Classic for an unknown saved theme", async ({ page }) => {
+test("falls back to Aurora and the system scheme for an unknown saved theme", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.addInitScript(() =>
     localStorage.setItem(
       "hh.theme",
@@ -69,9 +74,9 @@ test("falls back to Classic for an unknown saved theme", async ({ page }) => {
   await page.goto(`${previewURL}/login`);
 
   expect(await themeAttributes(page)).toMatchObject({
-    family: "classic",
-    palette: "classic",
-    scheme: "light",
+    palette: "volt",
+    scheme: "dark",
+    colorScheme: "light dark",
   });
 });
 
@@ -151,7 +156,7 @@ test("every palette's colour roles meet their contrast targets", async ({
 
     const root = document.documentElement;
     const found: string[] = [];
-    for (const palette of ["classic", "volt", "prism"]) {
+    for (const palette of ["volt", "prism"]) {
       for (const scheme of ["light", "dark"]) {
         root.dataset.palette = palette;
         root.dataset.scheme = scheme;
@@ -198,7 +203,7 @@ test("picks each theme and mode in settings and keeps them on this device", asyn
   const names = await themes.evaluateAll((inputs) =>
     inputs.map((input) => (input as HTMLInputElement).value),
   );
-  expect(names).toContain("classic");
+  expect(names).toEqual(["aurora", "aurora-prism"]);
 
   // The radios are visually hidden; people pick the labelled swatch.
   const pick = (name: string) =>
@@ -209,11 +214,11 @@ test("picks each theme and mode in settings and keeps them on this device", asyn
   for (const name of names) {
     await pick(name);
     await expect(appearance.locator(`input[value="${name}"]`)).toBeChecked();
-    const { family, palette } = await themeAttributes(page);
-    expect(family).toBe(name === "classic" ? "classic" : "aurora");
+    const palette = name === "aurora" ? "volt" : "prism";
+    expect(await themeAttributes(page)).toMatchObject({ palette });
     await page.reload();
     await expect(appearance.locator(`input[value="${name}"]`)).toBeChecked();
-    expect(await themeAttributes(page)).toMatchObject({ family, palette });
+    expect(await themeAttributes(page)).toMatchObject({ palette });
   }
 
   await appearance.getByRole("button", { name: "Dark" }).click();
@@ -236,5 +241,5 @@ test("picks each theme and mode in settings and keeps them on this device", asyn
     .poll(() => themeAttributes(page).then((theme) => theme.scheme))
     .toBe("dark");
 
-  await pick("classic");
+  await pick("aurora");
 });

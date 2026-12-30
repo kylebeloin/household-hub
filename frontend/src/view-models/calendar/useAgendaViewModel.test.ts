@@ -108,7 +108,7 @@ describe("useAgendaViewModel", () => {
     ]);
     expect(agenda.days[0]).toMatchObject({
       label: "Today",
-      dateLabel: "Thu, Dec 31",
+      dateLabel: null,
     });
     expect(agenda.days[1]).toMatchObject({ label: "Fri", dateLabel: "1" });
     expect(agenda.days[1].items.map((item) => item.title)).toEqual(["brunch"]);
@@ -137,8 +137,10 @@ describe("useAgendaViewModel", () => {
       },
     ]);
     expect(
-      agenda.week.filter((day) => day.hasEvents).map((day) => day.date),
+      agenda.week.filter((day) => day.dots.length).map((day) => day.date),
     ).toEqual(["2026-12-29", "2026-12-30", "2026-12-31"]);
+    expect(agenda.week[3]).toMatchObject({ selected: true, isToday: false });
+    expect(agenda.week[4]).toMatchObject({ selected: false, isToday: true });
     expect(agenda.days.map((day) => day.date)).toEqual(["2026-12-30"]);
     expect(agenda.days[0].items[0].dateSpan).toMatch(/^Dec 29\s–\s31$/);
   });

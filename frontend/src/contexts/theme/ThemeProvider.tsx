@@ -4,7 +4,7 @@ import {
   useSyncExternalStore,
   type PropsWithChildren,
 } from "react";
-import { themeOption, themeOptions } from "../../models";
+import { themeOptions } from "../../models";
 import { ThemeService } from "../../services/theme";
 import { applyTheme, watchSystemScheme } from "./applyTheme";
 import { ThemeContext } from "./ThemeContext";
@@ -23,7 +23,6 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   const value = useMemo(
     () => ({
       theme,
-      family: themeOption(theme.theme).family,
       options: themeOptions,
       setTheme: ThemeService.setTheme,
     }),

@@ -109,7 +109,16 @@ test("to-do assignee panels slide the way the tab moved", async ({ page }) => {
   };
   const buttonBefore = await page.screenshot({ clip: buttonCenter });
   const navigation = page.getByRole("navigation", { name: "Main navigation" });
-  const navigationBefore = await navigation.screenshot();
+  const dock = await navigation.getByRole("list").boundingBox();
+  if (!dock) throw new Error("The navigation dock is missing");
+  // The curved ends can rasterize differently in a transition snapshot.
+  const dockCenter = {
+    x: dock.x + dock.height / 2,
+    y: dock.y,
+    width: dock.width - dock.height,
+    height: dock.height,
+  };
+  const navigationBefore = await page.screenshot({ clip: dockCenter });
 
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Animation.enable");
@@ -137,7 +146,7 @@ test("to-do assignee panels slide the way the tab moved", async ({ page }) => {
     await seekTabSlide(page);
     const buttonDuring = await page.screenshot({ clip: buttonCenter });
     expect(
-      (await navigation.screenshot()).equals(navigationBefore),
+      (await page.screenshot({ clip: dockCenter })).equals(navigationBefore),
       "Sliding rows must not paint over the navigation bar",
     ).toBe(true);
     expect
@@ -184,13 +193,13 @@ test("main navigation receives pointer input during a to-do tab slide", async ({
         ":active-view-transition-type(tabs-next)",
       ),
     );
-    await page.getByRole("link", { name: "Chores", exact: true }).click({
+    await page.getByRole("link", { name: "Calendar", exact: true }).click({
       timeout: 2000,
     });
   } finally {
     await cdp.send("Animation.setPlaybackRate", { playbackRate: 1 });
   }
-  await expect(page).toHaveURL(/\/chores$/);
+  await expect(page).toHaveURL(/\/calendar$/);
 });
 
 for (const reducedMotion of ["no-preference", "reduce"] as const) {

@@ -1,25 +1,23 @@
 import {
   useLayoutEffect,
   useRef,
+  useState,
   type CSSProperties,
   type MouseEvent,
 } from "react";
-import { useTheme } from "../../../contexts/theme";
 import type { CalendarEventOccurrence, ICalendar } from "../../../models";
 import type { IOverlayRect } from "../../../utils/overlay";
 import {
   useTimeGridViewModel,
   type ITimeGridChip,
 } from "../../../view-models/calendar";
-import { classes } from "../../../utils/styles/classes";
-import { readableTextColor } from "../../../utils/styles/readableTextColor";
 import { RepeatIcon } from "../../icons";
-import { AgendaWeek } from "../AgendaView";
+import { CalendarDateStrip } from "../CalendarDateStrip";
 import { ReadOnlyMark } from "../ReadOnlyMark";
 import styles from "./styles.module.css";
 
 /** The hour scrolled into view when the grid opens and today is not shown. */
-const firstVisibleHour = 7;
+const defaultHour = 7;
 /** Clicking empty time picks the slot it falls in, rounded down to this many minutes. */
 const slotMinutes = 30;
 
@@ -33,10 +31,10 @@ interface ITimeGridProps {
   /** Adds an event at the tapped slot; `anchor` is the point tapped. */
   onCreate: (date: string, time: string, anchor: IOverlayRect) => void;
   /** Opens a date from a column heading or the Day week strip. */
-  onShowDay?: (date: string) => void;
+  onShowDay: (date: string) => void;
 }
 
-function AuroraTitle({ chip }: { chip: ITimeGridChip }) {
+function EventTitle({ chip }: { chip: ITimeGridChip }) {
   return (
     <span className={styles.caption}>
       <span className={styles.blockTitle}>{chip.title}</span>
@@ -78,154 +76,89 @@ export function TimeGrid({
   onShowDay,
   ...options
 }: ITimeGridProps) {
-  const aurora = useTheme().family === "aurora";
-  const vm = useTimeGridViewModel({ ...options, aurora });
+  const vm = useTimeGridViewModel(options);
   const scroller = useRef<HTMLDivElement>(null);
   const timeline = useRef<HTMLDivElement>(null);
-  const initialTop = useRef(vm.nowTop);
+  const hourLabel = useRef<HTMLLIElement>(null);
+  const [initialHour] = useState(() =>
+    vm.nowTop === null
+      ? defaultHour
+      : Math.max(0, Math.floor((vm.nowTop * 24) / 100) - 2),
+  );
+  // When the whole day fits, setting scrollTop never fires a scroll event.
+  const [firstHour, setFirstHour] = useState(0);
 
   useLayoutEffect(() => {
     const element = scroller.current;
-    if (!element) return;
-    if (aurora && timeline.current) {
-      // Leave the first hour label clear of the sticky header.
-      const hour =
-        initialTop.current === null
-          ? firstVisibleHour
-          : Math.floor((initialTop.current * 24) / 100) - 2;
-      element.scrollTop =
-        (timeline.current.offsetHeight * Math.max(0, hour - 0.25)) / 24;
-      return;
-    }
-    const body = element.scrollHeight;
-    const hour =
-      initialTop.current === null
-        ? firstVisibleHour
-        : Math.max(0, (initialTop.current / 100) * 24 - 1);
-    element.scrollTop = (body * hour) / 24;
-  }, [aurora]);
+    if (!element || !timeline.current) return;
+    // Leave the first hour label clear of the scroller's top edge.
+    element.scrollTop =
+      (timeline.current.offsetHeight * Math.max(0, initialHour - 0.25)) / 24;
+  }, [initialHour]);
 
   return (
-    <>
-      {vm.week && (
-        <AgendaWeek
-          label="Choose day"
-          week={vm.week}
-          onChooseDate={onShowDay}
-        />
+    <div
+      className={styles.grid}
+      data-fill-height=""
+      style={{ "--days": options.days } as CSSProperties}
+    >
+      <CalendarDateStrip
+        label="Choose day"
+        days={vm.week ?? vm.days}
+        className={vm.week ? undefined : styles.headings}
+        onChooseDate={onShowDay}
+      />
+      {vm.hasAllDay && (
+        <div className={styles.allDay}>
+          <span className={styles.gutterLabel}>All day</span>
+          <ul className={styles.bands} aria-label="All day">
+            {vm.bands.map((chip) => (
+              <li
+                key={chip.key}
+                style={{
+                  gridColumn: `${chip.column} / span ${chip.span}`,
+                }}
+              >
+                <button
+                  className={styles.chip}
+                  style={{ "--chip-color": chip.color } as CSSProperties}
+                  data-read-only={chip.readOnly}
+                  type="button"
+                  aria-label={eventLabel(chip)}
+                  onClick={(event) =>
+                    onSelect(chip.occurrence, event.currentTarget)
+                  }
+                >
+                  <EventTitle chip={chip} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <div
         className={styles.scroller}
-        data-single={options.days === 1}
-        data-away={vm.nowTop === null}
         ref={scroller}
-        style={{ "--days": options.days } as CSSProperties}
+        onScroll={(event) => {
+          const height = timeline.current?.offsetHeight;
+          if (!height || !hourLabel.current) return;
+          const top = event.currentTarget.scrollTop;
+          // Labels straddle their hour line. Advance as soon as the top one is clipped.
+          const halfLabel = hourLabel.current.offsetHeight / 2;
+          setFirstHour(
+            top <= 0 ? 0 : Math.ceil(((top + halfLabel) * 24) / height),
+          );
+        }}
       >
-        <div className={styles.sticky}>
-          {!vm.week && (
-            <div className={styles.row}>
-              <span className={styles.gutter} />
-              {vm.days.map((day) => {
-                const heading = (
-                  <>
-                    <span className={styles.weekday}>{day.weekday}</span>
-                    <span className={styles.dayNumber}>{day.dayNumber}</span>
-                  </>
-                );
-                return (
-                  <div
-                    className={classes(
-                      styles.dayHead,
-                      day.isToday && styles.today,
-                    )}
-                    key={day.date}
-                  >
-                    {onShowDay ? (
-                      <button
-                        className={styles.dayButton}
-                        type="button"
-                        aria-label={`Show ${day.label}`}
-                        onClick={() => onShowDay(day.date)}
-                      >
-                        {heading}
-                      </button>
-                    ) : (
-                      <span className={styles.dayButton} aria-label={day.label}>
-                        {heading}
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {vm.hasAllDay &&
-            (aurora ? (
-              <div className={styles.row}>
-                <span className={styles.gutterLabel}>All day</span>
-                <ul className={styles.bands} aria-label="All day">
-                  {vm.bands.map((chip) => (
-                    <li
-                      key={chip.key}
-                      style={{
-                        gridColumn: `${chip.column} / span ${chip.span}`,
-                      }}
-                    >
-                      <button
-                        className={styles.chip}
-                        style={{ "--chip-color": chip.color } as CSSProperties}
-                        data-read-only={chip.readOnly}
-                        type="button"
-                        aria-label={eventLabel(chip)}
-                        onClick={(event) =>
-                          onSelect(chip.occurrence, event.currentTarget)
-                        }
-                      >
-                        <AuroraTitle chip={chip} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <div className={styles.row}>
-                <span className={styles.gutterLabel}>All day</span>
-                {vm.days.map((day) => (
-                  <ul
-                    className={styles.allDay}
-                    key={day.date}
-                    aria-label={`All day, ${day.label}`}
-                  >
-                    {day.allDay.map((chip) => (
-                      <li key={chip.key}>
-                        <button
-                          className={styles.chip}
-                          style={
-                            {
-                              "--chip-color": chip.color,
-                              "--chip-text": readableTextColor(chip.color),
-                            } as CSSProperties
-                          }
-                          type="button"
-                          aria-label={chip.label}
-                          onClick={(event) =>
-                            onSelect(chip.occurrence, event.currentTarget)
-                          }
-                        >
-                          {chip.title}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ))}
-              </div>
-            ))}
-        </div>
         <div className={styles.body} ref={timeline}>
           <ol className={styles.hours} aria-hidden="true">
             {vm.hours.map((hour, index) => (
-              <li className={styles.hour} key={hour}>
-                {index > 0 && hour}
+              <li
+                className={styles.hour}
+                key={index}
+                ref={index === 0 ? hourLabel : undefined}
+              >
+                {index === firstHour ? hour.full : hour.short}
               </li>
             ))}
           </ol>
@@ -245,7 +178,7 @@ export function TimeGrid({
                   });
               }}
             >
-              {(aurora ? index === 0 : day.isToday) && vm.nowTop !== null && (
+              {index === 0 && vm.nowTop !== null && (
                 <div
                   className={styles.now}
                   style={{ top: `${vm.nowTop}%` }}
@@ -267,28 +200,17 @@ export function TimeGrid({
                         } as CSSProperties
                       }
                       type="button"
-                      aria-label={aurora ? eventLabel(block) : block.label}
+                      aria-label={eventLabel(block)}
                       data-read-only={block.readOnly}
                       onClick={(event) =>
                         onSelect(block.occurrence, event.currentTarget)
                       }
                     >
-                      {aurora ? (
-                        <>
-                          <AuroraTitle chip={block} />
-                          {vm.week && (
-                            <span className={styles.blockTime}>
-                              {block.startTime}
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <>
-                          <span className={styles.blockTitle}>
-                            {block.title}
-                          </span>
-                          <span className={styles.blockTime}>{block.time}</span>
-                        </>
+                      <EventTitle chip={block} />
+                      {vm.week && (
+                        <span className={styles.blockTime}>
+                          {block.startTime}
+                        </span>
                       )}
                     </button>
                   </li>
@@ -298,6 +220,6 @@ export function TimeGrid({
           ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }

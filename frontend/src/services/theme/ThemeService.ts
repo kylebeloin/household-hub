@@ -33,13 +33,17 @@ export class ThemeService {
 
   readonly setTheme = (theme: ITheme): void => {
     this.snapshot = theme;
+    this.save(theme);
+    this.listeners.forEach((listener) => listener());
+  };
+
+  private save(theme: ITheme): void {
     try {
       this.storage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
     } catch {
       // Private browsing can refuse storage; the theme still applies until reload.
     }
-    this.listeners.forEach((listener) => listener());
-  };
+  }
 
   /** A `?theme=` value previews a theme without saving it. */
   private read(search: string, configuredDefault: string | undefined): ITheme {
@@ -58,7 +62,22 @@ export class ThemeService {
     try {
       const raw = this.storage.getItem(THEME_STORAGE_KEY);
       if (!raw) return null;
-      const parsed = themeSchema.safeParse(JSON.parse(raw));
+      const saved: unknown = JSON.parse(raw);
+      if (
+        saved &&
+        typeof saved === "object" &&
+        "theme" in saved &&
+        saved.theme === "classic"
+      ) {
+        const migrated = themeSchema.safeParse({
+          ...saved,
+          theme: defaultThemeId,
+        });
+        if (!migrated.success) return null;
+        this.save(migrated.data);
+        return migrated.data;
+      }
+      const parsed = themeSchema.safeParse(saved);
       return parsed.success ? parsed.data : null;
     } catch {
       return null;

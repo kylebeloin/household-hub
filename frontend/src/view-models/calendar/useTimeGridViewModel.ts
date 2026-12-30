@@ -7,13 +7,30 @@ import {
   formatDateRange,
   formatDay,
   formatTime,
+  formatWeekdayInitial,
   timeLabel,
 } from "./calendarTime";
-import { groupByDay, type IDayEntry } from "./groupByDay";
+import { dateDots, groupByDay, type IDayEntry } from "./groupByDay";
 import { placeSlots } from "./placeSlots";
 import { agendaWeek } from "./useAgendaViewModel";
 
 const minutesPerDay = 24 * 60;
+// A 28px touch target occupies 48 minutes in a 35px hour.
+const minimumMinutes = 48;
+
+// Format wall-clock hours independently of the device's time zone and DST.
+const hourFormatter = new Intl.DateTimeFormat(undefined, {
+  hour: "numeric",
+  timeZone: "UTC",
+});
+const hours = Array.from({ length: 24 }, (_, hour) => {
+  const instant = hour * 60 * 60 * 1000;
+  const full = hourFormatter.format(instant);
+  const number = hourFormatter
+    .formatToParts(instant)
+    .find((part) => part.type === "hour")?.value;
+  return { full, short: hour === 12 ? full : (number ?? full) };
+});
 
 interface ITimeGridOptions {
   timeZone: string;
@@ -22,7 +39,6 @@ interface ITimeGridOptions {
   days: number;
   calendars: ICalendar[];
   hiddenCalendarIds: string[];
-  aurora?: boolean;
 }
 
 export interface ITimeGridChip {
@@ -36,7 +52,6 @@ export interface ITimeGridChip {
 }
 
 export interface ITimeGridBlock extends ITimeGridChip {
-  time: string;
   startTime: string;
   /** Position within the day column, as percentages. */
   top: number;
@@ -51,8 +66,7 @@ export interface ITimeGridDay {
   weekday: string;
   dayNumber: number;
   isToday: boolean;
-  /** All-day events, and timed ones that run past midnight. */
-  allDay: ITimeGridChip[];
+  dots: ReturnType<typeof dateDots>;
   blocks: ITimeGridBlock[];
 }
 
@@ -82,12 +96,11 @@ export function useTimeGridViewModel({
   days,
   calendars,
   hiddenCalendarIds,
-  aurora = false,
 }: ITimeGridOptions) {
   const occurrences = useResourceValue(calendarEvents);
   const store = useResourceStore(calendarEvents);
   const first = Temporal.PlainDate.from(start);
-  const weekStart = aurora && days === 1 ? startOfWeek(first) : null;
+  const weekStart = days === 1 ? startOfWeek(first) : null;
   const byDay = groupByDay(occurrences, {
     timeZone,
     first: weekStart ?? first,
@@ -101,8 +114,6 @@ export function useTimeGridViewModel({
 
   const today = now.toPlainDate();
   const defaultId = calendars.find((calendar) => !calendar.readOnly)?.id;
-  // A 28px touch target occupies 40 minutes in Aurora's 42px hours.
-  const minimumMinutes = aurora ? 40 : 20;
   const bands: (ITimeGridChip & { column: number; span: number })[] = [];
   const gridDays: ITimeGridDay[] = Array.from({ length: days }, (_, i) => {
     const day = first.add({ days: i });
@@ -124,36 +135,32 @@ export function useTimeGridViewModel({
     });
     const placements = placeSlots(slots);
     const allDay = entries.filter((entry) => !timedEntries.has(entry));
-    if (aurora) {
-      for (const entry of allDay) {
-        const { first: begins, last: ends } = entry.span;
-        if (i > 0 && !day.equals(begins)) continue;
-        const chip = chipOf(entry, defaultId);
-        const dates = begins.equals(ends)
-          ? formatDay(day)
-          : formatDateRange(begins, ends);
-        bands.push({
-          ...chip,
-          label: `${chip.label}, ${dates}`,
-          column: i + 1,
-          span: Math.min(days - i, ends.since(day).days + 1),
-        });
-      }
+    for (const entry of allDay) {
+      const { first: begins, last: ends } = entry.span;
+      if (i > 0 && !day.equals(begins)) continue;
+      const chip = chipOf(entry, defaultId);
+      const dates = begins.equals(ends)
+        ? formatDay(day)
+        : formatDateRange(begins, ends);
+      bands.push({
+        ...chip,
+        label: `${chip.label}, ${dates}`,
+        column: i + 1,
+        span: Math.min(days - i, ends.since(day).days + 1),
+      });
     }
     return {
       date: day.toString(),
       label: formatDay(day),
-      weekday: day.toLocaleString(undefined, { weekday: "short" }),
+      weekday: formatWeekdayInitial(day),
       dayNumber: day.day,
       isToday: day.equals(today),
-      allDay: aurora ? [] : allDay.map((entry) => chipOf(entry, defaultId)),
-      blocks: timed.map(({ entry, begins, ends }, index) => {
+      dots: dateDots(entries),
+      blocks: timed.map(({ entry, begins }, index) => {
         const { column, columns } = placements[index];
-        const startTime = formatTime(begins);
         return {
           ...chipOf(entry, defaultId),
-          startTime,
-          time: `${startTime} – ${formatTime(ends)}`,
+          startTime: formatTime(begins),
           top: (slots[index].start / minutesPerDay) * 100,
           height:
             ((slots[index].end - slots[index].start) / minutesPerDay) * 100,
@@ -164,17 +171,12 @@ export function useTimeGridViewModel({
     };
   });
 
-  const midnight = Temporal.PlainTime.from("00:00");
   return {
     days: gridDays,
-    week: weekStart ? agendaWeek(first, byDay) : null,
+    week: weekStart ? agendaWeek(first, today, byDay) : null,
     bands,
-    hasAllDay: bands.length > 0 || gridDays.some((day) => day.allDay.length),
-    hours: Array.from({ length: 24 }, (_, hour) =>
-      midnight.add({ hours: hour }).toLocaleString(undefined, {
-        hour: "numeric",
-      }),
-    ),
+    hasAllDay: bands.length > 0,
+    hours,
     /** Where the current-time line sits, as a percentage; `null` when today is not shown. */
     nowTop: gridDays.some((day) => day.isToday)
       ? (minutesInto(now) / minutesPerDay) * 100

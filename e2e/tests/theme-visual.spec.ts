@@ -26,7 +26,7 @@ const pages: [name: string, path: string][] = [
   ["settings", "/settings"],
 ];
 
-const themes = ["classic", "aurora", "aurora-prism"];
+const themes = ["aurora", "aurora-prism"];
 const schemes = ["light", "dark"] as const;
 
 test.use({

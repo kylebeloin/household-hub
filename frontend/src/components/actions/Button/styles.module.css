@@ -1,15 +1,12 @@
 :where(.button) {
   font: inherit;
+  font-weight: var(--font-weight-button);
   padding: var(--control-padding);
   color: var(--color-link);
   background: var(--color-surface);
   border: var(--border-control);
   border-radius: var(--radius-button);
   cursor: pointer;
-}
-
-:where(:global(:root[data-theme-family="aurora"]) .button) {
-  font-weight: var(--font-weight-button);
 }
 
 :where(.button):disabled {

@@ -1,4 +1,15 @@
-:root[data-theme-family="aurora"] {
+:root {
+  --shadow-raised: 0 4px 12px var(--color-shadow);
+  --border-control: 1px solid var(--color-structure);
+  --border-error: 1px solid var(--color-error-border);
+  --card-padding-inline: var(--card-padding);
+  --row-divider: var(--border-subtle);
+  --row-min-height: var(--tap-target);
+  --radius-control: 0.4rem;
+  --radius-popover: var(--overlay-radius);
+  --radius-chip: 999px;
+  --radius-check: 50%;
+  --done-text-decoration: line-through;
   --radius-card: 1.375rem;
   --radius-field: 1rem;
   --radius-dialog: 1.625rem;
@@ -15,8 +26,6 @@
   --letter-spacing-section: -0.01em;
   --text-transform-section: none;
   --font-weight-button: 760;
-  --nav-label-display: none;
-  --tab-bar-height: calc(var(--tap-target) + 0.75rem + var(--space-4));
   --glass-background: var(--color-surface-opaque);
   --glass-blur: none;
   --card-background: var(--glass-background);
@@ -32,7 +41,7 @@
 
 @supports (backdrop-filter: blur(1px)) {
   @media not (prefers-reduced-transparency: reduce) {
-    :root[data-theme-family="aurora"] {
+    :root {
       --glass-background: var(--color-surface);
       --glass-blur: blur(1rem);
     }

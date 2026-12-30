@@ -1,5 +1,5 @@
 .container {
-  max-width: var(--card-max-width);
+  min-width: 0;
 }
 .card {
   margin-bottom: var(--space-4);

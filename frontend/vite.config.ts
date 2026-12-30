@@ -93,7 +93,7 @@ function offlineShell(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  // Unset means Classic; an empty value also keeps the %VITE_DEFAULT_THEME% placeholder out of index.html.
+  // Keep the %VITE_DEFAULT_THEME% placeholder out of index.html when unset.
   process.env.VITE_DEFAULT_THEME ??= "";
   const env = loadEnv(mode, process.cwd(), "");
   return {

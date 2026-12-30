@@ -49,8 +49,8 @@ export { useQuickCreateViewModel } from "./useQuickCreateViewModel";
 export { describeSubscription } from "./subscriptionStatus";
 export { useSubscribeCalendarViewModel } from "./useSubscribeCalendarViewModel";
 export { useSubscriptionStatusViewModel } from "./useSubscriptionStatusViewModel";
+export { datePreviewLimit } from "./groupByDay";
 export {
-  monthCellLimit,
   useMonthViewModel,
   type IMonthChip,
   type IMonthDay,

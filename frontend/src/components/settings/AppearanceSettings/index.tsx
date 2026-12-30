@@ -30,7 +30,6 @@ export function AppearanceSettings() {
               checked={theme.theme === option.id}
               onChange={() => setTheme({ ...theme, theme: option.id })}
             />
-            {/* Draws the option in its own palette; see themes/classic.css. */}
             <span
               className={styles.swatch}
               data-theme-preview

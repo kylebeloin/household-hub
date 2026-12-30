@@ -7,7 +7,6 @@ import { Button } from "../../actions/Button";
 import { ChoreIcon, HomeIcon, MoreIcon, SettingsIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { Popover } from "../../overlays";
-import { Avatar } from "../../user/Avatar";
 import { AuthBoundary } from "../AuthBoundary";
 import { UserMenuFallback } from "./Fallback";
 import styles from "./styles.module.css";
@@ -19,6 +18,8 @@ interface IAccountLink {
 }
 
 const links: IAccountLink[] = [
+  { to: "/", label: "Home", icon: <HomeIcon /> },
+  { to: "/chores", label: "Chores", icon: <ChoreIcon /> },
   { to: "/household", label: "Household" },
   { to: "/settings", label: "Settings", icon: <SettingsIcon /> },
   { to: "/kiosk", label: "Kiosk mode" },
@@ -26,17 +27,11 @@ const links: IAccountLink[] = [
 ];
 const adminLinks: IAccountLink[] = [{ to: "/jobs", label: "Background jobs" }];
 
-const moreLinks: IAccountLink[] = [
-  { to: "/", label: "Home", icon: <HomeIcon /> },
-  { to: "/chores", label: "Chores", icon: <ChoreIcon /> },
-  ...links,
-];
-
 interface IUserMenuProps {
-  dockClassName?: string;
+  className: string;
 }
 
-function UserMenuContent({ dockClassName }: IUserMenuProps) {
+function UserMenuContent({ className }: IUserMenuProps) {
   const user = useUser();
   const { logout } = useUserStore();
   const notifyError = useNotifyError();
@@ -60,31 +55,19 @@ function UserMenuContent({ dockClassName }: IUserMenuProps) {
     );
   }
   const close = () => setAnchor(null);
-  const destinations = dockClassName ? moreLinks : links;
   return (
     <>
       <button
-        className={dockClassName ?? styles.trigger}
+        className={className}
         type="button"
-        aria-label={
-          dockClassName ? "More" : `Account menu for ${user.displayName}`
-        }
+        aria-label="More"
         aria-haspopup="dialog"
         aria-expanded={anchor !== null}
         onClick={(event) => setAnchor(event.currentTarget)}
       >
-        {dockClassName ? (
-          <span className={styles.moreIcon}>
-            <MoreIcon />
-          </span>
-        ) : (
-          <Avatar
-            userId={user.id}
-            name={user.displayName}
-            color={user.settings.color}
-            avatarUrl={user.settings.avatarUrl}
-          />
-        )}
+        <span className={styles.moreIcon}>
+          <MoreIcon />
+        </span>
       </button>
       <Popover
         open={anchor !== null}
@@ -94,17 +77,16 @@ function UserMenuContent({ dockClassName }: IUserMenuProps) {
       >
         <nav aria-label="Account">
           <ul className={styles.items}>
-            {[
-              ...destinations,
-              ...(user.role === "admin" ? adminLinks : []),
-            ].map(({ to, label, icon }) => (
-              <li key={to}>
-                <NavLink className={styles.item} to={to} onClick={close}>
-                  {label}
-                  {icon && <span className={styles.icon}>{icon}</span>}
-                </NavLink>
-              </li>
-            ))}
+            {[...links, ...(user.role === "admin" ? adminLinks : [])].map(
+              ({ to, label, icon }) => (
+                <li key={to}>
+                  <NavLink className={styles.item} to={to} onClick={close}>
+                    {label}
+                    {icon && <span className={styles.icon}>{icon}</span>}
+                  </NavLink>
+                </li>
+              ),
+            )}
           </ul>
         </nav>
         <Button

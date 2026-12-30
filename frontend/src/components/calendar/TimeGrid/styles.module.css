@@ -1,151 +1,76 @@
+.grid {
+  --gutter: 2.75rem;
+  --hour-height: 2.1875rem;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100cqh;
+}
+
+/* Match the timeline's usable width even with non-overlay scrollbars. */
+.headings {
+  padding-inline-start: var(--gutter);
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 .scroller {
-  --gutter: 3.25rem;
-  --hour-height: 3rem;
-  max-height: 36rem;
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--main-end-padding);
+  scroll-padding-bottom: var(--main-end-padding);
+  scrollbar-gutter: stable;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: var(--border-default);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  border-radius: var(--radius-event);
+  backdrop-filter: var(--glass-blur);
 }
 
-.sticky {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-calendar-header);
-  background: var(--color-surface-opaque);
-  border-bottom: var(--border-default);
+.allDay {
+  border-bottom: var(--row-divider);
 }
 
-.row,
+.allDay,
 .body {
   display: grid;
   grid-template-columns: var(--gutter) repeat(var(--days), minmax(0, 1fr));
 }
 
-.row + .row {
-  border-top: var(--border-subtle);
-}
-
-.gutter,
+.hour,
 .gutterLabel {
-  border-right: var(--border-subtle);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-2xs);
+  white-space: nowrap;
 }
 
 .gutterLabel {
   align-self: center;
-  padding: 0 var(--space-1);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  padding-right: var(--space-1);
   text-align: right;
 }
 
-.dayHead + .dayHead,
-.allDay + .allDay,
-.column + .column {
-  border-left: var(--border-subtle);
-}
-
-.dayButton {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  padding: var(--space-1) 0;
-  font: inherit;
-  color: var(--color-text);
-  background: none;
-  border: 0;
-}
-
-button.dayButton {
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  button.dayButton:hover {
-    background: var(--color-border-subtle);
-  }
-}
-
-.chip,
-.block {
-  -webkit-touch-callout: none;
-  user-select: none;
-}
-
-/* Touch: taller hours, so short events and empty half hours are big enough to tap. */
-@media (pointer: coarse) {
-  .scroller {
-    --hour-height: 3.5rem;
-  }
-
-  button.dayButton {
-    min-height: var(--tap-target);
-  }
-
-  .chip {
-    min-height: 1.75rem;
-  }
-
-  .block {
-    min-height: 1.75rem;
-  }
-}
-
-.dayButton:focus-visible,
 .chip:focus-visible,
 .block:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 1px;
 }
 
-.weekday {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.dayNumber {
-  min-width: var(--space-6);
-  font-weight: var(--font-weight-semibold);
-  text-align: center;
-  border-radius: var(--radius-control);
-}
-
-.today .dayNumber {
-  color: var(--color-on-selected);
-  background: var(--color-selected);
-}
-
-.allDay {
+.bands {
+  grid-column: 2 / -1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  min-width: 0;
-  margin: 0;
-  padding: 2px;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 2px 0;
   list-style: none;
-}
-
-.chip {
-  display: block;
-  width: 100%;
-  padding: 1px var(--space-1);
-  overflow: hidden;
-  font: inherit;
-  font-size: var(--font-size-xs);
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--chip-text, var(--color-on-accent));
-  background: var(--chip-color);
-  border: 0;
-  border-radius: var(--radius-control);
-  cursor: pointer;
+  padding: 2px 0 1px;
+  margin: 0;
+  max-height: 8rem;
+  scrollbar-gutter: stable;
+  overflow-y: auto;
 }
 
 .body {
-  height: calc(24 * var(--hour-height));
+  flex: 1 0 calc(24 * var(--hour-height));
 }
 
 .hours {
@@ -154,15 +79,19 @@ button.dayButton {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-right: var(--border-subtle);
 }
 
 .hour {
+  align-self: start;
   padding-right: var(--space-1);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
   text-align: right;
-  transform: translateY(-0.6em);
+  line-height: var(--line-height-tight);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+
+.hour:first-child {
+  transform: none;
 }
 
 .column {
@@ -173,7 +102,7 @@ button.dayButton {
     var(--color-border-subtle) 1px,
     transparent 1px
   );
-  background-size: 100% var(--hour-height);
+  background-size: 100% calc(100% / 24);
   cursor: cell;
 }
 
@@ -186,16 +115,13 @@ button.dayButton {
   pointer-events: none;
 }
 
+.chip,
 .block {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
+  -webkit-touch-callout: none;
+  user-select: none;
   overflow: hidden;
-  padding: 2px var(--space-1);
   font: inherit;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-2xs);
   line-height: var(--line-height-tight);
   text-align: left;
   color: var(--color-text);
@@ -204,40 +130,72 @@ button.dayButton {
     var(--chip-color) 22%,
     var(--color-surface-opaque)
   );
-  border: 1px solid var(--color-surface-opaque);
-  border-left: 3px solid var(--chip-color);
-  border-radius: var(--radius-control);
+  background-clip: padding-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius-event);
+  padding: var(--space-1) calc(var(--space-1) * 1.5);
+  min-height: 1.75rem;
   cursor: pointer;
+}
+
+.chip[data-read-only="true"],
+.block[data-read-only="true"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--color-border);
+}
+
+.chip {
+  display: block;
+  width: 100%;
+}
+
+.block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding-block: 2px;
+  container-type: size;
   pointer-events: auto;
 }
 
-.blockTitle {
+.blockTitle,
+.blockTime {
   max-width: 100%;
   overflow: hidden;
-  font-weight: var(--font-weight-semibold);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.blockTitle {
+  font-weight: var(--font-weight-row);
+  min-width: 0;
+}
+
 .blockTime {
+  display: none;
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
-  white-space: nowrap;
+}
+
+@container (min-height: 1.75rem) {
+  .blockTime {
+    display: block;
+  }
+  .blockTitle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .now {
   position: absolute;
   left: 0;
-  right: 0;
+  width: calc(100% * var(--days));
   height: 2px;
   background: var(--color-now);
   pointer-events: none;
-}
-
-.placeholder {
-  position: absolute;
-  left: 2px;
-  right: 2px;
-  display: flex;
 }
 
 .now::before {
@@ -251,27 +209,12 @@ button.dayButton {
   background: var(--color-now);
 }
 
-@media (max-width: 36rem) {
-  .scroller {
-    --gutter: 2.5rem;
-  }
-
-  .blockTime {
-    display: none;
-  }
-}
-
-.bands {
-  grid-column: 2 / -1;
-  display: grid;
-  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
-  grid-auto-flow: dense;
-  gap: 2px 0;
-  list-style: none;
-  padding: var(--space-1) 0;
-  margin: 0;
-  max-height: 8rem;
-  overflow-y: auto;
+.placeholder {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  display: flex;
+  translate: 0 calc(-6 * var(--hour-height));
 }
 
 .caption {
@@ -294,139 +237,4 @@ button.dayButton {
   height: var(--space-2);
   border-radius: 50%;
   background: var(--chip-color);
-}
-
-:global(:root[data-theme-family="aurora"]) {
-  .scroller {
-    --gutter: 3.125rem;
-    --hour-height: 2.625rem;
-    --clearance: calc(
-      var(--app-bar-height) + var(--tab-bar-height) + var(--add-button-size) +
-        var(--space-10) + env(safe-area-inset-top) +
-        env(safe-area-inset-bottom) + var(--jump-height, 0px)
-    );
-    max-height: clamp(18rem, 100dvh - var(--clearance), 40rem);
-    background: var(--list-background);
-    border: 0;
-    border-radius: var(--list-radius);
-    box-shadow: var(--list-shadow);
-    backdrop-filter: var(--glass-blur);
-  }
-
-  .scroller[data-single="true"] {
-    max-height: clamp(18rem, 100dvh - var(--clearance) - 5.5rem, 36rem);
-  }
-
-  .scroller[data-away="true"] {
-    --jump-height: var(--tap-target);
-  }
-
-  .placeholder {
-    translate: 0 calc(-6 * var(--hour-height));
-  }
-
-  .sticky {
-    border-bottom: var(--row-divider);
-  }
-
-  .sticky:empty {
-    display: none;
-  }
-
-  .dayHead + .dayHead,
-  .column + .column,
-  .hours,
-  .gutter,
-  .gutterLabel {
-    border: 0;
-  }
-
-  .dayButton {
-    gap: var(--space-1);
-    padding: var(--space-2) 0;
-    line-height: var(--line-height-tight);
-  }
-
-  .weekday,
-  .hour,
-  .gutterLabel {
-    font-size: var(--font-size-2xs);
-    white-space: nowrap;
-  }
-
-  .dayNumber {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    font-size: var(--font-size-xs);
-  }
-
-  .today .dayNumber {
-    box-shadow:
-      -2px 0 0 var(--color-selected-edge-start),
-      2px 0 0 var(--color-selected-edge-end);
-  }
-
-  .hour {
-    padding-right: var(--space-2);
-  }
-
-  .chip,
-  .block {
-    color: var(--color-text);
-    background: color-mix(
-      in srgb,
-      var(--chip-color) 22%,
-      var(--color-surface-opaque)
-    );
-    background-clip: padding-box;
-    border: 1px solid transparent;
-    border-radius: var(--radius-event);
-    padding: var(--space-1) calc(var(--space-1) * 1.5);
-    font-size: var(--font-size-2xs);
-    line-height: var(--line-height-tight);
-    min-height: 1.75rem;
-  }
-
-  .chip[data-read-only="true"],
-  .block[data-read-only="true"] {
-    background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--color-border);
-  }
-
-  .block {
-    container-type: size;
-  }
-
-  .blockTitle {
-    font-weight: var(--font-weight-row);
-    min-width: 0;
-  }
-
-  .scroller[data-single="true"] .blockTitle {
-    font-size: var(--font-size-xs);
-  }
-
-  .blockTime {
-    display: none;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  @container (min-height: 2rem) {
-    .blockTime {
-      display: block;
-    }
-    .blockTitle {
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-  }
-
-  .now {
-    width: calc(100% * var(--days));
-  }
 }
