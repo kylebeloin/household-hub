@@ -19,40 +19,36 @@ export function CalendarViewPicker({
     [CalendarView.Day]: "Day",
     [CalendarView.Week]: compact ? `${compactWeekDays} days` : "Week",
     [CalendarView.Month]: "Month",
-    [CalendarView.Agenda]: "Agenda",
   };
 
   return (
     <div className={styles.segments} role="group" aria-label="View">
-      {[
-        CalendarView.Day,
-        CalendarView.Week,
-        CalendarView.Month,
-        CalendarView.Agenda,
-      ].map((option) => (
-        <Button
-          key={option}
-          className={styles.segment}
-          type="button"
-          variant="plain"
-          data-label={labels[option]}
-          aria-pressed={view === option}
-          onClick={() => onChange(option)}
-        >
-          <span className={styles.label}>
-            {labels[option]}
-            {view === option && (
-              <ViewTransition
-                name="calendar-view-indicator"
-                default="none"
-                share="tab-indicator"
-              >
-                <span className={styles.indicator} aria-hidden="true" />
-              </ViewTransition>
-            )}
-          </span>
-        </Button>
-      ))}
+      {[CalendarView.Day, CalendarView.Week, CalendarView.Month].map(
+        (option) => (
+          <Button
+            key={option}
+            className={styles.segment}
+            type="button"
+            variant="plain"
+            data-label={labels[option]}
+            aria-pressed={view === option}
+            onClick={() => onChange(option)}
+          >
+            <span className={styles.label}>
+              {labels[option]}
+              {view === option && (
+                <ViewTransition
+                  name="calendar-view-indicator"
+                  default="none"
+                  share="tab-indicator"
+                >
+                  <span className={styles.indicator} aria-hidden="true" />
+                </ViewTransition>
+              )}
+            </span>
+          </Button>
+        ),
+      )}
     </div>
   );
 }

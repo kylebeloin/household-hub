@@ -1,7 +1,4 @@
-import {
-  CalendarView,
-  useCalendarNavigationViewModel,
-} from "../../../view-models/calendar";
+import { useCalendarNavigationViewModel } from "../../../view-models/calendar";
 import { LoadingRegion, Skeleton } from "../../loading";
 import { AgendaViewFallback } from "../AgendaView/Fallback";
 import { CalendarToolbar } from "../CalendarToolbar";
@@ -21,8 +18,10 @@ export function CalendarLoadingFallback() {
         stepLabel={vm.stepLabel}
         isToday={vm.isToday}
         view={vm.view}
+        list={vm.list}
         compact={vm.compact}
-        onViewChange={vm.setView}
+        onViewChange={vm.transitionView}
+        onListToggle={vm.toggleList}
         onPrevious={vm.previous}
         onNext={vm.next}
         onToday={vm.goToToday}
@@ -34,20 +33,16 @@ export function CalendarLoadingFallback() {
           <Skeleton shape="block" height="100%" />
         </LoadingRegion>
       </CalendarToolbar>
-      {vm.month ? (
-        <MonthViewFallback days={vm.days} compact={vm.compact} />
-      ) : vm.view === CalendarView.Week || vm.view === CalendarView.Day ? (
-        <TimeGridFallback
-          days={vm.days}
-          start={vm.start}
-          timeZone={vm.timeZone}
-        />
-      ) : (
+      {vm.list ? (
         <AgendaViewFallback
           start={vm.start}
           days={vm.days}
           timeZone={vm.timeZone}
         />
+      ) : vm.month ? (
+        <MonthViewFallback days={vm.days} compact={vm.compact} />
+      ) : (
+        <TimeGridFallback days={vm.days} />
       )}
     </>
   );

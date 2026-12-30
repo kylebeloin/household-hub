@@ -135,23 +135,19 @@ afterEach(() => {
 });
 
 describe("useCalendarViewModel", () => {
-  it("shows two weeks from today in the household's zone by default", () => {
+  it("shows today's timeline in the household's zone by default", () => {
     const { vm } = render().result.current;
     expect(vm).toMatchObject({
       timeZone: "America/New_York",
-      view: CalendarView.Agenda,
+      view: CalendarView.Day,
+      list: false,
       start: "2026-12-08",
-      days: 14,
+      days: 1,
       month: null,
       isToday: true,
       yearLabel: null,
-      stepLabel: "two weeks",
+      stepLabel: "day",
       compact: false,
-    });
-
-    expect(vm.range).toEqual({
-      from: "2026-12-05T05:00:00Z",
-      to: "2026-12-23T05:00:00Z",
     });
   });
 
@@ -162,14 +158,43 @@ describe("useCalendarViewModel", () => {
     expect(vm.start).toBe("2026-12-09");
   });
 
-  it("requests the whole week for Day's week strip", () => {
+  it("requests only the day Day shows", () => {
     const url = "/?view=day&date=2026-12-08";
     const { vm } = render(url).result.current;
     expect(vm.days).toBe(1);
     expect(vm.range).toEqual({
-      from: "2026-12-05T05:00:00Z",
-      to: "2026-12-14T05:00:00Z",
+      from: "2026-12-07T05:00:00Z",
+      to: "2026-12-10T05:00:00Z",
     });
+  });
+
+  it("lists the current view's range and keeps the list across views", () => {
+    const { result } = render("/?view=week&date=2027-01-15");
+    act(() => result.current.vm.toggleList());
+    expect(result.current.location.search).toBe(
+      "?view=week&date=2027-01-15&list=",
+    );
+    expect(result.current.vm).toMatchObject({
+      list: true,
+      start: "2027-01-10",
+      days: 7,
+    });
+    act(() => result.current.vm.transitionView(CalendarView.Month));
+    expect(result.current.vm).toMatchObject({
+      list: true,
+      start: "2027-01-01",
+      days: 31,
+      month: null,
+      selectedMonthDate: null,
+    });
+    act(() => result.current.vm.toggleList());
+    expect(result.current.location.search).toBe("?view=month&date=2027-01-15");
+    expect(result.current.vm.month).toBe("2027-01");
+  });
+
+  it("opens old agenda links as the day's list", () => {
+    const { vm } = render("/?view=agenda&date=2027-01-15").result.current;
+    expect(vm).toMatchObject({ view: CalendarView.Day, list: true, days: 1 });
   });
 
   it("reads the view and date from the address", () => {
@@ -206,12 +231,10 @@ describe("useCalendarViewModel", () => {
 
   it("switches views at the same date and drops defaults from the address", () => {
     const { result } = render("/?date=2027-01-15");
-    act(() => result.current.vm.setView(CalendarView.Week));
+    act(() => result.current.vm.transitionView(CalendarView.Week));
     expect(result.current.location.search).toBe("?view=week&date=2027-01-15");
     expect(result.current.vm.start).toBe("2027-01-10");
     act(() => result.current.vm.showDay("2026-12-08"));
-    expect(result.current.location.search).toBe("?view=day");
-    act(() => result.current.vm.setView(CalendarView.Agenda));
     expect(result.current.location.search).toBe("");
   });
 
@@ -371,6 +394,6 @@ describe("useCalendarNavigationViewModel", () => {
 
     expect(result.current.start).toBe("2026-12-08");
     act(() => result.current.next());
-    expect(result.current.start).toBe("2026-12-22");
+    expect(result.current.start).toBe("2026-12-09");
   });
 });

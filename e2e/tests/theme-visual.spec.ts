@@ -15,8 +15,8 @@ const previewURL = "http://localhost:4173";
 
 const pages: [name: string, path: string][] = [
   ["home", "/"],
-  ["calendar-agenda", "/calendar"],
-  ["calendar-day", "/calendar?view=day"],
+  ["calendar-list", "/calendar?list"],
+  ["calendar-day", "/calendar"],
   ["calendar-3-day", "/calendar?view=week"],
   ["calendar-month", "/calendar?view=month"],
   ["todos", "/todos"],

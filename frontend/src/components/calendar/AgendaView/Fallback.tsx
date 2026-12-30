@@ -1,8 +1,6 @@
 import { Temporal } from "../../../utils/time";
-import { agendaHeading, agendaWeek } from "../../../view-models/calendar";
+import { agendaHeading } from "../../../view-models/calendar";
 import { LoadingRegion, Skeleton } from "../../loading";
-import { CalendarDateStrip } from "../CalendarDateStrip";
-import { CalendarDateStripFallback } from "../CalendarDateStrip/Fallback";
 import { AgendaHeading, AgendaItem } from "./index";
 import styles from "./styles.module.css";
 
@@ -65,14 +63,6 @@ export function AgendaViewFallback({
 
   return (
     <LoadingRegion label="Loading events" ariaHidden={!hasRange}>
-      {first && today ? (
-        <CalendarDateStrip
-          label="Agenda week"
-          days={agendaWeek(first, today)}
-        />
-      ) : (
-        <CalendarDateStripFallback days={7} />
-      )}
       <ol className={styles.days}>
         {ranges.map((day) => (
           <li className={styles.day} key={day.date}>

@@ -1,28 +1,24 @@
+/* Equal padding on both sides keeps every gap between labels the same; the first label still lines up with the content edge. */
 .segments {
+  --segment-padding: var(--space-2);
   display: flex;
-  flex: 1 1 auto;
-  max-width: 16rem;
+  flex: none;
+  margin-inline-start: calc(-1 * var(--segment-padding));
 }
 
 .segment {
+  position: relative;
   display: grid;
-  flex: 1 0 min-content;
-  place-items: center start;
+  flex: none;
+  place-items: center;
+  /* Size to the label so short labels don't widen their gaps; the tap area comes from ::after. */
+  min-width: 0;
   min-height: var(--icon-button-size);
-  padding: 0;
+  padding: 0 var(--segment-padding);
   white-space: nowrap;
   color: var(--color-text-muted);
   font-size: var(--font-size-action);
   font-weight: 500;
-}
-
-.segment:last-child {
-  flex-grow: 0;
-}
-
-/* Share the space between labels with the next tap target as the toolbar widens. */
-.segment + .segment {
-  padding-inline-start: clamp(0px, 20vw - 4rem, var(--space-3));
 }
 
 /* Reserve the active label's width so changing weight never moves its neighbours. */
@@ -31,6 +27,15 @@
   grid-area: 1 / 1;
   visibility: hidden;
   font-weight: var(--font-weight-semibold);
+}
+
+.segment::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: max(100%, var(--tap-target));
+  translate: -50% 0;
 }
 
 .segment[aria-pressed="true"] {

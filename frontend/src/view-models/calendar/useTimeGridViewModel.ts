@@ -2,17 +2,15 @@ import { calendarEvents } from "../../contexts/calendar";
 import { useResourceStore, useResourceValue } from "../../contexts/household";
 import type { CalendarEventOccurrence, ICalendar } from "../../models";
 import { Temporal, useNow } from "../../utils/time";
-import { startOfWeek } from "./calendarLayout";
 import {
   formatDateRange,
   formatDay,
   formatTime,
-  formatWeekdayInitial,
+  formatWeekday,
   timeLabel,
 } from "./calendarTime";
 import { dateDots, groupByDay, type IDayEntry } from "./groupByDay";
 import { placeSlots } from "./placeSlots";
-import { agendaWeek } from "./useAgendaViewModel";
 
 const minutesPerDay = 24 * 60;
 // A 28px touch target occupies 48 minutes in a 35px hour.
@@ -23,13 +21,11 @@ const hourFormatter = new Intl.DateTimeFormat(undefined, {
   hour: "numeric",
   timeZone: "UTC",
 });
-const hours = Array.from({ length: 24 }, (_, hour) => {
-  const instant = hour * 60 * 60 * 1000;
-  const full = hourFormatter.format(instant);
-  const number = hourFormatter
-    .formatToParts(instant)
-    .find((part) => part.type === "hour")?.value;
-  return { full, short: hour === 12 ? full : (number ?? full) };
+
+const hours = Array.from({ length: 24 }, (_, num) => {
+  const instant = num * 60 * 60 * 1000;
+  const [hour] = hourFormatter.format(instant).split(" ");
+  return { full: `${hour}${num < 12 ? "a" : "p"}`, short: `${hour}` };
 });
 
 interface ITimeGridOptions {
@@ -100,13 +96,10 @@ export function useTimeGridViewModel({
   const occurrences = useResourceValue(calendarEvents);
   const store = useResourceStore(calendarEvents);
   const first = Temporal.PlainDate.from(start);
-  const weekStart = days === 1 ? startOfWeek(first) : null;
   const byDay = groupByDay(occurrences, {
     timeZone,
-    first: weekStart ?? first,
-    last: weekStart
-      ? weekStart.add({ days: 6 })
-      : first.add({ days: days - 1 }),
+    first,
+    last: first.add({ days: days - 1 }),
     calendars,
     hiddenCalendarIds,
   });
@@ -152,7 +145,7 @@ export function useTimeGridViewModel({
     return {
       date: day.toString(),
       label: formatDay(day),
-      weekday: formatWeekdayInitial(day),
+      weekday: formatWeekday(day, days === 1 ? "long" : "short"),
       dayNumber: day.day,
       isToday: day.equals(today),
       dots: dateDots(entries),
@@ -170,10 +163,10 @@ export function useTimeGridViewModel({
       }),
     };
   });
+  console.log(hours);
 
   return {
     days: gridDays,
-    week: weekStart ? agendaWeek(first, today, byDay) : null,
     bands,
     hasAllDay: bands.length > 0,
     hours,

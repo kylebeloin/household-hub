@@ -1,9 +1,6 @@
 import { calendarEvents } from "../../../contexts/calendar";
 import { HouseholdResourceProvider } from "../../../contexts/household";
-import {
-  CalendarView,
-  useCalendarViewModel,
-} from "../../../view-models/calendar";
+import { useCalendarViewModel } from "../../../view-models/calendar";
 import { AddButton } from "../../actions/AddButton";
 import { Button } from "../../actions/Button";
 import { IconButton } from "../../actions/IconButton";
@@ -32,7 +29,6 @@ import styles from "./styles.module.css";
 function CalendarWorkspace() {
   const vm = useCalendarViewModel();
   const notifyError = useNotifyError();
-
   async function saveFilter() {
     const message = await vm.saveFilter();
     if (message) notifyError("calendar-visibility-failed", message);
@@ -49,8 +45,10 @@ function CalendarWorkspace() {
         stepLabel={vm.stepLabel}
         isToday={vm.isToday}
         view={vm.view}
+        list={vm.list}
         compact={vm.compact}
-        onViewChange={vm.setView}
+        onViewChange={vm.transitionView}
+        onListToggle={vm.toggleList}
         onPrevious={vm.previous}
         onNext={vm.next}
         onToday={vm.goToToday}
@@ -117,7 +115,26 @@ function CalendarWorkspace() {
           onSwipeLeft={vm.next}
           onSwipeRight={vm.previous}
         >
-          {vm.month ? (
+          {vm.list ? (
+            <CalendarEventsBoundary
+              fallback={
+                <AgendaViewFallback
+                  start={vm.start}
+                  days={vm.days}
+                  timeZone={vm.timeZone}
+                />
+              }
+            >
+              <AgendaView
+                timeZone={vm.timeZone}
+                start={vm.start}
+                days={vm.days}
+                calendars={vm.calendars}
+                hiddenCalendarIds={vm.hiddenCalendarIds}
+                onSelect={vm.openSummary}
+              />
+            </CalendarEventsBoundary>
+          ) : vm.month ? (
             <CalendarEventsBoundary
               fallback={
                 <MonthViewFallback days={vm.days} compact={vm.compact} />
@@ -138,18 +155,13 @@ function CalendarWorkspace() {
                 onShowDay={vm.showDay}
               />
             </CalendarEventsBoundary>
-          ) : vm.view === CalendarView.Week || vm.view === CalendarView.Day ? (
+          ) : (
             <CalendarEventsBoundary
-              fallback={
-                <TimeGridFallback
-                  days={vm.days}
-                  start={vm.start}
-                  timeZone={vm.timeZone}
-                />
-              }
+              fallback={<TimeGridFallback days={vm.days} />}
             >
               <TimeGrid
-                key={vm.view}
+                key={vm.animatesViews ? "compact-timeline" : vm.view}
+                transitionDays={vm.animatesViews}
                 timeZone={vm.timeZone}
                 start={vm.start}
                 days={vm.days}
@@ -160,26 +172,6 @@ function CalendarWorkspace() {
                   vm.openQuickCreate(date, anchor, time)
                 }
                 onShowDay={vm.showDay}
-              />
-            </CalendarEventsBoundary>
-          ) : (
-            <CalendarEventsBoundary
-              fallback={
-                <AgendaViewFallback
-                  start={vm.start}
-                  days={vm.days}
-                  timeZone={vm.timeZone}
-                />
-              }
-            >
-              <AgendaView
-                timeZone={vm.timeZone}
-                start={vm.start}
-                days={vm.days}
-                onChooseDate={vm.showAgenda}
-                calendars={vm.calendars}
-                hiddenCalendarIds={vm.hiddenCalendarIds}
-                onSelect={vm.openSummary}
               />
             </CalendarEventsBoundary>
           )}

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { CalendarView } from "../../../view-models/calendar";
 import { Button } from "../../actions/Button";
 import { IconButton } from "../../actions/IconButton";
-import { ChevronLeftIcon, ChevronRightIcon } from "../../icons";
+import { ChevronLeftIcon, ChevronRightIcon, ListIcon } from "../../icons";
 import { PageToolbar } from "../../navigation/PageTitle";
 import { CalendarViewPicker } from "../CalendarViewPicker";
 import styles from "./styles.module.css";
@@ -15,9 +15,12 @@ interface ICalendarToolbarProps {
   stepLabel: string;
   isToday: boolean;
   view: CalendarView;
+  /** Whether the view's events show as a list. */
+  list: boolean;
   /** Phones show three days in place of a week. */
   compact: boolean;
   onViewChange: (view: CalendarView) => void;
+  onListToggle: () => void;
   onPrevious: () => void;
   onNext: () => void;
   onToday: () => void;
@@ -32,11 +35,13 @@ export function CalendarToolbar({
   stepLabel,
   isToday,
   view,
+  list,
   compact,
   onPrevious,
   onNext,
   onToday,
   onViewChange,
+  onListToggle,
   children,
 }: ICalendarToolbarProps) {
   return (
@@ -56,11 +61,23 @@ export function CalendarToolbar({
         </Button>
         {children}
         <div className={styles.picker}>
-          <CalendarViewPicker
-            view={view}
-            compact={compact}
-            onChange={onViewChange}
-          />
+          <div className={styles.views}>
+            <CalendarViewPicker
+              view={view}
+              compact={compact}
+              onChange={onViewChange}
+            />
+            <span className={styles.divider} aria-hidden="true" />
+            <IconButton
+              className={styles.listToggle}
+              variant="quiet"
+              label="Show as list"
+              aria-pressed={list}
+              onClick={onListToggle}
+            >
+              <ListIcon />
+            </IconButton>
+          </div>
           <nav aria-label="Calendar dates" className={styles.dates}>
             <span className={styles.range} aria-live="polite">
               {label}

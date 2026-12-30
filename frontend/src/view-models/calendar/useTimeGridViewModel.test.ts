@@ -131,7 +131,7 @@ describe("useTimeGridViewModel", () => {
     ]);
     expect(grid.days[2]).toMatchObject({
       isToday: true,
-      weekday: "T",
+      weekday: "Tue",
       dayNumber: 8,
       label: "Tuesday, December 8",
     });
@@ -148,7 +148,7 @@ describe("useTimeGridViewModel", () => {
     expect(render([], "2026-12-13", 7).nowTop).toBeNull();
   });
 
-  it("marks the full week without adding other days' events to Day", () => {
+  it("names Day's weekday in full and ignores other days' events", () => {
     const grid = render(
       [
         allDay("weekend", "2026-12-05", "2026-12-08"),
@@ -156,10 +156,8 @@ describe("useTimeGridViewModel", () => {
       ],
       "2026-12-08",
     );
-    expect(
-      grid.week?.filter((day) => day.dots.length).map((day) => day.date),
-    ).toEqual(["2026-12-06", "2026-12-07", "2026-12-12"]);
     expect(grid.days).toHaveLength(1);
+    expect(grid.days[0]).toMatchObject({ weekday: "Tuesday", dots: [] });
     expect(grid.days[0].blocks).toEqual([]);
     expect(grid.hasAllDay).toBe(false);
   });

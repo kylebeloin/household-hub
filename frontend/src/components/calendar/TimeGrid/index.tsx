@@ -1,18 +1,21 @@
 import {
+  useEffectEvent,
   useLayoutEffect,
   useRef,
-  useState,
+  ViewTransition,
   type CSSProperties,
   type MouseEvent,
 } from "react";
 import type { CalendarEventOccurrence, ICalendar } from "../../../models";
 import type { IOverlayRect } from "../../../utils/overlay";
 import {
+  CalendarTransition,
   useTimeGridViewModel,
   type ITimeGridChip,
 } from "../../../view-models/calendar";
 import { RepeatIcon } from "../../icons";
 import { CalendarDateStrip } from "../CalendarDateStrip";
+import { CalendarDayTransition } from "../CalendarDateStrip/dayExpansion";
 import { ReadOnlyMark } from "../ReadOnlyMark";
 import styles from "./styles.module.css";
 
@@ -20,17 +23,22 @@ import styles from "./styles.module.css";
 const defaultHour = 7;
 /** Clicking empty time picks the slot it falls in, rounded down to this many minutes. */
 const slotMinutes = 30;
+const scrollerUpdate = {
+  [CalendarTransition.ExpandDays]: "calendar-timeline",
+  default: "none",
+};
 
 interface ITimeGridProps {
   timeZone: string;
   start: string;
   days: number;
+  transitionDays?: boolean;
   calendars: ICalendar[];
   hiddenCalendarIds: string[];
   onSelect: (occurrence: CalendarEventOccurrence, anchor: Element) => void;
   /** Adds an event at the tapped slot; `anchor` is the point tapped. */
   onCreate: (date: string, time: string, anchor: IOverlayRect) => void;
-  /** Opens a date from a column heading or the Day week strip. */
+  /** Opens a date from a column heading. */
   onShowDay: (date: string) => void;
 }
 
@@ -74,95 +82,60 @@ export function TimeGrid({
   onSelect,
   onCreate,
   onShowDay,
+  transitionDays,
   ...options
 }: ITimeGridProps) {
   const vm = useTimeGridViewModel(options);
   const scroller = useRef<HTMLDivElement>(null);
   const timeline = useRef<HTMLDivElement>(null);
   const hourLabel = useRef<HTMLLIElement>(null);
-  const [initialHour] = useState(() =>
-    vm.nowTop === null
-      ? defaultHour
-      : Math.max(0, Math.floor((vm.nowTop * 24) / 100) - 2),
-  );
-  // When the whole day fits, setting scrollTop never fires a scroll event.
-  const [firstHour, setFirstHour] = useState(0);
+  const previous = useRef<{ days: number; top: number } | null>(null);
 
-  useLayoutEffect(() => {
+  const scrollToInitialHour = useEffectEvent(() => {
     const element = scroller.current;
     if (!element || !timeline.current) return;
+    const initialHour =
+      vm.nowTop === null
+        ? defaultHour
+        : Math.max(0, Math.floor((vm.nowTop * 24) / 100) - 2);
     // Leave the first hour label clear of the scroller's top edge.
     element.scrollTop =
       (timeline.current.offsetHeight * Math.max(0, initialHour - 0.25)) / 24;
-  }, [initialHour]);
+  });
 
-  return (
-    <div
-      className={styles.grid}
-      data-fill-height=""
-      style={{ "--days": options.days } as CSSProperties}
-    >
-      <CalendarDateStrip
-        label="Choose day"
-        days={vm.week ?? vm.days}
-        className={vm.week ? undefined : styles.headings}
-        onChooseDate={onShowDay}
-      />
-      {vm.hasAllDay && (
-        <div className={styles.allDay}>
-          <span className={styles.gutterLabel}>All day</span>
-          <ul className={styles.bands} aria-label="All day">
-            {vm.bands.map((chip) => (
-              <li
-                key={chip.key}
-                style={{
-                  gridColumn: `${chip.column} / span ${chip.span}`,
-                }}
-              >
-                <button
-                  className={styles.chip}
-                  style={{ "--chip-color": chip.color } as CSSProperties}
-                  data-read-only={chip.readOnly}
-                  type="button"
-                  aria-label={eventLabel(chip)}
-                  onClick={(event) =>
-                    onSelect(chip.occurrence, event.currentTarget)
-                  }
-                >
-                  <EventTitle chip={chip} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <div
-        className={styles.scroller}
-        ref={scroller}
-        onScroll={(event) => {
-          const height = timeline.current?.offsetHeight;
-          if (!height || !hourLabel.current) return;
-          const top = event.currentTarget.scrollTop;
-          // Labels straddle their hour line. Advance as soon as the top one is clipped.
-          const halfLabel = hourLabel.current.offsetHeight / 2;
-          setFirstHour(
-            top <= 0 ? 0 : Math.ceil(((top + halfLabel) * 24) / height),
-          );
-        }}
-      >
-        <div className={styles.body} ref={timeline}>
-          <ol className={styles.hours} aria-hidden="true">
-            {vm.hours.map((hour, index) => (
-              <li
-                className={styles.hour}
-                key={index}
-                ref={index === 0 ? hourLabel : undefined}
-              >
-                {index === firstHour ? hour.full : hour.short}
-              </li>
-            ))}
-          </ol>
-          {vm.days.map((day, index) => (
+  // Runs after every commit, so it always knows where the scroller sat before this one.
+  useLayoutEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const top = element.getBoundingClientRect().top;
+    const last = previous.current;
+    previous.current = { days: options.days, top };
+    if (last?.days === options.days) return;
+    if (transitionDays && last?.days === 1) {
+      // Expanding can add or remove the all-day row and move the scroller. Scroll by
+      // the same amount so the hours stay put while the row covers or uncovers them.
+      element.scrollTop += top - last.top;
+    } else {
+      scrollToInitialHour();
+    }
+  });
+
+  const scrollport = (
+    <div className={styles.scroller} ref={scroller}>
+      <div className={styles.body} ref={timeline}>
+        <ol className={styles.hours} aria-hidden="true">
+          {vm.hours.map((hour, index) => (
+            <li
+              className={styles.hour}
+              key={index}
+              ref={index === 0 ? hourLabel : undefined}
+            >
+              {index % 2 === 0 ? hour.full : null}
+            </li>
+          ))}
+        </ol>
+        {vm.days.map((day, index) => {
+          const column = (
             <div
               className={styles.column}
               key={day.date}
@@ -178,9 +151,10 @@ export function TimeGrid({
                   });
               }}
             >
-              {index === 0 && vm.nowTop !== null && (
+              {vm.nowTop !== null && (
                 <div
                   className={styles.now}
+                  data-first={index === 0}
                   style={{ top: `${vm.nowTop}%` }}
                   aria-hidden="true"
                 />
@@ -207,7 +181,7 @@ export function TimeGrid({
                       }
                     >
                       <EventTitle chip={block} />
-                      {vm.week && (
+                      {options.days === 1 && (
                         <span className={styles.blockTime}>
                           {block.startTime}
                         </span>
@@ -217,9 +191,71 @@ export function TimeGrid({
                 ))}
               </ul>
             </div>
-          ))}
-        </div>
+          );
+          return transitionDays ? (
+            <CalendarDayTransition key={day.date} part="column" date={day.date}>
+              {column}
+            </CalendarDayTransition>
+          ) : (
+            column
+          );
+        })}
       </div>
+    </div>
+  );
+
+  return (
+    <div
+      className={styles.grid}
+      data-fill-height=""
+      style={{ "--days": options.days } as CSSProperties}
+    >
+      <CalendarDateStrip
+        label="Choose day"
+        days={vm.days}
+        className={styles.headings}
+        transitionDays={transitionDays}
+        onChooseDate={options.days > 1 ? onShowDay : undefined}
+      />
+      {vm.hasAllDay && (
+        <div className={styles.allDay}>
+          <ul className={styles.bands} aria-label="All day">
+            {vm.bands.map((chip) => (
+              <li
+                key={chip.key}
+                style={{
+                  gridColumn: `${chip.column} / span ${chip.span}`,
+                }}
+              >
+                <button
+                  className={styles.chip}
+                  style={{ "--chip-color": chip.color } as CSSProperties}
+                  data-read-only={chip.readOnly}
+                  type="button"
+                  aria-label={eventLabel(chip)}
+                  onClick={(event) =>
+                    onSelect(chip.occurrence, event.currentTarget)
+                  }
+                >
+                  <EventTitle chip={chip} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className={styles.border}></div>
+      {transitionDays ? (
+        <ViewTransition
+          name="calendar-timeline"
+          default="none"
+          update={scrollerUpdate}
+        >
+          {scrollport}
+        </ViewTransition>
+      ) : (
+        scrollport
+      )}
     </div>
   );
 }

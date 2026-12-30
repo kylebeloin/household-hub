@@ -10,7 +10,6 @@ import {
 import { RepeatIcon } from "../../icons";
 import { withSkeleton } from "../../loading";
 import { AvatarStack } from "../../user/AvatarStack";
-import { CalendarDateStrip } from "../CalendarDateStrip";
 import { ReadOnlyMark } from "../ReadOnlyMark";
 import { AgendaItemSkeleton } from "./Skeleton";
 import styles from "./styles.module.css";
@@ -21,7 +20,6 @@ interface IAgendaViewProps {
   days: number;
   calendars: ICalendar[];
   hiddenCalendarIds: string[];
-  onChooseDate: (date: string) => void;
   onSelect: (occurrence: CalendarEventOccurrence, anchor: Element) => void;
 }
 
@@ -145,30 +143,21 @@ export function AgendaDay({
 }
 
 /** The range's occurrences as a list of days. Suspends until they load. */
-export function AgendaView({
-  onSelect,
-  onChooseDate,
-  ...options
-}: IAgendaViewProps) {
+export function AgendaView({ onSelect, ...options }: IAgendaViewProps) {
   const vm = useAgendaViewModel(options);
-  return (
-    <>
-      <CalendarDateStrip
-        label="Agenda week"
-        days={vm.week}
-        onChooseDate={onChooseDate}
-      />
-      {!vm.days.length ? (
-        <p className={styles.empty}>Nothing planned for these days.</p>
-      ) : (
-        <ol className={styles.days}>
-          {vm.days.map((day) => (
-            <li className={styles.day} key={day.date}>
-              <AgendaDay day={day} onSelect={onSelect} />
-            </li>
-          ))}
-        </ol>
-      )}
-    </>
+  return !vm.days.length ? (
+    <p className={styles.empty}>
+      {options.days === 1
+        ? "Nothing planned for this day."
+        : "Nothing planned for these days."}
+    </p>
+  ) : (
+    <ol className={styles.days}>
+      {vm.days.map((day) => (
+        <li className={styles.day} key={day.date}>
+          <AgendaDay day={day} onSelect={onSelect} />
+        </li>
+      ))}
+    </ol>
   );
 }

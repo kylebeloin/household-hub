@@ -6,9 +6,6 @@ import { Temporal } from "../../utils/time";
 import { getBrowserTimeZone } from "../../utils/timezone";
 import { tryCatch } from "../../utils/tryCatch";
 
-/** How many days the agenda shows at once. */
-export const agendaDays = 14;
-
 const dateParam = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The zone the viewer reads times in: their own, else the household's, else the browser's. */
@@ -84,6 +81,14 @@ export function formatTime(time: Temporal.ZonedDateTime): string {
 
 export function formatWeekdayInitial(date: Temporal.PlainDate): string {
   return date.toLocaleString(undefined, { weekday: "narrow" });
+}
+
+/** "Tuesday" when one day fills the grid, "Tue" when several share it. */
+export function formatWeekday(
+  date: Temporal.PlainDate,
+  width: "long" | "short",
+): string {
+  return date.toLocaleString(undefined, { weekday: width });
 }
 
 export function formatDay(date: Temporal.PlainDate): string {

@@ -31,12 +31,9 @@ describe("parseView", () => {
       expect(parseView(view)).toBe(view);
   });
 
-  it.each([null, "", "year", "Month"])(
-    "falls back to the agenda for %p",
-    (value) => {
-      expect(parseView(value)).toBe(CalendarView.Agenda);
-    },
-  );
+  it.each([null, "", "year", "Month"])("falls back to Day for %p", (value) => {
+    expect(parseView(value)).toBe(CalendarView.Day);
+  });
 });
 
 describe("startOfWeek", () => {
@@ -169,26 +166,19 @@ describe("layoutFor", () => {
     });
   });
 
-  describe("agenda", () => {
-    it("shows two weeks from the anchor", () => {
-      const layout = layoutFor(CalendarView.Agenda, date("2026-12-25"), today);
-      expect(layout.start.toString()).toBe("2026-12-25");
-      expect(layout.days).toBe(14);
-      expect(layout.label).toMatch(/^Dec 25, 2026\s–\sJan 7, 2027$/);
-      expect(layout.stepLabel).toBe("two weeks");
-      expect(layout.previous.toString()).toBe("2026-12-11");
-      expect(layout.next.toString()).toBe("2027-01-08");
-      expect(layout.newEventDate.toString()).toBe("2026-12-25");
-      expect(layout.month).toBeNull();
-    });
-
-    it("contains today only when it starts today", () => {
-      expect(layoutFor(CalendarView.Agenda, today, today).containsToday).toBe(
+  describe("month list", () => {
+    it("lists only the month's own days", () => {
+      const layout = layoutFor(
+        CalendarView.Month,
+        date("2027-02-14"),
+        today,
+        true,
         true,
       );
-      expect(
-        layoutFor(CalendarView.Agenda, date("2026-12-07"), today).containsToday,
-      ).toBe(false);
+      expect(layout.start.toString()).toBe("2027-02-01");
+      expect(layout.days).toBe(28);
+      expect(layout.next.toString()).toBe("2027-03-01");
+      expect(layout.month).toBeNull();
     });
   });
 });

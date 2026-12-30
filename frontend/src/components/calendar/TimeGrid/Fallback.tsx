@@ -1,8 +1,5 @@
 import type { CSSProperties } from "react";
-import { Temporal } from "../../../utils/time";
-import { agendaWeek } from "../../../view-models/calendar";
 import { LoadingRegion, Skeleton } from "../../loading";
-import { CalendarDateStrip } from "../CalendarDateStrip";
 import { CalendarDateStripFallback } from "../CalendarDateStrip/Fallback";
 import styles from "./styles.module.css";
 
@@ -13,15 +10,7 @@ const blocks = [
 ];
 
 /** The time grid's frame with a few placeholder blocks. */
-export function TimeGridFallback({
-  days,
-  start,
-  timeZone,
-}: {
-  days: number;
-  start: string;
-  timeZone: string;
-}) {
+export function TimeGridFallback({ days }: { days: number }) {
   return (
     <LoadingRegion label="Loading events">
       <div
@@ -29,17 +18,7 @@ export function TimeGridFallback({
         data-fill-height=""
         style={{ "--days": days } as CSSProperties}
       >
-        {days === 1 ? (
-          <CalendarDateStrip
-            label="Choose day"
-            days={agendaWeek(
-              Temporal.PlainDate.from(start),
-              Temporal.Now.plainDateISO(timeZone),
-            )}
-          />
-        ) : (
-          <CalendarDateStripFallback days={days} className={styles.headings} />
-        )}
+        <CalendarDateStripFallback days={days} className={styles.headings} />
         <div className={styles.scroller}>
           <div className={styles.body}>
             <span className={styles.hours} />

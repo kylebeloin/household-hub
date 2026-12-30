@@ -2,15 +2,8 @@ import { calendarEvents } from "../../contexts/calendar";
 import { useResourceStore, useResourceValue } from "../../contexts/household";
 import type { CalendarEventOccurrence, ICalendar } from "../../models";
 import { Temporal } from "../../utils/time";
-import { startOfWeek } from "./calendarLayout";
-import {
-  formatDateRange,
-  formatDay,
-  formatTime,
-  formatWeekdayInitial,
-  timeLabel,
-} from "./calendarTime";
-import { dateDots, groupByDay, type IDayEntry } from "./groupByDay";
+import { formatDateRange, formatTime, timeLabel } from "./calendarTime";
+import { groupByDay, type IDayEntry } from "./groupByDay";
 import { describeRecurrence } from "./recurrence";
 
 interface IAgendaOptions {
@@ -56,26 +49,6 @@ export function agendaHeading(
   };
 }
 
-export function agendaWeek(
-  selected: Temporal.PlainDate,
-  today: Temporal.PlainDate,
-  byDay?: ReadonlyMap<string, IDayEntry[]>,
-) {
-  const first = startOfWeek(selected);
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = first.add({ days: index });
-    return {
-      date: date.toString(),
-      weekday: formatWeekdayInitial(date),
-      dayNumber: date.day,
-      label: formatDay(date),
-      selected: date.equals(selected),
-      isToday: date.equals(today),
-      dots: dateDots(byDay?.get(date.toString())),
-    };
-  });
-}
-
 export function agendaItem(
   { key, occurrence, calendar, span, day }: IDayEntry,
   time = timeLabel(span, day),
@@ -113,7 +86,7 @@ export function agendaItems(
   });
 }
 
-/** List each occurrence once, on the first day visible in the agenda. */
+/** List each occurrence once, on the first day visible in the list. */
 export function useAgendaViewModel({
   timeZone,
   start,
@@ -127,7 +100,7 @@ export function useAgendaViewModel({
   const today = Temporal.Now.plainDateISO(timeZone);
   const byDay = groupByDay(occurrences, {
     timeZone,
-    first: startOfWeek(first),
+    first,
     last: first.add({ days: days - 1 }),
     calendars,
     hiddenCalendarIds,
@@ -147,7 +120,6 @@ export function useAgendaViewModel({
 
   return {
     days: agenda,
-    week: agendaWeek(first, today, byDay),
     isRefreshing: store.isRefreshing,
     refresh: store.refresh,
   };

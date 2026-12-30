@@ -20,7 +20,6 @@ export {
 export { formatShortDate, parseDate } from "./calendarTime";
 export {
   agendaHeading,
-  agendaWeek,
   useAgendaViewModel,
   type IAgendaDay,
   type IAgendaItem,
@@ -61,3 +60,4 @@ export {
   type ITimeGridChip,
   type ITimeGridDay,
 } from "./useTimeGridViewModel";
+export { CalendarTransition } from "./viewTransition";

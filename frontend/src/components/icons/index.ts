@@ -10,6 +10,7 @@ export {
   FilterIcon,
   GroceryIcon,
   HomeIcon,
+  ListIcon,
   LockIcon,
   MoreIcon,
   PlusIcon,

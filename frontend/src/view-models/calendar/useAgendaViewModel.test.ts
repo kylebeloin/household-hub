@@ -124,7 +124,7 @@ describe("useAgendaViewModel", () => {
     expect(item.dateSpan).toMatch(/^Dec 31, 2026\s–\sJan 1, 2027$/);
   });
 
-  it("marks the whole week but lists a continuing event only on the first visible day", () => {
+  it("lists a continuing event only on the first visible day", () => {
     const agenda = render([
       {
         ...fields,
@@ -136,11 +136,6 @@ describe("useAgendaViewModel", () => {
         originalStart: "2026-12-29",
       },
     ]);
-    expect(
-      agenda.week.filter((day) => day.dots.length).map((day) => day.date),
-    ).toEqual(["2026-12-29", "2026-12-30", "2026-12-31"]);
-    expect(agenda.week[3]).toMatchObject({ selected: true, isToday: false });
-    expect(agenda.week[4]).toMatchObject({ selected: false, isToday: true });
     expect(agenda.days.map((day) => day.date)).toEqual(["2026-12-30"]);
     expect(agenda.days[0].items[0].dateSpan).toMatch(/^Dec 29\s–\s31$/);
   });

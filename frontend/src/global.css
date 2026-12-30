@@ -158,17 +158,19 @@ button:focus-visible {
   overflow: clip;
 }
 
-/* Tab controls stay live, so don't paint the old page snapshot behind the resizing card. */
+/* Keep the old page snapshot from showing behind in-page transitions. */
 :root:active-view-transition-type(
     tabs-next,
-    tabs-previous
+    tabs-previous,
+    calendar-expand-days
   )::view-transition-old(root) {
   display: none;
 }
 
 :root:active-view-transition-type(
     tabs-next,
-    tabs-previous
+    tabs-previous,
+    calendar-expand-days
   )::view-transition-new(root) {
   animation: none;
 }
@@ -218,6 +220,53 @@ button:focus-visible {
 ::view-transition-new(.tab-label) {
   animation-duration: var(--duration-motion-spatial);
   animation-timing-function: var(--ease-motion-out);
+}
+
+::view-transition-old(calendar-timeline),
+:root:active-view-transition-type(calendar-expand-days)::view-transition-old(
+    app-main
+  ) {
+  display: none;
+}
+
+::view-transition-group(calendar-timeline),
+::view-transition-new(calendar-timeline) {
+  animation: none;
+}
+
+::view-transition-group-children(calendar-timeline) {
+  overflow: clip;
+}
+
+::view-transition-group(.calendar-day-move),
+::view-transition-old(.calendar-day-move),
+::view-transition-new(.calendar-day-move),
+::view-transition-group(.calendar-column-shrink),
+::view-transition-old(.calendar-column-shrink),
+::view-transition-new(.calendar-column-shrink) {
+  animation-duration: var(--duration-motion-spatial);
+  animation-timing-function: var(--ease-motion-out);
+}
+
+/* Don't let the snapshot's intrinsic aspect ratio change the height of the hours. */
+::view-transition-old(.calendar-column-shrink),
+::view-transition-new(.calendar-column-shrink) {
+  height: 100%;
+}
+
+::view-transition-group(.calendar-day-enter) {
+  animation: calendar-day-from-end var(--duration-motion-spatial)
+    var(--ease-motion-out) both;
+}
+
+@keyframes calendar-day-from-end {
+  from {
+    translate: 200% 0;
+  }
+}
+
+::view-transition-new(.calendar-day-enter) {
+  animation: none;
 }
 
 /* Tab panels: the leaving panel slides out as the arriving one slides in from the tab's side.
