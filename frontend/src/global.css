@@ -162,7 +162,9 @@ button:focus-visible {
 :root:active-view-transition-type(
     tabs-next,
     tabs-previous,
-    calendar-expand-days
+    calendar-expand-days,
+    calendar-zoom-out,
+    calendar-zoom-in
   )::view-transition-old(root) {
   display: none;
 }
@@ -170,7 +172,9 @@ button:focus-visible {
 :root:active-view-transition-type(
     tabs-next,
     tabs-previous,
-    calendar-expand-days
+    calendar-expand-days,
+    calendar-zoom-out,
+    calendar-zoom-in
   )::view-transition-new(root) {
   animation: none;
 }
@@ -267,6 +271,81 @@ button:focus-visible {
 
 ::view-transition-new(.calendar-day-enter) {
   animation: none;
+}
+
+/* Month is the zoomed-out calendar: the dates move between headings and cells while the rest scales and fades around them. */
+::view-transition-group(.calendar-date-zoom) {
+  animation-duration: var(--duration-motion-spatial);
+  animation-timing-function: var(--ease-motion-out);
+}
+
+::view-transition-old(.calendar-date-zoom),
+::view-transition-new(.calendar-date-zoom) {
+  animation-duration: var(--duration-motion-standard);
+}
+
+::view-transition-group(.calendar-zoom-out),
+::view-transition-group(.calendar-zoom-in) {
+  animation: none;
+}
+
+::view-transition-image-pair(.calendar-zoom-out),
+::view-transition-image-pair(.calendar-zoom-in) {
+  overflow: clip;
+}
+
+::view-transition-old(.calendar-zoom-out),
+::view-transition-new(.calendar-zoom-out),
+::view-transition-old(.calendar-zoom-in),
+::view-transition-new(.calendar-zoom-in) {
+  transform-origin: 50% 0;
+  animation-duration: var(--duration-motion-spatial);
+  animation-timing-function: var(--ease-motion-out);
+  animation-fill-mode: both;
+}
+
+::view-transition-old(.calendar-zoom-out) {
+  animation-name: calendar-zoom-shrink-out;
+}
+
+::view-transition-new(.calendar-zoom-out) {
+  animation-name: calendar-zoom-settle-from-large;
+}
+
+::view-transition-old(.calendar-zoom-in) {
+  animation-name: calendar-zoom-grow-out;
+}
+
+::view-transition-new(.calendar-zoom-in) {
+  animation-name: calendar-zoom-settle-from-small;
+}
+
+@keyframes calendar-zoom-shrink-out {
+  to {
+    opacity: 0;
+    scale: 0.92;
+  }
+}
+
+@keyframes calendar-zoom-grow-out {
+  to {
+    opacity: 0;
+    scale: 1.08;
+  }
+}
+
+@keyframes calendar-zoom-settle-from-large {
+  from {
+    opacity: 0;
+    scale: 1.08;
+  }
+}
+
+@keyframes calendar-zoom-settle-from-small {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
 }
 
 /* Tab panels: the leaving panel slides out as the arriving one slides in from the tab's side.

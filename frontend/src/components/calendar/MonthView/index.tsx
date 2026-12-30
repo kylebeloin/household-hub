@@ -24,6 +24,8 @@ interface IMonthViewProps {
   /** Adds an all-day event on `date`, beside `anchor`. */
   onCreate: (date: string, anchor: Element) => void;
   onShowDay: (date: string) => void;
+  /** Lets the phone grid's date numbers move to and from the timeline headings. */
+  transitionDays?: boolean;
 }
 
 function cellClass(day: IMonthDay): string {
@@ -37,6 +39,7 @@ export function MonthView({
   onSelect,
   onCreate,
   onShowDay,
+  transitionDays = false,
   ...options
 }: IMonthViewProps) {
   const vm = useMonthViewModel(options);
@@ -112,6 +115,7 @@ export function MonthView({
                       isToday={day.isToday}
                       selected={selected}
                       dots={day.chips}
+                      transitionDate={transitionDays ? day.date : undefined}
                     />
                   ) : (
                     <>

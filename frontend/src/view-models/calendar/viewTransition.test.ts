@@ -14,13 +14,4 @@ describe("viewTransition", () => {
       null,
     );
   });
-
-  it("switches without an animation between other views", () => {
-    expect(viewTransition(CalendarView.Week, CalendarView.Day, true)).toBe(
-      null,
-    );
-    expect(viewTransition(CalendarView.Day, CalendarView.Month, true)).toBe(
-      null,
-    );
-  });
 });

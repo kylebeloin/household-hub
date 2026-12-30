@@ -40,6 +40,7 @@ export function CalendarDateStrip({
               day={day.dayNumber}
               isToday={day.isToday}
               dots={day.dots}
+              transitionDate={transitionDays ? day.date : undefined}
             />
           </Button>
         );

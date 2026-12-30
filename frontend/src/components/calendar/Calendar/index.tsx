@@ -1,6 +1,10 @@
+import { ViewTransition } from "react";
 import { calendarEvents } from "../../../contexts/calendar";
 import { HouseholdResourceProvider } from "../../../contexts/household";
-import { useCalendarViewModel } from "../../../view-models/calendar";
+import {
+  CalendarTransition,
+  useCalendarViewModel,
+} from "../../../view-models/calendar";
 import { AddButton } from "../../actions/AddButton";
 import { Button } from "../../actions/Button";
 import { IconButton } from "../../actions/IconButton";
@@ -25,6 +29,12 @@ import { TimeGrid } from "../TimeGrid";
 import { TimeGridFallback } from "../TimeGrid/Fallback";
 import { CalendarLoadingFallback } from "./LoadingFallback";
 import styles from "./styles.module.css";
+
+const bodyZoom = {
+  [CalendarTransition.ZoomOut]: "calendar-zoom-out",
+  [CalendarTransition.ZoomIn]: "calendar-zoom-in",
+  default: "none",
+};
 
 function CalendarWorkspace() {
   const vm = useCalendarViewModel();
@@ -109,73 +119,76 @@ function CalendarWorkspace() {
           calendars={vm.calendars}
           members={vm.members}
         />
-        <Swipable
-          disabled={!vm.compact}
-          page={vm.start}
-          onSwipeLeft={vm.next}
-          onSwipeRight={vm.previous}
-        >
-          {vm.list ? (
-            <CalendarEventsBoundary
-              fallback={
-                <AgendaViewFallback
+        <ViewTransition name="calendar-body" default="none" update={bodyZoom}>
+          <Swipable
+            disabled={!vm.compact}
+            page={vm.start}
+            onSwipeLeft={vm.next}
+            onSwipeRight={vm.previous}
+          >
+            {vm.list ? (
+              <CalendarEventsBoundary
+                fallback={
+                  <AgendaViewFallback
+                    start={vm.start}
+                    days={vm.days}
+                    timeZone={vm.timeZone}
+                  />
+                }
+              >
+                <AgendaView
+                  timeZone={vm.timeZone}
                   start={vm.start}
                   days={vm.days}
-                  timeZone={vm.timeZone}
+                  calendars={vm.calendars}
+                  hiddenCalendarIds={vm.hiddenCalendarIds}
+                  onSelect={vm.openSummary}
                 />
-              }
-            >
-              <AgendaView
-                timeZone={vm.timeZone}
-                start={vm.start}
-                days={vm.days}
-                calendars={vm.calendars}
-                hiddenCalendarIds={vm.hiddenCalendarIds}
-                onSelect={vm.openSummary}
-              />
-            </CalendarEventsBoundary>
-          ) : vm.month ? (
-            <CalendarEventsBoundary
-              fallback={
-                <MonthViewFallback days={vm.days} compact={vm.compact} />
-              }
-            >
-              <MonthView
-                timeZone={vm.timeZone}
-                start={vm.start}
-                days={vm.days}
-                selectedDate={vm.selectedMonthDate}
-                onChooseDate={vm.showMonth}
-                month={vm.month}
-                label={vm.rangeLabel}
-                calendars={vm.calendars}
-                hiddenCalendarIds={vm.hiddenCalendarIds}
-                onSelect={vm.openSummary}
-                onCreate={(date, anchor) => vm.openQuickCreate(date, anchor)}
-                onShowDay={vm.showDay}
-              />
-            </CalendarEventsBoundary>
-          ) : (
-            <CalendarEventsBoundary
-              fallback={<TimeGridFallback days={vm.days} />}
-            >
-              <TimeGrid
-                key={vm.animatesViews ? "compact-timeline" : vm.view}
-                transitionDays={vm.animatesViews}
-                timeZone={vm.timeZone}
-                start={vm.start}
-                days={vm.days}
-                calendars={vm.calendars}
-                hiddenCalendarIds={vm.hiddenCalendarIds}
-                onSelect={vm.openSummary}
-                onCreate={(date, time, anchor) =>
-                  vm.openQuickCreate(date, anchor, time)
+              </CalendarEventsBoundary>
+            ) : vm.month ? (
+              <CalendarEventsBoundary
+                fallback={
+                  <MonthViewFallback days={vm.days} compact={vm.compact} />
                 }
-                onShowDay={vm.showDay}
-              />
-            </CalendarEventsBoundary>
-          )}
-        </Swipable>
+              >
+                <MonthView
+                  timeZone={vm.timeZone}
+                  start={vm.start}
+                  days={vm.days}
+                  selectedDate={vm.selectedMonthDate}
+                  onChooseDate={vm.showMonth}
+                  month={vm.month}
+                  label={vm.rangeLabel}
+                  calendars={vm.calendars}
+                  hiddenCalendarIds={vm.hiddenCalendarIds}
+                  onSelect={vm.openSummary}
+                  onCreate={(date, anchor) => vm.openQuickCreate(date, anchor)}
+                  onShowDay={vm.showDay}
+                  transitionDays={vm.animatesViews}
+                />
+              </CalendarEventsBoundary>
+            ) : (
+              <CalendarEventsBoundary
+                fallback={<TimeGridFallback days={vm.days} />}
+              >
+                <TimeGrid
+                  key={vm.animatesViews ? "compact-timeline" : vm.view}
+                  transitionDays={vm.animatesViews}
+                  timeZone={vm.timeZone}
+                  start={vm.start}
+                  days={vm.days}
+                  calendars={vm.calendars}
+                  hiddenCalendarIds={vm.hiddenCalendarIds}
+                  onSelect={vm.openSummary}
+                  onCreate={(date, time, anchor) =>
+                    vm.openQuickCreate(date, anchor, time)
+                  }
+                  onShowDay={vm.showDay}
+                />
+              </CalendarEventsBoundary>
+            )}
+          </Swipable>
+        </ViewTransition>
       </HouseholdResourceProvider>
     </>
   );

@@ -1,4 +1,12 @@
+import { ViewTransition } from "react";
+import { CalendarTransition } from "../../../view-models/calendar";
 import styles from "./styles.module.css";
+
+const dateZoom = {
+  [CalendarTransition.ZoomOut]: "calendar-date-zoom",
+  [CalendarTransition.ZoomIn]: "calendar-date-zoom",
+  default: "none",
+};
 
 export function CalendarWeekday({ weekday }: { weekday: string }) {
   return <span className={styles.weekday}>{weekday}</span>;
@@ -10,6 +18,8 @@ interface ICalendarDateProps {
   selected?: boolean;
   weekday?: string;
   dots?: { key: string; color: string }[];
+  /** Names the number so it moves between the timeline headings and the month grid when the view zooms. */
+  transitionDate?: string;
 }
 
 export function CalendarDate({
@@ -18,17 +28,31 @@ export function CalendarDate({
   selected = false,
   weekday,
   dots,
+  transitionDate,
 }: ICalendarDateProps) {
+  const number = (
+    <span
+      className={styles.number}
+      data-today={isToday}
+      data-selected={selected}
+    >
+      {day}
+    </span>
+  );
   return (
     <>
       {weekday && <CalendarWeekday weekday={weekday} />}
-      <span
-        className={styles.number}
-        data-today={isToday}
-        data-selected={selected}
-      >
-        {day}
-      </span>
+      {transitionDate ? (
+        <ViewTransition
+          name={`calendar-date-${transitionDate}`}
+          default="none"
+          share={dateZoom}
+        >
+          {number}
+        </ViewTransition>
+      ) : (
+        number
+      )}
       {dots && dots.length > 0 && (
         <span className={styles.dots} aria-hidden="true">
           {dots.map(({ key, color }) => (
