@@ -13,7 +13,7 @@ interface IIconButtonProps extends Omit<
   children: ReactNode;
   type?: "button" | "submit";
   danger?: boolean;
-  /** `quiet` has no border or fill, for repeated per-row buttons; `primary` is filled with the accent. */
+  /** `quiet` has no border or fill; `primary` is filled with the accent. */
   variant?: "quiet" | "primary";
 }
 
@@ -24,7 +24,7 @@ export function IconButton({
   className,
   type = "button",
   danger = false,
-  variant,
+  variant = "quiet",
   ...buttonProps
 }: IIconButtonProps) {
   return (
@@ -34,7 +34,8 @@ export function IconButton({
           {...buttonProps}
           {...trigger}
           className={classes(
-            danger ? styles.danger : variant ? styles[variant] : styles.button,
+            styles[variant],
+            danger && styles.danger,
             className,
           )}
           type={type}

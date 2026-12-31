@@ -14,12 +14,6 @@
   cursor: pointer;
 }
 
-.danger {
-  composes: button;
-  color: var(--color-danger);
-  border: var(--border-error);
-}
-
 .quiet {
   composes: button;
   color: var(--color-text-muted);
@@ -32,6 +26,11 @@
     color: var(--color-text);
     background: var(--color-hover);
   }
+
+  .quiet.danger:hover:not(:disabled) {
+    color: var(--color-danger);
+    background: var(--color-error-surface);
+  }
 }
 
 .primary {
@@ -39,6 +38,10 @@
   color: var(--color-on-accent);
   background: var(--color-accent);
   border-color: var(--color-accent);
+}
+
+.danger {
+  color: var(--color-danger);
 }
 
 .icon {

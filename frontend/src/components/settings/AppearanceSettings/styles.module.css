@@ -89,32 +89,25 @@
 }
 
 .schemes {
+  composes: track from "../../navigation/TabBar/styles.module.css";
   display: inline-flex;
 }
 
+.scheme {
+  composes: option from "../../navigation/TabBar/styles.module.css";
+}
+
 .schemes .scheme {
-  border-radius: 0;
-}
-
-.schemes .scheme:not(:first-child) {
-  border-left: 0;
-}
-
-.schemes .scheme:first-child {
-  border-radius: var(--radius-button) 0 0 var(--radius-button);
-}
-
-.schemes .scheme:last-child {
-  border-radius: 0 var(--radius-button) var(--radius-button) 0;
+  padding-inline: var(--space-3);
 }
 
 .scheme[aria-pressed="true"] {
-  color: var(--color-on-selected);
-  background: var(--color-selected);
+  color: var(--color-on-accent);
+  background: var(--color-nav-active);
 }
 
-@media (pointer: coarse) {
-  .scheme {
-    min-height: var(--tap-target);
+@media (hover: hover) {
+  .scheme:hover:not([aria-pressed="true"]) {
+    color: var(--color-nav-active);
   }
 }

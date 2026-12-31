@@ -3,6 +3,7 @@ import {
   type IDueChoreRow,
   type IOccurrenceCommands,
 } from "../../../view-models/chore";
+import { Button } from "../../actions/Button";
 import {
   NotificationType,
   useNotification,
@@ -65,8 +66,9 @@ export function DueChoreItem({ item, commands }: IDueChoreItemProps) {
           )}
         </div>
         <div className={styles.actions}>
-          <button
-            className={styles.done}
+          <Button
+            className={styles.action}
+            compact
             type="button"
             disabled={vm.disabled}
             aria-label={`Done: ${item.title}`}
@@ -76,9 +78,11 @@ export function DueChoreItem({ item, commands }: IDueChoreItemProps) {
               <CheckIcon />
             </span>
             Done
-          </button>
-          <button
-            className={styles.skip}
+          </Button>
+          <Button
+            className={styles.action}
+            variant="plain"
+            compact
             type="button"
             disabled={vm.disabled}
             aria-label={`Skip: ${item.title}`}
@@ -88,7 +92,7 @@ export function DueChoreItem({ item, commands }: IDueChoreItemProps) {
               <SkipIcon />
             </span>
             Skip
-          </button>
+          </Button>
         </div>
       </div>
     </li>

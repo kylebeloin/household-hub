@@ -4,10 +4,11 @@ import styles from "./styles.module.css";
 
 interface IButtonProps extends ComponentPropsWithRef<"button"> {
   variant?:
+    | "secondary"
     | "outline"
     | "outline-transparent"
     | "primary"
-    | "danger-outline"
+    | "danger-quiet"
     | "danger"
     | "plain";
   compact?: boolean;
@@ -17,7 +18,7 @@ interface IButtonProps extends ComponentPropsWithRef<"button"> {
 
 export function Button({
   className,
-  variant = "outline",
+  variant = "secondary",
   compact = false,
   grouped = false,
   ...props

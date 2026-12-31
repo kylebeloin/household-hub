@@ -80,7 +80,7 @@ export function EventSummary({
           </Button>
           <Button
             className={styles.action}
-            variant="danger-outline"
+            variant="danger-quiet"
             type="button"
             onClick={onDelete}
           >

@@ -192,7 +192,7 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
         {onDelete && (
           <Button
             className={styles.danger}
-            variant="danger-outline"
+            variant="danger-quiet"
             type="button"
             onClick={onDelete}
           >

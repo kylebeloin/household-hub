@@ -49,7 +49,7 @@ export function TodoListManager() {
                 <Button
                   type="button"
                   compact
-                  variant="danger-outline"
+                  variant="danger-quiet"
                   disabled={vm.busy}
                   aria-label={`Delete ${list.name}`}
                   onClick={() => setRemoving(list)}

@@ -101,7 +101,7 @@ function DeleteHousehold({ onDelete, disabled }: IDeleteHouseholdProps) {
   return (
     <>
       <Button
-        variant="danger-outline"
+        variant="danger-quiet"
         type="button"
         disabled={disabled}
         onClick={() => {

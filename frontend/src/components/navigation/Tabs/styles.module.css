@@ -1,12 +1,25 @@
 .tabs {
+  composes: track from "../TabBar/styles.module.css";
   display: flex;
   flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .tab {
+  composes: option from "../TabBar/styles.module.css";
   display: grid;
   place-items: center;
   position: relative;
+}
+
+.tabs .tab {
+  padding-inline: var(--space-3);
+}
+
+.tabs:has(.tab:nth-child(3)) .tab {
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-action);
 }
 
 .indicator {
@@ -14,7 +27,7 @@
   place-items: center;
   position: absolute;
   inset: 0;
-  background-color: var(--color-selected);
+  background-color: var(--color-nav-active);
   border-radius: inherit;
 }
 
@@ -25,7 +38,13 @@
 }
 
 .active .label {
-  color: var(--color-on-selected);
+  color: var(--color-on-accent);
+}
+
+@media (hover: hover) {
+  .tab:hover:not(.active) {
+    color: var(--color-nav-active);
+  }
 }
 
 /* The React boundary in TabPanel names the panel for tab changes; the slides nest inside it. */

@@ -28,14 +28,22 @@
   border: 0;
 }
 
+.secondary {
+  color: var(--color-text);
+  background: var(--color-surface-sunken);
+  border-color: transparent;
+}
+
 .primary {
   color: var(--color-on-accent);
   background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
-.danger-outline {
+.danger-quiet {
   color: var(--color-danger);
-  border: var(--border-error);
+  background: transparent;
+  border-color: transparent;
 }
 
 .danger {
@@ -46,6 +54,17 @@
 
 .compact {
   padding: var(--control-padding-sm);
+}
+
+@media (hover: hover) {
+  .secondary:hover:not(:disabled),
+  .plain:hover:not(:disabled) {
+    background: var(--color-hover);
+  }
+
+  .danger-quiet:hover:not(:disabled) {
+    background: var(--color-error-surface);
+  }
 }
 
 @media (pointer: coarse) {

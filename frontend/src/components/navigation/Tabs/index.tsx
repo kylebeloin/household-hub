@@ -182,13 +182,12 @@ export function Tabs<T extends string>({
       {tabs.map((tab, index) => (
         <Button
           className={classes(styles.tab, isActive(tab.value) && styles.active)}
-          grouped={tabs.length > 1}
           key={tab.value}
           ref={(button) => {
             if (button) buttons.current.set(tab.value, button);
             else buttons.current.delete(tab.value);
           }}
-          variant={"outline"}
+          variant="outline"
           id={`${idPrefix}-${tab.value}`}
           type="button"
           role="tab"

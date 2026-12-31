@@ -94,7 +94,7 @@ function CalendarSettingsItemContent({
         <div className={styles.actions}>
           <SubmitButton label="Save" pendingLabel="Saving…" />
           <Button
-            variant="danger-outline"
+            variant="danger-quiet"
             type="button"
             disabled={!canDelete}
             aria-label={`Delete ${calendar.name}`}

@@ -125,7 +125,7 @@ export function MemberManagement({
         <>
           <Button
             type="button"
-            variant="danger-outline"
+            variant="danger-quiet"
             className={styles.remove}
             disabled={disabled}
             onClick={() => {

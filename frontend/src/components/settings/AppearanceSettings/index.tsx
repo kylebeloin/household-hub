@@ -52,6 +52,7 @@ export function AppearanceSettings() {
           <Button
             key={option}
             className={styles.scheme}
+            variant="outline"
             type="button"
             aria-pressed={theme.scheme === option}
             onClick={() => setTheme({ ...theme, scheme: option })}

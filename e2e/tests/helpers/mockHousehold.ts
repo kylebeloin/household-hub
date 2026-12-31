@@ -329,6 +329,10 @@ const responses: [RegExp, unknown][] = [
   ],
   [/^\/api\/chores$/, chores],
   [/^\/api\/chores\/due$/, dueChores],
+  [
+    /^\/api\/jobs\/summary$/,
+    { queued: 0, running: 0, completed: 0, failed: 0 },
+  ],
 ];
 
 function fulfil(route: Route) {
