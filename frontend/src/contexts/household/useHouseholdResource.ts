@@ -63,6 +63,7 @@ export function useHouseholdResource<T>(
     onSuccess: () => void = refresh,
   ): Promise<R> {
     const [value, error] = await tryCatch(work);
+    console.log("writeResult error:", error);
     if (error instanceof StaleContextError) invalidate();
     if (error) throw error;
     onSuccess();

@@ -3,6 +3,8 @@ import { useResourceStore, useResourceValue } from "../../contexts/household";
 import { useTodos, useTodosStore } from "../../contexts/todo";
 import { ChoreOccurrenceStatus } from "../../models";
 import { useSignedInUser } from "../../contexts/user";
+import { byDeadline } from "../todo/todoDeadline";
+import { useTodoDeadlines } from "../todo/useTodoDeadlines";
 import type { ICheckItem } from "./ICheckItem";
 
 /** My and unassigned chores and to-dos, with completed tasks kept at the bottom. */
@@ -12,6 +14,7 @@ export function useMyTasksViewModel() {
   const choreStore = useResourceStore(dueChoresWithCompletions);
   const todos = useTodos();
   const todoStore = useTodosStore();
+  const deadlines = useTodoDeadlines();
   const isMine = (assigneeUserId: string | null) =>
     assigneeUserId === null || assigneeUserId === user.id;
 
@@ -36,14 +39,20 @@ export function useMyTasksViewModel() {
 
   const todoItems = todos
     .filter((item) => isMine(item.assigneeUserId))
-    .map((item): ICheckItem => ({
-      key: `todo-${item.id}`,
-      title: item.title,
-      isChecked: item.completedAt !== null,
-      isRefreshing: todoStore.isRefreshing,
-      check: () => todoStore.update(item.id, { completed: true }),
-      uncheck: () => todoStore.update(item.id, { completed: false }),
-    }));
+    .sort(byDeadline)
+    .map((item): ICheckItem => {
+      const deadline = deadlines.describe(item);
+      return {
+        key: `todo-${item.id}`,
+        title: item.title,
+        isChecked: item.completedAt !== null,
+        isRefreshing: todoStore.isRefreshing,
+        metadata: deadline.label ?? undefined,
+        isOverdue: deadline.isOverdue,
+        check: () => todoStore.update(item.id, { completed: true }),
+        uncheck: () => todoStore.update(item.id, { completed: false }),
+      };
+    });
 
   return {
     items: [...chores, ...todoItems].sort(

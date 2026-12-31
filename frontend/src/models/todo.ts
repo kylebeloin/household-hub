@@ -18,6 +18,7 @@ export interface ITodoItem {
   listId: string;
   title: string;
   assigneeUserId: string | null;
+  dueAt: string | null;
   createdBy: string;
   completedAt: string | null;
   completedBy: string | null;
@@ -29,12 +30,14 @@ export interface ITodoInput {
   title: string;
   listId?: string;
   assigneeUserId?: string | null;
+  dueAt?: string | null;
 }
 
 export interface ITodoUpdate {
   title?: string;
   listId?: string;
   assigneeUserId?: string | null;
+  dueAt?: string | null;
   completed?: boolean;
 }
 
@@ -52,6 +55,7 @@ export const todoItemSchema = z.object({
   listId: z.uuid(),
   title: z.string(),
   assigneeUserId: z.uuid().nullable(),
+  dueAt: z.iso.datetime().nullable(),
   createdBy: z.uuid(),
   completedAt: z.iso.datetime().nullable(),
   completedBy: z.uuid().nullable(),

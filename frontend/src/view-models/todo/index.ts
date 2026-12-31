@@ -1,3 +1,10 @@
+export {
+  deadlineDraft,
+  deadlineError,
+  deadlineInstant,
+  noDeadline,
+  type IDeadlineDraft,
+} from "./todoDeadline";
 export { TodoStatus } from "./TodoStatus";
 export { TodoTab } from "./TodoTab";
 export {

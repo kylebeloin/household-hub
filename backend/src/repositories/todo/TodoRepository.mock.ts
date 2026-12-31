@@ -233,6 +233,7 @@ export class MockTodoRepository implements ITodoRepository {
           listId: data.listId ?? this.defaultListFor(householdId).id,
           title: data.title,
           assigneeUserId: data.assigneeUserId ?? null,
+          dueAt: data.dueAt ? new Date(data.dueAt).toISOString() : null,
           createdBy: actorId,
           completedAt: null,
           completedBy: null,
@@ -270,6 +271,8 @@ export class MockTodoRepository implements ITodoRepository {
         if (data.listId !== undefined) item.listId = data.listId;
         if (data.assigneeUserId !== undefined)
           item.assigneeUserId = data.assigneeUserId;
+        if (data.dueAt !== undefined)
+          item.dueAt = data.dueAt ? new Date(data.dueAt).toISOString() : null;
         if (data.completed !== undefined) {
           item.completedAt = data.completed
             ? (item.completedAt ?? new Date().toISOString())

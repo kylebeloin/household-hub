@@ -1,8 +1,8 @@
 # To-do lists and due dates
 
 Status: in progress. The default list, household list management, browsing and
-choosing or changing a to-do's list are in place. Personal shortcuts and due
-dates remain.
+choosing or changing a to-do's list, and optional deadlines (sections 5 and 6)
+are in place. Personal shortcuts remain.
 
 ## 1. Establish the default list and support multiple lists
 

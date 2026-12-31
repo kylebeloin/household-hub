@@ -133,6 +133,8 @@ function TodoWorkspace() {
                     item={item}
                     members={vm.members}
                     lists={vm.lists}
+                    timeZone={vm.timeZone}
+                    deadline={vm.describeDeadline(item)}
                   />
                 ))}
               </ul>
@@ -149,6 +151,7 @@ function TodoWorkspace() {
           lists={vm.lists}
           defaultListId={vm.defaultListId}
           defaultAssigneeId={vm.defaultAssigneeId}
+          timeZone={vm.timeZone}
           onAdd={vm.add}
           onAdded={() => setAdding(false)}
         />

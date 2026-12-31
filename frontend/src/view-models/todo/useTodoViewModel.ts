@@ -5,6 +5,8 @@ import { useSignedInUser } from "../../contexts/user";
 import type { ITodoInput, ITodoItem } from "../../models";
 import { TodoStatus } from "./TodoStatus";
 import { TodoTab } from "./TodoTab";
+import { byDeadline } from "./todoDeadline";
+import { useTodoDeadlines } from "./useTodoDeadlines";
 
 interface ITodoGroup {
   id: string;
@@ -19,6 +21,7 @@ export function useTodoViewModel() {
   const todos = useTodos();
   const lists = useTodoLists();
   const store = useTodosStore();
+  const deadlines = useTodoDeadlines();
   const [tab, setTab] = useState<TodoTab>(TodoTab.Mine);
   const [status, setStatus] = useState<TodoStatus>(TodoStatus.Open);
   const [listId, setListId] = useState("");
@@ -36,7 +39,7 @@ export function useTodoViewModel() {
     name: "List unavailable",
     items: [],
   };
-  for (const item of todos) {
+  for (const item of [...todos].sort(byDeadline)) {
     if (
       (item.completedAt !== null) !== showDone ||
       (tab === TodoTab.Mine && item.assigneeUserId !== user.id) ||
@@ -59,6 +62,8 @@ export function useTodoViewModel() {
       (group) => group.items.length > 0,
     ),
     members: household.members,
+    timeZone: deadlines.timeZone,
+    describeDeadline: deadlines.describe,
     defaultListId: selectedList?.id ?? defaultList.id,
     defaultAssigneeId: tab === TodoTab.Mine ? user.id : null,
     emptyMessage: selectedList

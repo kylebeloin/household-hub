@@ -1,3 +1,4 @@
+import { classes } from "../../../utils/styles/classes";
 import {
   useCheckItemViewModel,
   type ICheckItem,
@@ -50,7 +51,14 @@ export function CheckItem({ item }: ICheckItemProps) {
         onChange={() => void check()}
       >
         {item.metadata && (
-          <span className={styles.metadata}>{item.metadata}</span>
+          <span
+            className={classes(
+              styles.metadata,
+              item.isOverdue && styles.overdue,
+            )}
+          >
+            {item.metadata}
+          </span>
         )}
       </CheckToggle>
     </li>

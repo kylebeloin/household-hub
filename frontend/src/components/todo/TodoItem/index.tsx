@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { classes } from "../../../utils/styles/classes";
 import type {
   IHouseholdMember,
   ITodoItem,
@@ -7,7 +8,13 @@ import type {
 } from "../../../models";
 import { useConfirmAction } from "../../../view-models/useConfirmAction";
 import { useFormInput } from "../../../view-models/useFormInput";
-import { useTodoItemViewModel } from "../../../view-models/todo";
+import {
+  deadlineDraft,
+  deadlineError,
+  deadlineInstant,
+  noDeadline,
+  useTodoItemViewModel,
+} from "../../../view-models/todo";
 import { Button } from "../../actions/Button";
 import { CheckToggle } from "../../actions/CheckToggle";
 import { RowMenu } from "../../actions/RowMenu";
@@ -20,6 +27,7 @@ import { useNotifyError } from "../../notifications";
 import { ConfirmDialog, Modal, Popover } from "../../overlays";
 import { MemberAvatar } from "../../user/MemberAvatar";
 import { AssigneeSelect } from "../AssigneeSelect";
+import { DeadlineFields } from "../DeadlineFields";
 import { TodoListPicker } from "../TodoListPicker";
 import type { ITodoItemFormInputs } from "./ITodoItemFormInputs";
 import styles from "./styles.module.css";
@@ -28,17 +36,27 @@ interface ITodoItemProps {
   item: ITodoItem;
   members: IHouseholdMember[];
   lists: ITodoList[];
+  timeZone: string;
+  deadline: { label: string | null; isOverdue: boolean };
 }
 
-export function TodoItem({ item, members, lists }: ITodoItemProps) {
+export function TodoItem({
+  item,
+  members,
+  lists,
+  timeZone,
+  deadline,
+}: ITodoItemProps) {
   const vm = useTodoItemViewModel(item);
   const notifyError = useNotifyError();
   const [editing, setEditing] = useState(false);
   const [creatingList, setCreatingList] = useState(false);
-  const [original, setOriginal] = useState<ITodoItemFormInputs>({
-    title: item.title,
-    listId: item.listId,
+  const fieldsOf = (todo: ITodoItem): ITodoItemFormInputs => ({
+    title: todo.title,
+    listId: todo.listId,
+    ...deadlineDraft(todo.dueAt, timeZone),
   });
+  const [original, setOriginal] = useState(() => fieldsOf(item));
   const [assigning, setAssigning] = useState<HTMLButtonElement | null>(null);
   const removal = useConfirmAction(vm.remove);
   const assignee =
@@ -46,10 +64,9 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
   const assigneeName = item.assigneeUserId
     ? (assignee?.displayName ?? "Former member")
     : "Unassigned";
-  const { values, bind, set, reset } = useFormInput<ITodoItemFormInputs>({
-    title: item.title,
-    listId: item.listId,
-  });
+  const { values, bind, set, patch, reset } = useFormInput<ITodoItemFormInputs>(
+    fieldsOf(item),
+  );
   const renameMessages: IFormMessages = {
     failed: {
       key: `todo-rename-${item.id}`,
@@ -63,7 +80,7 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
   }
 
   function startEditing() {
-    const initial = { title: item.title, listId: item.listId };
+    const initial = fieldsOf(item);
     setOriginal(initial);
     reset(initial);
     setEditing(true);
@@ -78,7 +95,18 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
           disabled={vm.disabled}
           onChange={() => void act(vm.toggle)}
           onOpen={startEditing}
-        />
+        >
+          {deadline.label && (
+            <span
+              className={classes(
+                styles.deadline,
+                deadline.isOverdue && styles.overdue,
+              )}
+            >
+              {deadline.label}
+            </span>
+          )}
+        </CheckToggle>
         <div className={styles.controls}>
           <MemberAvatar
             member={assignee}
@@ -128,12 +156,16 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
             const title = values.title.trim();
             if (title !== original.title) input.title = title;
             if (values.listId !== original.listId) input.listId = values.listId;
+            if (values.date !== original.date || values.time !== original.time)
+              input.dueAt = deadlineInstant(values, timeZone);
             if (Object.keys(input).length === 0) return;
             const error = await vm.edit(input);
             return error ? { error } : undefined;
           }}
           messages={renameMessages}
-          validate={() => (values.title.trim() ? null : "Enter a title.")}
+          validate={() =>
+            values.title.trim() ? deadlineError(values) : "Enter a title."
+          }
           onSuccess={() => setEditing(false)}
           disabled={vm.disabled || creatingList}
         >
@@ -148,6 +180,11 @@ export function TodoItem({ item, members, lists }: ITodoItemProps) {
             value={values.listId}
             onChange={(value) => set("listId", value)}
             onCreatingChange={setCreatingList}
+          />
+          <DeadlineFields
+            date={bind("date")}
+            time={bind("time")}
+            onClear={() => patch(noDeadline)}
           />
           <FormMessages />
           <div className={styles.controls}>

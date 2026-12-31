@@ -222,6 +222,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       updatedAt: createdAt,
       completedAt: null,
       completedBy: null,
+      dueAt: null,
     }));
     await page.route("**/api/todos/lists", (route) =>
       route.fulfill({

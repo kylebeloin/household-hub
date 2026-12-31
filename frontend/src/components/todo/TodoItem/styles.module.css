@@ -34,6 +34,18 @@
   }
 }
 
+.deadline {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.overdue {
+  color: var(--color-error-text);
+  font-weight: var(--font-weight-semibold);
+}
+
 .error {
   color: var(--color-error-text);
   margin: 0;

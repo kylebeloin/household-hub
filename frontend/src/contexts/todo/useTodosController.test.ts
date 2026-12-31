@@ -33,6 +33,7 @@ describe("useTodosController", () => {
       createdBy: "u1",
       completedAt: null,
       completedBy: null,
+      dueAt: null,
       createdAt: "2026-01-01T00:00:00Z",
       updatedAt: "2026-01-01T00:00:00Z",
     };

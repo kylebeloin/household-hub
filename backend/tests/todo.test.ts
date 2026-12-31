@@ -50,6 +50,9 @@ test("todo schemas validate trimmed titles, UUIDs and nonempty partial updates",
     { title: "X", listId: "bad" },
     { title: "X", listId: null },
     { title: "X", completed: true },
+    { title: "X", dueAt: "2026-05-14" },
+    { title: "X", dueAt: "2026-05-14T17:00:00" },
+    { title: "X", dueAt: "0000-05-14T17:00:00Z" },
   ]) {
     assert(!todoInputSchema.safeParse(body).success);
   }
@@ -284,6 +287,7 @@ async function exerciseEndpoints(
       listId: lists[0].id,
       title: "Milk",
       assigneeUserId: actorId,
+      dueAt: null,
       createdBy: actorId,
       completedAt: null,
       completedBy: null,
@@ -292,6 +296,24 @@ async function exerciseEndpoints(
     });
     assert(!Number.isNaN(Date.parse(item.createdAt)));
     assert(!Number.isNaN(Date.parse(item.updatedAt)));
+    const dated = (await (
+      await request("", "POST", {
+        title: "Rent",
+        dueAt: "2026-05-14T17:00:00Z",
+      })
+    ).json()) as ITodoItem;
+    assert.equal(dated.dueAt, "2026-05-14T17:00:00.000Z");
+    const patchDated = async (body: unknown) =>
+      (await (
+        await request(`/${dated.id}`, "PATCH", body)
+      ).json()) as ITodoItem;
+    assert.equal((await patchDated({ title: "Rent!" })).dueAt, dated.dueAt);
+    assert.equal(
+      (await patchDated({ dueAt: "2026-06-01T09:30:00Z" })).dueAt,
+      "2026-06-01T09:30:00.000Z",
+    );
+    assert.equal((await patchDated({ dueAt: null })).dueAt, null);
+    assert.equal((await request(`/${dated.id}`, "DELETE")).status, 204);
     const unassigned = (await (
       await request("", "POST", { title: "Bread" })
     ).json()) as ITodoItem;

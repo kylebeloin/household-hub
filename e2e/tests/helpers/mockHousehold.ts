@@ -171,6 +171,7 @@ const todo = (
   title: string,
   assigneeUserId: string | null,
   completedAt: string | null = null,
+  dueAt: string | null = null,
 ) => ({
   id: `00000000-0000-4000-8000-0000000002${String(n).padStart(2, "0")}`,
   listId: todoList,
@@ -179,13 +180,14 @@ const todo = (
   createdBy: alex,
   completedAt,
   completedBy: completedAt ? alex : null,
+  dueAt,
   createdAt: created,
   updatedAt: created,
 });
 
 const todos = [
-  todo(1, "Book the plumber", alex),
-  todo(2, "Return library books", sam),
+  todo(1, "Book the plumber", alex, null, "2026-05-13T21:00:00.000Z"),
+  todo(2, "Return library books", sam, null, "2026-05-16T21:00:00.000Z"),
   todo(3, "Sign the field-trip form", null),
   todo(4, "Renew car registration", jo),
   todo(5, "Order birthday cake", alex, "2026-05-14T12:00:00.000Z"),

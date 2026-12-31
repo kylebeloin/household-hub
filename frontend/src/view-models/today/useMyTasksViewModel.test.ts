@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { dueChoresWithCompletions } from "../../contexts/chore";
+import { CurrentHouseholdContext } from "../../contexts/household";
 import {
   TodosContext,
   TodosStoreContext,
@@ -70,6 +71,7 @@ const todo = (
   createdBy: "alex",
   completedAt,
   completedBy: completedAt ? "alex" : null,
+  dueAt: null,
   createdAt: "2026-12-01T00:00:00Z",
   updatedAt: "2026-12-01T00:00:00Z",
 });
@@ -87,6 +89,13 @@ function render(
 ) {
   const layers = [
     provide(SignedInUserContext, user),
+    provide(CurrentHouseholdContext, {
+      id: "home",
+      name: "Home",
+      timezone: "UTC",
+      ownerUserId: "alex",
+      members: [],
+    }),
     provide(dueChoresWithCompletions.valueContext, { value: due }),
     provide(dueChoresWithCompletions.storeContext, choreStore),
     provide(TodosContext, { value: items }),

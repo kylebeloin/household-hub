@@ -485,12 +485,28 @@ export async function seedHousehold(services: ISeedServices) {
     ["Practice spelling words", "riley", true],
     ["Email the landlord", null, false],
   ];
+  // Days from today, at 5 pm: one overdue, one due today and two ahead.
+  const dueInDays: Record<string, number> = {
+    "Return library books": -1,
+    "Call the insurance company about the claim": 0,
+    "Renew passport": 3,
+    "Book flights for the holidays": 14,
+  };
   for (const [title, assignee, done, listId] of todoSpecs) {
+    const days = dueInDays[title];
     const item = unwrap(
       await services.todos.create(admin.id, {
         title,
         listId,
         assigneeUserId: assignee ? ids[assignee] : null,
+        dueAt:
+          days === undefined
+            ? null
+            : today
+                .add({ days })
+                .toZonedDateTime({ timeZone, plainTime: "17:00" })
+                .toInstant()
+                .toString(),
       }),
     );
     if (done)

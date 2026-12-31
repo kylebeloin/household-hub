@@ -16,6 +16,7 @@ const todo = (completedAt: string | null = null): ITodoItem => ({
   createdBy: "alex",
   completedAt,
   completedBy: completedAt ? "alex" : null,
+  dueAt: null,
   createdAt: "2026-12-01T00:00:00Z",
   updatedAt: "2026-12-01T00:00:00Z",
 });

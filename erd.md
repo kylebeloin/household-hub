@@ -109,6 +109,7 @@ erDiagram
     string title "trimmed, 1-200 characters"
     uuid assignee_user_id FK "nullable"
     uuid created_by FK
+    timestamptz due_at "nullable deadline"
     timestamptz completed_at "nullable, paired with completed_by"
     uuid completed_by FK "nullable"
     timestamptz created_at

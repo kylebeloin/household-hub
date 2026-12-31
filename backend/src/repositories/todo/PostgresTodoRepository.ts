@@ -207,6 +207,7 @@ export class PostgresTodoRepository implements ITodoRepository {
           data.assigneeUserId ?? null,
           actorId,
           data.listId ?? null,
+          data.dueAt ?? null,
         ]);
         return [todoItem(result.rows[0]), null];
       },
@@ -250,6 +251,8 @@ export class PostgresTodoRepository implements ITodoRepository {
           actorId,
           actor.householdId,
           data.listId ?? null,
+          data.dueAt !== undefined,
+          data.dueAt ?? null,
         ]);
         return [todoItem(result.rows[0]), null];
       },

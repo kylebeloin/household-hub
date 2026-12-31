@@ -17,6 +17,7 @@ const todo = {
   createdBy: "00000000-0000-4000-8000-000000000002",
   completedAt: null,
   completedBy: null,
+  dueAt: null,
   createdAt: "2026-01-05T10:00:00.000Z",
   updatedAt: "2026-01-05T10:00:00.000Z",
 };

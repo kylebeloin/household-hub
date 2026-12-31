@@ -26,6 +26,12 @@ export const todoInputSchema = z
       .transform((id) => id.toLowerCase())
       .nullable()
       .optional(),
+    dueAt: z.iso
+      .datetime()
+      // PostgreSQL has no year zero.
+      .refine((value) => !value.startsWith("0000"))
+      .nullable()
+      .optional(),
   })
   .strict() satisfies z.ZodType<ITodoItemInput>;
 

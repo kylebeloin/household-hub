@@ -3,3 +3,8 @@
   display: block;
   margin-top: var(--space-1);
 }
+
+.overdue {
+  color: var(--color-error-text);
+  font-weight: var(--font-weight-semibold);
+}

@@ -6,7 +6,7 @@ import type { ITodoListRow } from "./ITodoListRow";
 export const recentlyCompletedWindow = "24 hours";
 
 export const todoColumns = `id, list_id, title, assignee_user_id, created_by,
-  completed_at, completed_by, created_at, updated_at`;
+  completed_at, completed_by, created_at, updated_at, due_at`;
 
 const listColumns =
   "id, household_id, name, is_default, created_at, updated_at";
@@ -34,9 +34,9 @@ export const todoSql = {
     updated_at = now()
     WHERE list_id = $1`,
   deleteList: `DELETE FROM todo_lists WHERE id = $1 AND household_id = $2 AND NOT is_default`,
-  create: `INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by)
+  create: `INSERT INTO todo_items (id, list_id, title, assignee_user_id, created_by, due_at)
     VALUES ($1, COALESCE($6::uuid, (SELECT id FROM todo_lists WHERE household_id = $2 AND is_default)),
-      $3, $4, $5) RETURNING ${todoColumns}`,
+      $3, $4, $5, $7) RETURNING ${todoColumns}`,
   lockItem: `SELECT id FROM todo_items WHERE id = $1
     AND list_id IN (SELECT id FROM todo_lists WHERE household_id = $2) FOR UPDATE`,
   update: `UPDATE todo_items SET
@@ -50,6 +50,7 @@ export const todoSql = {
       WHEN $5 THEN COALESCE(completed_at, now()) ELSE NULL END,
     completed_by = CASE WHEN $5::boolean IS NULL THEN completed_by
       WHEN $5 THEN COALESCE(completed_by, $6::uuid) ELSE NULL END,
+    due_at = CASE WHEN $9 THEN $10::timestamptz ELSE due_at END,
     updated_at = now()
     WHERE id = $1 RETURNING ${todoColumns}`,
   delete: `DELETE FROM todo_items WHERE id = $1
@@ -62,6 +63,7 @@ export function todoItem(row: ITodoRow): ITodoItem {
     listId: row.list_id,
     title: row.title,
     assigneeUserId: row.assignee_user_id,
+    dueAt: row.due_at?.toISOString() ?? null,
     createdBy: row.created_by,
     completedAt: row.completed_at?.toISOString() ?? null,
     completedBy: row.completed_by,

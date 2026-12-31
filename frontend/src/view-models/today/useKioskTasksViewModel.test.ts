@@ -12,6 +12,7 @@ import {
   TodosContext,
   TodosStoreContext,
 } from "../../contexts/todo/TodosContext";
+import { SignedInUserContext } from "../../contexts/user";
 import {
   ChoreOccurrenceStatus,
   type IDueChore,
@@ -99,6 +100,7 @@ const todo = (
   createdBy: "alex",
   completedAt,
   completedBy: completedAt ? "alex" : null,
+  dueAt: null,
   createdAt: "2026-12-01T00:00:00Z",
   updatedAt: "2026-12-01T00:00:00Z",
 });
@@ -134,12 +136,17 @@ const update = jest.fn(
 );
 const todoStore: Partial<TodoStore> = { update, isRefreshing: false };
 
-function wrapper() {
+function wrapper(todos: ITodoItem[] = todoItems) {
   const layers = [
+    provide(SignedInUserContext, {
+      ...member("alex"),
+      householdId: "home",
+      createdAt: "2026-01-01T00:00:00Z",
+    }),
     provide(CurrentHouseholdContext, household),
     provide(dueChoresWithCompletions.valueContext, { value: due }),
     provide(dueChoresWithCompletions.storeContext, choreStore),
-    provide(TodosContext, { value: todoItems }),
+    provide(TodosContext, { value: todos }),
     provide(TodosStoreContext, todoStore),
   ];
   return ({ children }: { children: ReactNode }) =>
@@ -187,6 +194,30 @@ describe("useKioskTasksViewModel", () => {
       true,
     ]);
     expect(result.current.openCount).toBe(6);
+    expect(result.current.overdueCount).toBe(1);
+  });
+
+  it("lists to-dos by deadline and counts the overdue ones", () => {
+    const todos = [
+      todo("someday", "alex"),
+      { ...todo("later", "alex"), dueAt: "2999-01-01T12:00:00Z" },
+      { ...todo("late", "alex"), dueAt: "2020-01-01T12:00:00Z" },
+    ];
+    const { result } = renderHook(() => useKioskTasksViewModel("alex"), {
+      wrapper: wrapper(todos),
+    });
+
+    const rows = result.current.items.filter((item) =>
+      item.key.startsWith("todo-"),
+    );
+    expect(rows.map((item) => item.key)).toEqual([
+      "todo-late",
+      "todo-later",
+      "todo-someday",
+    ]);
+    expect(rows[0]).toMatchObject({ isOverdue: true });
+    expect(rows[0].metadata).toMatch(/^Overdue · .+ · ALEX$/);
+    expect(rows[2].metadata).toBe("ALEX");
     expect(result.current.overdueCount).toBe(1);
   });
 

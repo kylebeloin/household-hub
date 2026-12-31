@@ -20,6 +20,7 @@ export function CalendarDateStrip({
   transitionDays,
   onChooseDate,
 }: ICalendarDateStripProps) {
+  const isSingleDay = days.length === 1;
   return (
     <nav className={classes(styles.strip, className)} aria-label={label}>
       {days.map((day) => {

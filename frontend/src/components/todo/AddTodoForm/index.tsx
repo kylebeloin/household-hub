@@ -1,11 +1,17 @@
 import { useState } from "react";
 import type { IHouseholdMember, ITodoInput, ITodoList } from "../../../models";
+import {
+  deadlineError,
+  deadlineInstant,
+  noDeadline,
+} from "../../../view-models/todo";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { AssigneeSelect } from "../AssigneeSelect";
+import { DeadlineFields } from "../DeadlineFields";
 import { TodoListPicker } from "../TodoListPicker";
 import type { IAddTodoFormInputs } from "./IAddTodoFormInputs";
 
@@ -26,6 +32,7 @@ interface IAddTodoFormProps {
   defaultAssigneeId: string | null;
   defaultListId: string;
   lists: ITodoList[];
+  timeZone: string;
   onAdd: (input: ITodoInput) => Promise<void>;
   /** Called after a successful add. */
   onAdded?: () => void;
@@ -36,14 +43,16 @@ export function AddTodoForm({
   defaultAssigneeId,
   defaultListId,
   lists,
+  timeZone,
   onAdd,
   onAdded,
 }: IAddTodoFormProps) {
   const [creatingList, setCreatingList] = useState(false);
-  const { values, bind, set, reset } = useFormInput<IAddTodoFormInputs>({
+  const { values, bind, set, patch, reset } = useFormInput<IAddTodoFormInputs>({
     title: "",
     listId: defaultListId,
     assigneeUserId: defaultAssigneeId,
+    ...noDeadline,
   });
 
   return (
@@ -53,6 +62,7 @@ export function AddTodoForm({
           title: values.title.trim(),
           listId: values.listId,
           assigneeUserId: values.assigneeUserId,
+          dueAt: deadlineInstant(values, timeZone),
         })
       }
       messages={messages}
@@ -61,7 +71,7 @@ export function AddTodoForm({
         if (!values.title.trim()) return "Enter a title.";
         if (!lists.some((list) => list.id === values.listId))
           return "Select an available list.";
-        return null;
+        return deadlineError(values);
       }}
       onSuccess={() => {
         reset();
@@ -81,6 +91,11 @@ export function AddTodoForm({
         members={members}
         value={values.assigneeUserId}
         onChange={(value) => set("assigneeUserId", value)}
+      />
+      <DeadlineFields
+        date={bind("date")}
+        time={bind("time")}
+        onClear={() => patch(noDeadline)}
       />
       <FormMessages />
       <SubmitButton label="Add to-do" pendingLabel="Adding…" />
