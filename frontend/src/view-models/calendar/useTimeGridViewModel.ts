@@ -163,7 +163,6 @@ export function useTimeGridViewModel({
       }),
     };
   });
-  console.log(hours);
 
   return {
     days: gridDays,

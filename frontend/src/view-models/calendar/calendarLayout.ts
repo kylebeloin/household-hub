@@ -9,6 +9,24 @@ export const CalendarView = {
 
 export type CalendarView = (typeof CalendarView)[keyof typeof CalendarView];
 
+/** Whether a view lays its range out as a timeline or month grid, or lists its events. */
+export const CalendarDisplay = {
+  Grid: "grid",
+  List: "list",
+} as const;
+
+export type CalendarDisplay =
+  (typeof CalendarDisplay)[keyof typeof CalendarDisplay];
+
+/** `?list` and `view=agenda` links predate `display`; both open the list. */
+export function parseDisplay(params: URLSearchParams): CalendarDisplay {
+  return params.get("display") === CalendarDisplay.List ||
+    params.has("list") ||
+    params.get("view") === "agenda"
+    ? CalendarDisplay.List
+    : CalendarDisplay.Grid;
+}
+
 /** Weeks start on Sunday (Temporal's `dayOfWeek` 7). */
 export const weekStartsOn = 7;
 

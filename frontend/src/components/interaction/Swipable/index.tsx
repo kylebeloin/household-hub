@@ -8,16 +8,19 @@ interface ISwipableProps extends ISwipeOptions {
   disabled?: boolean;
   /** Identifies what is shown, such as the first date. When it changes after a swipe, the new content slides in. */
   page: string;
+  /** A view transition slides the new page in, from a snapshot of the old one taken as the swipe let go. */
+  transitionPages?: boolean;
   children: ReactNode;
 }
 
-// How far, as a share of the width, pages slide out and in after a swipe.
+// How far, as a share of the width, pages slide out and in after a swipe. Keep in step with the calendar-step keyframes in global.css.
 const slideDistance = 30;
 
 /** Calls `onSwipeLeft` or `onSwipeRight` when `children` are swiped sideways by touch, moving them with the finger and sliding the next `page` in. Vertical scrolling is unaffected. */
 export function Swipable({
   disabled,
   page,
+  transitionPages = false,
   children,
   onSwipeLeft,
   onSwipeRight,
@@ -76,11 +79,17 @@ export function Swipable({
     const sign = incoming.current;
     if (sign === null) return;
     incoming.current = null;
+    if (transitionPages) {
+      // Clear the slide-out before the new snapshot; the transition brings the page in.
+      for (const running of content.current?.getAnimations() ?? [])
+        running.cancel();
+      return;
+    }
     play([
       { translate: `${sign * slideDistance}% 0`, opacity: 0 },
       { translate: "0 0", opacity: 1 },
     ]);
-  }, [page]);
+  }, [page, transitionPages]);
 
   const handlers = useSwipe({
     threshold,

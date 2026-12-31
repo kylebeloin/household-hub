@@ -328,7 +328,7 @@ for (const { viewport, hasTouch } of [
       page,
     }) => {
       await mockHousehold(page);
-      await page.goto("/calendar?list");
+      await page.goto("/calendar?display=list");
       const header = page.getByRole("banner");
       const month = header.getByText("May", { exact: true });
       const jump = header.getByRole("button", { name: "Today", exact: true });
@@ -351,7 +351,7 @@ for (const { viewport, hasTouch } of [
       const viewsBefore = await bounds(views);
 
       await header.getByRole("button", { name: "Next day" }).click();
-      await expect(page).toHaveURL(/\/calendar\?date=2026-05-15&list=$/);
+      await expect(page).toHaveURL(/\/calendar\?date=2026-05-15&display=list$/);
       await expect(today).toHaveCount(0);
       await expect(page.getByRole("heading", { name: "Fri 15" })).toBeVisible();
       await expect(visit).toHaveCount(1);
@@ -373,7 +373,7 @@ for (const { viewport, hasTouch } of [
         0,
       );
       await jump.click();
-      await expect(page).toHaveURL(/\/calendar\?list=$/);
+      await expect(page).toHaveURL(/\/calendar\?display=list$/);
       await expect(today).toBeVisible();
       await expect(jump).toHaveCount(0);
     });

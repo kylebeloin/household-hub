@@ -1,4 +1,9 @@
-import { useRef, type CSSProperties, type KeyboardEvent } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import type { CalendarEventOccurrence, ICalendar } from "../../../models";
 import {
   useMonthViewModel,
@@ -6,7 +11,8 @@ import {
 } from "../../../view-models/calendar";
 import { classes } from "../../../utils/styles/classes";
 import { readableTextColor } from "../../../utils/styles/readableTextColor";
-import { AgendaDay } from "../AgendaView";
+import { scrollContainer } from "../../../utils/viewport";
+import { AgendaDay, AgendaDayTransition } from "../AgendaView";
 import { CalendarDate, CalendarWeekday } from "../CalendarDate";
 import styles from "./styles.module.css";
 
@@ -45,6 +51,12 @@ export function MonthView({
   const vm = useMonthViewModel(options);
   const compact = vm.agenda !== null;
   const cells = useRef(new Map<string, HTMLDivElement>());
+  const gridElement = useRef<HTMLDivElement>(null);
+
+  // A list scrolled down the month opens its grid back at the top.
+  useLayoutEffect(() => {
+    if (gridElement.current) scrollContainer(gridElement.current).scrollTop = 0;
+  }, []);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>, date: string) {
     if (event.target !== event.currentTarget) return;
@@ -62,6 +74,7 @@ export function MonthView({
 
   const grid = (
     <div
+      ref={gridElement}
       className={styles.grid}
       role="grid"
       aria-label={label}
@@ -191,14 +204,23 @@ export function MonthView({
     </div>
   );
 
+  const agenda = vm.agenda && (
+    <div className={styles.agenda}>
+      <AgendaDay day={vm.agenda} onSelect={onSelect} />
+    </div>
+  );
+
   return (
     <>
       {grid}
-      {vm.agenda && (
-        <div className={styles.agenda}>
-          <AgendaDay day={vm.agenda} onSelect={onSelect} />
-        </div>
-      )}
+      {vm.agenda &&
+        (transitionDays ? (
+          <AgendaDayTransition date={vm.agenda.date}>
+            {agenda}
+          </AgendaDayTransition>
+        ) : (
+          agenda
+        ))}
     </>
   );
 }

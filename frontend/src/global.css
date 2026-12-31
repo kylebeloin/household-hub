@@ -164,7 +164,14 @@ button:focus-visible {
     tabs-previous,
     calendar-expand-days,
     calendar-zoom-out,
-    calendar-zoom-in
+    calendar-zoom-in,
+    calendar-show-list,
+    calendar-show-grid,
+    calendar-month-to-list,
+    calendar-month-to-grid,
+    calendar-change-list,
+    calendar-step-next,
+    calendar-step-previous
   )::view-transition-old(root) {
   display: none;
 }
@@ -174,7 +181,14 @@ button:focus-visible {
     tabs-previous,
     calendar-expand-days,
     calendar-zoom-out,
-    calendar-zoom-in
+    calendar-zoom-in,
+    calendar-show-list,
+    calendar-show-grid,
+    calendar-month-to-list,
+    calendar-month-to-grid,
+    calendar-change-list,
+    calendar-step-next,
+    calendar-step-previous
   )::view-transition-new(root) {
   animation: none;
 }
@@ -345,6 +359,173 @@ button:focus-visible {
   from {
     opacity: 0;
     scale: 0.92;
+  }
+}
+
+/* The list sits beside its timeline: it slides in from the end, and the timeline back from the start. */
+::view-transition-group(.calendar-show-list),
+::view-transition-group(.calendar-show-grid),
+::view-transition-group(.calendar-body-fade) {
+  animation: none;
+}
+
+::view-transition-image-pair(.calendar-show-list),
+::view-transition-image-pair(.calendar-show-grid) {
+  overflow: clip;
+}
+
+::view-transition-old(.calendar-show-list),
+::view-transition-new(.calendar-show-list),
+::view-transition-old(.calendar-show-grid),
+::view-transition-new(.calendar-show-grid) {
+  animation-duration: var(--duration-motion-spatial);
+  animation-timing-function: var(--ease-motion-out);
+  animation-fill-mode: both;
+}
+
+::view-transition-old(.calendar-show-list) {
+  animation-name: calendar-slide-to-start;
+}
+
+::view-transition-new(.calendar-show-list) {
+  animation-name: calendar-slide-from-end;
+}
+
+::view-transition-old(.calendar-show-grid) {
+  animation-name: calendar-slide-to-end;
+}
+
+::view-transition-new(.calendar-show-grid) {
+  animation-name: calendar-slide-from-start;
+}
+
+@keyframes calendar-slide-to-start {
+  to {
+    translate: -100% 0;
+  }
+}
+
+@keyframes calendar-slide-from-end {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes calendar-slide-to-end {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes calendar-slide-from-start {
+  from {
+    translate: -100% 0;
+  }
+}
+
+/* Steps to earlier or later days slide like a swipe (Swipable's slideDistance); after a swipe, the old snapshot starts where the finger let go. */
+::view-transition-group(.calendar-step-next),
+::view-transition-group(.calendar-step-previous) {
+  animation: none;
+}
+
+::view-transition-image-pair(.calendar-step-next),
+::view-transition-image-pair(.calendar-step-previous) {
+  overflow: clip;
+}
+
+::view-transition-old(.calendar-step-next),
+::view-transition-new(.calendar-step-next),
+::view-transition-old(.calendar-step-previous),
+::view-transition-new(.calendar-step-previous) {
+  animation-duration: var(--duration-motion-spatial);
+  animation-timing-function: var(--ease-motion-out);
+  animation-fill-mode: both;
+}
+
+::view-transition-old(.calendar-step-next) {
+  animation-name: calendar-step-out-to-start;
+}
+
+::view-transition-new(.calendar-step-next) {
+  animation-name: calendar-step-in-from-end;
+}
+
+::view-transition-old(.calendar-step-previous) {
+  animation-name: calendar-step-out-to-end;
+}
+
+::view-transition-new(.calendar-step-previous) {
+  animation-name: calendar-step-in-from-start;
+}
+
+@keyframes calendar-step-out-to-start {
+  to {
+    opacity: 0;
+    translate: -30% 0;
+  }
+}
+
+@keyframes calendar-step-in-from-end {
+  from {
+    opacity: 0;
+    translate: 30% 0;
+  }
+}
+
+@keyframes calendar-step-out-to-end {
+  to {
+    opacity: 0;
+    translate: 30% 0;
+  }
+}
+
+@keyframes calendar-step-in-from-start {
+  from {
+    opacity: 0;
+    translate: -30% 0;
+  }
+}
+
+/* Between the month grid and list, and between lists, listed days move while the rest fades or slides in around them. */
+::view-transition-old(.calendar-agenda-move),
+::view-transition-new(.calendar-agenda-move) {
+  animation-duration: var(--duration-motion-standard);
+}
+
+/* The group doesn't animate, so its fill isn't inherited; hold the faded-out old page to the end. */
+::view-transition-old(.calendar-body-fade),
+::view-transition-new(.calendar-body-fade) {
+  animation-duration: var(--duration-motion-standard);
+  animation-fill-mode: both;
+}
+
+::view-transition-group(.calendar-agenda-move) {
+  animation-duration: var(--duration-motion-spatial);
+  animation-timing-function: var(--ease-motion-out);
+}
+
+::view-transition-new(.calendar-agenda-enter) {
+  animation: calendar-agenda-enter var(--duration-motion-spatial)
+    var(--ease-motion-out) both;
+}
+
+::view-transition-old(.calendar-agenda-exit) {
+  animation: calendar-agenda-exit var(--duration-motion-standard)
+    var(--ease-motion-out) both;
+}
+
+@keyframes calendar-agenda-enter {
+  from {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-4));
+  }
+}
+
+@keyframes calendar-agenda-exit {
+  to {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-4));
   }
 }
 

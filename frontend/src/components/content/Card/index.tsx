@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, type HTMLAttributes } from "react";
-import { readSpatialMotion } from "../../../utils/motion";
+import {
+  isViewTransitionActive,
+  readSpatialMotion,
+} from "../../../utils/motion";
 import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
@@ -24,20 +27,23 @@ export function Card({
     const body = content.current;
     if (!animateHeight || !frame || !body) return;
 
+    // The frame sizes to its content as soon as it commits, so content that scrolls
+    // itself into place measures the final page; only the animation holds the old height.
     let height = body.getBoundingClientRect().height;
-    // Hold the last measured height until ResizeObserver supplies the next one.
-    frame.style.height = `${height}px`;
     let animation: Animation | undefined;
     const observer = new ResizeObserver(([entry]) => {
       const nextHeight = entry.borderBoxSize[0].blockSize;
       if (nextHeight === height) return;
 
-      const from = frame.getBoundingClientRect().height;
+      const from =
+        animation?.playState === "running"
+          ? frame.getBoundingClientRect().height
+          : height;
       height = nextHeight;
       animation?.cancel();
-      frame.style.height = `${height}px`;
       const timing = readSpatialMotion(frame);
-      if (timing.duration > 0 && from !== height) {
+      // A view transition already animates the change, and clipping would cap what it captures.
+      if (timing.duration > 0 && from !== height && !isViewTransitionActive()) {
         animation = frame.animate(
           { height: [`${from}px`, `${height}px`], overflowY: ["clip", "clip"] },
           { ...timing, fill: "backwards" },

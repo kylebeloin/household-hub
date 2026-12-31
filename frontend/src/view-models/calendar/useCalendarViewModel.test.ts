@@ -172,7 +172,7 @@ describe("useCalendarViewModel", () => {
     const { result } = render("/?view=week&date=2027-01-15");
     act(() => result.current.vm.toggleList());
     expect(result.current.location.search).toBe(
-      "?view=week&date=2027-01-15&list=",
+      "?view=week&date=2027-01-15&display=list",
     );
     expect(result.current.vm).toMatchObject({
       list: true,

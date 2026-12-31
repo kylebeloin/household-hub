@@ -30,9 +30,15 @@ import { TimeGridFallback } from "../TimeGrid/Fallback";
 import { CalendarLoadingFallback } from "./LoadingFallback";
 import styles from "./styles.module.css";
 
-const bodyZoom = {
+const bodyTransition = {
   [CalendarTransition.ZoomOut]: "calendar-zoom-out",
   [CalendarTransition.ZoomIn]: "calendar-zoom-in",
+  [CalendarTransition.ShowList]: "calendar-show-list",
+  [CalendarTransition.ShowGrid]: "calendar-show-grid",
+  [CalendarTransition.MonthToList]: "calendar-body-fade",
+  [CalendarTransition.MonthToGrid]: "calendar-body-fade",
+  [CalendarTransition.StepNext]: "calendar-step-next",
+  [CalendarTransition.StepPrevious]: "calendar-step-previous",
   default: "none",
 };
 
@@ -119,10 +125,15 @@ function CalendarWorkspace() {
           calendars={vm.calendars}
           members={vm.members}
         />
-        <ViewTransition name="calendar-body" default="none" update={bodyZoom}>
+        <ViewTransition
+          name="calendar-body"
+          default="none"
+          update={bodyTransition}
+        >
           <Swipable
             disabled={!vm.compact}
             page={vm.start}
+            transitionPages={vm.animatesViews}
             onSwipeLeft={vm.next}
             onSwipeRight={vm.previous}
           >
@@ -140,6 +151,8 @@ function CalendarWorkspace() {
                   timeZone={vm.timeZone}
                   start={vm.start}
                   days={vm.days}
+                  focus={vm.date}
+                  transitionDays={vm.animatesViews}
                   calendars={vm.calendars}
                   hiddenCalendarIds={vm.hiddenCalendarIds}
                   onSelect={vm.openSummary}
@@ -172,7 +185,7 @@ function CalendarWorkspace() {
                 fallback={<TimeGridFallback days={vm.days} />}
               >
                 <TimeGrid
-                  key={vm.animatesViews ? "compact-timeline" : vm.view}
+                  key={vm.animatesViews ? "timeline" : vm.view}
                   transitionDays={vm.animatesViews}
                   timeZone={vm.timeZone}
                   start={vm.start}

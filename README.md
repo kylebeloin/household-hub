@@ -271,9 +271,9 @@ active view. Choose a view or use the arrows to move between date ranges.
 In Month on phones, tap a date to see its agenda below the grid. The selected
 date also becomes the starting date for a new event.
 Day and Week fill the available height. Scroll the timeline to bring the
-last hour clear of the floating add button. On compact screens that support
-the animation, switching from Day to 3 days moves the focused date and its
-timeline into the first column and slides in the next two days from the right.
+last hour clear of the floating add button. In browsers that support the
+animation, switching from Day to 3 days (Week on desktop) moves the focused date
+and its timeline into the first column and slides in the next days from the right.
 **Today** appears beside the filter when away from today. A dot on the
 filter means some calendars are hidden. An amber dot indicates unsaved
 visibility changes, even if all calendars are currently shown.

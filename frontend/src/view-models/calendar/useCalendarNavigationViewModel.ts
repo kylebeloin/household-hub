@@ -6,8 +6,14 @@ import { compactQuery, useMediaQuery } from "../../utils/media";
 import { supportsNestedViewTransitions } from "../../utils/motion";
 import { Temporal } from "../../utils/time";
 import { parseDate, queryRange, viewerTimeZone } from "./calendarTime";
-import { CalendarView, layoutFor, parseView } from "./calendarLayout";
-import { viewTransition, type CalendarTransition } from "./viewTransition";
+import {
+  CalendarDisplay,
+  CalendarView,
+  layoutFor,
+  parseDisplay,
+  parseView,
+} from "./calendarLayout";
+import { viewTransition } from "./viewTransition";
 
 /** Navigation state independent of the calendar list and event data. */
 export function useCalendarNavigationViewModel(onNavigate?: () => void) {
@@ -17,30 +23,43 @@ export function useCalendarNavigationViewModel(onNavigate?: () => void) {
   const [isChangingRange, startRangeChange] = useTransition();
   const timeZone = viewerTimeZone(user.settings.timezone, household.timezone);
   const today = Temporal.Now.plainDateISO(timeZone);
-  const viewParam = params.get("view");
-  const view = parseView(viewParam);
-  // `view=agenda` links predate the list toggle; they open the day's list.
-  const list = params.has("list") || viewParam === "agenda";
+  const view = parseView(params.get("view"));
+  const display = parseDisplay(params);
+  const list = display === CalendarDisplay.List;
   const anchor = parseDate(params.get("date")) ?? today;
   const compact = useMediaQuery(compactQuery);
-  // Only phones animate between views; their timeline stays mounted so its days can move.
-  const animatesViews = compact && supportsNestedViewTransitions;
+  // When views animate, the timeline stays mounted so its days can move.
+  const animatesViews = supportsNestedViewTransitions;
   const layout = layoutFor(view, anchor, today, compact, list);
   const selectedMonthDate = compact && layout.month ? anchor.toString() : null;
   const range = queryRange(layout.start, layout.days, timeZone);
 
+  /** Shows `nextView` on `date`, with the animation for the change if there is one. */
   function show(
     nextView: CalendarView,
     date: Temporal.PlainDate,
-    {
-      transition = null,
-      asList = list,
-    }: { transition?: CalendarTransition | null; asList?: boolean } = {},
+    nextDisplay: CalendarDisplay = display,
   ) {
+    const nextList = nextDisplay === CalendarDisplay.List;
+    const transition = viewTransition(
+      { view, display, start: layout.start.toString() },
+      {
+        view: nextView,
+        display: nextDisplay,
+        start: layoutFor(
+          nextView,
+          date,
+          today,
+          compact,
+          nextList,
+        ).start.toString(),
+      },
+      animatesViews,
+    );
     const next: Record<string, string> = {};
     if (nextView !== CalendarView.Day) next.view = nextView;
     if (!date.equals(today)) next.date = date.toString();
-    if (asList) next.list = "";
+    if (nextList) next.display = nextDisplay;
     onNavigate?.();
     startRangeChange(() => {
       if (transition) addTransitionType(transition);
@@ -55,12 +74,12 @@ export function useCalendarNavigationViewModel(onNavigate?: () => void) {
     /** Lists the view's events in place of its timeline or grid. */
     list,
     animatesViews,
-    /** Switches view on the same date, with the matching animation if there is one. */
-    transitionView: (nextView: CalendarView) =>
-      show(nextView, anchor, {
-        transition: viewTransition(view, nextView, animatesViews && !list),
-      }),
-    toggleList: () => show(view, anchor, { asList: !list }),
+    /** The chosen date; lists keep it, or the next day with events, in view. */
+    date: anchor.toString(),
+    /** Switches view on the same date. */
+    transitionView: (nextView: CalendarView) => show(nextView, anchor),
+    toggleList: () =>
+      show(view, anchor, list ? CalendarDisplay.Grid : CalendarDisplay.List),
     showDay: (date: string) =>
       show(CalendarView.Day, Temporal.PlainDate.from(date)),
     showMonth: (date: string) =>

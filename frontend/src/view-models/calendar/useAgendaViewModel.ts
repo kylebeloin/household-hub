@@ -11,6 +11,8 @@ interface IAgendaOptions {
   /** First day shown, `YYYY-MM-DD`. */
   start: string;
   days: number;
+  /** The day the list keeps in view, `YYYY-MM-DD`. */
+  focus?: string;
   calendars: ICalendar[];
   hiddenCalendarIds: string[];
 }
@@ -91,6 +93,7 @@ export function useAgendaViewModel({
   timeZone,
   start,
   days,
+  focus = start,
   calendars,
   hiddenCalendarIds,
 }: IAgendaOptions) {
@@ -120,6 +123,8 @@ export function useAgendaViewModel({
 
   return {
     days: agenda,
+    /** The listed day to keep in view: the focus day, or the next one with events. */
+    focusDate: agenda.find((day) => day.date >= focus)?.date ?? null,
     isRefreshing: store.isRefreshing,
     refresh: store.refresh,
   };

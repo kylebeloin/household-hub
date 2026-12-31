@@ -136,10 +136,11 @@ describe("useTimeGridViewModel", () => {
       label: "Tuesday, December 8",
     });
     expect(grid.hours).toHaveLength(24);
-    expect(grid.hours[0].full).toMatch(/^12\sAM$/);
-    expect(grid.hours[12].short).toMatch(/^12\sPM$/);
+    expect(grid.hours[0].full).toBe("12a");
+    expect(grid.hours[12].short).toBe("12");
+    expect(grid.hours[12].full).toBe("12p");
     expect(grid.hours[13].short).toBe("1");
-    expect(grid.hours[13].full).toMatch(/^1\sPM$/);
+    expect(grid.hours[13].full).toBe("1p");
     expect(grid.nowTop).toBe(50);
     expect(grid.hasAllDay).toBe(false);
   });
