@@ -1,5 +1,6 @@
+import { Card } from "../../content/Card";
 import { LoadingRegion, Skeleton } from "../../loading";
-import dueStyles from "../DueChoreItem/styles.module.css";
+import { DueChoreItemFallback } from "../DueChoreItem/Fallback";
 import listStyles from "../DueChoreList/styles.module.css";
 import styles from "./styles.module.css";
 
@@ -9,17 +10,13 @@ export function ChoresFallback() {
       <div className={styles.firstSubheading}>
         <Skeleton width="5rem" />
       </div>
-      <ul className={listStyles.list}>
-        {["45%", "60%"].map((width) => (
-          <li className={dueStyles.item} key={width}>
-            <div className={dueStyles.card}>
-              <div className={dueStyles.body}>
-                <Skeleton width={width} />
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <Card as="div">
+        <ul className={listStyles.list}>
+          {["45%", "60%"].map((width) => (
+            <DueChoreItemFallback key={width} width={width} />
+          ))}
+        </ul>
+      </Card>
       <div className={styles.subheading}>
         <Skeleton width="6rem" />
       </div>

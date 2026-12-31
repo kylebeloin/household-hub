@@ -4,9 +4,9 @@
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  min-height: var(--tap-target);
+  min-height: var(--row-min-height);
   padding: var(--space-1) var(--space-3);
-  background: var(--color-surface-sunken);
+  background: transparent;
   border-radius: var(--radius-control);
 }
 
@@ -139,7 +139,7 @@
 }
 
 .title {
-  font-weight: var(--font-weight-semibold);
+  composes: rowTitle from "../../content/Card/styles.module.css";
 }
 
 .label:has(.checkbox:checked) .title,

@@ -41,8 +41,12 @@ export function AccountSecurity({ user }: { user: IUser }) {
 
   return (
     <Card className={styles.card} aria-labelledby="security-heading">
-      <h2 id="security-heading">Account security</h2>
-      <p>Changing your password signs you out on all devices.</p>
+      <h2 className={styles.heading} id="security-heading">
+        Account security
+      </h2>
+      <p className={styles.help}>
+        Changing your password signs you out on all devices.
+      </p>
       <Form
         action={async () => {
           const changed = await changePassword(

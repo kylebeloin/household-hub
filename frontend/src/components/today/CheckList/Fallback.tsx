@@ -11,7 +11,7 @@ export function CheckListFallback({ label }: ICheckListFallbackProps) {
     <LoadingRegion label={label}>
       <ul className={styles.list}>
         {["60%", "45%", "70%"].map((width) => (
-          <li key={width}>
+          <li className={styles.item} key={width}>
             <CheckToggleFallback width={width} />
           </li>
         ))}

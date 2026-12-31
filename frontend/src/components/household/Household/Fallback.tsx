@@ -8,7 +8,7 @@ import styles from "./styles.module.css";
 export function HouseholdFallback() {
   return (
     <LoadingRegion label="Loading household">
-      <Card as="div" className={styles.card}>
+      <Card as="div" className={styles.formCard}>
         <FormFallback submitWidth="7.5rem">
           <TextFieldFallback />
           <TextFieldFallback />

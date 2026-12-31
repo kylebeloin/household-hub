@@ -2,11 +2,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: var(--space-2) 0;
-  border-bottom: var(--border-subtle);
   transition: background-color var(--duration-motion-standard)
     var(--ease-motion-out);
+}
+
+.item + .item {
+  border-top: var(--row-divider);
 }
 
 .added {
@@ -15,7 +18,7 @@
 }
 
 .quantity {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 

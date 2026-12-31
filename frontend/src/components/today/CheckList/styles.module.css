@@ -1,9 +1,12 @@
 .list {
   display: grid;
-  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.item + .item {
+  border-top: var(--row-divider);
 }
 
 /* The React boundary in CheckList names the list; moving rows nest inside it. */

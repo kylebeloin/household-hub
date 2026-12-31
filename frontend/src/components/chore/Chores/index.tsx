@@ -8,6 +8,7 @@ import {
 } from "../../../view-models/chore";
 import { AddButton } from "../../actions/AddButton";
 import { RowMenu } from "../../actions/RowMenu";
+import { Card } from "../../content/Card";
 import { PageCard } from "../../content/PageCard";
 import { EditIcon, TrashIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
@@ -52,11 +53,13 @@ function ChoreWorkspace() {
         <h2 className={styles.firstSubheading} id={`${id}-due`}>
           Due now
         </h2>
-        <DueChoreList
-          items={vm.due}
-          commands={vm.commands}
-          empty="Nothing due. Nice work."
-        />
+        <Card as="div">
+          <DueChoreList
+            items={vm.due}
+            commands={vm.commands}
+            empty="Nothing due. Nice work."
+          />
+        </Card>
       </section>
 
       <section aria-labelledby={`${id}-all`}>

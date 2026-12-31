@@ -1,3 +1,9 @@
 .card {
+  composes: formCard from "../../content/Card/styles.module.css";
   max-width: var(--card-max-width);
+}
+
+.heading {
+  composes: title from "../../navigation/PageTitle/styles.module.css";
+  margin-bottom: var(--space-2);
 }

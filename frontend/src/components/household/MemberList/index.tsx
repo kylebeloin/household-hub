@@ -39,18 +39,18 @@ export function MemberList({
                 <span className={styles.badge}>Owner</span>
               )}
             </span>
-            {canManage && (isAdmin || member.role !== "admin") && (
-              <Button
-                type="button"
-                className={styles.manage}
-                onClick={() => onManage(member)}
-                aria-label={`Manage ${member.displayName}`}
-              >
-                Manage
-              </Button>
-            )}
             <span className={styles.email}>{member.email}</span>
           </span>
+          {canManage && (isAdmin || member.role !== "admin") && (
+            <Button
+              type="button"
+              className={styles.manage}
+              onClick={() => onManage(member)}
+              aria-label={`Manage ${member.displayName}`}
+            >
+              Manage
+            </Button>
+          )}
         </li>
       ))}
     </ul>

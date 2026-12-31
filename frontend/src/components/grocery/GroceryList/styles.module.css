@@ -5,7 +5,7 @@
 .back {
   composes: link from "../../todo/Todos/styles.module.css";
   display: inline-block;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .header {
@@ -15,20 +15,13 @@
   flex-wrap: wrap;
 }
 
-.heading {
-  margin: 0;
-  font-size: var(--font-size-md);
-  overflow-wrap: anywhere;
-}
-
 .tag {
   composes: tag from "../GroceryListSummary/styles.module.css";
 }
 
 .status {
+  composes: metadata from "../../content/Card/styles.module.css";
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
 }
 
 .actions {
@@ -36,7 +29,7 @@
   align-items: center;
   gap: var(--space-2);
   flex-wrap: wrap;
-  margin: var(--space-3) 0;
+  margin: var(--space-2) 0 var(--space-4);
 }
 
 .end {
@@ -50,12 +43,7 @@
 }
 
 .groupHeading {
-  margin: var(--space-4) 0 var(--space-1);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--letter-spacing-caps);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+  composes: subheading from "../../todo/Todos/styles.module.css";
 }
 
 .empty {

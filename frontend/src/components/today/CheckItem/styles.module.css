@@ -1,6 +1,5 @@
 .metadata {
+  composes: metadata from "../../content/Card/styles.module.css";
   display: block;
-  margin-top: 2px;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  margin-top: var(--space-1);
 }

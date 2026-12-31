@@ -8,6 +8,7 @@ import {
   useNotification,
   useNotifyError,
 } from "../../notifications";
+import listStyles from "../CheckList/styles.module.css";
 import styles from "./styles.module.css";
 
 const undoMs = 8000;
@@ -41,7 +42,7 @@ export function CheckItem({ item }: ICheckItemProps) {
   }
 
   return (
-    <li>
+    <li className={listStyles.item}>
       <CheckToggle
         title={item.title}
         checked={vm.isChecked}

@@ -1,9 +1,8 @@
 .card {
-  margin-top: var(--space-10);
+  margin-top: var(--space-4);
 }
 .title {
-  font-size: var(--font-size-md);
-  margin: 0 0 var(--space-4);
+  composes: heading from "../../content/Card/styles.module.css";
 }
 .actions {
   display: flex;

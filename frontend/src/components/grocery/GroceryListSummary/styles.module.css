@@ -7,22 +7,19 @@
 }
 
 .name {
+  composes: rowTitle from "../../content/Card/styles.module.css";
   color: var(--color-link);
-  font-weight: var(--font-weight-semibold);
-  overflow-wrap: anywhere;
 }
 
 .tag {
-  font-size: var(--font-size-xs);
+  composes: metadata from "../../content/Card/styles.module.css";
   padding: 0 var(--space-2);
   border: var(--border-subtle);
   border-radius: var(--radius-control);
-  color: var(--color-text-muted);
 }
 
 .progress {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  composes: metadata from "../../content/Card/styles.module.css";
 }
 
 .hidden {

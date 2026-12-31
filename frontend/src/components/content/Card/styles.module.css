@@ -2,11 +2,65 @@
 :where(.card) {
   position: relative;
   isolation: isolate;
-  padding: var(--card-padding);
+  padding: var(--card-padding) var(--card-padding-inline);
   background: var(--card-background);
   border: var(--card-border);
   border-radius: var(--radius-card);
   box-shadow: var(--card-shadow);
+}
+
+.formCard {
+  padding-inline: var(--card-padding);
+}
+
+/* Keep the page's animated container, but put the surface on each list. */
+.workspace {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.workspace::before {
+  content: none;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--list-padding);
+  background: var(--list-background);
+  border-radius: var(--list-radius);
+  box-shadow: var(--list-shadow);
+}
+
+.heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-card);
+  font-weight: var(--font-weight-semibold);
+}
+
+:where(.sectionHeading) {
+  margin: 0 0 var(--space-2);
+}
+
+.sectionHeading {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-section);
+  letter-spacing: var(--letter-spacing-section);
+  overflow-wrap: anywhere;
+}
+
+.rowTitle {
+  font-size: var(--font-size-row);
+  font-weight: var(--font-weight-row);
+  overflow-wrap: anywhere;
+}
+
+.metadata {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-meta);
 }
 
 .content {

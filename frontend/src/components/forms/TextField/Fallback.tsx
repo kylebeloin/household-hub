@@ -12,7 +12,7 @@ export function TextFieldFallback({ help }: ITextFieldFallbackProps) {
       <Skeleton width="6rem" />
       <Skeleton shape="control" width="100%" />
       {help && (
-        <small>
+        <small className={styles.help}>
           <Skeleton width="80%" />
         </small>
       )}

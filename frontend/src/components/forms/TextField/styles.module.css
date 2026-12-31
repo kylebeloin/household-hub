@@ -5,6 +5,10 @@
 .label {
   font-weight: var(--font-weight-semibold);
 }
+.help {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
 .input {
   font: inherit;
   padding: var(--control-padding);

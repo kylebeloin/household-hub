@@ -6,26 +6,26 @@
 .member {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  min-height: var(--row-min-height);
   padding: var(--space-2) 0;
   overflow-wrap: anywhere;
 }
 .text {
   display: grid;
+  gap: var(--space-1);
   min-width: 0;
 }
 .name {
+  composes: rowTitle from "../../content/Card/styles.module.css";
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  font-weight: var(--font-weight-semibold);
 }
 .badge {
+  composes: metadata from "../../content/Card/styles.module.css";
   padding: 0 var(--space-2);
-  font-size: var(--font-size-2xs);
-  font-weight: normal;
-  color: var(--color-text-muted);
   border: var(--border-subtle);
   border-radius: var(--radius-control);
 }
@@ -34,5 +34,6 @@
   color: var(--color-text-muted);
 }
 .manage {
+  flex: none;
   margin-left: auto;
 }

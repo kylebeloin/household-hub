@@ -1,20 +1,14 @@
 .card {
-  margin-bottom: var(--space-6);
-}
-
-.heading {
-  margin: 0 0 var(--space-4);
-  font-size: var(--font-size-md);
+  composes: workspace from "../../content/Card/styles.module.css";
 }
 
 .subheading {
-  margin: var(--space-5) 0 var(--space-2);
-  font-size: var(--font-size-sm);
+  composes: sectionHeading from "../../content/Card/styles.module.css";
+  margin-top: var(--space-4);
 }
 
 .firstSubheading {
-  composes: subheading;
-  margin-top: 0;
+  composes: sectionHeading from "../../content/Card/styles.module.css";
 }
 
 .toolbar {
@@ -84,18 +78,17 @@
 }
 
 .groupHeading {
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-sm);
-  overflow-wrap: anywhere;
+  composes: sectionHeading from "../../content/Card/styles.module.css";
 }
 
 .list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  composes: list from "../../content/Card/styles.module.css";
+  backdrop-filter: var(--glass-blur);
 }
 
 .empty {
+  margin: 0;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 

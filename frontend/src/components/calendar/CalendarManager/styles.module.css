@@ -1,6 +1,6 @@
 .subheading {
-  margin: var(--space-4) 0 var(--space-3);
-  font-size: var(--font-size-sm);
+  composes: sectionHeading from "../../content/Card/styles.module.css";
+  margin-top: var(--space-4);
 }
 
 .list {

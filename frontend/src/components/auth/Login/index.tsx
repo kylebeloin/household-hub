@@ -76,7 +76,9 @@ function LoginForm() {
 export function Login() {
   return (
     <Card className={styles.card} aria-labelledby="login-heading">
-      <h1 id="login-heading">Sign in</h1>
+      <h1 className={styles.heading} id="login-heading">
+        Sign in
+      </h1>
       <AuthBoundary fallback={<LoginFallback />}>
         <LoginForm />
       </AuthBoundary>

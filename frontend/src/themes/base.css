@@ -2,7 +2,7 @@
   --shadow-raised: 0 4px 12px var(--color-shadow);
   --border-control: 1px solid var(--color-structure);
   --border-error: 1px solid var(--color-error-border);
-  --card-padding-inline: var(--card-padding);
+  --card-padding-inline: var(--space-3);
   --row-divider: var(--border-subtle);
   --row-min-height: var(--tap-target);
   --radius-control: 0.4rem;
@@ -17,14 +17,10 @@
   --radius-toast: 1.125rem;
   --radius-event: 0.625rem;
   --radius-button: var(--radius-chip);
-  --font-weight-heading: 760;
-  --font-size-title: 1.5625rem;
   --letter-spacing-title: -0.035em;
-  --font-weight-row: 650;
-  --font-weight-section: 700;
+  --font-weight-section: var(--font-weight-semibold);
   --font-size-section: var(--font-size-xs);
   --letter-spacing-section: -0.01em;
-  --text-transform-section: none;
   --font-weight-button: 760;
   --glass-background: var(--color-surface-opaque);
   --glass-blur: none;
@@ -36,7 +32,7 @@
   --list-background: var(--glass-background);
   --list-radius: 1.25rem;
   --list-shadow: var(--card-shadow);
-  --list-padding: var(--space-3);
+  --list-padding: var(--card-padding-inline);
 }
 
 @supports (backdrop-filter: blur(1px)) {

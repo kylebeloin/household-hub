@@ -1,3 +1,7 @@
 .container {
   min-width: 0;
 }
+
+.card {
+  composes: formCard from "../../content/Card/styles.module.css";
+}

@@ -4,9 +4,12 @@
 .card {
   margin-bottom: var(--space-4);
 }
+.formCard {
+  composes: card;
+  composes: formCard from "../../content/Card/styles.module.css";
+}
 .heading {
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-md);
+  composes: heading from "../../content/Card/styles.module.css";
 }
 .notice {
   margin: 0;

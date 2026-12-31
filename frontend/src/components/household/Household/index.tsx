@@ -144,8 +144,10 @@ function HouseholdContent() {
         {notice}
       </p>
       {!household ? (
-        <Card className={styles.card} aria-labelledby="create-heading">
-          <h2 id="create-heading">No household yet</h2>
+        <Card className={styles.formCard} aria-labelledby="create-heading">
+          <h2 className={styles.heading} id="create-heading">
+            No household yet
+          </h2>
           {vm.isAdmin ? (
             <HouseholdForm
               disabled={vm.busy}
@@ -158,7 +160,7 @@ function HouseholdContent() {
         </Card>
       ) : (
         <>
-          <Card className={styles.card} aria-label="Household details">
+          <Card className={styles.formCard} aria-label="Household details">
             {vm.canManage ? (
               <HouseholdForm
                 key={`${household.id}:${household.name}:${household.timezone}`}

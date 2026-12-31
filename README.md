@@ -265,7 +265,12 @@ frontend to change the default for devices that haven't chosen one.
 
 Aurora and Aurora Prism share a floating dock (a side rail on wide screens).
 Page headings, content and floating actions share the same edges, with a
-maximum content width of 1120px. Open **More** for Home, Chores, settings
+maximum content width of 1120px. To-dos, Groceries and Chores put section
+headings on that same edge, 8px above each list. Cards inset content by
+12px horizontally (16px for forms), with 16px between sections.
+Checklist and chore rows sit directly on their group surface, separated by
+subtle dividers; hover and newly added item highlights remain visible.
+Open **More** for Home, Chores, settings
 and account actions. In Calendar, the underline below the month marks the
 active view. Choose a view or use the arrows to move between date ranges.
 In Month on phones, tap a date to see its agenda below the grid. The selected

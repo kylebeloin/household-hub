@@ -65,7 +65,7 @@ function SettingsContent({ user }: ISettingsContentProps) {
   return (
     <div className={styles.container}>
       <PageTitle>Settings</PageTitle>
-      <Card as="div">
+      <Card as="div" className={styles.card}>
         <Form action={save} messages={messages} validate={validate}>
           <ColorPicker
             color={values.color}

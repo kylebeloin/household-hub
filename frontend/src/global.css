@@ -22,7 +22,7 @@
   --add-button-size: 3.5rem;
 
   /* Surfaces */
-  --card-padding: var(--space-6);
+  --card-padding: var(--space-4);
   --border-default: 1px solid var(--color-border);
   --border-subtle: 1px solid var(--color-border-subtle);
 
@@ -55,13 +55,19 @@
   --font-size-2xs: 0.75rem;
   --font-size-action: 0.8125rem;
   --font-size-xs: 0.875rem;
+  --font-size-row: 1rem;
+  --font-size-card: 1.125rem;
+  --font-size-title: 1.5rem;
   --font-size-sm: clamp(1rem, 0.95rem + 0.25vw, 1.1rem);
   --font-size-md: clamp(1.1rem, 1.05rem + 0.25vw, 1.25rem);
   --font-size-lg: clamp(2rem, 5vw, 3rem);
   /* The kiosk clock, read from across a room. */
   --font-size-display: clamp(3.5rem, 10vw, 7rem);
+  --font-weight-meta: 500;
+  --font-weight-row: 600;
   --font-weight-semibold: 650;
   --font-weight-bold: 700;
+  --font-weight-heading: 750;
   --line-height-tight: 1.1;
   --line-height-base: 1.5;
   --letter-spacing-caps: 0.1em;
@@ -99,7 +105,6 @@
 @media (max-width: 40rem), (pointer: coarse) and (max-width: 48rem) {
   :root {
     --page-gutter: var(--space-4);
-    --card-padding: var(--space-4);
   }
 }
 

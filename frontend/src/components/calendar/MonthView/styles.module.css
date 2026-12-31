@@ -79,7 +79,8 @@
   min-width: 0;
   padding: 1px var(--space-1);
   font: inherit;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-row);
   line-height: var(--line-height-tight);
   text-align: left;
   border: 0;
@@ -135,6 +136,7 @@
 
 .chipTime {
   flex: none;
+  font-weight: var(--font-weight-meta);
   color: var(--color-text-muted);
 }
 

@@ -25,7 +25,11 @@ export function TextField({ label, help, ...inputProps }: ITextFieldProps) {
         id={id}
         aria-describedby={help ? helpId : inputProps["aria-describedby"]}
       />
-      {help && <small id={helpId}>{help}</small>}
+      {help && (
+        <small id={helpId} className={styles.help}>
+          {help}
+        </small>
+      )}
     </div>
   );
 }

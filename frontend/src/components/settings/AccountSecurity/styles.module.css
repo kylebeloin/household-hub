@@ -1,5 +1,11 @@
 .card {
-  margin-top: var(--space-4);
+  composes: card from "../AppearanceSettings/styles.module.css";
+}
+.heading {
+  composes: heading from "../../content/Card/styles.module.css";
+}
+.help {
+  composes: help from "../AppearanceSettings/styles.module.css";
 }
 .button {
   margin-top: var(--space-4);

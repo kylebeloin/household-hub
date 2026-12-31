@@ -16,7 +16,9 @@ export function AppearanceSettings() {
 
   return (
     <Card className={styles.card} aria-labelledby="appearance-heading">
-      <h2 id="appearance-heading">Appearance</h2>
+      <h2 className={styles.heading} id="appearance-heading">
+        Appearance
+      </h2>
       <p className={styles.help}>Saved on this device only.</p>
       <fieldset className={styles.themes}>
         <legend className={styles.legend}>Theme</legend>

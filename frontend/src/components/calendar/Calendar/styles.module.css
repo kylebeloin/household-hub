@@ -1,11 +1,5 @@
 .card {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.card::before {
-  content: none;
+  composes: workspace from "../../content/Card/styles.module.css";
 }
 
 .filterTriggerFallback {
