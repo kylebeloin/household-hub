@@ -3,6 +3,7 @@ import type { IHouseholdMember, IHouseholdMemberUpdate } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Button } from "../../actions/Button";
 import { Form } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -65,21 +66,27 @@ export function MemberManagement({
         onSuccess={onClose}
         disabled={disabled}
       >
-        <TextField
-          label="Display name"
-          required
-          maxLength={200}
-          {...bind("displayName")}
-        />
-        {canEditRole && (
-          <label className={styles.field}>
-            <span className={styles.label}>Role</span>
-            <select className={styles.select} {...bind("role")}>
-              <option value="member">Member</option>
-              <option value="admin">Admin</option>
-            </select>
-          </label>
-        )}
+        <FormGroup>
+          <FormRow>
+            <TextField
+              label="Display name"
+              required
+              maxLength={200}
+              {...bind("displayName")}
+            />
+          </FormRow>
+          {canEditRole && (
+            <FormRow>
+              <label className={styles.field}>
+                <span className={styles.label}>Role</span>
+                <select className={styles.select} {...bind("role")}>
+                  <option value="member">Member</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+            </FormRow>
+          )}
+        </FormGroup>
         <FormMessages />
         <SubmitButton label="Save member" />
       </Form>
@@ -99,24 +106,30 @@ export function MemberManagement({
           disabled={disabled}
         >
           <p>Resetting the password signs this member out on all devices.</p>
-          <TextField
-            label="Temporary password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={12}
-            maxLength={1024}
-            {...passwordForm.bind("password")}
-          />
-          <TextField
-            label="Confirm temporary password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={12}
-            maxLength={1024}
-            {...passwordForm.bind("confirmation")}
-          />
+          <FormGroup>
+            <FormRow>
+              <TextField
+                label="Temporary password"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={12}
+                maxLength={1024}
+                {...passwordForm.bind("password")}
+              />
+            </FormRow>
+            <FormRow>
+              <TextField
+                label="Confirm temporary password"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={12}
+                maxLength={1024}
+                {...passwordForm.bind("confirmation")}
+              />
+            </FormRow>
+          </FormGroup>
           <FormMessages />
           <SubmitButton label="Reset password" />
         </Form>

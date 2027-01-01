@@ -1,11 +1,23 @@
 .attendees {
-  composes: group from "../EventForm/styles.module.css";
+  composes: attendees from "../EventForm/styles.module.css";
 }
 
 .legend {
-  composes: legend from "../EventForm/styles.module.css";
+  composes: titleLabel from "../EventForm/styles.module.css";
+}
+
+.attendeeField {
+  composes: attendeeField from "../EventForm/styles.module.css";
+}
+
+.attendeeField.attendeeField {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.label {
+  composes: label from "../EventForm/styles.module.css";
 }
 
 .choices {
-  composes: choices from "../EventForm/styles.module.css";
+  composes: attendeeChoices from "../EventForm/styles.module.css";
 }

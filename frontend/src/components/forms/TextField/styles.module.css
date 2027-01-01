@@ -1,6 +1,6 @@
 .field {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+  grid-template-columns: minmax(min(35%, 5rem), 1fr) minmax(0, 2.5fr);
   align-items: center;
   gap: var(--space-1) var(--space-3);
   min-width: 0;

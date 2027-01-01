@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { IGroceryItem, IGroceryItemUpdate } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -53,14 +54,22 @@ function EditGroceryItemForm({
       onSuccess={onDone}
       onStale={onDone}
     >
-      <TextField label="Item" required maxLength={100} {...bind("name")} />
-      <TextField label="Quantity" maxLength={40} {...bind("quantity")} />
-      <TextField
-        label="Category"
-        maxLength={40}
-        list={categoryListId}
-        {...bind("category")}
-      />
+      <FormGroup>
+        <FormRow>
+          <TextField label="Item" required maxLength={100} {...bind("name")} />
+        </FormRow>
+        <FormRow>
+          <TextField label="Quantity" maxLength={40} {...bind("quantity")} />
+        </FormRow>
+        <FormRow>
+          <TextField
+            label="Category"
+            maxLength={40}
+            list={categoryListId}
+            {...bind("category")}
+          />
+        </FormRow>
+      </FormGroup>
       <datalist id={categoryListId}>
         {categories.map((category) => (
           <option key={category} value={category} />

@@ -7,9 +7,11 @@ import {
 } from "../../../view-models/todo";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
+import { ClockIcon, UsersIcon } from "../../icons";
 import { AssigneeSelect } from "../AssigneeSelect";
 import { DeadlineFields } from "../DeadlineFields";
 import { TodoListPicker } from "../TodoListPicker";
@@ -81,22 +83,32 @@ export function AddTodoForm({
       onStale={() => {}}
     >
       <TextField label="Title" required maxLength={200} {...bind("title")} />
-      <TodoListPicker
-        lists={lists}
-        value={values.listId}
-        onChange={(value) => set("listId", value)}
-        onCreatingChange={setCreatingList}
-      />
-      <AssigneeSelect
-        members={members}
-        value={values.assigneeUserId}
-        onChange={(value) => set("assigneeUserId", value)}
-      />
-      <DeadlineFields
-        date={bind("date")}
-        time={bind("time")}
-        onClear={() => patch(noDeadline)}
-      />
+      <FormGroup>
+        <FormRow>
+          <TodoListPicker
+            lists={lists}
+            value={values.listId}
+            onChange={(value) => set("listId", value)}
+            onCreatingChange={setCreatingList}
+          />
+        </FormRow>
+        <FormRow icon={<UsersIcon />}>
+          <AssigneeSelect
+            members={members}
+            value={values.assigneeUserId}
+            onChange={(value) => set("assigneeUserId", value)}
+          />
+        </FormRow>
+      </FormGroup>
+      <FormGroup>
+        <FormRow icon={<ClockIcon />}>
+          <DeadlineFields
+            date={bind("date")}
+            time={bind("time")}
+            onClear={() => patch(noDeadline)}
+          />
+        </FormRow>
+      </FormGroup>
       <FormMessages />
       <SubmitButton label="Add to-do" pendingLabel="Adding…" />
     </Form>

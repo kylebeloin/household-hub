@@ -1,13 +1,14 @@
 .fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
-/* Date and time inputs have a wide intrinsic size. */
-.fields input {
-  min-width: 0;
-  width: 100%;
+.field {
+  composes: field from "../../forms/TextField/styles.module.css";
+}
+
+.label {
+  composes: label from "../../forms/TextField/styles.module.css";
 }
 
 .clear {

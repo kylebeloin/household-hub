@@ -2,6 +2,7 @@ import { Navigate, useLocation } from "react-router";
 import { useUser, useUserStore } from "../../../contexts/user";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -53,20 +54,26 @@ function LoginForm() {
 
   return (
     <Form action={signIn} messages={messages}>
-      <TextField
-        label="Email"
-        type="email"
-        autoComplete="username"
-        required
-        {...bind("email")}
-      />
-      <TextField
-        label="Password"
-        type="password"
-        autoComplete="current-password"
-        required
-        {...bind("password")}
-      />
+      <FormGroup>
+        <FormRow>
+          <TextField
+            label="Email"
+            type="email"
+            autoComplete="username"
+            required
+            {...bind("email")}
+          />
+        </FormRow>
+        <FormRow>
+          <TextField
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            required
+            {...bind("password")}
+          />
+        </FormRow>
+      </FormGroup>
       <FormMessages />
       <SubmitButton label="Sign in" pendingLabel="Signing in…" />
     </Form>

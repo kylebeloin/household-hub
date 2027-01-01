@@ -1,6 +1,7 @@
 import type { IHouseholdMemberInput } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -52,30 +53,38 @@ export function AddMemberForm({
       onStale={onStale}
       disabled={disabled}
     >
-      <TextField
-        label="Display name"
-        required
-        maxLength={200}
-        {...bind("displayName")}
-      />
-      <TextField
-        label="Email"
-        type="email"
-        required
-        maxLength={254}
-        autoComplete="email"
-        {...bind("email")}
-      />
-      <TextField
-        label="Initial password"
-        type="password"
-        required
-        minLength={12}
-        maxLength={1024}
-        autoComplete="new-password"
-        placeholder="At least 12 characters"
-        {...bind("password")}
-      />
+      <FormGroup>
+        <FormRow>
+          <TextField
+            label="Display name"
+            required
+            maxLength={200}
+            {...bind("displayName")}
+          />
+        </FormRow>
+        <FormRow>
+          <TextField
+            label="Email"
+            type="email"
+            required
+            maxLength={254}
+            autoComplete="email"
+            {...bind("email")}
+          />
+        </FormRow>
+        <FormRow>
+          <TextField
+            label="Initial password"
+            type="password"
+            required
+            minLength={12}
+            maxLength={1024}
+            autoComplete="new-password"
+            placeholder="At least 12 characters"
+            {...bind("password")}
+          />
+        </FormRow>
+      </FormGroup>
       <FormMessages />
       <SubmitButton label="Add member" pendingLabel="Adding…" />
     </Form>

@@ -19,10 +19,11 @@ import { Button } from "../../actions/Button";
 import { CheckToggle } from "../../actions/CheckToggle";
 import { RowMenu } from "../../actions/RowMenu";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
-import { EditIcon, TrashIcon, UsersIcon } from "../../icons";
+import { ClockIcon, EditIcon, TrashIcon, UsersIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { ConfirmDialog, Modal, Popover } from "../../overlays";
 import { MemberAvatar } from "../../user/MemberAvatar";
@@ -175,17 +176,25 @@ export function TodoItem({
             maxLength={200}
             {...bind("title")}
           />
-          <TodoListPicker
-            lists={lists}
-            value={values.listId}
-            onChange={(value) => set("listId", value)}
-            onCreatingChange={setCreatingList}
-          />
-          <DeadlineFields
-            date={bind("date")}
-            time={bind("time")}
-            onClear={() => patch(noDeadline)}
-          />
+          <FormGroup>
+            <FormRow>
+              <TodoListPicker
+                lists={lists}
+                value={values.listId}
+                onChange={(value) => set("listId", value)}
+                onCreatingChange={setCreatingList}
+              />
+            </FormRow>
+          </FormGroup>
+          <FormGroup>
+            <FormRow icon={<ClockIcon />}>
+              <DeadlineFields
+                date={bind("date")}
+                time={bind("time")}
+                onClear={() => patch(noDeadline)}
+              />
+            </FormRow>
+          </FormGroup>
           <FormMessages />
           <div className={styles.controls}>
             <SubmitButton label="Save changes" />

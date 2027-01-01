@@ -6,6 +6,7 @@ import {
 } from "../../../utils/timezone";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages, type IFormOutcome } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -67,25 +68,31 @@ function SettingsContent({ user }: ISettingsContentProps) {
       <PageTitle>Settings</PageTitle>
       <Card as="div" className={styles.card}>
         <Form action={save} messages={messages} validate={validate}>
-          <ColorPicker
-            color={values.color}
-            defaultColor={defaultColor}
-            onChange={(color) => set("color", color)}
-            preview={
-              <Avatar
-                userId={user.id}
-                name={user.displayName}
+          <FormGroup>
+            <FormRow>
+              <ColorPicker
                 color={values.color}
-                avatarUrl={settings.avatarUrl}
+                defaultColor={defaultColor}
+                onChange={(color) => set("color", color)}
+                preview={
+                  <Avatar
+                    userId={user.id}
+                    name={user.displayName}
+                    color={values.color}
+                    avatarUrl={settings.avatarUrl}
+                  />
+                }
               />
-            }
-          />
-          <TextField
-            label="Personal time zone"
-            placeholder="e.g. Europe/London"
-            help="Leave blank to use the household's."
-            {...bind("timezone")}
-          />
+            </FormRow>
+            <FormRow>
+              <TextField
+                label="Personal time zone"
+                placeholder="e.g. Europe/London"
+                help="Leave blank to use the household's."
+                {...bind("timezone")}
+              />
+            </FormRow>
+          </FormGroup>
           <FormMessages />
           <SubmitButton label="Save settings" pendingLabel="Saving…" />
         </Form>

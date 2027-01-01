@@ -1,6 +1,7 @@
 import type { IGroceryList, IGroceryListUpdate } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -43,13 +44,19 @@ function EditGroceryListForm({
       onSuccess={onDone}
       onStale={onDone}
     >
-      <TextField label="Name" required maxLength={100} {...bind("name")} />
-      <TextField
-        label="Tag (optional)"
-        maxLength={40}
-        autoCapitalize="none"
-        {...bind("tag")}
-      />
+      <FormGroup>
+        <FormRow>
+          <TextField label="Name" required maxLength={100} {...bind("name")} />
+        </FormRow>
+        <FormRow>
+          <TextField
+            label="Tag (optional)"
+            maxLength={40}
+            autoCapitalize="none"
+            {...bind("tag")}
+          />
+        </FormRow>
+      </FormGroup>
       <FormMessages />
       <SubmitButton label="Save" pendingLabel="Saving…" />
     </Form>

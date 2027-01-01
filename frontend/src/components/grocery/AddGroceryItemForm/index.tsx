@@ -2,6 +2,7 @@ import { useId, useRef } from "react";
 import type { IGroceryItemInput } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -102,12 +103,14 @@ export function AddGroceryItemForm(props: IAddGroceryItemFormProps) {
   const { form, bind } = useAddGroceryItemForm(props);
   return (
     <Form {...form}>
-      <div className={styles.fields}>
-        <div className={styles.name}>
+      <FormGroup>
+        <FormRow>
           <TextField label="Item" required maxLength={100} {...bind("name")} />
-        </div>
-        <GroceryItemDetails categories={props.categories} bind={bind} />
-      </div>
+        </FormRow>
+        <FormRow>
+          <GroceryItemDetails categories={props.categories} bind={bind} />
+        </FormRow>
+      </FormGroup>
       <FormMessages />
       <SubmitButton label="Add item" pendingLabel="Adding…" />
     </Form>

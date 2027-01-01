@@ -8,10 +8,13 @@ import type { RepeatOption } from "../../../view-models/calendar";
 import type { IChoreDraft } from "../../../view-models/chore";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { RecurrenceFields } from "../../calendar/RecurrenceFields";
+import { DateTimeInput } from "../../forms/DateTimeInput";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
+import { ClockIcon, StarIcon, UsersIcon } from "../../icons";
 import { Modal } from "../../overlays";
 import { MemberChip } from "../../user/MemberChip";
 import styles from "./styles.module.css";
@@ -76,115 +79,135 @@ function ChoreForm({
     >
       <TextField label="Chore" required maxLength={200} {...bind("title")} />
 
-      <fieldset className={styles.group}>
-        <legend className={styles.legend}>When</legend>
-        <div className={styles.choices}>
-          {Object.values(ChoreSchedule).map((schedule) => (
-            <label className={styles.choice} key={schedule}>
-              <input
-                type="radio"
-                name={`${id}-schedule`}
-                checked={values.schedule === schedule}
-                onChange={() => set("schedule", schedule)}
-              />
-              {scheduleLabels[schedule]}
+      <FormGroup>
+        <FormRow icon={<ClockIcon />}>
+          <fieldset className={styles.group}>
+            <legend className={styles.legend}>When</legend>
+            <div className={styles.choices}>
+              {Object.values(ChoreSchedule).map((schedule) => (
+                <label className={styles.choice} key={schedule}>
+                  <input
+                    type="radio"
+                    name={`${id}-schedule`}
+                    checked={values.schedule === schedule}
+                    onChange={() => set("schedule", schedule)}
+                  />
+                  {scheduleLabels[schedule]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </FormRow>
+        <FormRow>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor={`${id}-starts`}>
+              {values.schedule === ChoreSchedule.Once ? "On" : "Starting"}
             </label>
-          ))}
-        </div>
-        <TextField
-          label={values.schedule === ChoreSchedule.Once ? "On" : "Starting"}
-          type="date"
-          required
-          {...bind("startsOn")}
-        />
-        {values.schedule === ChoreSchedule.AfterCompletion && (
-          <TextField
-            label="Days after it's done"
-            type="number"
-            min={1}
-            max={365}
-            inputMode="numeric"
-            required
-            {...bind("intervalDays")}
-          />
-        )}
-      </fieldset>
-      {values.schedule === ChoreSchedule.Fixed && (
-        <RecurrenceFields
-          values={values}
-          patch={patch}
-          choices={repeatChoices(values)}
-          disabled={false}
-        />
-      )}
-
-      <fieldset className={styles.group}>
-        <legend className={styles.legend}>Who</legend>
-        <div className={styles.choices}>
-          <label className={styles.choice}>
-            <input
-              type="radio"
-              name={`${id}-assignment`}
-              checked={!rotating}
-              onChange={() => set("assignment", ChoreAssignment.Fixed)}
+            <DateTimeInput
+              id={`${id}-starts`}
+              type="date"
+              required
+              {...bind("startsOn")}
             />
-            One person
-          </label>
-          <label className={styles.choice}>
-            <input
-              type="radio"
-              name={`${id}-assignment`}
-              checked={rotating}
-              onChange={() => set("assignment", ChoreAssignment.Rotate)}
-            />
-            Take turns
-          </label>
-        </div>
-        {rotating ? (
-          <div className={styles.choices}>
-            {members.map((member) => {
-              const turn = values.rotationUserIds.indexOf(member.id);
-              return (
-                <MemberChip
-                  key={member.id}
-                  member={member}
-                  checked={turn >= 0}
-                  onChange={(checked) => toggleTurn(member.id, checked)}
-                  badge={turn >= 0 && `#${turn + 1}`}
-                />
-              );
-            })}
           </div>
-        ) : (
-          <select
-            className={styles.control}
-            aria-label="Assigned to"
-            value={values.assigneeUserId ?? ""}
-            onChange={(event) =>
-              set("assigneeUserId", event.target.value || null)
-            }
-          >
-            <option value="">Anyone</option>
-            {members.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.displayName}
-              </option>
-            ))}
-          </select>
+        </FormRow>
+        {values.schedule === ChoreSchedule.AfterCompletion && (
+          <FormRow>
+            <TextField
+              label="Days after it's done"
+              type="number"
+              min={1}
+              max={365}
+              inputMode="numeric"
+              required
+              {...bind("intervalDays")}
+            />
+          </FormRow>
         )}
-        {rotating && (
-          <p className={styles.note}>Turns follow the order you pick.</p>
+        {values.schedule === ChoreSchedule.Fixed && (
+          <FormRow>
+            <RecurrenceFields
+              values={values}
+              patch={patch}
+              choices={repeatChoices(values)}
+              disabled={false}
+            />
+          </FormRow>
         )}
-      </fieldset>
+      </FormGroup>
 
-      <TextField
-        label="Points"
-        type="number"
-        min={0}
-        max={1000}
-        inputMode="numeric"
-        {...bind("points")}
-      />
+      <FormGroup>
+        <FormRow icon={<UsersIcon />}>
+          <fieldset className={styles.group}>
+            <legend className={styles.legend}>Who</legend>
+            <div className={styles.choices}>
+              <label className={styles.choice}>
+                <input
+                  type="radio"
+                  name={`${id}-assignment`}
+                  checked={!rotating}
+                  onChange={() => set("assignment", ChoreAssignment.Fixed)}
+                />
+                One person
+              </label>
+              <label className={styles.choice}>
+                <input
+                  type="radio"
+                  name={`${id}-assignment`}
+                  checked={rotating}
+                  onChange={() => set("assignment", ChoreAssignment.Rotate)}
+                />
+                Take turns
+              </label>
+            </div>
+            {rotating ? (
+              <div className={styles.members}>
+                {members.map((member) => {
+                  const turn = values.rotationUserIds.indexOf(member.id);
+                  return (
+                    <MemberChip
+                      key={member.id}
+                      member={member}
+                      checked={turn >= 0}
+                      onChange={(checked) => toggleTurn(member.id, checked)}
+                      badge={turn >= 0 && `#${turn + 1}`}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <select
+                className={styles.control}
+                aria-label="Assigned to"
+                value={values.assigneeUserId ?? ""}
+                onChange={(event) =>
+                  set("assigneeUserId", event.target.value || null)
+                }
+              >
+                <option value="">Anyone</option>
+                {members.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.displayName}
+                  </option>
+                ))}
+              </select>
+            )}
+            {rotating && (
+              <p className={styles.note}>Turns follow the order you pick.</p>
+            )}
+          </fieldset>
+        </FormRow>
+        <FormRow icon={<StarIcon />}>
+          <TextField
+            label="Points"
+            type="number"
+            min={0}
+            max={1000}
+            inputMode="numeric"
+            {...bind("points")}
+          />
+        </FormRow>
+      </FormGroup>
       <FormMessages />
       <SubmitButton label="Save chore" pendingLabel="Saving…" />
     </Form>

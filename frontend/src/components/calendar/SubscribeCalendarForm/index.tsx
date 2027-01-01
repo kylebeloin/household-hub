@@ -2,9 +2,11 @@ import { useId } from "react";
 import { useSubscribeCalendarViewModel } from "../../../view-models/calendar";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
+import { UsersIcon } from "../../icons";
 import { MemberChip } from "../../user/MemberChip";
 import fieldStyles from "../CalendarFields/styles.module.css";
 import type { ISubscribeCalendarFormInputs } from "./ISubscribeCalendarFormInputs";
@@ -61,62 +63,77 @@ export function SubscribeCalendarForm({ color }: ISubscribeCalendarFormProps) {
       onSuccess={() => reset()}
       onStale={() => {}}
     >
-      <div className={fieldStyles.fields}>
-        <TextField
-          label="Name"
-          required
-          maxLength={100}
-          placeholder="e.g. Work"
-          value={values.name}
-          onChange={(event) => set("name", event.target.value)}
-        />
-        <div className={fieldStyles.field}>
-          <label className={fieldStyles.label} htmlFor={`${id}-color`}>
-            Colour
-          </label>
-          <input
-            className={fieldStyles.color}
-            id={`${id}-color`}
-            type="color"
-            value={values.color}
-            onChange={(event) => set("color", event.target.value)}
+      <FormGroup>
+        <FormRow>
+          <TextField
+            label="Name"
+            required
+            maxLength={100}
+            placeholder="e.g. Work"
+            value={values.name}
+            onChange={(event) => set("name", event.target.value)}
           />
-        </div>
-      </div>
-      <TextField
-        label="Calendar link (ICS)"
-        required
-        type="url"
-        inputMode="url"
-        autoComplete="off"
-        spellCheck={false}
-        maxLength={2000}
-        placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics"
-        value={values.url}
-        onChange={(event) => set("url", event.target.value)}
-      />
-      <fieldset className={styles.attendees}>
-        <legend className={styles.legend}>Events are for</legend>
-        <div className={styles.choices}>
-          {vm.members.map((member) => (
-            <MemberChip
-              key={member.id}
-              member={member}
-              checked={values.attendeeUserIds.includes(member.id)}
-              onChange={(checked) =>
-                set(
-                  "attendeeUserIds",
-                  checked
-                    ? [...values.attendeeUserIds, member.id]
-                    : values.attendeeUserIds.filter(
-                        (userId) => userId !== member.id,
-                      ),
-                )
-              }
+        </FormRow>
+        <FormRow>
+          <div className={fieldStyles.field}>
+            <label className={fieldStyles.label} htmlFor={`${id}-color`}>
+              Colour
+            </label>
+            <input
+              className={fieldStyles.color}
+              id={`${id}-color`}
+              type="color"
+              value={values.color}
+              onChange={(event) => set("color", event.target.value)}
             />
-          ))}
-        </div>
-      </fieldset>
+          </div>
+        </FormRow>
+        <FormRow>
+          <TextField
+            label="Calendar link (ICS)"
+            required
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={2000}
+            placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics"
+            value={values.url}
+            onChange={(event) => set("url", event.target.value)}
+          />
+        </FormRow>
+      </FormGroup>
+      <FormGroup>
+        <FormRow icon={<UsersIcon />}>
+          <fieldset className={styles.attendees}>
+            <legend className={styles.legend}>Events are for</legend>
+            <div className={styles.attendeeField}>
+              <span className={styles.label} aria-hidden="true">
+                For
+              </span>
+              <div className={styles.choices}>
+                {vm.members.map((member) => (
+                  <MemberChip
+                    key={member.id}
+                    member={member}
+                    checked={values.attendeeUserIds.includes(member.id)}
+                    onChange={(checked) =>
+                      set(
+                        "attendeeUserIds",
+                        checked
+                          ? [...values.attendeeUserIds, member.id]
+                          : values.attendeeUserIds.filter(
+                              (userId) => userId !== member.id,
+                            ),
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          </fieldset>
+        </FormRow>
+      </FormGroup>
       <FormMessages />
       <SubmitButton label="Subscribe" pendingLabel="Checking the link…" />
     </Form>

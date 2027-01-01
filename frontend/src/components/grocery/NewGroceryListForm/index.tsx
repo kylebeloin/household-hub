@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { IGroceryListInput } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -44,15 +45,21 @@ export function NewGroceryListForm({
       // The store reloads the household, so the form can be used again straight away.
       onStale={() => {}}
     >
-      <TextField label="Name" required maxLength={100} {...bind("name")} />
-      <TextField
-        label="Tag (optional)"
-        help="Group trips of the same kind, like costco or weekly."
-        maxLength={40}
-        list={tagListId}
-        autoCapitalize="none"
-        {...bind("tag")}
-      />
+      <FormGroup>
+        <FormRow>
+          <TextField label="Name" required maxLength={100} {...bind("name")} />
+        </FormRow>
+        <FormRow>
+          <TextField
+            label="Tag (optional)"
+            help="Group trips of the same kind, like costco or weekly."
+            maxLength={40}
+            list={tagListId}
+            autoCapitalize="none"
+            {...bind("tag")}
+          />
+        </FormRow>
+      </FormGroup>
       <datalist id={tagListId}>
         {tags.map((tag) => (
           <option key={tag} value={tag} />

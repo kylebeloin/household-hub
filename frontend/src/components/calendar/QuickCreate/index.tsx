@@ -7,6 +7,7 @@ import {
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Button } from "../../actions/Button";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -54,25 +55,36 @@ export function QuickCreate({
       onStale={() => {}}
     >
       <p className={styles.when}>{vm.when}</p>
-      <TextField label="Title" required maxLength={200} {...bind("title")} />
-      {vm.writableCalendars.length > 1 && (
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor={`${id}-calendar`}>
-            Calendar
-          </label>
-          <select
-            className={styles.control}
-            id={`${id}-calendar`}
-            {...bind("calendarId")}
-          >
-            {vm.writableCalendars.map((calendar) => (
-              <option key={calendar.id} value={calendar.id}>
-                {calendar.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      <FormGroup>
+        <FormRow>
+          <TextField
+            label="Title"
+            required
+            maxLength={200}
+            {...bind("title")}
+          />
+        </FormRow>
+        {vm.writableCalendars.length > 1 && (
+          <FormRow>
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor={`${id}-calendar`}>
+                Calendar
+              </label>
+              <select
+                className={styles.control}
+                id={`${id}-calendar`}
+                {...bind("calendarId")}
+              >
+                {vm.writableCalendars.map((calendar) => (
+                  <option key={calendar.id} value={calendar.id}>
+                    {calendar.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </FormRow>
+        )}
+      </FormGroup>
       <FormMessages />
       <div className={styles.actions}>
         <SubmitButton label="Save" pendingLabel="Saving…" />

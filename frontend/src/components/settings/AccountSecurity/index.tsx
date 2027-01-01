@@ -5,6 +5,7 @@ import { tryCatch } from "../../../utils/tryCatch";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Button } from "../../actions/Button";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -67,32 +68,40 @@ export function AccountSecurity({ user }: { user: IUser }) {
         }
         messages={messages}
       >
-        <TextField
-          label="Current password"
-          type="password"
-          autoComplete="current-password"
-          required
-          maxLength={1024}
-          {...bind("currentPassword")}
-        />
-        <TextField
-          label="New password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={12}
-          maxLength={1024}
-          {...bind("newPassword")}
-        />
-        <TextField
-          label="Confirm new password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={12}
-          maxLength={1024}
-          {...bind("confirmation")}
-        />
+        <FormGroup>
+          <FormRow>
+            <TextField
+              label="Current password"
+              type="password"
+              autoComplete="current-password"
+              required
+              maxLength={1024}
+              {...bind("currentPassword")}
+            />
+          </FormRow>
+          <FormRow>
+            <TextField
+              label="New password"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={12}
+              maxLength={1024}
+              {...bind("newPassword")}
+            />
+          </FormRow>
+          <FormRow>
+            <TextField
+              label="Confirm new password"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={12}
+              maxLength={1024}
+              {...bind("confirmation")}
+            />
+          </FormRow>
+        </FormGroup>
         <FormMessages />
         <SubmitButton label="Change password" />
       </Form>

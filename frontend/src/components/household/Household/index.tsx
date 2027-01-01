@@ -16,6 +16,7 @@ import { AddButton } from "../../actions/AddButton";
 import { Button } from "../../actions/Button";
 import { ResourceBoundary } from "../../errors/ResourceBoundary";
 import { Form } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
@@ -70,18 +71,24 @@ function HouseholdForm({
       onStale={onStale}
       disabled={disabled}
     >
-      <TextField
-        label="Household name"
-        required
-        maxLength={200}
-        {...bind("name")}
-      />
-      <TextField
-        label="Time zone"
-        required
-        placeholder="e.g. Europe/London"
-        {...bind("timezone")}
-      />
+      <FormGroup>
+        <FormRow>
+          <TextField
+            label="Household name"
+            required
+            maxLength={200}
+            {...bind("name")}
+          />
+        </FormRow>
+        <FormRow>
+          <TextField
+            label="Time zone"
+            required
+            placeholder="e.g. Europe/London"
+            {...bind("timezone")}
+          />
+        </FormRow>
+      </FormGroup>
       <FormMessages />
       <SubmitButton label={household ? "Save changes" : "Create household"} />
     </Form>

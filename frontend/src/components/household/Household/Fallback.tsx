@@ -1,4 +1,5 @@
 import { FormFallback } from "../../forms/Form/Fallback";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { TextFieldFallback } from "../../forms/TextField/Fallback";
 import { LoadingRegion, Skeleton } from "../../loading";
 import { MemberListFallback } from "../MemberList/Fallback";
@@ -10,8 +11,14 @@ export function HouseholdFallback() {
     <LoadingRegion label="Loading household">
       <Card as="div" className={styles.formCard}>
         <FormFallback submitWidth="7.5rem">
-          <TextFieldFallback />
-          <TextFieldFallback />
+          <FormGroup>
+            <FormRow>
+              <TextFieldFallback />
+            </FormRow>
+            <FormRow>
+              <TextFieldFallback />
+            </FormRow>
+          </FormGroup>
         </FormFallback>
       </Card>
       <Card as="div" className={styles.card}>

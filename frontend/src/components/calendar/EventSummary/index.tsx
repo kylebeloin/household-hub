@@ -6,6 +6,14 @@ import type {
 import { eventSummary } from "../../../view-models/calendar";
 import { AvatarStack } from "../../user/AvatarStack";
 import { Button } from "../../actions/Button";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
+import {
+  CalendarIcon,
+  ClockIcon,
+  LocationIcon,
+  RepeatIcon,
+  UsersIcon,
+} from "../../icons";
 import { ReadOnlyMark } from "../ReadOnlyMark";
 import styles from "./styles.module.css";
 
@@ -27,47 +35,61 @@ export function EventSummary({
   const summary = eventSummary(options);
   return (
     <>
-      <dl className={styles.details}>
-        <dt className={styles.term}>When</dt>
-        <dd className={styles.value}>
-          {summary.when}
-          {summary.zoneNote && (
-            <span className={styles.muted}> · {summary.zoneNote}</span>
-          )}
-        </dd>
+      <FormGroup>
+        <FormRow icon={<ClockIcon />}>
+          <dl className={styles.details}>
+            <dt className={styles.term}>When</dt>
+            <dd className={styles.value}>
+              {summary.when}
+              {summary.zoneNote && (
+                <span className={styles.muted}> · {summary.zoneNote}</span>
+              )}
+            </dd>
+          </dl>
+        </FormRow>
         {summary.recurrence && (
-          <>
-            <dt className={styles.term}>Repeats</dt>
-            <dd className={styles.value}>{summary.recurrence}</dd>
-          </>
+          <FormRow icon={<RepeatIcon />}>
+            <dl className={styles.details}>
+              <dt className={styles.term}>Repeats</dt>
+              <dd className={styles.value}>{summary.recurrence}</dd>
+            </dl>
+          </FormRow>
         )}
-        <dt className={styles.term}>Calendar</dt>
-        <dd className={styles.value}>
-          <span
-            className={styles.swatch}
-            style={{ backgroundColor: summary.color }}
-            aria-hidden="true"
-          />
-          {summary.calendarName} {summary.readOnly && <ReadOnlyMark />}
-        </dd>
+        <FormRow icon={<CalendarIcon />}>
+          <dl className={styles.details}>
+            <dt className={styles.term}>Calendar</dt>
+            <dd className={styles.value}>
+              <span
+                className={styles.swatch}
+                style={{ backgroundColor: summary.color }}
+                aria-hidden="true"
+              />
+              {summary.calendarName} {summary.readOnly && <ReadOnlyMark />}
+            </dd>
+          </dl>
+        </FormRow>
         {summary.location && (
-          <>
-            <dt className={styles.term}>Where</dt>
-            <dd className={styles.value}>{summary.location}</dd>
-          </>
+          <FormRow icon={<LocationIcon />}>
+            <dl className={styles.details}>
+              <dt className={styles.term}>Where</dt>
+              <dd className={styles.value}>{summary.location}</dd>
+            </dl>
+          </FormRow>
         )}
         {summary.attendeeNames && (
-          <>
-            <dt className={styles.term}>Who</dt>
-            <dd className={styles.value}>
-              <AvatarStack
-                members={summary.attendees}
-                label={summary.attendeeNames}
-              />
-            </dd>
-          </>
+          <FormRow icon={<UsersIcon />}>
+            <dl className={styles.details}>
+              <dt className={styles.term}>Who</dt>
+              <dd className={styles.value}>
+                <AvatarStack
+                  members={summary.attendees}
+                  label={summary.attendeeNames}
+                />
+              </dd>
+            </dl>
+          </FormRow>
         )}
-      </dl>
+      </FormGroup>
       {!summary.readOnly && (
         <div className={styles.actions}>
           <Button

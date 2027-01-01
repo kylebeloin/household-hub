@@ -1,12 +1,15 @@
 :where(.button) {
   font: inherit;
-  font-weight: var(--font-weight-button);
   padding: var(--control-padding);
   color: var(--color-link);
   background: var(--color-surface);
   border: var(--border-control);
   border-radius: var(--radius-button);
   cursor: pointer;
+}
+
+.button {
+  font-weight: var(--font-weight-button);
 }
 
 :where(.button):disabled {
@@ -35,9 +38,23 @@
 }
 
 .primary {
+  padding-inline: var(--space-5);
   color: var(--color-on-accent);
   background: var(--color-accent);
   border-color: var(--color-accent);
+}
+
+.primary:active:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--color-accent) 92%,
+    var(--color-on-accent)
+  );
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent) 92%,
+    var(--color-on-accent)
+  );
 }
 
 .danger-quiet {
