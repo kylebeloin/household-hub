@@ -8,11 +8,11 @@ interface IMemberChipProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
-  /** Extra text after the name, such as a turn number. */
+  /** Extra text after the avatar, such as a turn number. */
   badge?: ReactNode;
 }
 
-/** A checkbox shown as a chip with the member's avatar and name. */
+/** A member's avatar with an accessible name and selection state. */
 export function MemberChip({
   member,
   checked,

@@ -1,0 +1,47 @@
+.picker {
+  display: grid;
+  min-width: 0;
+}
+
+.display {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 var(--space-1);
+  min-height: var(--tap-target);
+  padding-inline: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-meta);
+  text-align: right;
+  pointer-events: none;
+}
+
+.time {
+  color: var(--color-text);
+  font-weight: var(--font-weight-row);
+}
+
+.input {
+  composes: input from "../TextField/styles.module.css";
+  grid-area: 1 / 1;
+  width: 100%;
+  opacity: 0;
+}
+
+.picker:focus-within .display,
+.native .display {
+  visibility: hidden;
+}
+
+.picker:focus-within .input,
+.native .input {
+  opacity: 1;
+}
+
+.picker:not(.native) .input::-webkit-calendar-picker-indicator {
+  display: none;
+}

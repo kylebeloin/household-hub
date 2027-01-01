@@ -1,0 +1,64 @@
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--tap-target);
+  font-size: var(--font-size-row);
+  font-weight: var(--font-weight-row);
+  cursor: pointer;
+}
+
+.switch:has(.input:disabled) {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.input {
+  position: relative;
+  flex: none;
+  appearance: none;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  margin: 0;
+  cursor: inherit;
+}
+
+.input::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1.5rem;
+  border-radius: var(--radius-chip);
+  background: var(--color-border);
+  content: "";
+  transform: translateY(-50%);
+}
+
+.input::after {
+  position: absolute;
+  top: 50%;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--color-text);
+  content: "";
+  transform: translateY(-50%);
+}
+
+.input:checked::before {
+  background: var(--color-toggle-on);
+}
+
+.input:checked::after {
+  background: var(--color-on-done);
+  transform: translate(1.25rem, -50%);
+}
+
+.input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

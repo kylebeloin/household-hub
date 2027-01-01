@@ -1,21 +1,52 @@
 .field {
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
 }
 .label {
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  font-size: var(--font-size-row);
+  font-weight: var(--font-weight-row);
 }
 .help {
+  grid-column: 2;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 .input {
   font: inherit;
-  padding: var(--control-padding);
-  border: var(--border-default);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-meta);
+  min-width: 0;
+  min-height: var(--tap-target);
+  padding: var(--space-2);
+  color: var(--color-text-muted);
+  background: var(--field-background, var(--color-surface-sunken));
+  border: 0;
   border-radius: var(--radius-field);
+  text-align: right;
+  text-align-last: right;
 }
 .input:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
+}
+
+.input[type="date"],
+.input[type="datetime-local"] {
+  text-align: right;
+}
+
+@media (max-width: 40rem) {
+  .field:has(.input[type="datetime-local"]) {
+    grid-template-columns: var(--space-12) minmax(0, 1fr);
+    column-gap: var(--space-1);
+  }
+
+  .input[type="datetime-local"] {
+    padding-inline: 0;
+    font-size: var(--font-size-xs);
+  }
 }

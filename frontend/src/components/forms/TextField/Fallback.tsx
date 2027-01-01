@@ -9,8 +9,10 @@ interface ITextFieldFallbackProps {
 export function TextFieldFallback({ help }: ITextFieldFallbackProps) {
   return (
     <div className={styles.field}>
-      <Skeleton width="6rem" />
-      <Skeleton shape="control" width="100%" />
+      <span className={styles.label}>
+        <Skeleton width="6rem" />
+      </span>
+      <Skeleton shape="control" width="100%" height="var(--tap-target)" />
       {help && (
         <small className={styles.help}>
           <Skeleton width="80%" />

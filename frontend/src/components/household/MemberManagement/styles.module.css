@@ -3,15 +3,14 @@
   gap: var(--space-4);
 }
 .field {
-  display: grid;
-  gap: var(--space-1);
+  composes: field from "../../forms/TextField/styles.module.css";
+}
+.label {
+  composes: label from "../../forms/TextField/styles.module.css";
 }
 .select {
-  padding: var(--control-padding);
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: var(--border-control);
-  border-radius: var(--radius-control);
+  composes: input from "../../forms/TextField/styles.module.css";
+  max-width: 100%;
 }
 .remove {
   justify-self: start;

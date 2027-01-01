@@ -1,0 +1,33 @@
+.group {
+  --card-background: var(--color-surface-sunken);
+  --card-shadow: none;
+  --glass-blur: none;
+  --field-background: transparent;
+  padding: 0 var(--card-padding-inline);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap-target);
+  padding: var(--space-1) 0;
+}
+
+.row + .row {
+  border-top: var(--row-divider);
+}
+
+.icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: var(--button-icon-size);
+  height: var(--button-icon-size);
+  color: var(--color-text-muted);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}

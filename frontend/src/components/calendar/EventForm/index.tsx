@@ -1,16 +1,27 @@
-import { useId, type ChangeEvent } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import type { IHouseholdMember } from "../../../models";
 import {
   EditScope,
+  RepeatOption,
   type IEventDraft,
   type useEventFormViewModel,
 } from "../../../view-models/calendar";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Button } from "../../actions/Button";
+import { DateTimeInput } from "../../forms/DateTimeInput";
 import { Form, type IFormMessages } from "../../forms/Form";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
+import { Switch } from "../../forms/Switch";
 import { TextField } from "../../forms/TextField";
+import {
+  CalendarIcon,
+  ClockIcon,
+  LocationIcon,
+  RepeatIcon,
+  UsersIcon,
+} from "../../icons";
 import { MemberChip } from "../../user/MemberChip";
 import { RecurrenceFields } from "../RecurrenceFields";
 import styles from "./styles.module.css";
@@ -42,14 +53,51 @@ interface IEventFormProps {
 
 export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
   const id = useId();
+  const titleRef = useRef<HTMLInputElement>(null);
   const { values, bind, set, patch } = useFormInput<IEventDraft>(vm.initial);
   const locked = vm.seriesFieldsLocked;
+  const selectedCalendar = vm.writableCalendars.find(
+    (calendar) => calendar.id === values.calendarId,
+  );
+  const repeats = values.repeat !== RepeatOption.None;
+  const [lastRepeat, setLastRepeat] = useState<RepeatOption>(
+    repeats ? values.repeat : RepeatOption.Daily,
+  );
+  const repeatChoices = vm
+    .repeatChoices(values.startDate)
+    .filter((choice) => choice.value !== RepeatOption.None);
+
+  useEffect(() => {
+    if (vm.isNew) titleRef.current?.focus();
+  }, [vm.isNew]);
 
   function bindInterval(name: Parameters<typeof vm.changeInterval>[1]) {
     return {
       ...bind(name),
       onChange: (event: ChangeEvent<HTMLInputElement>) =>
         patch(vm.changeInterval(values, name, event.target.value)),
+    };
+  }
+
+  function bindDateTime(endpoint: "start" | "end") {
+    const dateField = endpoint === "start" ? "startDate" : "endDate";
+    const timeField = endpoint === "start" ? "startTime" : "endTime";
+    return {
+      value:
+        values[dateField] && values[timeField]
+          ? `${values[dateField]}T${values[timeField]}`
+          : "",
+      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+        const [date = "", time = ""] = event.target.value.split("T");
+        patch((draft) => ({
+          [dateField]: date,
+          ...vm.changeInterval(
+            { ...draft, [dateField]: date },
+            timeField,
+            time,
+          ),
+        }));
+      },
     };
   }
 
@@ -79,95 +127,145 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
           </div>
         </fieldset>
       )}
-      <TextField label="Title" required maxLength={200} {...bind("title")} />
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor={`${id}-calendar`}>
-          Calendar
-        </label>
-        <select
-          className={styles.control}
-          id={`${id}-calendar`}
-          disabled={locked}
-          {...bind("calendarId")}
-        >
-          {vm.writableCalendars.map((calendar) => (
-            <option key={calendar.id} value={calendar.id}>
-              {calendar.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <label className={styles.choice}>
-        <input
-          type="checkbox"
-          checked={values.allDay}
-          disabled={locked}
-          onChange={(event) => set("allDay", event.target.checked)}
-        />
-        All day
-      </label>
-      <div className={styles.row}>
-        <TextField
-          label="Start date"
-          type="date"
-          required
-          {...bindInterval("startDate")}
-        />
-        {!values.allDay && (
-          <TextField
-            label="Start time"
-            type="time"
-            required
-            {...bindInterval("startTime")}
-          />
-        )}
-      </div>
-      <div className={styles.row}>
-        <TextField
-          label="End date"
-          type="date"
-          required
-          {...bindInterval("endDate")}
-        />
-        {!values.allDay && (
-          <TextField
-            label="End time"
-            type="time"
-            required
-            {...bindInterval("endTime")}
-          />
-        )}
-      </div>
-      {vm.zoneNote && <p className={styles.note}>{vm.zoneNote}</p>}
-      <TextField label="Location" maxLength={500} {...bind("location")} />
-      <RecurrenceFields
-        values={values}
-        patch={patch}
-        choices={vm.repeatChoices(values.startDate)}
-        disabled={locked}
+      <TextField
+        ref={titleRef}
+        label="Title"
+        labelClassName={styles.titleLabel}
+        inputClassName={styles.titleInput}
+        placeholder="Event title"
+        required
+        maxLength={200}
+        {...bind("title")}
       />
-      <fieldset className={styles.group} disabled={locked}>
-        <legend className={styles.legend}>Attendees</legend>
-        <div className={styles.choices}>
-          {members.map((member) => (
-            <MemberChip
-              key={member.id}
-              member={member}
-              checked={values.attendeeUserIds.includes(member.id)}
-              onChange={(checked) =>
-                set(
-                  "attendeeUserIds",
-                  checked
-                    ? [...values.attendeeUserIds, member.id]
-                    : values.attendeeUserIds.filter(
-                        (userId) => userId !== member.id,
-                      ),
-                )
-              }
+      <FormGroup>
+        <FormRow icon={<ClockIcon />}>
+          <Switch
+            label="All day"
+            checked={values.allDay}
+            disabled={locked}
+            onChange={(event) => set("allDay", event.target.checked)}
+          />
+        </FormRow>
+        <FormRow>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor={`${id}-start`}>
+              Starts
+            </label>
+            <DateTimeInput
+              id={`${id}-start`}
+              type={values.allDay ? "date" : "datetime-local"}
+              required
+              {...(values.allDay
+                ? bindInterval("startDate")
+                : bindDateTime("start"))}
             />
-          ))}
-        </div>
-      </fieldset>
+          </div>
+        </FormRow>
+        <FormRow>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor={`${id}-end`}>
+              Ends
+            </label>
+            <DateTimeInput
+              id={`${id}-end`}
+              type={values.allDay ? "date" : "datetime-local"}
+              required
+              {...(values.allDay
+                ? bindInterval("endDate")
+                : bindDateTime("end"))}
+            />
+          </div>
+        </FormRow>
+      </FormGroup>
+      {vm.zoneNote && <p className={styles.note}>{vm.zoneNote}</p>}
+      <FormGroup>
+        <FormRow icon={<RepeatIcon />}>
+          <Switch
+            label="Repeats"
+            checked={repeats}
+            disabled={locked}
+            onChange={(event) => {
+              if (!event.target.checked) setLastRepeat(values.repeat);
+              set(
+                "repeat",
+                event.target.checked ? lastRepeat : RepeatOption.None,
+              );
+            }}
+          />
+        </FormRow>
+        {repeats && (
+          <FormRow>
+            <RecurrenceFields
+              values={values}
+              patch={patch}
+              choices={repeatChoices}
+              disabled={locked}
+            />
+          </FormRow>
+        )}
+        <FormRow icon={<CalendarIcon />}>
+          <div className={styles.calendarField}>
+            <label className={styles.label} htmlFor={`${id}-calendar`}>
+              Calendar
+            </label>
+            <div className={styles.calendarControl}>
+              {selectedCalendar && (
+                <span
+                  className={styles.calendarSwatch}
+                  style={{ backgroundColor: selectedCalendar.color }}
+                  aria-hidden="true"
+                />
+              )}
+              <select
+                className={styles.calendarSelect}
+                id={`${id}-calendar`}
+                disabled={locked}
+                {...bind("calendarId")}
+              >
+                {vm.writableCalendars.map((calendar) => (
+                  <option key={calendar.id} value={calendar.id}>
+                    {calendar.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </FormRow>
+      </FormGroup>
+      <FormGroup>
+        <FormRow icon={<UsersIcon />}>
+          <fieldset className={styles.attendees} disabled={locked}>
+            <legend className={styles.titleLabel}>For</legend>
+            <div className={styles.attendeeField}>
+              <span className={styles.label} aria-hidden="true">
+                For
+              </span>
+              <div className={styles.attendeeChoices}>
+                {members.map((member) => (
+                  <MemberChip
+                    key={member.id}
+                    member={member}
+                    checked={values.attendeeUserIds.includes(member.id)}
+                    onChange={(checked) =>
+                      set(
+                        "attendeeUserIds",
+                        checked
+                          ? [...values.attendeeUserIds, member.id]
+                          : values.attendeeUserIds.filter(
+                              (userId) => userId !== member.id,
+                            ),
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          </fieldset>
+        </FormRow>
+        <FormRow icon={<LocationIcon />}>
+          <TextField label="Location" maxLength={500} {...bind("location")} />
+        </FormRow>
+      </FormGroup>
       {locked && (
         <p className={styles.note}>
           Calendar, all-day, repeat and attendees apply to the whole series.
@@ -182,13 +280,7 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
       )}
       <FormMessages />
       <div className={styles.actions}>
-        <SubmitButton
-          label={vm.isNew ? "Add event" : "Save"}
-          pendingLabel="Saving…"
-        />
-        <Button type="button" onClick={onClose}>
-          Cancel
-        </Button>
+        <SubmitButton label="Save" pendingLabel="Saving…" />
         {onDelete && (
           <Button
             className={styles.danger}

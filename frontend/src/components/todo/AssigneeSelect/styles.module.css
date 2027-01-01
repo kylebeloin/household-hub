@@ -1,27 +1,14 @@
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  composes: field from "../../forms/TextField/styles.module.css";
 }
 
 .label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+  composes: label from "../../forms/TextField/styles.module.css";
 }
 
 .select {
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: var(--border-default);
-  border-radius: var(--radius-control);
-  padding: var(--control-padding);
+  composes: input from "../../forms/TextField/styles.module.css";
   max-width: 100%;
-}
-
-.select:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
 }
 
 .select:disabled {

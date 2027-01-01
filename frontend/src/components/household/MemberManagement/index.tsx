@@ -73,7 +73,7 @@ export function MemberManagement({
         />
         {canEditRole && (
           <label className={styles.field}>
-            Role
+            <span className={styles.label}>Role</span>
             <select className={styles.select} {...bind("role")}>
               <option value="member">Member</option>
               <option value="admin">Admin</option>

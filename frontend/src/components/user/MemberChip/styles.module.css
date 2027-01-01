@@ -2,18 +2,24 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding: var(--space-1);
   color: var(--color-text);
-  background: var(--color-surface);
-  border: var(--border-default);
+  background: transparent;
+  border: 2px solid transparent;
   border-radius: var(--radius-chip);
   cursor: pointer;
 }
 
 .chip:has(.input:checked) {
-  background: var(--color-selected-soft);
-  border: var(--border-control);
+  border-color: var(--color-toggle-on);
+}
+
+.chip:not(:has(.input:checked)) {
+  opacity: 0.65;
 }
 
 .chip:has(.input:disabled) {
@@ -37,21 +43,15 @@
 }
 
 .name {
-  font-weight: var(--font-weight-semibold);
-}
-
-.chip:not(:has(.input:checked)) .name {
-  font-weight: normal;
-  color: var(--color-text-muted);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .badge {
   font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-@media (pointer: coarse) {
-  .chip {
-    min-height: var(--tap-target);
-  }
+  color: inherit;
 }

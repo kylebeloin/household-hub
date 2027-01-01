@@ -1,5 +1,6 @@
 export {
   CalendarIcon,
+  ClockIcon,
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -12,6 +13,7 @@ export {
   HomeIcon,
   ListIcon,
   LockIcon,
+  LocationIcon,
   MoreIcon,
   PlusIcon,
   RepeatIcon,
