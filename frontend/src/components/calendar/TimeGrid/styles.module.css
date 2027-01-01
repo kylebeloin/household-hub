@@ -29,7 +29,6 @@
   scrollbar-gutter: stable;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: var(--radius-event);
   backdrop-filter: var(--glass-blur);
   view-transition-group: contain;
 }
@@ -76,6 +75,11 @@
   max-height: 8rem;
   scrollbar-gutter: stable;
   overflow-y: auto;
+}
+
+.singleAllDay .bands {
+  grid-column: 1 / -1;
+  scrollbar-gutter: auto;
 }
 
 .body {

@@ -222,7 +222,12 @@ export function TimeGrid({
         onChooseDate={options.days > 1 ? onShowDay : undefined}
       />
       {vm.hasAllDay && (
-        <div className={styles.allDay}>
+        <div
+          className={classes(
+            styles.allDay,
+            options.days === 1 && styles.singleAllDay,
+          )}
+        >
           <ul className={styles.bands} aria-label="All day">
             {vm.bands.map((chip) => (
               <li
