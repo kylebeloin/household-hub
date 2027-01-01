@@ -1,0 +1,56 @@
+.strip {
+  composes: sized from "../styles.module.css";
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.date {
+  min-width: 0;
+  padding: 0;
+  color: var(--color-text);
+  text-align: start;
+}
+
+/* The heading is not a control here, so it must not look unavailable. */
+.date:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Two lines that reach the top and bottom of the number. */
+.name {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.weekday {
+  overflow-x: clip;
+  font-size: var(--font-size-card);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  text-box: trim-both cap alphabetic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* As tall as its letters, so the taller weather icon does not lift the text. */
+.meta {
+  display: flex;
+  align-items: center;
+  height: 1cap;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}

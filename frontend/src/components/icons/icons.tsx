@@ -38,6 +38,16 @@ export function CalendarIcon() {
   );
 }
 
+export function WeatherIcon() {
+  return (
+    <Icon>
+      <path d="M12 2v2M4.9 4.9l1.4 1.4M2 12h2M19.1 4.9l-1.4 1.4" />
+      <path d="M8.5 11.5a4 4 0 0 1 7-3.5" />
+      <path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 8 20Z" />
+    </Icon>
+  );
+}
+
 export function TodoIcon() {
   return (
     <Icon>

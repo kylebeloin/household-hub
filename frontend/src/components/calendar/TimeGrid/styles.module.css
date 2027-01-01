@@ -14,6 +14,12 @@
   display: grid;
 }
 
+/* One day has no columns to line up with, so it spans the page edges. */
+.headings.singleHeading {
+  display: flex;
+  padding-inline-start: 0;
+}
+
 .scroller {
   grid-row: 4;
   display: flex;

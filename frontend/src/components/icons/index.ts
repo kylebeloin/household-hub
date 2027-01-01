@@ -24,4 +24,5 @@ export {
   TodoIcon,
   TrashIcon,
   UsersIcon,
+  WeatherIcon,
 } from "./icons";

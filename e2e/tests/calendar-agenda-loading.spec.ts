@@ -149,6 +149,24 @@ for (const { viewport, hasTouch } of [
     test.use({ viewport, hasTouch, locale: "en-US", serviceWorkers: "block" });
 
     if (hasTouch) {
+      test("compact Month releases a day's transition name when the selection moves", async ({
+        page,
+      }) => {
+        const duplicates: string[] = [];
+        page.on("console", (message) => {
+          if (message.text().includes("with the same name"))
+            duplicates.push(message.text());
+        });
+        await mockHousehold(page);
+        await page.goto("/calendar?view=month");
+        await page.getByRole("gridcell", { name: /Friday, May 15/ }).tap();
+        await page.getByRole("button", { name: "Show as list" }).tap();
+        await expect(
+          page.getByRole("heading", { name: /^Today, / }),
+        ).toBeVisible();
+        expect(duplicates).toEqual([]);
+      });
+
       test("compact Month selects a full day of events without leaving the grid", async ({
         page,
       }) => {
@@ -255,7 +273,7 @@ for (const { viewport, hasTouch } of [
       await page.getByRole("button", { name: "Previous day" }).click();
       await expect(page).toHaveURL(/\/calendar$/);
       await expect(today).toHaveAccessibleName("Thursday, May 14, has events");
-      await expect(today.getByText("14")).toHaveCSS("box-shadow", /inset/);
+      await expect(today.getByText("14")).toHaveAttribute("data-today", "true");
       const day = page.getByRole("group", { name: "Thursday, May 14" });
       const dentist = day.getByRole("button", { name: /Dentist/ });
       await expect(dentist).toContainText(/11:00\sAM/);
@@ -332,7 +350,7 @@ for (const { viewport, hasTouch } of [
       const month = header.getByText("May", { exact: true });
       const jump = header.getByRole("button", { name: "Today", exact: true });
       const filter = header.getByRole("button", { name: /Filter calendars/ });
-      const today = page.getByRole("heading", { name: "Today", exact: true });
+      const today = page.getByRole("heading", { name: /^Today, / });
       const views = header.getByRole("group", { name: "View" });
       const visit = page.getByRole("button", { name: /Grandma visiting/ });
 
@@ -352,7 +370,9 @@ for (const { viewport, hasTouch } of [
       await header.getByRole("button", { name: "Next day" }).click();
       await expect(page).toHaveURL(/\/calendar\?date=2026-05-15&display=list$/);
       await expect(today).toHaveCount(0);
-      await expect(page.getByRole("heading", { name: "Fri 15" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Friday 15" }),
+      ).toBeVisible();
       await expect(visit).toHaveCount(1);
       await expect(jump).toBeVisible();
       expect(await bounds(month)).toEqual(monthBefore);
@@ -489,7 +509,7 @@ for (const { viewport, hasTouch } of [
       await dates.getByRole("button", { name: /^Previous / }).click();
       await expect(dates).toContainText(range);
       await expect(
-        page.getByRole("heading", { name: "Today", exact: true }),
+        page.getByRole("heading", { name: /^Today, / }),
       ).toBeVisible();
       await list.click();
       await expect(page).toHaveURL(/view=week(&date=[\d-]+)?$/);
@@ -595,7 +615,7 @@ for (const { viewport, hasTouch } of [
             .first();
           await expect(placeholder).toBeVisible();
           await expect(
-            loading.getByRole("heading", { name: "Tue 8" }),
+            loading.getByRole("heading", { name: "Tuesday 8" }),
           ).toBeVisible();
           const loadingCalendars = await bounds(placeholder);
 

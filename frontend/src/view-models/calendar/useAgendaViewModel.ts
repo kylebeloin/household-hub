@@ -11,8 +11,8 @@ interface IAgendaOptions {
   /** First day shown, `YYYY-MM-DD`. */
   start: string;
   days: number;
-  /** The day the list keeps in view, `YYYY-MM-DD`. */
-  focus?: string;
+  /** The selected day, `YYYY-MM-DD`. */
+  focus: string;
   calendars: ICalendar[];
   hiddenCalendarIds: string[];
 }
@@ -34,7 +34,7 @@ export interface IAgendaItem {
 export interface IAgendaDay {
   date: string;
   label: string;
-  dateLabel: string | null;
+  dateLabel: string;
   items: IAgendaItem[];
 }
 
@@ -42,12 +42,11 @@ export function agendaHeading(
   date: Temporal.PlainDate,
   today: Temporal.PlainDate,
 ) {
-  const isToday = date.equals(today);
-  const weekday = date.toLocaleString(undefined, { weekday: "short" });
+  const weekday = date.toLocaleString(undefined, { weekday: "long" });
   return {
     date: date.toString(),
-    label: isToday ? "Today" : weekday,
-    dateLabel: isToday ? null : String(date.day),
+    label: date.equals(today) ? `Today, ${weekday}` : weekday,
+    dateLabel: String(date.day),
   };
 }
 
@@ -88,12 +87,15 @@ export function agendaItems(
   });
 }
 
-/** List each occurrence once, on the first day visible in the list. */
+/**
+ * List each occurrence once, on the first day visible in the list. The focus day
+ * is listed even when empty, so it stays on screen and can move between views.
+ */
 export function useAgendaViewModel({
   timeZone,
   start,
   days,
-  focus = start,
+  focus,
   calendars,
   hiddenCalendarIds,
 }: IAgendaOptions) {
@@ -118,13 +120,12 @@ export function useAgendaViewModel({
       entries.filter(({ span }) => index === 0 || day.equals(span.first)),
       defaultId,
     );
-    if (items.length) agenda.push({ ...agendaHeading(day, today), items });
+    if (items.length || day.toString() === focus)
+      agenda.push({ ...agendaHeading(day, today), items });
   }
 
   return {
     days: agenda,
-    /** The listed day to keep in view: the focus day, or the next one with events. */
-    focusDate: agenda.find((day) => day.date >= focus)?.date ?? null,
     isRefreshing: store.isRefreshing,
     refresh: store.refresh,
   };

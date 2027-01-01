@@ -215,7 +215,8 @@ export function MonthView({
       {grid}
       {vm.agenda &&
         (transitionDays ? (
-          <AgendaDayTransition date={vm.agenda.date}>
+          // Keyed so React releases the old day's name when the selection changes.
+          <AgendaDayTransition key={vm.agenda.date} date={vm.agenda.date}>
             {agenda}
           </AgendaDayTransition>
         ) : (

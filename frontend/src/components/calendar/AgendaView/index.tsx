@@ -21,8 +21,8 @@ interface IAgendaViewProps {
   timeZone: string;
   start: string;
   days: number;
-  /** The day to keep in view, `YYYY-MM-DD`; the first listed day by default. */
-  focus?: string;
+  /** The selected day within the range, `YYYY-MM-DD`; listed even when empty and kept in view. */
+  focus: string;
   /** Lets days move between lists, and to and from the month grid's selected day. */
   transitionDays?: boolean;
   calendars: ICalendar[];
@@ -85,7 +85,7 @@ export function AgendaHeading({
 }: ReturnType<typeof agendaHeading>) {
   return (
     <h3 className={styles.dayHeading}>
-      {label} {dateLabel && <time dateTime={date}>{dateLabel}</time>}
+      {label} <time dateTime={date}>{dateLabel}</time>
     </h3>
   );
 }
@@ -234,22 +234,16 @@ export function AgendaView({
     for (const type of userScrolls)
       container.addEventListener(type, stop, { passive: true });
     return stop;
-  }, [vm.focusDate, options.start, options.days]);
+  }, [options.focus, options.start, options.days]);
 
-  return !vm.days.length ? (
-    <p className={styles.empty}>
-      {options.days === 1
-        ? "Nothing planned for this day."
-        : "Nothing planned for these days."}
-    </p>
-  ) : (
+  return (
     <ol className={styles.days}>
       {vm.days.map((day) => {
         const item = (
           <li
             className={styles.day}
             key={day.date}
-            ref={day.date === vm.focusDate ? focused : undefined}
+            ref={day.date === options.focus ? focused : undefined}
           >
             <AgendaDay day={day} onSelect={onSelect} />
           </li>

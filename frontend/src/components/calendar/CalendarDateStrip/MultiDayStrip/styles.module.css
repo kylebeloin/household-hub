@@ -1,0 +1,23 @@
+.strip {
+  composes: header sized from "../styles.module.css";
+}
+
+.day {
+  display: grid;
+  grid-template-rows: auto auto var(--space-1);
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  color: var(--color-text);
+}
+
+.day:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+
+@media (hover: hover) {
+  .day:enabled:hover {
+    background: var(--color-hover);
+  }
+}

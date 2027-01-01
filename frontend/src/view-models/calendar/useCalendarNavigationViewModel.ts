@@ -74,7 +74,7 @@ export function useCalendarNavigationViewModel(onNavigate?: () => void) {
     /** Lists the view's events in place of its timeline or grid. */
     list,
     animatesViews,
-    /** The chosen date; lists keep it, or the next day with events, in view. */
+    /** The chosen date; lists show it, even when empty, and keep it in view. */
     date: anchor.toString(),
     /** Switches view on the same date. */
     transitionView: (nextView: CalendarView) => show(nextView, anchor),

@@ -20,6 +20,8 @@ interface ICalendarDateProps {
   dots?: { key: string; color: string }[];
   /** Names the number so it moves between the timeline headings and the month grid when the view zooms. */
   transitionDate?: string;
+  /** The large, unringed number that heads a single day. */
+  heading?: boolean;
 }
 
 export function CalendarDate({
@@ -29,10 +31,11 @@ export function CalendarDate({
   weekday,
   dots,
   transitionDate,
+  heading = false,
 }: ICalendarDateProps) {
   const number = (
     <span
-      className={styles.number}
+      className={heading ? styles.headingNumber : styles.number}
       data-today={isToday}
       data-selected={selected}
     >

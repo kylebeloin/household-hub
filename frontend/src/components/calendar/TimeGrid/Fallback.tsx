@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { classes } from "../../../utils/styles/classes";
 import { LoadingRegion, Skeleton } from "../../loading";
 import { CalendarDateStripFallback } from "../CalendarDateStrip/Fallback";
 import styles from "./styles.module.css";
@@ -18,7 +19,13 @@ export function TimeGridFallback({ days }: { days: number }) {
         data-fill-height=""
         style={{ "--days": days } as CSSProperties}
       >
-        <CalendarDateStripFallback days={days} className={styles.headings} />
+        <CalendarDateStripFallback
+          days={days}
+          className={classes(
+            styles.headings,
+            days === 1 && styles.singleHeading,
+          )}
+        />
         <div className={styles.scroller}>
           <div className={styles.body}>
             <span className={styles.hours} />

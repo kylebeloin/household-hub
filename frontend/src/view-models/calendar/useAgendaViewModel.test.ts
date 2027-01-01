@@ -57,7 +57,7 @@ function timed(
 
 const refresh = jest.fn();
 
-function render(occurrences: CalendarEventOccurrence[]) {
+function render(occurrences: CalendarEventOccurrence[], focus = "2026-12-30") {
   const store = {
     promise: Promise.resolve(occurrences),
     refresh,
@@ -81,6 +81,7 @@ function render(occurrences: CalendarEventOccurrence[]) {
         timeZone: zone,
         start: "2026-12-30",
         days: 3,
+        focus,
         calendars,
         hiddenCalendarIds: [],
       }),
@@ -98,26 +99,30 @@ afterEach(() => {
 
 describe("useAgendaViewModel", () => {
   it("lists only days with events, in order, across the new year", () => {
-    const agenda = render([
-      timed("brunch", "2027-01-01T16:00:00Z", "2027-01-01T17:00:00Z"),
-      timed("party", "2027-01-01T03:00:00Z", "2027-01-01T07:00:00Z"),
-    ]);
+    const agenda = render(
+      [
+        timed("brunch", "2027-01-01T16:00:00Z", "2027-01-01T17:00:00Z"),
+        timed("party", "2027-01-01T03:00:00Z", "2027-01-01T07:00:00Z"),
+      ],
+      "2026-12-31",
+    );
     expect(agenda.days.map((day) => day.date)).toEqual([
       "2026-12-31",
       "2027-01-01",
     ]);
     expect(agenda.days[0]).toMatchObject({
-      label: "Today",
-      dateLabel: null,
+      label: "Today, Thursday",
+      dateLabel: "31",
     });
-    expect(agenda.days[1]).toMatchObject({ label: "Fri", dateLabel: "1" });
+    expect(agenda.days[1]).toMatchObject({ label: "Friday", dateLabel: "1" });
     expect(agenda.days[1].items.map((item) => item.title)).toEqual(["brunch"]);
   });
 
   it("shows both times and one date span for an overnight event", () => {
-    const agenda = render([
-      timed("party", "2027-01-01T03:00:00Z", "2027-01-01T07:00:00Z"),
-    ]);
+    const agenda = render(
+      [timed("party", "2027-01-01T03:00:00Z", "2027-01-01T07:00:00Z")],
+      "2026-12-31",
+    );
     expect(agenda.days).toHaveLength(1);
     const item = agenda.days[0].items[0];
     expect(item.timeLabel).toMatch(/^10:00\sPM – 2:00\sAM$/);
@@ -158,9 +163,19 @@ describe("useAgendaViewModel", () => {
     });
   });
 
+  it("lists the focus day even when it has no events", () => {
+    const agenda = render(
+      [timed("brunch", "2027-01-01T16:00:00Z", "2027-01-01T17:00:00Z")],
+      "2026-12-31",
+    );
+    expect(agenda.days.map((day) => [day.date, day.items.length])).toEqual([
+      ["2026-12-31", 0],
+      ["2027-01-01", 1],
+    ]);
+  });
+
   it("passes the store's refresh state through", () => {
     const agenda = render([]);
-    expect(agenda.days).toEqual([]);
     expect(agenda.isRefreshing).toBe(true);
     agenda.refresh();
     expect(refresh).toHaveBeenCalled();

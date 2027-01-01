@@ -16,6 +16,14 @@
   line-height: var(--line-height-tight);
 }
 
+/* Trimmed to the digits, so neighbouring text can line up with their edges. */
+.headingNumber {
+  font-size: 2.75rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
 .number[data-today="true"]:not([data-selected="true"]) {
   box-shadow: inset 0 0 0 1px var(--color-calendar-mark);
 }

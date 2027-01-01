@@ -1,0 +1,31 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-3);
+  min-height: 2rem;
+  border: var(--border-subtle);
+  border-radius: var(--radius-chip);
+  background: var(--color-surface);
+  color: var(--color-link);
+  font-size: var(--font-size-action);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* Narrow phones show "2 due", leaving room for the day name. */
+@media (max-width: 22.49rem) {
+  .noun {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (pointer: coarse) {
+  .link {
+    min-height: var(--tap-target);
+  }
+}

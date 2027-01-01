@@ -8,6 +8,7 @@ import {
 } from "react";
 import type { CalendarEventOccurrence, ICalendar } from "../../../models";
 import type { IOverlayRect } from "../../../utils/overlay";
+import { classes } from "../../../utils/styles/classes";
 import {
   CalendarTransition,
   useTimeGridViewModel,
@@ -213,7 +214,10 @@ export function TimeGrid({
       <CalendarDateStrip
         label="Choose day"
         days={vm.days}
-        className={styles.headings}
+        className={classes(
+          styles.headings,
+          options.days === 1 && styles.singleHeading,
+        )}
         transitionDays={transitionDays}
         onChooseDate={options.days > 1 ? onShowDay : undefined}
       />
