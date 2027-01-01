@@ -5,13 +5,16 @@ import {
   useTodoListsStore,
   useTodosStore,
 } from "../../../contexts/todo";
-import { compactQuery, useMediaQuery } from "../../../utils/media";
 import { pageRefreshMs, usePolling } from "../../../utils/resource";
 import { TodoStatus, useTodoViewModel } from "../../../view-models/todo";
 import { AddButton } from "../../actions/AddButton";
 import { Button } from "../../actions/Button";
+import { IconButton } from "../../actions/IconButton";
 import { PageCard } from "../../content/PageCard";
 import { ResourceBoundary } from "../../errors/ResourceBoundary";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
+import { SegmentedControl } from "../../forms/SegmentedControl";
+import { FilterIcon } from "../../icons";
 import { TabPanel } from "../../navigation/Tabs";
 import { Modal } from "../../overlays";
 import { AddTodoForm } from "../AddTodoForm";
@@ -36,7 +39,6 @@ function TodoWorkspace() {
   const vm = useTodoViewModel();
   const id = useId();
   const panelId = `${id}-panel`;
-  const compact = useMediaQuery(compactQuery);
   const [adding, setAdding] = useState(false);
   const [filtering, setFiltering] = useState(false);
   const [managing, setManaging] = useState(false);
@@ -52,64 +54,18 @@ function TodoWorkspace() {
           value={vm.tab}
           onChange={vm.setTab}
         />
-        {compact ? (
-          <Button
-            type="button"
-            className={styles.filterButton}
-            aria-label={`Filters${
-              activeFilterCount > 0 ? `, ${activeFilterCount} active` : ""
-            }`}
-            aria-haspopup="dialog"
-            aria-expanded={filtering}
-            onClick={() => setFiltering(true)}
-          >
-            Filters
-            {activeFilterCount > 0 && (
-              <span aria-hidden="true"> ({activeFilterCount})</span>
-            )}
-          </Button>
-        ) : (
-          <>
-            <select
-              className={styles.select}
-              aria-label="Status"
-              value={vm.status}
-              onChange={(event) =>
-                vm.setStatus(
-                  event.target.value === TodoStatus.Done
-                    ? TodoStatus.Done
-                    : TodoStatus.Open,
-                )
-              }
-            >
-              <option value={TodoStatus.Open}>Open</option>
-              <option value={TodoStatus.Done}>Completed today</option>
-            </select>
-            <select
-              className={styles.select}
-              aria-label="Filter by list"
-              value={vm.listId}
-              onChange={(event) => vm.setListId(event.target.value)}
-            >
-              <option value="">All lists</option>
-              {vm.lists.map((list) => (
-                <option key={list.id} value={list.id}>
-                  {list.name}
-                </option>
-              ))}
-            </select>
-          </>
-        )}
-      </div>
-      {!compact && (
-        <Button
-          type="button"
+        <IconButton
+          variant="quiet"
+          className={styles.filterTrigger}
+          data-filtered={activeFilterCount > 0}
+          label={`Filters${activeFilterCount > 0 ? `, ${activeFilterCount} active` : ""}`}
           aria-haspopup="dialog"
-          onClick={() => setManaging(true)}
+          aria-expanded={filtering}
+          onClick={() => setFiltering(true)}
         >
-          Manage lists
-        </Button>
-      )}
+          <FilterIcon />
+        </IconButton>
+      </div>
       <TabPanel
         id={panelId}
         labelledBy={`${id}-${vm.tab}`}
@@ -162,51 +118,48 @@ function TodoWorkspace() {
         onClose={() => setFiltering(false)}
       >
         <div className={styles.filterSheet}>
-          <label className={styles.filterField}>
-            <span className={styles.filterLabel}>Status</span>
-            <select
-              className={styles.select}
-              aria-label="Status"
-              value={vm.status}
-              onChange={(event) =>
-                vm.setStatus(
-                  event.target.value === TodoStatus.Done
-                    ? TodoStatus.Done
-                    : TodoStatus.Open,
-                )
-              }
-            >
-              <option value={TodoStatus.Open}>Open</option>
-              <option value={TodoStatus.Done}>Completed today</option>
-            </select>
-          </label>
-          <div className={styles.filterField}>
-            <div className={styles.filterFieldHeader}>
-              <span className={styles.filterLabel}>List</span>
-              <Button
-                type="button"
-                variant="plain"
-                compact
-                aria-haspopup="dialog"
-                onClick={() => setManaging(true)}
-              >
-                Manage lists
-              </Button>
-            </div>
-            <select
-              className={styles.select}
-              aria-label="Filter by list"
-              value={vm.listId}
-              onChange={(event) => vm.setListId(event.target.value)}
-            >
-              <option value="">All lists</option>
-              {vm.lists.map((list) => (
-                <option key={list.id} value={list.id}>
-                  {list.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <FormGroup>
+            <FormRow>
+              <SegmentedControl
+                label="Status"
+                options={[
+                  { value: TodoStatus.Open, label: "Open" },
+                  {
+                    value: TodoStatus.Done,
+                    label: "Done today",
+                    accessibleLabel: "Completed today",
+                  },
+                ]}
+                value={vm.status}
+                onChange={vm.setStatus}
+              />
+            </FormRow>
+            <FormRow>
+              <label className={styles.filterField}>
+                <span className={styles.filterLabel}>List</span>
+                <select
+                  className={styles.select}
+                  aria-label="Filter by list"
+                  value={vm.listId}
+                  onChange={(event) => vm.setListId(event.target.value)}
+                >
+                  <option value="">All lists</option>
+                  {vm.lists.map((list) => (
+                    <option key={list.id} value={list.id}>
+                      {list.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </FormRow>
+          </FormGroup>
+          <Button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setManaging(true)}
+          >
+            Manage lists
+          </Button>
           <div className={styles.filterActions}>
             <Button
               type="button"

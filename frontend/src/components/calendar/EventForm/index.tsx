@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
+import { useId, useState, type ChangeEvent } from "react";
 import type { IHouseholdMember } from "../../../models";
 import {
   EditScope,
@@ -14,7 +14,7 @@ import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { Switch } from "../../forms/Switch";
-import { TextField } from "../../forms/TextField";
+import { TextField, TitleField } from "../../forms/TextField";
 import {
   CalendarIcon,
   ClockIcon,
@@ -48,7 +48,6 @@ interface IEventFormProps {
 
 export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
   const id = useId();
-  const titleRef = useRef<HTMLInputElement>(null);
   const { values, bind, set, patch } = useFormInput<IEventDraft>(vm.initial);
   const locked = vm.seriesFieldsLocked;
   const selectedCalendar = vm.writableCalendars.find(
@@ -61,10 +60,6 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
   const repeatChoices = vm
     .repeatChoices(values.startDate)
     .filter((choice) => choice.value !== RepeatOption.None);
-
-  useEffect(() => {
-    if (vm.isNew) titleRef.current?.focus();
-  }, [vm.isNew]);
 
   function bindInterval(name: Parameters<typeof vm.changeInterval>[1]) {
     return {
@@ -107,11 +102,9 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
       {vm.isRecurring && (
         <EventScope label="Change" value={vm.scope} onChange={vm.setScope} />
       )}
-      <TextField
-        ref={titleRef}
+      <TitleField
         label="Title"
-        labelClassName={styles.titleLabel}
-        inputClassName={styles.titleInput}
+        autoFocus={vm.isNew}
         placeholder="Event title"
         required
         maxLength={200}

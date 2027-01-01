@@ -1,16 +1,28 @@
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hidden {
+  composes: titleLabel from "../../forms/TextField/styles.module.css";
+}
+
 .field {
   composes: field from "../../forms/TextField/styles.module.css";
+}
+
+.field.field {
+  grid-template-columns: max-content minmax(0, 1fr);
 }
 
 .label {
   composes: label from "../../forms/TextField/styles.module.css";
 }
 
-.select {
-  composes: input from "../../forms/TextField/styles.module.css";
-  max-width: 100%;
-}
-
-.select:disabled {
-  opacity: var(--opacity-disabled);
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }

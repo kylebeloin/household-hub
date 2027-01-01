@@ -14,7 +14,7 @@ import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SegmentedControl } from "../../forms/SegmentedControl";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TextField, TitleField } from "../../forms/TextField";
 import { ClockIcon, StarIcon, UsersIcon } from "../../icons";
 import { Modal } from "../../overlays";
 import { MemberChip } from "../../user/MemberChip";
@@ -91,7 +91,13 @@ function ChoreForm({
       onSuccess={onDone}
       onStale={onDone}
     >
-      <TextField label="Chore" required maxLength={200} {...bind("title")} />
+      <TitleField
+        label="Chore"
+        autoFocus
+        required
+        maxLength={200}
+        {...bind("title")}
+      />
 
       <FormGroup>
         <FormRow>

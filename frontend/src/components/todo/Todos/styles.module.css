@@ -20,8 +20,8 @@
   margin-bottom: var(--space-2);
 }
 
-.filterButton {
-  white-space: nowrap;
+.filterTrigger {
+  composes: filterTrigger from "../../calendar/Calendar/styles.module.css";
 }
 
 .filterSheet {
@@ -30,18 +30,14 @@
 }
 
 .filterField {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.filterFieldHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .filterLabel {
-  font-weight: var(--font-weight-semibold);
+  composes: label from "../../forms/TextField/styles.module.css";
 }
 
 .filterActions {
@@ -52,13 +48,14 @@
 }
 
 .select {
+  min-width: 0;
   max-width: 100%;
   font: inherit;
   padding: var(--control-padding);
-  background: var(--color-surface);
-  color: var(--color-link);
-  border: var(--border-control);
-  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-muted);
+  text-align: right;
+  border: 0;
 }
 
 @media (pointer: coarse) {

@@ -1,17 +1,10 @@
-.fields {
-  display: grid;
-  gap: var(--space-2);
-}
-
 .field {
-  composes: field from "../../forms/TextField/styles.module.css";
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  align-items: center;
+  min-width: 0;
 }
 
 .label {
   composes: label from "../../forms/TextField/styles.module.css";
-}
-
-.clear {
-  grid-column: 1 / -1;
-  justify-self: start;
 }

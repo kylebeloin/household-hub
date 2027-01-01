@@ -1,10 +1,9 @@
 import type { ITodoListInput } from "../../../models";
 import { useFormInput } from "../../../view-models/useFormInput";
 import { Form, type IFormMessages } from "../../forms/Form";
-import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TitleField } from "../../forms/TextField";
 import type { ITodoListFormInputs } from "./ITodoListFormInputs";
 
 interface ITodoListFormProps {
@@ -41,16 +40,13 @@ export function TodoListForm({
       onSuccess={onSaved}
       onStale={() => {}}
     >
-      <FormGroup>
-        <FormRow>
-          <TextField
-            label="List name"
-            required
-            maxLength={200}
-            {...bind("name")}
-          />
-        </FormRow>
-      </FormGroup>
+      <TitleField
+        label="List name"
+        autoFocus
+        required
+        maxLength={200}
+        {...bind("name")}
+      />
       <FormMessages />
       <SubmitButton label="Save list" pendingLabel="Saving…" />
     </Form>

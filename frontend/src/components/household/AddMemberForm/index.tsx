@@ -4,7 +4,7 @@ import { Form } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TextField, TitleField } from "../../forms/TextField";
 import { householdFormMessages } from "../householdFormMessages";
 import type { IAddMemberFormInputs } from "./IAddMemberFormInputs";
 
@@ -53,15 +53,14 @@ export function AddMemberForm({
       onStale={onStale}
       disabled={disabled}
     >
+      <TitleField
+        label="Display name"
+        autoFocus
+        required
+        maxLength={200}
+        {...bind("displayName")}
+      />
       <FormGroup>
-        <FormRow>
-          <TextField
-            label="Display name"
-            required
-            maxLength={200}
-            {...bind("displayName")}
-          />
-        </FormRow>
         <FormRow>
           <TextField
             label="Email"

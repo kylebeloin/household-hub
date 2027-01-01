@@ -34,6 +34,22 @@
   outline-offset: var(--focus-ring-offset);
 }
 
+.titleLabel {
+  composes: label from "../../loading/LoadingRegion/styles.module.css";
+}
+
+.titleInput.titleInput {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 0 0 var(--space-2);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-heading);
+  text-align: left;
+  text-align-last: left;
+}
+
 .input[type="date"],
 .input[type="datetime-local"] {
   text-align: right;

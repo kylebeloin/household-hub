@@ -1,5 +1,6 @@
-import { useId } from "react";
 import type { IHouseholdMember } from "../../../models";
+import { Button } from "../../actions/Button";
+import { MemberChip } from "../../user/MemberChip";
 import styles from "./styles.module.css";
 
 interface IAssigneeSelectProps {
@@ -15,30 +16,37 @@ export function AssigneeSelect({
   value,
   onChange,
   disabled,
-  label = "Assignee",
+  label = "For",
 }: IAssigneeSelectProps) {
-  const id = useId();
   const missingMember = value && !members.some((member) => member.id === value);
   return (
-    <div className={styles.field}>
-      <label className={styles.label} htmlFor={id}>
-        {label}
-      </label>
-      <select
-        className={styles.select}
-        id={id}
-        value={value ?? ""}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value || null)}
-      >
-        <option value="">Unassigned</option>
-        {missingMember && <option value={value}>Former member</option>}
-        {members.map((member) => (
-          <option key={member.id} value={member.id}>
-            {member.displayName}
-          </option>
-        ))}
-      </select>
-    </div>
+    <fieldset className={styles.group} disabled={disabled}>
+      <legend className={styles.hidden}>{label}</legend>
+      <div className={styles.field}>
+        <span className={styles.label} aria-hidden="true">
+          For
+        </span>
+        <div className={styles.choices}>
+          {missingMember && (
+            <Button
+              type="button"
+              compact
+              variant="plain"
+              onClick={() => onChange(null)}
+            >
+              Former member ×
+            </Button>
+          )}
+          {members.map((member) => (
+            <MemberChip
+              key={member.id}
+              member={member}
+              checked={value === member.id}
+              onChange={(checked) => onChange(checked ? member.id : null)}
+            />
+          ))}
+        </div>
+      </div>
+    </fieldset>
   );
 }

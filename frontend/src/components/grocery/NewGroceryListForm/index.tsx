@@ -5,7 +5,7 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TextField, TitleField } from "../../forms/TextField";
 import type { INewGroceryListFormInputs } from "./INewGroceryListFormInputs";
 
 const messages: IFormMessages = {
@@ -45,10 +45,14 @@ export function NewGroceryListForm({
       // The store reloads the household, so the form can be used again straight away.
       onStale={() => {}}
     >
+      <TitleField
+        label="Name"
+        autoFocus
+        required
+        maxLength={100}
+        {...bind("name")}
+      />
       <FormGroup>
-        <FormRow>
-          <TextField label="Name" required maxLength={100} {...bind("name")} />
-        </FormRow>
         <FormRow>
           <TextField
             label="Tag (optional)"

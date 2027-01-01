@@ -19,7 +19,7 @@ import { Form } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TextField, TitleField } from "../../forms/TextField";
 import { ConfirmDialog, Modal } from "../../overlays";
 import { AddMemberForm } from "../AddMemberForm";
 import {
@@ -71,15 +71,13 @@ function HouseholdForm({
       onStale={onStale}
       disabled={disabled}
     >
+      <TitleField
+        label="Household name"
+        required
+        maxLength={200}
+        {...bind("name")}
+      />
       <FormGroup>
-        <FormRow>
-          <TextField
-            label="Household name"
-            required
-            maxLength={200}
-            {...bind("name")}
-          />
-        </FormRow>
         <FormRow>
           <TextField
             label="Time zone"

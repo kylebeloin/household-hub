@@ -12,7 +12,6 @@ import {
   deadlineDraft,
   deadlineError,
   deadlineInstant,
-  noDeadline,
   useTodoItemViewModel,
 } from "../../../view-models/todo";
 import { Button } from "../../actions/Button";
@@ -22,8 +21,8 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
-import { ClockIcon, EditIcon, TrashIcon, UsersIcon } from "../../icons";
+import { TitleField } from "../../forms/TextField";
+import { EditIcon, TrashIcon, UsersIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { ConfirmDialog, Modal, Popover } from "../../overlays";
 import { MemberAvatar } from "../../user/MemberAvatar";
@@ -170,8 +169,9 @@ export function TodoItem({
           onSuccess={() => setEditing(false)}
           disabled={vm.disabled || creatingList}
         >
-          <TextField
+          <TitleField
             label="Edit title"
+            autoFocus
             required
             maxLength={200}
             {...bind("title")}
@@ -187,11 +187,11 @@ export function TodoItem({
             </FormRow>
           </FormGroup>
           <FormGroup>
-            <FormRow icon={<ClockIcon />}>
+            <FormRow>
               <DeadlineFields
-                date={bind("date")}
-                time={bind("time")}
-                onClear={() => patch(noDeadline)}
+                date={values.date}
+                time={values.time}
+                onChange={patch}
               />
             </FormRow>
           </FormGroup>

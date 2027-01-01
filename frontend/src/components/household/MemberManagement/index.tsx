@@ -6,7 +6,7 @@ import { Form } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TextField, TitleField } from "../../forms/TextField";
 import { ConfirmDialog } from "../../overlays";
 import { householdFormMessages } from "../householdFormMessages";
 import type { IMemberManagementFormInputs } from "./IMemberManagementFormInputs";
@@ -66,16 +66,15 @@ export function MemberManagement({
         onSuccess={onClose}
         disabled={disabled}
       >
-        <FormGroup>
-          <FormRow>
-            <TextField
-              label="Display name"
-              required
-              maxLength={200}
-              {...bind("displayName")}
-            />
-          </FormRow>
-          {canEditRole && (
+        <TitleField
+          label="Display name"
+          autoFocus
+          required
+          maxLength={200}
+          {...bind("displayName")}
+        />
+        {canEditRole && (
+          <FormGroup>
             <FormRow>
               <label className={styles.field}>
                 <span className={styles.label}>Role</span>
@@ -85,8 +84,8 @@ export function MemberManagement({
                 </select>
               </label>
             </FormRow>
-          )}
-        </FormGroup>
+          </FormGroup>
+        )}
         <FormMessages />
         <SubmitButton label="Save member" />
       </Form>

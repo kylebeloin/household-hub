@@ -1,11 +1,10 @@
 .filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  display: grid;
+  gap: var(--space-2);
   margin: 0 0 var(--space-4);
-  padding: var(--space-3);
-  border: var(--border-subtle);
-  border-radius: var(--radius-control);
+  padding: 0;
+  min-width: 0;
+  border: 0;
 }
 
 .filter:disabled {
@@ -13,27 +12,16 @@
 }
 
 .legend {
-  padding: 0 var(--space-1);
+  padding: 0 0 var(--space-2);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
-.option {
-  display: inline-flex;
+.name {
+  display: flex;
   align-items: center;
   gap: var(--space-2);
-  cursor: pointer;
-}
-
-@media (pointer: coarse) {
-  .option {
-    min-height: var(--tap-target);
-  }
-}
-
-.checkbox:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
+  min-width: 0;
 }
 
 .swatch {
@@ -43,13 +31,8 @@
   border-radius: 50%;
 }
 
-.muted {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
 .actions {
-  display: inline-flex;
+  display: flex;
   gap: var(--space-2);
-  margin-left: auto;
+  justify-content: flex-end;
 }

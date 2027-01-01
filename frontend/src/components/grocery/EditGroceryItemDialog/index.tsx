@@ -5,7 +5,7 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TextField, TitleField } from "../../forms/TextField";
 import { Modal } from "../../overlays";
 import type { IEditGroceryItemFormInputs } from "./IEditGroceryItemFormInputs";
 
@@ -54,10 +54,14 @@ function EditGroceryItemForm({
       onSuccess={onDone}
       onStale={onDone}
     >
+      <TitleField
+        label="Item"
+        autoFocus
+        required
+        maxLength={100}
+        {...bind("name")}
+      />
       <FormGroup>
-        <FormRow>
-          <TextField label="Item" required maxLength={100} {...bind("name")} />
-        </FormRow>
         <FormRow>
           <TextField label="Quantity" maxLength={40} {...bind("quantity")} />
         </FormRow>

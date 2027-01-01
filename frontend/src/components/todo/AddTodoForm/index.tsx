@@ -10,8 +10,8 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
-import { ClockIcon, UsersIcon } from "../../icons";
+import { TitleField } from "../../forms/TextField";
+import { UsersIcon } from "../../icons";
 import { AssigneeSelect } from "../AssigneeSelect";
 import { DeadlineFields } from "../DeadlineFields";
 import { TodoListPicker } from "../TodoListPicker";
@@ -82,7 +82,14 @@ export function AddTodoForm({
       // The store reloads the household, so the form can be used again straight away.
       onStale={() => {}}
     >
-      <TextField label="Title" required maxLength={200} {...bind("title")} />
+      <TitleField
+        label="Title"
+        placeholder="To-do title"
+        autoFocus
+        required
+        maxLength={200}
+        {...bind("title")}
+      />
       <FormGroup>
         <FormRow>
           <TodoListPicker
@@ -101,11 +108,11 @@ export function AddTodoForm({
         </FormRow>
       </FormGroup>
       <FormGroup>
-        <FormRow icon={<ClockIcon />}>
+        <FormRow>
           <DeadlineFields
-            date={bind("date")}
-            time={bind("time")}
-            onClear={() => patch(noDeadline)}
+            date={values.date}
+            time={values.time}
+            onChange={patch}
           />
         </FormRow>
       </FormGroup>

@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { ITodoList } from "../../../models";
 import { useTodoListManagerViewModel } from "../../../view-models/todo";
 import { Button } from "../../actions/Button";
+import { RowMenu } from "../../actions/RowMenu";
+import { EditIcon, TrashIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import { ConfirmDialog, Modal } from "../../overlays";
 import { TodoListForm } from "../TodoListForm";
@@ -36,27 +38,23 @@ export function TodoListManager() {
               {list.isDefault ? " (default)" : ""}
             </span>
             {!list.isDefault && (
-              <div className={styles.actions}>
-                <Button
-                  type="button"
-                  compact
-                  disabled={vm.busy}
-                  aria-label={`Rename ${list.name}`}
-                  onClick={() => setEditing(list)}
-                >
-                  Rename
-                </Button>
-                <Button
-                  type="button"
-                  compact
-                  variant="danger-quiet"
-                  disabled={vm.busy}
-                  aria-label={`Delete ${list.name}`}
-                  onClick={() => setRemoving(list)}
-                >
-                  Delete
-                </Button>
-              </div>
+              <RowMenu
+                title={list.name}
+                disabled={vm.busy}
+                actions={[
+                  {
+                    label: "Rename",
+                    icon: <EditIcon />,
+                    onSelect: () => setEditing(list),
+                  },
+                  {
+                    label: "Delete",
+                    icon: <TrashIcon />,
+                    danger: true,
+                    onSelect: () => setRemoving(list),
+                  },
+                ]}
+              />
             )}
           </li>
         ))}

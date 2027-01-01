@@ -10,7 +10,7 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TitleField } from "../../forms/TextField";
 import styles from "./styles.module.css";
 
 const messages: IFormMessages = {
@@ -55,16 +55,9 @@ export function QuickCreate({
       onStale={() => {}}
     >
       <p className={styles.when}>{vm.when}</p>
-      <FormGroup>
-        <FormRow>
-          <TextField
-            label="Title"
-            required
-            maxLength={200}
-            {...bind("title")}
-          />
-        </FormRow>
-        {vm.writableCalendars.length > 1 && (
+      <TitleField label="Title" required maxLength={200} {...bind("title")} />
+      {vm.writableCalendars.length > 1 && (
+        <FormGroup>
           <FormRow>
             <div className={styles.field}>
               <label className={styles.label} htmlFor={`${id}-calendar`}>
@@ -83,8 +76,8 @@ export function QuickCreate({
               </select>
             </div>
           </FormRow>
-        )}
-      </FormGroup>
+        </FormGroup>
+      )}
       <FormMessages />
       <div className={styles.actions}>
         <SubmitButton label="Save" pendingLabel="Saving…" />

@@ -1,5 +1,7 @@
 import type { ICalendar } from "../../../models";
 import { Button } from "../../actions/Button";
+import { FormGroup, FormRow } from "../../forms/FormGroup";
+import { Switch } from "../../forms/Switch";
 import { ReadOnlyMark } from "../ReadOnlyMark";
 import styles from "./styles.module.css";
 
@@ -25,23 +27,27 @@ export function CalendarFilter({
   return (
     <fieldset className={styles.filter} disabled={saving}>
       <legend className={styles.legend}>Calendars</legend>
-      {calendars.map((calendar) => (
-        <label className={styles.option} key={calendar.id}>
-          <input
-            className={styles.checkbox}
-            type="checkbox"
-            checked={calendar.visible}
-            onChange={() => onToggle(calendar.id)}
-          />
-          <span
-            className={styles.swatch}
-            style={{ backgroundColor: calendar.color }}
-            aria-hidden="true"
-          />
-          {calendar.name}
-          {calendar.readOnly && <ReadOnlyMark />}
-        </label>
-      ))}
+      <FormGroup>
+        {calendars.map((calendar) => (
+          <FormRow key={calendar.id}>
+            <Switch
+              label={
+                <span className={styles.name}>
+                  <span
+                    className={styles.swatch}
+                    style={{ backgroundColor: calendar.color }}
+                    aria-hidden="true"
+                  />
+                  {calendar.name}
+                  {calendar.readOnly && <ReadOnlyMark />}
+                </span>
+              }
+              checked={calendar.visible}
+              onChange={() => onToggle(calendar.id)}
+            />
+          </FormRow>
+        ))}
+      </FormGroup>
       {changed && (
         <span className={styles.actions}>
           <Button variant="primary" compact type="button" onClick={onSave}>

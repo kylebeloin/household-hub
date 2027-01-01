@@ -4,7 +4,9 @@ import type { ITodoList } from "../../../models";
 import { StaleContextError } from "../../../services/errors";
 import { useSubmission } from "../../../view-models/useSubmission";
 import { Button } from "../../actions/Button";
+import { IconButton } from "../../actions/IconButton";
 import { TextField } from "../../forms/TextField";
+import { PlusIcon } from "../../icons";
 import { useNotifyError } from "../../notifications";
 import styles from "./styles.module.css";
 
@@ -85,15 +87,19 @@ export function TodoListPicker({
             </option>
           ))}
         </select>
+        {!adding && (
+          <IconButton label="Create a list" onClick={() => setAdding(true)}>
+            <PlusIcon />
+          </IconButton>
+        )}
       </div>
-      {!adding ? (
-        <Button type="button" compact onClick={() => setAdding(true)}>
-          Create a list
-        </Button>
-      ) : (
+      {adding && (
         <>
           <TextField
-            label="New list name"
+            label="New list"
+            aria-label="New list name"
+            placeholder="List name"
+            autoFocus
             maxLength={200}
             value={name}
             onChange={(event) => setName(event.target.value)}

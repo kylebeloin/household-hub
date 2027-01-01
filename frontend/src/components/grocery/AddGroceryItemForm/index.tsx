@@ -5,7 +5,7 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TextField, TitleField } from "../../forms/TextField";
 import type { IAddGroceryItemFormInputs } from "./IAddGroceryItemFormInputs";
 import styles from "./styles.module.css";
 
@@ -103,10 +103,14 @@ export function AddGroceryItemForm(props: IAddGroceryItemFormProps) {
   const { form, bind } = useAddGroceryItemForm(props);
   return (
     <Form {...form}>
+      <TitleField
+        label="Item"
+        autoFocus
+        required
+        maxLength={100}
+        {...bind("name")}
+      />
       <FormGroup>
-        <FormRow>
-          <TextField label="Item" required maxLength={100} {...bind("name")} />
-        </FormRow>
         <FormRow>
           <GroceryItemDetails categories={props.categories} bind={bind} />
         </FormRow>

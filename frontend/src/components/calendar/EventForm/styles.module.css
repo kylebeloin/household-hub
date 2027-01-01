@@ -80,24 +80,7 @@
 }
 
 .titleLabel {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.titleInput.titleInput {
-  grid-column: 1 / -1;
-  width: 100%;
-  padding: 0 0 var(--space-2);
-  background: transparent;
-  color: var(--color-text);
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-heading);
-  text-align: left;
-  text-align-last: left;
+  composes: titleLabel from "../../forms/TextField/styles.module.css";
 }
 
 .attendees {

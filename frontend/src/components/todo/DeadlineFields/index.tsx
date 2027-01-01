@@ -1,42 +1,39 @@
-import { useId, type ComponentProps } from "react";
-import { Button } from "../../actions/Button";
+import { useId } from "react";
+import type { IDeadlineDraft } from "../../../view-models/todo";
+import { IconButton } from "../../actions/IconButton";
 import { DateTimeInput } from "../../forms/DateTimeInput";
-import { TextField } from "../../forms/TextField";
 import styles from "./styles.module.css";
 
-type FieldProps = Pick<ComponentProps<"input">, "name" | "onChange"> & {
-  value: string;
-};
-
 interface IDeadlineFieldsProps {
-  date: FieldProps;
-  time: FieldProps;
-  onClear: () => void;
+  date: string;
+  time: string;
+  onChange: (value: IDeadlineDraft) => void;
 }
 
 /** The optional date and time a to-do is due; both are entered or neither. */
-export function DeadlineFields({ date, time, onClear }: IDeadlineFieldsProps) {
+export function DeadlineFields({ date, time, onChange }: IDeadlineFieldsProps) {
   const id = useId();
   return (
-    <div className={styles.fields}>
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor={id}>
-          Due date
-        </label>
-        <DateTimeInput id={id} type="date" {...date} />
-      </div>
-      <TextField label="Due time" type="time" {...time} />
-      {/* iOS date inputs offer no way to empty them. */}
-      {(date.value || time.value) && (
-        <Button
-          compact
-          variant="plain"
-          type="button"
-          className={styles.clear}
-          onClick={onClear}
+    <div className={styles.field}>
+      <label className={styles.label} htmlFor={id}>
+        Due
+      </label>
+      <DateTimeInput
+        id={id}
+        type="datetime-local"
+        value={date && time ? `${date}T${time}` : ""}
+        onChange={(event) => {
+          const [nextDate = "", nextTime = ""] = event.target.value.split("T");
+          onChange({ date: nextDate, time: nextTime });
+        }}
+      />
+      {(date || time) && (
+        <IconButton
+          label="Clear deadline"
+          onClick={() => onChange({ date: "", time: "" })}
         >
-          Clear deadline
-        </Button>
+          <span aria-hidden="true">×</span>
+        </IconButton>
       )}
     </div>
   );

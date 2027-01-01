@@ -1,4 +1,4 @@
-import { useId, type ComponentProps } from "react";
+import { useEffect, useId, useRef, type ComponentProps } from "react";
 import { classes } from "../../../utils/styles/classes";
 import styles from "./styles.module.css";
 
@@ -40,5 +40,28 @@ export function TextField({
         </small>
       )}
     </div>
+  );
+}
+
+/** An entity's editable heading; the label remains available to assistive technology. */
+export function TitleField({
+  autoFocus,
+  placeholder,
+  label,
+  ...props
+}: ITextFieldProps) {
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (autoFocus) input.current?.focus();
+  }, [autoFocus]);
+  return (
+    <TextField
+      {...props}
+      ref={input}
+      label={label}
+      placeholder={placeholder ?? label}
+      labelClassName={styles.titleLabel}
+      inputClassName={styles.titleInput}
+    />
   );
 }

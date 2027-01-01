@@ -1,11 +1,11 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import styles from "./styles.module.css";
 
 interface ISwitchProps extends Omit<
   ComponentProps<"input">,
   "type" | "role" | "className"
 > {
-  label: string;
+  label: ReactNode;
 }
 
 export function Switch({ label, ...inputProps }: ISwitchProps) {

@@ -5,7 +5,7 @@ import { Form, type IFormMessages } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
 import { SubmitButton } from "../../forms/SubmitButton";
-import { TextField } from "../../forms/TextField";
+import { TextField, TitleField } from "../../forms/TextField";
 import { UsersIcon } from "../../icons";
 import { MemberChip } from "../../user/MemberChip";
 import fieldStyles from "../CalendarFields/styles.module.css";
@@ -63,17 +63,15 @@ export function SubscribeCalendarForm({ color }: ISubscribeCalendarFormProps) {
       onSuccess={() => reset()}
       onStale={() => {}}
     >
+      <TitleField
+        label="Name"
+        required
+        maxLength={100}
+        placeholder="e.g. Work"
+        value={values.name}
+        onChange={(event) => set("name", event.target.value)}
+      />
       <FormGroup>
-        <FormRow>
-          <TextField
-            label="Name"
-            required
-            maxLength={100}
-            placeholder="e.g. Work"
-            value={values.name}
-            onChange={(event) => set("name", event.target.value)}
-          />
-        </FormRow>
         <FormRow>
           <div className={fieldStyles.field}>
             <label className={fieldStyles.label} htmlFor={`${id}-color`}>
