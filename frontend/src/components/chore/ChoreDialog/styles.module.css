@@ -7,25 +7,12 @@
   border: 0;
 }
 
-.legend {
-  composes: label from "../../forms/TextField/styles.module.css";
-  padding: 0;
-}
-
 .field {
   composes: field from "../../forms/TextField/styles.module.css";
 }
 
 .label {
   composes: label from "../../forms/TextField/styles.module.css";
-}
-
-.choices {
-  composes: choices from "../../calendar/EventForm/styles.module.css";
-}
-
-.choice {
-  composes: choice from "../../calendar/EventForm/styles.module.css";
 }
 
 .control {

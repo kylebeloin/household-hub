@@ -23,6 +23,7 @@ import {
   UsersIcon,
 } from "../../icons";
 import { MemberChip } from "../../user/MemberChip";
+import { EventScope } from "../EventScope";
 import { RecurrenceFields } from "../RecurrenceFields";
 import styles from "./styles.module.css";
 
@@ -35,12 +36,6 @@ const messages: IFormMessages = {
     key: "event-household-changed",
     message: "Your household changed, so this event was not saved.",
   },
-};
-
-const scopeLabels: Record<EditScope, string> = {
-  [EditScope.This]: "This event",
-  [EditScope.Following]: "This and following events",
-  [EditScope.All]: "All events",
 };
 
 interface IEventFormProps {
@@ -110,22 +105,7 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
       onStale={() => {}}
     >
       {vm.isRecurring && (
-        <fieldset className={styles.group}>
-          <legend className={styles.legend}>Change</legend>
-          <div className={styles.choices}>
-            {Object.values(EditScope).map((scope) => (
-              <label className={styles.choice} key={scope}>
-                <input
-                  type="radio"
-                  name={`${id}-scope`}
-                  checked={vm.scope === scope}
-                  onChange={() => vm.setScope(scope)}
-                />
-                {scopeLabels[scope]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <EventScope label="Change" value={vm.scope} onChange={vm.setScope} />
       )}
       <TextField
         ref={titleRef}
@@ -269,7 +249,7 @@ export function EventForm({ vm, members, onClose, onDelete }: IEventFormProps) {
       {locked && (
         <p className={styles.note}>
           Calendar, all-day, repeat and attendees apply to the whole series.
-          Choose “All events” to change them.
+          Choose “All” to change them.
         </p>
       )}
       {vm.isRecurring && vm.scope === EditScope.All && (

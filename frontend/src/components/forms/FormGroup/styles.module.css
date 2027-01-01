@@ -3,6 +3,7 @@
   --card-shadow: none;
   --glass-blur: none;
   --field-background: transparent;
+  min-width: 0;
   padding: 0 var(--card-padding-inline);
 }
 

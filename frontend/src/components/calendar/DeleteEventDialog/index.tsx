@@ -1,17 +1,8 @@
-import { useId } from "react";
 import type { CalendarEventOccurrence } from "../../../models";
-import {
-  EditScope,
-  useDeleteEventViewModel,
-} from "../../../view-models/calendar";
+import { useDeleteEventViewModel } from "../../../view-models/calendar";
 import { ConfirmDialog } from "../../overlays/ConfirmDialog";
+import { EventScope } from "../EventScope";
 import styles from "./styles.module.css";
-
-const scopeLabels: Record<EditScope, string> = {
-  [EditScope.This]: "This event",
-  [EditScope.Following]: "This and following events",
-  [EditScope.All]: "All events",
-};
 
 interface IDeleteEventDialogProps {
   occurrence: CalendarEventOccurrence;
@@ -25,7 +16,6 @@ export function DeleteEventDialog({
   onDone,
   onCancel,
 }: IDeleteEventDialogProps) {
-  const id = useId();
   const vm = useDeleteEventViewModel(occurrence);
   return (
     <ConfirmDialog
@@ -43,20 +33,11 @@ export function DeleteEventDialog({
         <>
           <p className={styles.name}>{vm.title}</p>
           {vm.isRecurring && (
-            <fieldset className={styles.scopes}>
-              <legend className={styles.legend}>Delete</legend>
-              {Object.values(EditScope).map((scope) => (
-                <label className={styles.scope} key={scope}>
-                  <input
-                    type="radio"
-                    name={`${id}-scope`}
-                    checked={vm.scope === scope}
-                    onChange={() => vm.setScope(scope)}
-                  />
-                  {scopeLabels[scope]}
-                </label>
-              ))}
-            </fieldset>
+            <EventScope
+              label="Delete"
+              value={vm.scope}
+              onChange={vm.setScope}
+            />
           )}
         </>
       }

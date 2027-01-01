@@ -12,6 +12,7 @@ import { DateTimeInput } from "../../forms/DateTimeInput";
 import { Form, type IFormMessages } from "../../forms/Form";
 import { FormGroup, FormRow } from "../../forms/FormGroup";
 import { FormMessages } from "../../forms/FormMessages";
+import { SegmentedControl } from "../../forms/SegmentedControl";
 import { SubmitButton } from "../../forms/SubmitButton";
 import { TextField } from "../../forms/TextField";
 import { ClockIcon, StarIcon, UsersIcon } from "../../icons";
@@ -30,11 +31,24 @@ const messages: IFormMessages = {
   },
 };
 
-const scheduleLabels: Record<ChoreSchedule, string> = {
-  [ChoreSchedule.Fixed]: "On a schedule",
-  [ChoreSchedule.AfterCompletion]: "Some days after it's done",
-  [ChoreSchedule.Once]: "Just once",
-};
+const scheduleOptions = [
+  {
+    value: ChoreSchedule.Fixed,
+    label: "Schedule",
+    accessibleLabel: "On a schedule",
+  },
+  {
+    value: ChoreSchedule.AfterCompletion,
+    label: "After done",
+    accessibleLabel: "After done: some days after it's done",
+  },
+  { value: ChoreSchedule.Once, label: "Once", accessibleLabel: "Just once" },
+] as const;
+
+const assignmentOptions = [
+  { value: ChoreAssignment.Fixed, label: "One person" },
+  { value: ChoreAssignment.Rotate, label: "Take turns" },
+] as const;
 
 interface IChoreFormProps {
   initial: IChoreDraft;
@@ -80,25 +94,15 @@ function ChoreForm({
       <TextField label="Chore" required maxLength={200} {...bind("title")} />
 
       <FormGroup>
-        <FormRow icon={<ClockIcon />}>
-          <fieldset className={styles.group}>
-            <legend className={styles.legend}>When</legend>
-            <div className={styles.choices}>
-              {Object.values(ChoreSchedule).map((schedule) => (
-                <label className={styles.choice} key={schedule}>
-                  <input
-                    type="radio"
-                    name={`${id}-schedule`}
-                    checked={values.schedule === schedule}
-                    onChange={() => set("schedule", schedule)}
-                  />
-                  {scheduleLabels[schedule]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </FormRow>
         <FormRow>
+          <SegmentedControl
+            label="When"
+            options={scheduleOptions}
+            value={values.schedule}
+            onChange={(schedule) => set("schedule", schedule)}
+          />
+        </FormRow>
+        <FormRow icon={<ClockIcon />}>
           <div className={styles.field}>
             <label className={styles.label} htmlFor={`${id}-starts`}>
               {values.schedule === ChoreSchedule.Once ? "On" : "Starting"}
@@ -138,28 +142,13 @@ function ChoreForm({
 
       <FormGroup>
         <FormRow icon={<UsersIcon />}>
-          <fieldset className={styles.group}>
-            <legend className={styles.legend}>Who</legend>
-            <div className={styles.choices}>
-              <label className={styles.choice}>
-                <input
-                  type="radio"
-                  name={`${id}-assignment`}
-                  checked={!rotating}
-                  onChange={() => set("assignment", ChoreAssignment.Fixed)}
-                />
-                One person
-              </label>
-              <label className={styles.choice}>
-                <input
-                  type="radio"
-                  name={`${id}-assignment`}
-                  checked={rotating}
-                  onChange={() => set("assignment", ChoreAssignment.Rotate)}
-                />
-                Take turns
-              </label>
-            </div>
+          <div className={styles.group}>
+            <SegmentedControl
+              label="Who"
+              options={assignmentOptions}
+              value={values.assignment}
+              onChange={(assignment) => set("assignment", assignment)}
+            />
             {rotating ? (
               <div className={styles.members}>
                 {members.map((member) => {
@@ -195,7 +184,7 @@ function ChoreForm({
             {rotating && (
               <p className={styles.note}>Turns follow the order you pick.</p>
             )}
-          </fieldset>
+          </div>
         </FormRow>
         <FormRow icon={<StarIcon />}>
           <TextField
