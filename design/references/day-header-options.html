@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Day view heading: options</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, system-ui, sans-serif; background: #e4e4e0; color: #121921; padding: 20px; }
+  main { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  figure { width: 390px; }
+  figcaption { font-size: 13px; color: #55606d; margin-bottom: 8px; min-height: 36px; }
+  figcaption b { display: block; color: #121921; font-size: 15px; }
+  .phone { height: 600px; overflow: hidden; border-radius: 28px; padding: 16px;
+    background: radial-gradient(circle at 0 0, #e6f1c6, transparent 45%), radial-gradient(circle at 100% 22%, #d9e4f1, transparent 48%), #f3f5f7; }
+  .title { display: flex; justify-content: space-between; font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+  .title span:last-child { font-size: 16px; font-weight: 400; color: #55606d; }
+  .views { display: flex; gap: 18px; margin: 18px 0 14px; font-size: 13px; font-weight: 600; color: #55606d; }
+  .views b { color: #121921; border-bottom: 2px solid; padding-bottom: 4px; }
+  .views i { margin-left: auto; font-style: normal; letter-spacing: 18px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .end { margin-left: auto; }
+  .num { font-size: 44px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .num.today { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #c2f628; font-size: 28px; }
+  .dow { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .sub { font-size: 12px; font-weight: 500; color: #55606d; }
+  .weather { text-align: right; font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 99px; background: rgba(255,255,255,.8); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .chips { display: flex; gap: 8px; margin-top: 10px; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 700; color: #55606d; }
+  .week span b { display: grid; place-items: center; width: 34px; height: 34px; margin: 4px auto 0; border-radius: 50%; font-size: 15px; color: #121921; }
+  .week span.on b { background: #c2f628; }
+  .allday { margin: 12px 0 0 34px; padding: 6px 8px; border-radius: 8px; background: #d3e0f7; font-size: 12px; font-weight: 650; }
+  .grid { position: relative; margin-top: 6px; }
+  .hour { height: 58px; border-top: 1px solid #12192117; font-size: 11px; color: #55606d; padding-top: 4px; }
+  .event { position: absolute; left: 34px; right: 0; padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 650; }
+</style>
+<main></main>
+<script>
+  const chrome = '<div class="title"><span>May</span><span>≡</span></div><div class="views"><b>Day</b><span>3 days</span><span>Month</span><span>Agenda</span><i>‹›</i></div>';
+  const grid = '<div class="allday">Grandma visiting</div><div class="grid">' +
+    ['7a','8a','9a','10a','11a','12p','1p','2p'].map(h => `<div class="hour">${h}</div>`).join('') +
+    '<div class="event" style="top:72px;height:30px;background:#fae8c8">School drop-off</div><div class="event" style="top:232px;height:40px;background:#d3e0f7">Dentist</div></div>';
+  const options = [
+    ['A. Date left, details right', 'One row, about the same height as today. Recommended.',
+      '<div class="row"><div class="num">14</div><div><div class="dow">Thursday</div><div class="sub">Today</div></div><div class="end" style="display:grid;gap:4px;justify-items:end"><div class="sub">☀ 18° / 9°</div><div class="chip">✓ 2 due</div></div></div>'],
+    ['B. Large date with a details row', 'Room for named items. About 40px taller.',
+      '<div class="row"><div class="num today">14</div><div><div class="dow" style="font-size:26px">Thursday</div><div class="sub">Today</div></div></div><div class="chips"><span class="chip">☀ 18° / 9°</span><span class="chip">✓ Water plants</span><span class="chip">+1 due</span></div>'],
+    ['C. Week strip with a summary line', 'As the screens document draws it. Jump between days; about 45px taller.',
+      '<div class="week">' + 'MTWTFSS'.split('').map((d, i) => `<span class="${i === 3 ? 'on' : ''}">${d}<b>${11 + i}</b></span>`).join('') + '</div><div class="chips"><span class="chip">☀ 18° / 9°</span><span class="chip">✓ 2 chores due</span></div>'],
+  ];
+  document.querySelector('main').innerHTML = options.map(([name, note, head]) =>
+    `<figure><figcaption><b>${name}</b>${note}</figcaption><div class="phone">${chrome}${head}${grid}</div></figure>`).join('');
+</script>

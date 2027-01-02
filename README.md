@@ -8,6 +8,13 @@ built yet. See [PROJECT.md](PROJECT.md) for the goal and current features,
 target domain and the boundary for future read-only calendar imports. User accounts are provisioned by an administrator
 or household owner; there is no self-service sign-up.
 
+## Design references
+
+The [design reference boards](design/references/) are historical explorations,
+not a specification of the current UI. Start with the
+[mobile directions](design/references/household-hub-mobile-directions.html) and
+[screen designs](design/references/household-hub-screens.html).
+
 ## Local development
 
 Requirements: Node.js 22.12 or later and Docker with the Compose plugin, or
