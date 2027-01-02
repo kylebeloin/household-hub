@@ -2,13 +2,17 @@
 
 Status: scoped, not started.
 
-## Prerequisite
+## Branch dependencies
 
-The calendar work below builds on the `design-spike` branch, which is not yet
-merged into `main`. It adds `WeatherPlaceholder`
-(`frontend/src/components/weather/WeatherPlaceholder`) and the date headings in
-`frontend/src/components/calendar/CalendarDateStrip`. Merge it first, or branch
-the implementation from it.
+The backend (task 1) does not depend on the placeholder and can start from
+`main` now.
+
+The UI builds on the `design-spike` branch, which is not yet merged. It adds
+`WeatherPlaceholder` (`frontend/src/components/weather/WeatherPlaceholder`),
+the date headings in `frontend/src/components/calendar/CalendarDateStrip` and
+the `FormGroup` and `FormRow` settings layout. Merge it before the settings and
+household controls (tasks 2 and 3) and the displays (task 5). The services and
+logic in tasks 2–4 can be written from `main`.
 
 ## Scope
 
@@ -67,9 +71,12 @@ Follow [AGENTS.md](../AGENTS.md) and the guides in
 
 ### 1. Household location (backend)
 
-- [ ] Add an ordered migration with nullable location name, latitude and
-      longitude on households. Check coordinate ranges and require all three
-      together.
+Independent of `design-spike`.
+
+- [ ] Add migration `018` with nullable location name, latitude and longitude
+      on households. Check coordinate ranges and require all three together.
+      `design-spike` already uses `017`; the runner accepts the gap, so either
+      branch can merge first.
 - [ ] Extend the models, zod schemas, repository reads and API responses.
 - [ ] Add a location update separate from the name and time zone update, so
       concurrent edits don't overwrite each other. Use the existing
