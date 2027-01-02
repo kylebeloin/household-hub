@@ -13,7 +13,8 @@ or household owner; there is no self-service sign-up.
 The [design reference boards](design/references/) are historical explorations,
 not a specification of the current UI. Start with the
 [mobile directions](design/references/household-hub-mobile-directions.html) and
-[screen designs](design/references/household-hub-screens.html).
+[screen designs](design/references/household-hub-screens.html). Current design
+work and follow-ups are in the [design handoff](design/HANDOFF.md).
 
 ## Local development
 
